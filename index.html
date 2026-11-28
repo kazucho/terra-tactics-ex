@@ -905,6 +905,14 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>最後の1人が放浪者だけになっても敗北にはならず、放浪者は戦い続ける</span></div>
                         </div>
                     </div>
+                <div class="space-y-1">
+                    <div class="font-bold text-amber-300">11. 伝説の仲間</div>
+                        <div class="mt-1 space-y-1.5">
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">伝説の仲間</span>（セブンナイツの7人、シャントット、葬送の旅人と勇者一行の7人）は、<span class="text-amber-300 font-bold">召喚やドロップでは出会えない</span>特別な仲間</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>加入方法：<span class="text-amber-300 font-bold">図鑑のカスタムで、カイトの名前を仲間にしたい伝説の名前（例：フリーレン）に変える</span>と加入する。すでに仲間の場合はレベルアップする</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>シナジーは「同時編成」だけで発動する（隣接・生存は条件にしない）。ヒンメルの鼓舞、フリーレンとフェルンの師弟、シュタルクとアイゼンの師弟など</span></div>
+                        </div>
+                    </div>
             <button onclick="closeHelp()" class="w-full py-2.5 bg-gradient-to-r from-amber-600 to-yellow-500 text-black font-black rounded-lg">
                 閉じる
             </button>
@@ -1006,6 +1014,13 @@
             dancer: { name: '踊り子', moveTime: 5.5, directMult: 0.8, skillPowerMult: 1.0, badge: '踊り子(5.5s)', desc: '扇の舞で周囲と十字の広範囲を薙ぐ舞踏戦士。火力は控えめだが範囲と手数で圧倒する' },
             lancer: { name: 'ランサー', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.15, badge: 'ランサー(5.0s)', desc: '挟み撃ちが敵を貫通して背後の敵まで届く槍の達人。十字2マスの貫通槍も持つ' },
             darkknight: { name: '暗黒騎士', moveTime: 4.5, directMult: 1.2, skillPowerMult: 1.2, badge: '暗黒騎士(4.5s)', desc: '攻撃した敵にスリップダメージを付与し、闇の蝕みで苦しめ続ける騎士' },
+                        elfmage: { name: 'エルフの大魔道士', moveTime: 5.0, directMult: 0.8, skillPowerMult: 1.3, badge: '伝説', desc: '千年以上を生きるエルフの魔法使い。普段は魔力を制限しているため通常攻撃は控えめだが、スキルの威力は圧倒的。戦場が進むほど魔力が満ちていく。伝説の仲間。' },
+            snipemage: { name: '一級魔法使い', moveTime: 4.5, directMult: 0.7, skillPowerMult: 1.1, badge: '伝説', desc: 'フリーレンの弟子。高速詠唱のゾルトラーク連射と長距離狙撃が武器。師と同時編成でさらに冴える。伝説の仲間。' },
+            axewarrior: { name: '戦士', moveTime: 5.0, directMult: 1.25, skillPowerMult: 1.1, badge: '伝説', desc: 'アイゼンの弟子の若き戦士。普段はビビりだが、追い詰められるほど火事場の力を発揮する。伝説の仲間。' },
+            goddesspriest: { name: '僧侶', moveTime: 5.0, directMult: 0.5, skillPowerMult: 1.2, badge: '伝説', desc: '酒とギャンブルを愛する破戒僧。だが女神の加護は本物で、回復量は運次第で大きく跳ね上がる。伝説の仲間。' },
+            hero: { name: '勇者', moveTime: 4.5, directMult: 1.15, skillPowerMult: 1.15, badge: '伝説', desc: '魔王を討伐した勇者。いるだけで皆が頑張れる不思議な男。ボスへの一撃は特に重い。伝説の仲間。' },
+            archpriest: { name: '大司教', moveTime: 5.0, directMult: 0.6, skillPowerMult: 1.2, badge: '伝説', desc: '勇者一行の僧侶。酒飲みだが女神の魔法は一級品。倒れた仲間を一度だけ確実に蘇らせ、ウェーブ開始時には酒の力で味方を鼓舞する。伝説の仲間。' },
+            dwarfchampion: { name: 'ドワーフ戦士', moveTime: 5.5, directMult: 1.3, skillPowerMult: 1.1, badge: '伝説', desc: '勇者一行の戦士。竜に頭を噛まれても無事だった異常な頑丈さを持つ。伝説の仲間。' },
             archmage: { name: '極魔道士', moveTime: 5.0, directMult: 0.3, skillPowerMult: 1.5, badge: '極魔道士', desc: '全属性を操る極悪の大魔道士。スキル【全属性開放】は火・氷・雷・風・土・光・闇の7属性を同時に叩き込み、相手の弱点を突く。隠しキャラ。' },
             blackmage: { name: '黒魔道士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.6, badge: '黒魔道士(4.5s)', desc: '攻撃した敵の攻撃と防御を下げる弱体特化の魔道士。広範囲の暗黒爆発も放つ' },
             archer: { name: 'アーチャー', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.25, badge: 'アーチャー(5.5s)', desc: '遠距離狙撃の名手。チェーン時も威力が落ちず、クリティカル率が非常に高い' }
@@ -1038,7 +1053,7 @@
         };
         const JOB_WEAPONS = { brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', summoner: 'staff', knight: 'spear', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'sword', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' };
         // ジョブ別スキル基礎発動率（本家仕様：発動・不発でスキルブーストSBが上昇）
-        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 75, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 65, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80 };
+        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 70, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 75, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 65, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80 };
 
         function getWeaponOf(unit) {
             if (unit.weapon && WEAPONS[unit.weapon]) return unit.weapon;
@@ -1068,6 +1083,13 @@
             alchemist:  { crit: 5, bombSet: true },
             whitemage: { crit: 10 },
             developer: { crit: 20, delay: true },
+            elfmage: { crit: 10, funeral: true, manaRestraint: true },
+            snipemage: { crit: 25, masterLink: true },
+            axewarrior: { crit: 10, bibiri: true, tough: 0.2, starkLink: true },
+            goddesspriest: { crit: 5, gamble: true, holybane: true },
+            hero: { crit: 15, heroAura: true, bossbane: true },
+            archpriest: { crit: 10, archRevive: true, holybane: true, sake: true },
+            dwarfchampion: { crit: 5, tough: 0.3, eisenLink: true },
             thief: { crit: 30 },
             salaryman: { crit: 0, debug: true },
             espercaller: { crit: 5 },
@@ -1111,9 +1133,13 @@
             dancer:     { crit: 10 }
         };
         function getCritRate(unit) { return (JOB_TRAITS[unit.job] || {}).crit ?? 5; }
-        function desperateMult(ally) { const t = JOB_TRAITS[ally.job] || {}; return (t.desperate && ally.hp > 0 && ally.hp <= ally.maxHp * 0.5) ? 1.3 : 1; }
+        function desperateMult(ally) { const t = JOB_TRAITS[ally.job] || {}; if (t.bibiri && ally.hp > 0) { const r = ally.hp / ally.maxHp; if (r <= 0.25) return 1.6; if (r <= 0.5) return 1.3; return 1; } return (t.desperate && ally.hp > 0 && ally.hp <= ally.maxHp * 0.5) ? 1.3 : 1; }
         const DRAGON_ART_KEYS = ['en_bahamut', 'en_wyvern', 'en_dragonguard', 'en_dragonpriest'];
         function dragonMult(ally, enemy) { return ((JOB_TRAITS[ally.job] || {}).dragonbane && DRAGON_ART_KEYS.includes(enemy.presetArt)) ? 1.6 : 1; }
+        const HOLY_BANE_KEYS = ['en_skeleton', 'en_lich', 'en_wraith', 'en_dullahan', 'en_necromancer', 'en_succubus', 'en_demon', 'en_lucifer', 'en_bargan', 'en_cerberus'];
+        function legendMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; let m = 1; if (t.holybane && enemy && HOLY_BANE_KEYS.includes(enemy.presetArt)) m *= 1.4; if (t.bossbane && enemy && enemy.isBoss) m *= 1.5; if (t.funeral) { const prog = state.endlessFloor > 0 ? state.endlessFloor : (state.waveIndex || 0); m *= Math.min(1.5, 1 + 0.1 * prog); } if (state.allies && state.allies.some(a => a.id === 'k16')) m *= 1.1; if (state.allies && ((ally.id === 'k14' && state.allies.some(a => a.id === 'k18')) || (ally.id === 'k18' && state.allies.some(a => a.id === 'k14')))) m *= 1.1; return m; }
+        function legendSkillMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (t.masterLink && state.allies && state.allies.some(a => a.id === 'k12')) return 1.15; return 1; }
+        function toughMult(ally) { const t = JOB_TRAITS[ally.job] || {}; return t.tough ? (1 - t.tough) : 1; }
         function terrainMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (!t.terrain || !enemy) return 1; return getTerrainAt(enemy.x, enemy.y) ? 1.3 : 1; }
         function drainHeal(ally, dmg) { const t = JOB_TRAITS[ally.job] || {}; if (!t.drain || dmg <= 0 || ally.hp <= 0) return; const h = Math.max(1, Math.round(dmg * t.drain)); ally.hp = Math.min(ally.maxHp, ally.hp + h); showFloatingText(ally.x + 0.5, ally.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
         function placeCurse(ally, enemy) {
@@ -1666,6 +1692,48 @@
                 full: 'assets/99d57c863cbcb58d.webp',
                 awFull: 'assets/c3bbec0204e54d42.webp',
                 awIcon: 'assets/360b34d9518ad264.webp'
+            },
+            eisen: {
+                full: 'assets/7a5a8a66d368e857.webp',
+                icon: 'assets/697d67221fb04d8c.webp',
+                awFull: 'assets/b299981cffcef35b.webp',
+                awIcon: 'assets/956712917e4154f4.webp'
+            },
+            fern: {
+                full: 'assets/6f081b21dc18443b.webp',
+                icon: 'assets/1fc3516cdde6985e.webp',
+                awFull: 'assets/668cda118c3e5aaf.webp',
+                awIcon: 'assets/06f22945e3ac545e.webp'
+            },
+            frieren: {
+                full: 'assets/a25c19e8e0b63220.webp',
+                icon: 'assets/2b6d6ce184e0afb8.webp',
+                awFull: 'assets/a9948a1c99fd4244.webp',
+                awIcon: 'assets/49a8f0297960ec7c.webp'
+            },
+            heiter: {
+                full: 'assets/d5f74e646b396346.webp',
+                icon: 'assets/2ec59acf4a36cbd0.webp',
+                awFull: 'assets/2ca66ea933045096.webp',
+                awIcon: 'assets/fd7ad5f4ad8f92ec.webp'
+            },
+            himmel: {
+                full: 'assets/91291a9b03c0d826.webp',
+                icon: 'assets/4a35ccf1d2b0a3d4.webp',
+                awFull: 'assets/7b33d2b4b9e0862b.webp',
+                awIcon: 'assets/8be7e1a1ce796843.webp'
+            },
+            sein: {
+                full: 'assets/831c56332babbfda.webp',
+                icon: 'assets/19bb4d16d4296fd8.webp',
+                awFull: 'assets/b2a5430fe9a6f558.webp',
+                awIcon: 'assets/50360c3b8e7d720f.webp'
+            },
+            stark: {
+                full: 'assets/41520341eabaf3d8.webp',
+                icon: 'assets/95cb8325b92d0e92.webp',
+                awFull: 'assets/d521465760bfc70a.webp',
+                awIcon: 'assets/38729e00acc33d9b.webp'
             }
         };
 
@@ -1716,7 +1784,14 @@
                 getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } return arr; }
             },
             summon_spirit: { name: '精霊召喚', type: 'summon', mult: 1.3, desc: '精霊を召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
-            cross_slash: {
+            zoltraak: { name: '十字3マス・貫通魔光', type: 'damage', mult: 1.55, desc: '上下左右3マスまでを貫く攻撃魔法。元は人を殺す魔法だった', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            zoltraak_rapid: { name: '十字3マス・高速連射', type: 'damage', mult: 2.3, desc: '上下左右3マスまでを高速詠唱で撃ち抜く連射', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            senten: { name: '隣接・閃天撃', type: 'damage', mult: 2.4, desc: '隣接する敵への渾身の一閃。HPが減るほど威力が上がる', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
+            goddess_grace: { name: '周囲2マス・女神の加護', type: 'heal', mult: 1.3, desc: '自分と周囲2マスの味方のHPを大回復。回復量は女神の気まぐれ', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
+            goddess_hammer: { name: '十字2マス・女神の鉄槌', type: 'hybrid', mult: 1.2, desc: '十字2マスの敵に聖なる攻撃・味方に回復', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            hero_slash: { name: '十字1マス・勇者の一閃', type: 'damage', mult: 1.9, desc: '上下左右1マスに勇者の剣を振るう', getCells: (ux, uy) => [{x: ux, y: uy - 1}, {x: ux, y: uy + 1}, {x: ux - 1, y: uy}, {x: ux + 1, y: uy}].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            mighty_blow: { name: '隣接・渾身の一撃', type: 'damage', mult: 2.6, desc: '隣接する敵を両手斧で叩き割る', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
+                        cross_slash: {
                 name: '十字1マス・強斬撃',
                 type: 'damage',
                 mult: 1.45,
@@ -2152,6 +2227,13 @@
             { id: 'n17', name: 'ミレーユ', title: '銀舌の調停者', job: 'orator', element: 'light', weapon: 'staff', maxHp: 360, atk: 92,
               skillName: '懐柔の弁舌・ゴールデントーク', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'orator' },
             { id: 'k11', name: 'シャントット', title: '連邦の黒い悪魔', job: 'archmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: '全属性開放', skillPattern: 'omni_blast', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'archmage' },
+            { id: 'k12', name: 'フリーレン', title: '葬送の大魔道士', job: 'elfmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: 'ゾルトラーク', skillPattern: 'zoltraak', cutinTheme: 'frost', iconEmoji: '', presetArt: 'frieren' },
+            { id: 'k13', name: 'フェルン', title: '一級魔法使い', job: 'snipemage', element: 'wind', weapon: 'staff', maxHp: 280, atk: 125, skillName: '高速ゾルトラーク', skillPattern: 'zoltraak_rapid', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'fern' },
+            { id: 'k14', name: 'シュタルク', title: 'ビビりな戦士', job: 'axewarrior', element: 'fire', weapon: 'axe', maxHp: 700, atk: 130, skillName: '閃天撃', skillPattern: 'senten', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'stark' },
+            { id: 'k15', name: 'ザイン', title: '破戒僧', job: 'goddesspriest', element: 'light', weapon: 'staff', maxHp: 380, atk: 95, skillName: '女神の加護', skillPattern: 'goddess_grace', cutinTheme: 'holy', iconEmoji: '', presetArt: 'sein' },
+            { id: 'k16', name: 'ヒンメル', title: '勇者', job: 'hero', element: 'light', weapon: 'sword', maxHp: 560, atk: 128, skillName: '勇者の一閃', skillPattern: 'hero_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'himmel' },
+            { id: 'k17', name: 'ハイター', title: '酒飲み大司教', job: 'archpriest', element: 'light', weapon: 'staff', maxHp: 400, atk: 112, skillName: '女神の鉄槌', skillPattern: 'goddess_hammer', cutinTheme: 'holy', iconEmoji: '', presetArt: 'heiter' },
+            { id: 'k18', name: 'アイゼン', title: '不屈のドワーフ戦士', job: 'dwarfchampion', element: 'earth', weapon: 'axe', maxHp: 880, atk: 120, skillName: '渾身の一撃', skillPattern: 'mighty_blow', cutinTheme: 'golden', iconEmoji: '', presetArt: 'eisen' },
             { id: 'n18', name: 'オヤビン', title: '二刀の戦闘シーフ', job: 'thief', element: 'wind', weapon: 'dagger', maxHp: 420, atk: 102, skillName: '不意打ち×騙し討ち', skillPattern: 'sata_ws', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'thief' },
             { id: 'n19', name: 'リー・ファン', title: '截拳の武闘家', job: 'brawler', element: 'wind', weapon: 'fist', maxHp: 520, atk: 118, skillName: '截拳連撃', skillPattern: 'intercept_cross', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'brawler' },
             { id: 'n20', name: 'ジークフリート', title: '竜殺しの英雄', job: 'dragonslayer', element: 'light', weapon: 'spear', maxHp: 560, atk: 120, skillName: '竜穿ち', skillPattern: 'dragon_thrust', cutinTheme: 'holy', iconEmoji: '', presetArt: 'dragonslayer' },
@@ -2180,14 +2262,14 @@
         ];
 
         const STARTER_IDS = ['s1', 's2', 's3', 's4'];
-        // 編成・図鑑の表示順：初期メンバー → 物理 → 魔道士 → 特殊 → レアドロップ → コラボ → 隠し・レア
+        // 編成・図鑑の表示順：初期メンバー → 物理 → 魔道士 → 特殊 → レアドロップ → 隠し・レア → 伝説
         const ROSTER_ORDER = ['s1', 's2', 's3', 's4',
             'p1', 'p2', 'p6', 'p7', 'p8', 'p11', 'p13', 'n2', 'n3', 'n5', 'n7', 'n8', 'n9', 'n11', 'n18', 'n19', 'n20',
             'p3', 'p4', 'p5', 'p9', 'p10', 'n4', 'n6', 'n10', 'n12', 'n14', 'n15', 'n16', 'n22',
             'p12', 'n1', 'n13', 'n17', 'n21', 'f1', 'f2', 'f3', 'f5', 'f6', 'f7', 'f8',
             'k8', 'f4',
-            'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7',
-            'k9', 'k10', 'k11', 'f9', 'f10'];
+            'k9', 'k10', 'f9', 'f10',
+            'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18']
         function rosterSort(arr) {
             return [...arr].sort((a, b) => {
                 const ia = ROSTER_ORDER.indexOf(a.id), ib = ROSTER_ORDER.indexOf(b.id);
@@ -2236,6 +2318,13 @@
             n22: '重力を操る魔女。星々の引力を指先で束ね、敵の布陣を静かに崩す。',
             n18: '「オヤビン」の異名で知られる戦闘特化のシーフ。短剣二本で前線に立つ実戦派で、不意打ちと騙し討ちの合わせ技が決め手。',
             k11: '小柄ながら並ぶ者のない魔力を持つ極悪の大魔道士。【全属性開放】で7属性の魔法を一気に解き放つ。口癖は「オーッホッホッホ！」。',
+            k12: '千年以上を生きるエルフの大魔道士。魔王討伐の後も魔法収集の旅を続けている。倒した魔族の数は誰よりも多い、「葬送のフリーレン」。',
+            k13: 'フリーレンの弟子の魔法使い。真面目で几帳面、朝に強い。高速詠唱の連射は一級魔法使いの証。',
+            k14: 'アイゼンの弟子の若き戦士。臆病でよく逃げ出すが、仲間のためなら竜にも斧を振るえる。',
+            k15: '女神を信仰する僧侶。酒とギャンブルを愛する破戒ぶりだが、女神の加護の腕は確か。',
+            k16: '魔王を討伐した勇者。ナルシストだが誰も見捨てない、皆の希望。本物の勇者の剣は抜けなかったが、魔王は倒した。',
+            k17: '勇者一行の僧侶で、フェルンの育ての親。「僧侶は酒を飲む生き物」が持論。女神の魔法は一級品。',
+            k18: '勇者一行のドワーフ戦士で、シュタルクの師匠。常識外れの頑丈さを持ち、今も戦士であり続ける。',
             f9: '鉄壁の重騎士バルガスの、真夏のもう一つの姿。目隠しでスイカ割りを楽しみ、木剣を振るう。普段の生真面目さはどこへやら、本人はとても楽しそう。',
             f10: '爆発大好き錬金術師プリムの、真夏のもう一つの姿。バルガスと浜辺に遊びに来て、花火に目覚めてしまった。笑顔で特大花火を打ち上げるその破壊力は、爆裂フラスコ以上。',
             k1: '城塞の紋章を背負う若き騎士。その大盾は王国の城壁そのものと讃えられ、仲間の盾となることに誇りを持つ。',
@@ -2489,7 +2578,14 @@ const SE_AUDIO = {
             timemage: 'assets/0f54436c2f8a313e.webp',
             warper: 'assets/43f2dc76576420e9.webp',
             warrior: 'assets/ddb810686ff767f5.webp',
-            whitemage: 'assets/9b088d5683befa99.webp'
+            whitemage: 'assets/9b088d5683befa99.webp',
+            eisen: 'assets/9a99d7015b8f10ba.webp',
+            fern: 'assets/ee76bd29782ba467.webp',
+            frieren: 'assets/9681be68d9ae76c1.webp',
+            heiter: 'assets/8f9b08153af73b4d.webp',
+            himmel: 'assets/213fcc498fb5e200.webp',
+            sein: 'assets/1155210e907c314c.webp',
+            stark: 'assets/780338b5eddc7438.webp'
         };
 
         const sePool = [];
@@ -2780,7 +2876,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.213';
+        const GAME_VERSION = '1.214';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3300,6 +3396,20 @@ const SE_AUDIO = {
                 }
             });
 
+            const heiterU = state.allies.find(a => a.id === 'k17' && a.hp > 0);
+            if (heiterU) {
+                const roll = Math.random();
+                if (roll < 0.34) {
+                    state.allies.forEach(a => { if (a.hp > 0) { a.buffAtk = 1.25; a.buffTurns = 2; } });
+                    showFloatingText(heiterU.x + 0.5, heiterU.y, '酒バフ：攻撃アップ!', '#fbbf24', '13px');
+                } else if (roll < 0.67) {
+                    state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.15)); });
+                    showFloatingText(heiterU.x + 0.5, heiterU.y, '酒バフ：回復!', '#4ade80', '13px');
+                } else {
+                    state.allies.forEach(a => { if (a.hp > 0) a.wallT = 2; });
+                    showFloatingText(heiterU.x + 0.5, heiterU.y, '酒バフ：守護!', '#93c5fd', '13px');
+                }
+            }
             calculateEnemyDangerZones();
             updateHeaderUI();
             renderAll();
@@ -3946,7 +4056,7 @@ const SE_AUDIO = {
         }
 
         // ===== 全画面魔法エフェクト（魔道士系ジョブの魔法スキルのみ・約1秒） =====
-        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'blackmage', 'whitemage', 'geomancer', 'archmage'];
+        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'blackmage', 'whitemage', 'geomancer', 'archmage', 'elfmage', 'snipemage'];
         function magicElementFor(unit, skillInfo) {
             if (!unit || !skillInfo || !MAGIC_JOBS.includes(unit.job)) return null;
             if (unit.id === 'k11') return 'all';
@@ -4822,6 +4932,17 @@ const SE_AUDIO = {
                     if (burstHit) await sleepFx(480);
                 }
             }
+                        for (const a of state.allies) {
+                if (a.hp <= 0 && a.id !== 'k17') {
+                    const heiter = state.allies.find(x => x.id === 'k17' && x.hp > 0 && !x._archReviveUsed);
+                    if (heiter) {
+                        heiter._archReviveUsed = true;
+                        a.hp = Math.round(a.maxHp * 0.5);
+                        recentRevives.add(a.id);
+                        showFloatingText(a.x + 0.5, a.y, '女神の加護!', '#fde68a', '14px');
+                    }
+                }
+            }
             state._directHitPairs = new Set();
             state._physSkillUsed = new Set();
             const pincers = detectPincers();
@@ -4865,7 +4986,7 @@ const SE_AUDIO = {
                         const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
                         const elemMult = getElementMultiplier(ally.element, enemy.element);
                         const weapMult = getWeaponMultiplier(ally, enemy);
-                        let contrib = Math.round(ally.atk * jobInfo.directMult * elemMult * weapMult * (ally.buffAtk || 1) * desperateMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy));
+                        let contrib = Math.round(ally.atk * jobInfo.directMult * elemMult * weapMult * (ally.buffAtk || 1) * desperateMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy) * legendMult(ally, enemy));
                         let crit = false;
                         if (rollCrit(ally)) { contrib = Math.round(contrib * 1.6); crit = true; }
                         contributions.push({ ally, contrib, crit });
@@ -5049,7 +5170,7 @@ const SE_AUDIO = {
 
                     if (skillInfo.type === 'heal') {
                         playSE('heal');
-                        const healVal = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * boost);
+                        let healVal = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * boost); if ((JOB_TRAITS[ally.job] || {}).gamble) healVal = Math.max(1, Math.round(healVal * (0.8 + Math.random() * 1.2)));
                         targetCells.forEach(cell => {
                             const occ = getUnitAt(cell.x, cell.y);
                             if (occ && occ.side === 'ally') {
@@ -5143,7 +5264,7 @@ const SE_AUDIO = {
                             const multiTileBonus = 1 + (hitTiles - 1) * 0.25;
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy));
+                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
                             if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
@@ -5174,7 +5295,7 @@ const SE_AUDIO = {
                             const elemMult = getElementMultiplier(ally.element, enemy.element) * getWeaponMultiplier(ally, enemy);
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy));
+                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
                             if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
@@ -5364,7 +5485,7 @@ const SE_AUDIO = {
                             const multiTileBonus = 1 + (hitTiles - 1) * 0.25;
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy));
+                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
 
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
@@ -5813,7 +5934,7 @@ const SE_AUDIO = {
                             const guardMult = walled ? 0.6 : (guarded ? 0.75 : 1.0);
                             const elemMult = getElementMultiplier(enemy.element, ally.element);
                             const weapMult = getWeaponMultiplier(enemy, ally);
-                            const dmg = Math.round(enemy.atk * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1));
+                            const dmg = Math.round(enemy.atk * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1));
                             if ((ally.bunshin || 0) > 0) {
                                 ally.bunshin--;
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '分身！ 回避', '#a5f3fc', '16px');
@@ -6309,7 +6430,7 @@ const SE_AUDIO = {
                 await playSummonSequence(dev, { type: 'new' });
                 return;
             }
-            const unowned = state.partyConfig.filter(c => !state.ownedIds.includes(c.id) && c.id !== 'k11');
+            const unowned = state.partyConfig.filter(c => !state.ownedIds.includes(c.id) && !LEGEND_IDS.includes(c.id));
             if (unowned.length) {
                 const picked = unowned[Math.floor(Math.random() * unowned.length)];
                 state.ownedIds.push(picked.id);
@@ -6324,8 +6445,9 @@ const SE_AUDIO = {
             }
         }
 
+        const LEGEND_IDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18'];
         function getSummonPool() {
-            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && c.id !== 'k10' && c.id !== 'k11' && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10');
+            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && c.id !== 'k10' && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && !LEGEND_IDS.includes(c.id));
         }
         function getLevel(id) { return (state.levels && state.levels[id]) || 1; }
         function levelMult(id) { return 1 + 0.05 * (getLevel(id) - 1); }
@@ -6594,6 +6716,19 @@ const SE_AUDIO = {
             if (t.phoenix) traits.push('不死鳥：戦闘中一度だけ、倒れてもHP50%で復活する。復活時に周囲3×3へ爆炎（攻撃力×1.0の火ダメージ）');
             if (t.counter) traits.push(`カウンター：攻撃を受けると攻撃力${Math.round(t.counter * 100)}%で即反撃する`);
             if (t.dragonbane) traits.push('竜殺し：竜系の敵への全ダメージ1.6倍');
+            if (t.funeral) traits.push('葬送：戦場が進むほど魔力が満ち、全ダメージが最大1.5倍まで上昇する');
+            if (t.manaRestraint) traits.push('魔力制限：通常攻撃は控えめだが、スキル威力が大きい');
+            if (t.masterLink) traits.push('師弟：フリーレンと同時編成でスキル威力1.15倍');
+            if (t.bibiri) traits.push('ビビり：HPが減るほど火力が上がる（50%以下で1.3倍、25%以下で1.6倍）');
+            if (t.starkLink) traits.push('師弟：アイゼンと同時編成で全ダメージ1.1倍');
+            if (t.eisenLink) traits.push('師弟：シュタルクと同時編成で全ダメージ1.1倍');
+            if (t.tough) traits.push(`頑丈：受けるダメージを${Math.round(t.tough * 100)}%軽減する`);
+            if (t.holybane) traits.push('聖なる特攻：アンデッド・悪魔系の敵への全ダメージ1.4倍');
+            if (t.bossbane) traits.push('勇者の剣：ボスへの全ダメージ1.5倍');
+            if (t.heroAura) traits.push('皆の希望：ヒンメルが編成にいる間、味方全員のダメージ1.1倍');
+            if (t.gamble) traits.push('破戒僧：回復量が0.8〜2.0倍の間でランダムに変動する');
+            if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
+            if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを40%軽減する');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
             detail.innerHTML = `
@@ -7321,7 +7456,91 @@ const SE_AUDIO = {
                 grantHiddenChar('k8');
                 return;
             }
-            if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オーッホッホッホ'].includes(String(value).trim())) {
+                        if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ルディ') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k1');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'クリス') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k2');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'デロンズ') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k3');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'スパイク') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k4');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ジェイブ') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k5');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'レイチェル') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k6');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'アイリーン') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k7');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'フリーレン') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k12');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'フェルン') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k13');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'シュタルク') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k14');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ザイン') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k15');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ヒンメル') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k16');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ハイター') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k17');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'アイゼン') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k18');
+                return;
+            }
+if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オーッホッホッホ'].includes(String(value).trim())) {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('k11');
@@ -7776,6 +7995,19 @@ const SE_AUDIO = {
             if (t.phoenix) traits.push('不死鳥：戦闘中一度だけ、倒れてもHP50%で復活する。復活時に周囲3×3へ爆炎（攻撃力×1.0の火ダメージ）');
             if (t.counter) traits.push(`カウンター：攻撃を受けると攻撃力${Math.round(t.counter * 100)}%で即反撃する`);
             if (t.dragonbane) traits.push('竜殺し：竜系の敵への全ダメージ1.6倍');
+            if (t.funeral) traits.push('葬送：戦場が進むほど魔力が満ち、全ダメージが最大1.5倍まで上昇する');
+            if (t.manaRestraint) traits.push('魔力制限：通常攻撃は控えめだが、スキル威力が大きい');
+            if (t.masterLink) traits.push('師弟：フリーレンと同時編成でスキル威力1.15倍');
+            if (t.bibiri) traits.push('ビビり：HPが減るほど火力が上がる（50%以下で1.3倍、25%以下で1.6倍）');
+            if (t.starkLink) traits.push('師弟：アイゼンと同時編成で全ダメージ1.1倍');
+            if (t.eisenLink) traits.push('師弟：シュタルクと同時編成で全ダメージ1.1倍');
+            if (t.tough) traits.push(`頑丈：受けるダメージを${Math.round(t.tough * 100)}%軽減する`);
+            if (t.holybane) traits.push('聖なる特攻：アンデッド・悪魔系の敵への全ダメージ1.4倍');
+            if (t.bossbane) traits.push('勇者の剣：ボスへの全ダメージ1.5倍');
+            if (t.heroAura) traits.push('皆の希望：ヒンメルが編成にいる間、味方全員のダメージ1.1倍');
+            if (t.gamble) traits.push('破戒僧：回復量が0.8〜2.0倍の間でランダムに変動する');
+            if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
+            if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを40%軽減する');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
             if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
