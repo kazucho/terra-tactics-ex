@@ -679,7 +679,7 @@
         <div class="mt-6 flex flex-col gap-2 w-[17rem] max-w-[86vw] rounded-3xl bg-[#050410]/30 backdrop-blur-[2px] px-3 py-2">
             <button onclick="enterFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">story</button>
             <button onclick="enterEndlessFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7; color:#d8b4fe;">endless</button>
-            <button id="endless-resume-btn" onclick="resumeEndless()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98] hidden" style="--acc:#a855f7; color:#e9d5ff;">endless つづき</button>
+            <button id="endless-resume-btn" onclick="resumeEndless()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98] hidden" style="--acc:#a855f7; color:#e9d5ff;">再開</button>
             <p id="endless-best-label" class="h-4 -my-1.5 text-center text-[11px] text-violet-300"></p>
             <button onclick="openCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f97316; color:#fdba74;">characters</button>
             <button onclick="openEnemyCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#ef4444; color:#fca5a5;">monsters</button>
@@ -2931,7 +2931,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.231';
+        const GAME_VERSION = '1.232';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3333,7 +3333,7 @@ const SE_AUDIO = {
             const btn = document.getElementById('endless-resume-btn');
             if (!btn) return;
             const snap = readEndlessSuspend();
-            if (snap) { btn.textContent = `endless つづき（B${snap.floor}Fから）`; btn.classList.remove('hidden'); }
+            if (snap) { btn.textContent = '再開'; btn.classList.remove('hidden'); }
             else btn.classList.add('hidden');
         }
         function resumeEndless() {
