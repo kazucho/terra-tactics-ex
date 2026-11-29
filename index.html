@@ -3014,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.258';
+        const GAME_VERSION = '1.259';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -8259,7 +8259,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 if (kind === 'spirit') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.spiritAw : FOLLOWER_ART.spirit; chipText = `精霊 あと${f.turnsLeft}`; }
                 else if (kind === 'pet') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.petAw : FOLLOWER_ART.pet; chipText = '子竜'; }
                 else if (kind === 'knight') { imgSrc = FOLLOWER_ART.knight; chipText = '首なし騎士'; ring = '#a78bfa'; }
-                else if (kind === 'esper') { imgSrc = (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || ''; chipText = `幻獣 ${(ESPER_INFO[f.esperKind] || {}).name || ''}`; ring = '#fcd34d'; }
+                else if (kind === 'esper') { imgSrc = (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || ''; chipText = `${(ESPER_INFO[f.esperKind] || {}).name || ''}`; ring = '#fcd34d'; }
                 else { const p = PRESET_ART[f.presetArt]; imgSrc = p ? p.icon : ''; chipText = `♥ ${f.name}`; ring = '#f472b6'; }
                 el.innerHTML = `<div class="unit-inner"><img src="${imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="border-radius:10px; outline:2px solid ${ring}; outline-offset:-2px;"><div class="unit-chip">${chipText}</div></div>`;
                 unitLayer.appendChild(el);
