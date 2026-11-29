@@ -1736,10 +1736,10 @@
                 awIcon: 'assets/360b34d9518ad264.webp'
             },
             eisen: {
-                full: 'assets/7a5a8a66d368e857.webp',
-                icon: 'assets/697d67221fb04d8c.webp',
-                awFull: 'assets/b299981cffcef35b.webp',
-                awIcon: 'assets/956712917e4154f4.webp'
+                full: 'assets/0b345f407d6b4452.webp',
+                icon: 'assets/249bb5558f99ea96.webp',
+                awFull: 'assets/2816c3e525a1553b.webp',
+                awIcon: 'assets/98c2a3a251e816e2.webp'
             },
             fern: {
                 full: 'assets/6f081b21dc18443b.webp',
@@ -1833,8 +1833,8 @@
                 getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } return arr; }
             },
             summon_spirit: { name: '精霊召喚', type: 'summon', mult: 1.3, desc: '精霊を召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
-            zoltraak: { name: '十字3マス・貫通魔光', type: 'damage', mult: 1.55, desc: '上下左右3マスまでを貫く攻撃魔法。元は人を殺す魔法だった', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            zoltraak_rapid: { name: '十字3マス・高速連射', type: 'damage', mult: 2.3, desc: '上下左右3マスまでを高速詠唱で撃ち抜く連射', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            zoltraak: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 1.55, desc: '上下左右3マスまでを貫く攻撃魔法。元は人を殺す魔法だった', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            zoltraak_rapid: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 2.3, desc: '上下左右3マスまでを高速詠唱で撃ち抜く連射', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             senten: { name: '隣接・閃天撃', type: 'damage', mult: 2.4, desc: '隣接する敵への渾身の一閃。HPが減るほど威力が上がる', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             goddess_grace: { name: '周囲2マス・女神の加護', type: 'heal', mult: 1.3, desc: '自分と周囲2マスの味方のHPを大回復。回復量は女神の気まぐれ', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
             goddess_hammer: { name: '十字2マス・女神の鉄槌', type: 'hybrid', mult: 1.2, desc: '十字2マスの敵に聖なる攻撃・味方に回復', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
@@ -2277,12 +2277,12 @@
               skillName: '懐柔の弁舌・ゴールデントーク', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'orator' },
             { id: 'k11', name: 'シャントット', title: '連邦の黒い悪魔', job: 'archmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: '全属性開放', skillPattern: 'omni_blast', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'archmage' },
             { id: 'k12', name: 'フリーレン', title: '葬送の大魔道士', job: 'elfmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: 'ゾルトラーク', skillPattern: 'zoltraak', cutinTheme: 'frost', iconEmoji: '', presetArt: 'frieren' },
-            { id: 'k13', name: 'フェルン', title: '一級魔法使い', job: 'snipemage', element: 'wind', weapon: 'staff', maxHp: 280, atk: 125, skillName: '高速ゾルトラーク', skillPattern: 'zoltraak_rapid', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'fern' },
+            { id: 'k13', name: 'フェルン', title: '一級魔法使い', job: 'snipemage', element: 'wind', weapon: 'staff', maxHp: 280, atk: 125, skillName: 'ゾルトラーク', skillPattern: 'zoltraak_rapid', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'fern' },
             { id: 'k14', name: 'シュタルク', title: 'ビビりな戦士', job: 'axewarrior', element: 'fire', weapon: 'axe', maxHp: 700, atk: 130, skillName: '閃天撃', skillPattern: 'senten', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'stark' },
             { id: 'k15', name: 'ザイン', title: '破戒僧', job: 'goddesspriest', element: 'light', weapon: 'staff', maxHp: 380, atk: 95, skillName: '女神の加護', skillPattern: 'goddess_grace', cutinTheme: 'holy', iconEmoji: '', presetArt: 'sein' },
             { id: 'k16', name: 'ヒンメル', title: '勇者', job: 'hero', element: 'light', weapon: 'sword', maxHp: 560, atk: 128, skillName: '勇者の一閃', skillPattern: 'hero_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'himmel' },
             { id: 'k17', name: 'ハイター', title: '酒飲み大司教', job: 'archpriest', element: 'light', weapon: 'staff', maxHp: 400, atk: 112, skillName: '女神の鉄槌', skillPattern: 'goddess_hammer', cutinTheme: 'holy', iconEmoji: '', presetArt: 'heiter' },
-            { id: 'k18', name: 'アイゼン', title: '不屈のドワーフ戦士', job: 'dwarfchampion', element: 'earth', weapon: 'axe', maxHp: 880, atk: 120, skillName: '渾身の一撃', skillPattern: 'mighty_blow', cutinTheme: 'golden', iconEmoji: '', presetArt: 'eisen' },
+            { id: 'k18', name: 'アイゼン', title: '不屈のドワーフ戦士', job: 'dwarfchampion', element: 'earth', weapon: 'axe', maxHp: 880, atk: 120, skillName: '閃天撃', skillPattern: 'senten', cutinTheme: 'golden', iconEmoji: '', presetArt: 'eisen' },
             { id: 'k19', name: 'アウラ', title: '断頭台の大魔族', job: 'demonmage', element: 'dark', weapon: 'staff', maxHp: 330, atk: 144, skillName: '服従の魔法《アゼリューゼ》', skillPattern: 'auserlese', cutinTheme: 'frost', iconEmoji: '', presetArt: 'aura' },
             { id: 'n18', name: 'オヤビン', title: '二刀の戦闘シーフ', job: 'thief', element: 'wind', weapon: 'dagger', maxHp: 420, atk: 102, skillName: '不意打ち×騙し討ち', skillPattern: 'sata_ws', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'thief' },
             { id: 'n19', name: 'リー・ファン', title: '截拳の武闘家', job: 'brawler', element: 'wind', weapon: 'fist', maxHp: 520, atk: 118, skillName: '截拳連撃', skillPattern: 'intercept_cross', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'brawler' },
@@ -2630,7 +2630,7 @@ const SE_AUDIO = {
             warper: 'assets/43f2dc76576420e9.webp',
             warrior: 'assets/ddb810686ff767f5.webp',
             whitemage: 'assets/9b088d5683befa99.webp',
-            eisen: 'assets/9a99d7015b8f10ba.webp',
+            eisen: 'assets/064411190daa02ba.webp',
             fern: 'assets/ee76bd29782ba467.webp',
             frieren: 'assets/9681be68d9ae76c1.webp',
             heiter: 'assets/8f9b08153af73b4d.webp',
@@ -2928,7 +2928,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.226';
+        const GAME_VERSION = '1.227';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
