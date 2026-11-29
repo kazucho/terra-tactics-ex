@@ -990,12 +990,12 @@
             gravitymage: { name: '重力術師', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.0, badge: '重力術師', desc: '重力を操り、周囲の敵を引き寄せて布陣を崩す魔道士。' },
             salaryman: { name: 'サラリーマン', moveTime: 0.5, directMult: 0.1, skillPowerMult: 1.0, badge: 'サラリーマン', desc: '眼鏡の中年サラリーマン。HP10の紙装甲だが移動は爆速。チェーンでスキルが発動すると様子がおかしくなる。' },
             wallknight: { name: '鉄壁騎士', moveTime: 6.0, directMult: 0.9, skillPowerMult: 1.0, badge: '鉄壁騎士', desc: '鉄壁の守りで仲間を庇う騎士。隣接する味方の被ダメージを大きく軽減する。' },
-            deathbringer: { name: '死剣士', moveTime: 4.5, directMult: 1.25, skillPowerMult: 1.3, badge: '死剣士', desc: '死の呪いを宿す剣士。攻撃命中時に稀に敵を即死させる（ボスには無効）。' },
-            reaper: { name: '死鎌騎士', moveTime: 5.0, directMult: 1.2, skillPowerMult: 1.25, badge: '死鎌騎士', desc: '大鎌で魂を刈る暗黒騎士。与えたダメージの一部を吸収して回復する。' },
-            frostwarrior: { name: '凍結戦士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '凍結戦士', desc: '氷の戦斧を振るう戦士。命中時に敵を凍結させ、次の攻撃を封じる（ボスには無効）。' },
-            wyvernlancer: { name: '竜槍騎士', moveTime: 5.5, directMult: 1.15, skillPowerMult: 1.25, badge: '竜槍騎士', desc: '子竜を連れた槍騎士。相棒の子竜が毎ターン自動で敵を攻撃する。' },
-            phoenixknight: { name: '不死鳥騎士', moveTime: 5.0, directMult: 1.0, skillPowerMult: 1.1, badge: '不死鳥騎士', desc: '不死鳥の加護を持つ騎士。スキルで仲間を復活させ、一度だけ自らも蘇る。' },
-            amazoness: { name: 'アマゾネス', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.2, badge: 'アマゾネス', desc: '雷をまとう女戦士。命中時に敵を感電させ、次の攻撃を封じる（ボスには無効）。' },
+            deathbringer: { name: '死剣士', moveTime: 4.5, directMult: 1.25, skillPowerMult: 1.5, badge: '死剣士', desc: '死の呪いを宿す剣士。攻撃命中時に稀に敵を即死させる（ボスには無効）。' },
+            reaper: { name: '死鎌騎士', moveTime: 5.0, directMult: 1.2, skillPowerMult: 1.6, badge: '死鎌騎士', desc: '大鎌で魂を刈る暗黒騎士。与えたダメージの一部を吸収して回復する。' },
+            frostwarrior: { name: '凍結戦士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.5, badge: '凍結戦士', desc: '氷の戦斧を振るう戦士。命中時に敵を凍結させ、次の攻撃を封じる（ボスには無効）。' },
+            wyvernlancer: { name: '竜槍騎士', moveTime: 5.5, directMult: 1.15, skillPowerMult: 1.55, badge: '竜槍騎士', desc: '子竜を連れた槍騎士。相棒の子竜が毎ターン自動で敵を攻撃する。' },
+            phoenixknight: { name: '不死鳥騎士', moveTime: 5.0, directMult: 1.0, skillPowerMult: 1.35, badge: '不死鳥騎士', desc: '不死鳥の加護を持つ騎士。スキルで仲間を復活させ、一度だけ自らも蘇る。' },
+            amazoness: { name: 'アマゾネス', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.5, badge: 'アマゾネス', desc: '雷をまとう女戦士。命中時に敵を感電させ、次の攻撃を封じる（ボスには無効）。' },
             dwarf: { name: 'ドワーフ工兵', moveTime: 6.0, directMult: 1.1, skillPowerMult: 1.0, badge: 'ドワーフ工兵', desc: 'ギミックマスを整地する職人。岩とトゲを打ち砕き、戦場を切り開く。' },
             timemage: { name: '時魔道士', moveTime: 5.0, directMult: 0.4, skillPowerMult: 1.45, badge: '⏳ 時魔道士', desc: '命中した敵の攻撃カウントを遅らせる妨害魔道士。市松模様に時空を断ち切る。' },
             monk: { name: 'モンク', moveTime: 4.5, directMult: 1.3, skillPowerMult: 1.35, badge: 'モンク', desc: '拳で戦う武闘家。HPが減るほど燃え上がる背水の闘志を持つ。' },
@@ -1062,7 +1062,7 @@
         };
         const JOB_WEAPONS = { brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff' };
         // ジョブ別スキル基礎発動率（本家仕様：発動・不発でスキルブーストSBが上昇）
-        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 75, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 65, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80 };
+        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 65, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80 };
 
         function getWeaponOf(unit) {
             if (unit.weapon && WEAPONS[unit.weapon]) return unit.weapon;
@@ -1114,16 +1114,16 @@
             fireworker: { crit: 15 },
             knight: { crit: 5, shieldbash: 0.2 },
             wallknight: { crit: 5, guard2: true, shieldbash: 0.2 },
-            deathbringer: { crit: 15, deathblow: 0.15 },
-            reaper: { crit: 10, drain: 0.3 },
-            frostwarrior: { crit: 10, freeze: 0.25 },
+            deathbringer: { crit: 15, deathblow: 0.2 },
+            reaper: { crit: 10, drain: 0.4 },
+            frostwarrior: { crit: 10, freeze: 0.3 },
             wyvernlancer: { crit: 10, dragonpet: true },
             phoenixknight: { crit: 10, phoenix: true },
             brawler: { crit: 20, counter: 0.6 },
             dragonslayer: { crit: 10, dragonbane: true },
             pharmacist: { crit: 5 },
             gravitymage: { crit: 10, chainFull: true },
-            amazoness: { crit: 10, shock: 0.25 },
+            amazoness: { crit: 10, shock: 0.3 },
             orator:     { crit: 5, persuade: true },
             dwarf:      { crit: 10, terraform: true },
             timemage:   { crit: 5, delay: true },
@@ -1172,7 +1172,7 @@
                 ally._shieldbashRate = t.shieldbash || 0;
                 ally._counterRate = t.counter || 0;
                 if (t.guard) state._guardians.push({ u: ally, mult: 0.75 });
-                if (t.guard2) state._guardians.push({ u: ally, mult: 0.6 });
+                if (t.guard2) state._guardians.push({ u: ally, mult: 0.5 });
             });
             state._sisterAlive = (state.enemies || []).filter(e => e.sisterGroup && e.hp > 0).length;
             (state.enemies || []).forEach(e => {
@@ -1855,7 +1855,7 @@
             senten: { name: '隣接・閃天撃', type: 'damage', mult: 2.4, desc: '隣接する敵への渾身の一閃。HPが減るほど威力が上がる', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             goddess_grace: { name: '周囲2マス・女神の加護', type: 'heal', mult: 1.3, desc: '自分と周囲2マスの味方のHPを大回復。回復量は女神の気まぐれ', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
             goddess_hammer: { name: '十字2マス・女神の鉄槌', type: 'hybrid', mult: 1.2, desc: '十字2マスの敵に聖なる攻撃・味方に回復', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            hero_slash: { name: '十字1マス・勇者の一閃', type: 'damage', mult: 1.9, desc: '上下左右1マスに勇者の剣を振るう', getCells: (ux, uy) => [{x: ux, y: uy - 1}, {x: ux, y: uy + 1}, {x: ux - 1, y: uy}, {x: ux + 1, y: uy}].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            hero_slash: { name: '十字1マス・勇者の一閃', type: 'damage', mult: 2.3, desc: '上下左右1マスに勇者の剣を振るう', getCells: (ux, uy) => [{x: ux, y: uy - 1}, {x: ux, y: uy + 1}, {x: ux - 1, y: uy}, {x: ux + 1, y: uy}].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             mighty_blow: { name: '隣接・閃天撃', type: 'damage', mult: 2.6, desc: '隣接する敵を両手斧で叩き割る', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
                         cross_slash: {
                 name: '十字1マス・強斬撃',
@@ -1940,7 +1940,7 @@
             fan_dance: {
                 name: '周囲＋十字2・扇舞',
                 type: 'damage',
-                mult: 1.0,
+                mult: 1.3,
                 desc: '自分の周囲8マスと上下左右2マス目までを扇の舞で薙ぎ払う（広範囲・低威力）',
                 getCells: (ux, uy) => {
                     const arr = [];
@@ -2024,7 +2024,7 @@
             frost_cross2: {
                 name: '十字2マス・氷結',
                 type: 'damage',
-                mult: 1.3,
+                mult: 1.5,
                 desc: '上下左右2マスまでの十字範囲を凍てつかせる',
                 getCells: (ux, uy) => [
                     {x: ux, y: uy-1}, {x: ux, y: uy-2}, {x: ux, y: uy+1}, {x: ux, y: uy+2},
@@ -2336,7 +2336,7 @@
             { id: 'k13', name: 'フェルン', title: '一級魔法使い', job: 'snipemage', element: 'wind', weapon: 'staff', maxHp: 280, atk: 118, skillName: 'ゾルトラーク', skillPattern: 'zoltraak_rapid', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'fern' },
             { id: 'k14', name: 'シュタルク', title: 'ビビりな戦士', job: 'axewarrior', element: 'fire', weapon: 'axe', maxHp: 700, atk: 130, skillName: '閃天撃', skillPattern: 'senten', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'stark' },
             { id: 'k15', name: 'ザイン', title: '破戒僧', job: 'goddesspriest', element: 'light', weapon: 'staff', maxHp: 380, atk: 95, skillName: '女神の加護', skillPattern: 'goddess_grace', cutinTheme: 'holy', iconEmoji: '', presetArt: 'sein' },
-            { id: 'k16', name: 'ヒンメル', title: '勇者', job: 'hero', element: 'light', weapon: 'sword', maxHp: 560, atk: 128, skillName: '勇者の一閃', skillPattern: 'hero_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'himmel' },
+            { id: 'k16', name: 'ヒンメル', title: '勇者', job: 'hero', element: 'light', weapon: 'sword', maxHp: 620, atk: 150, skillName: '勇者の一閃', skillPattern: 'hero_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'himmel' },
             { id: 'k17', name: 'ハイター', title: '酒飲み大司教', job: 'archpriest', element: 'light', weapon: 'staff', maxHp: 400, atk: 112, skillName: '女神の鉄槌', skillPattern: 'goddess_hammer', cutinTheme: 'holy', iconEmoji: '', presetArt: 'heiter' },
             { id: 'k18', name: 'アイゼン', title: '不屈のドワーフ戦士', job: 'dwarfchampion', element: 'earth', weapon: 'axe', maxHp: 880, atk: 120, skillName: '閃天撃', skillPattern: 'mighty_blow', cutinTheme: 'golden', iconEmoji: '', presetArt: 'eisen' },
             { id: 'k19', name: 'アウラ', title: '断頭台の大魔族', job: 'demonmage', element: 'dark', weapon: 'staff', maxHp: 330, atk: 144, skillName: '服従の魔法《アゼリューゼ》', skillPattern: 'auserlese', cutinTheme: 'frost', iconEmoji: '', presetArt: 'aura' },
@@ -2345,13 +2345,13 @@
             { id: 'n20', name: 'ジークフリート', title: '竜殺しの英雄', job: 'dragonslayer', element: 'light', weapon: 'spear', maxHp: 560, atk: 120, skillName: '竜穿ち', skillPattern: 'dragon_thrust', cutinTheme: 'holy', iconEmoji: '', presetArt: 'dragonslayer' },
             { id: 'n21', name: 'ルアナ', title: '巡りの薬師', job: 'pharmacist', element: 'earth', weapon: 'staff', maxHp: 430, atk: 95, skillName: '再生薬の霧', skillPattern: 'regen_ring', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'pharmacist' },
             { id: 'n22', name: 'ノア', title: '重力の魔女', job: 'gravitymage', element: 'dark', weapon: 'staff', maxHp: 400, atk: 105, skillName: '重力収束', skillPattern: 'gravity_pull', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'gravitymage' },
-            { id: 'k1', name: 'ルディ', title: '鉄壁の騎士', job: 'wallknight', element: 'light', weapon: 'sword', maxHp: 640, atk: 95, skillName: '絶対守護', skillPattern: 'iron_wall', cutinTheme: 'holy', iconEmoji: '', presetArt: 'rudy' },
-            { id: 'k2', name: 'クリス', title: '死を運ぶ剣士', job: 'deathbringer', element: 'dark', weapon: 'sword', maxHp: 500, atk: 115, skillName: '死の宣告', skillPattern: 'shadow_fang', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'kris' },
-            { id: 'k3', name: 'デロンズ', title: '魂刈りの暗黒騎士', job: 'reaper', element: 'dark', weapon: 'scythe', maxHp: 560, atk: 118, skillName: '深淵の支配者', skillPattern: 'fan_dance', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'dellons' },
-            { id: 'k4', name: 'スパイク', title: '凍結の戦士', job: 'frostwarrior', element: 'ice', weapon: 'axe', maxHp: 540, atk: 112, skillName: '極寒の心臓', skillPattern: 'frost_cross2', cutinTheme: 'frost', iconEmoji: '', presetArt: 'spike' },
-            { id: 'k5', name: 'ジェイブ', title: '竜を連れた槍騎士', job: 'wyvernlancer', element: 'fire', weapon: 'spear', maxHp: 490, atk: 110, skillName: '紅蓮の竜炎', skillPattern: 'pierce_cross2', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'jave' },
-            { id: 'k6', name: 'レイチェル', title: '不死鳥の騎士', job: 'phoenixknight', element: 'fire', weapon: 'sword', maxHp: 480, atk: 102, skillName: '紅蓮の翼', skillPattern: 'revive_ring', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'rachel' },
-            { id: 'k7', name: 'アイリーン', title: '雷霆のアマゾネス', job: 'amazoness', element: 'thunder', weapon: 'spear', maxHp: 500, atk: 115, skillName: 'フォーディナの怒り', skillPattern: 'charge_col', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'eileene' },
+            { id: 'k1', name: 'ルディ', title: '鉄壁の騎士', job: 'wallknight', element: 'light', weapon: 'sword', maxHp: 760, atk: 135, skillName: '絶対守護', skillPattern: 'iron_wall', cutinTheme: 'holy', iconEmoji: '', presetArt: 'rudy' },
+            { id: 'k2', name: 'クリス', title: '死を運ぶ剣士', job: 'deathbringer', element: 'dark', weapon: 'sword', maxHp: 500, atk: 140, skillName: '死の宣告', skillPattern: 'shadow_fang', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'kris' },
+            { id: 'k3', name: 'デロンズ', title: '魂刈りの暗黒騎士', job: 'reaper', element: 'dark', weapon: 'scythe', maxHp: 560, atk: 150, skillName: '深淵の支配者', skillPattern: 'fan_dance', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'dellons' },
+            { id: 'k4', name: 'スパイク', title: '凍結の戦士', job: 'frostwarrior', element: 'ice', weapon: 'axe', maxHp: 540, atk: 140, skillName: '極寒の心臓', skillPattern: 'frost_cross2', cutinTheme: 'frost', iconEmoji: '', presetArt: 'spike' },
+            { id: 'k5', name: 'ジェイブ', title: '竜を連れた槍騎士', job: 'wyvernlancer', element: 'fire', weapon: 'spear', maxHp: 490, atk: 135, skillName: '紅蓮の竜炎', skillPattern: 'pierce_cross2', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'jave' },
+            { id: 'k6', name: 'レイチェル', title: '不死鳥の騎士', job: 'phoenixknight', element: 'fire', weapon: 'sword', maxHp: 560, atk: 122, skillName: '紅蓮の翼', skillPattern: 'revive_ring', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'rachel' },
+            { id: 'k7', name: 'アイリーン', title: '雷霆のアマゾネス', job: 'amazoness', element: 'thunder', weapon: 'spear', maxHp: 500, atk: 148, skillName: 'フォーディナの怒り', skillPattern: 'charge_col', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'eileene' },
             { id: 'k8', name: 'ジョニー', title: '眼鏡の中年サラリーマン', job: 'salaryman', element: 'light', weapon: 'laptop', maxHp: 10, atk: 10, skillName: 'デバッグモード', skillPattern: 'debug_all', cutinTheme: 'golden', iconEmoji: '', presetArt: 'salaryman' },
             { id: 'k9', name: 'レイ', title: '隠れ開発者', job: 'developer', element: 'light', weapon: 'staff', maxHp: 520, atk: 118, skillName: 'グリッチストライク', skillPattern: 'glitch_cross', cutinTheme: 'golden', iconEmoji: '', presetArt: 'developer' },
             { id: 'k10', name: 'ロゼッタ', title: '野ばらの白魔道士', job: 'whitemage', element: 'light', weapon: 'staff', maxHp: 380, atk: 125, skillName: 'ホーリーノヴァ', skillPattern: 'ring2_blast', cutinTheme: 'holy', iconEmoji: '', presetArt: 'whitemage' },
@@ -2986,7 +2986,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.242';
+        const GAME_VERSION = '1.243';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5610,7 +5610,7 @@ const SE_AUDIO = {
                         const dead = state.allies.filter(a => a.hp <= 0);
                         if (dead.length) {
                             const target = dead.reduce((m, a) => a.maxHp > m.maxHp ? a : m, dead[0]);
-                            target.hp = Math.round(target.maxHp * 0.5);
+                            target.hp = Math.round(target.maxHp * 0.6);
                             showFloatingText(target.x + 0.5, target.y, '復活!', '#fbbf24', '16px');
                             playSkillEffect([{x: target.x, y: target.y}], 'holy', '#f59e0b');
                         } else {
@@ -6958,7 +6958,7 @@ const SE_AUDIO = {
             if (t.gamble) traits.push('破戒僧：回復量が0.8〜2.0倍の間でランダムに変動する');
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
-            if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを40%軽減する');
+            if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
             detail.innerHTML = `
                 <div class="flex gap-3">
@@ -8285,7 +8285,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (t.gamble) traits.push('破戒僧：回復量が0.8〜2.0倍の間でランダムに変動する');
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
-            if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを40%軽減する');
+            if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
             if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
             if (t.bunshin) traits.push('分身：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する');
