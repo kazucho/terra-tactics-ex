@@ -2987,7 +2987,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.246';
+        const GAME_VERSION = '1.247';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4836,15 +4836,9 @@ const SE_AUDIO = {
                     }
                     const d0 = followerDist(a, nearest);
                     if (d0 <= 2) {
-                        let best = null, bd = d0;
-                        for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-                            const nx = a.x + dx, ny = a.y + dy;
-                            if (followerBlocked(nx, ny, a)) continue;
-                            const d = followerDist({ x: nx, y: ny }, nearest);
-                            if (d > bd) { bd = d; best = { x: nx, y: ny }; }
-                        }
-                        if (best) { a.x = best.x; a.y = best.y; applySpikeStep(a); renderUnits(); await sleep(150); }
-                        else if (d0 === 1) await freeHit(a, nearest, 0.5, '杖の一撃');
+                        const ox = a.x, oy = a.y;
+                        await freeFlee(a, 2);
+                        if (a.x === ox && a.y === oy && nearest.hp > 0 && followerDist(a, nearest) === 1) await freeHit(a, nearest, 0.5, '杖の一撃');
                     } else if (Math.random() < 0.5) {
                         await freeWander(a, 1);
                     }
@@ -6207,7 +6201,7 @@ const SE_AUDIO = {
                                     enemy.hp = Math.max(0, enemy.hp - ct);
                                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `引っ掻き返し! -${ct}`, '#4ade80', '13px');
                                 }
-                            } else if (ally.id === 'n10' && state.spirit && state.spirit.summonTurn === state.turn) {
+                            } else if (ally.id === 'n10' && state.spirit && (state.turn - (state.spirit.summonTurn ?? -99)) <= 1) {
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '白狐の身代わり!', '#fcd34d', '14px');
                             } else if (ally.id === 'n12' && (getTerrainAt(ally.x, ally.y) || {}).type === 'spring') {
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '地脈の守り!', '#4ade80', '14px');
@@ -7032,7 +7026,7 @@ const SE_AUDIO = {
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
-            if (c.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンだけ、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (c.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンと次のターンは、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
             if (c.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
             if (c.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
             if (c.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
@@ -8372,7 +8366,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
-            if (ally.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンだけ、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (ally.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンと次のターンは、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
             if (ally.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
             if (ally.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
             if (ally.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
