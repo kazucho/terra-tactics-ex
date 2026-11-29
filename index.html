@@ -2987,7 +2987,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.244';
+        const GAME_VERSION = '1.245';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5718,6 +5718,24 @@ const SE_AUDIO = {
                             const label = critS ? `CRITICAL! -${dmg}` : (elemMult > 1 ? `WEAK! -${dmg}` : `-${dmg}`);
                             showFloatingText(cx, cy - 0.2 - h * 0.35, label, critS ? '#fbbf24' : (elemMult > 1 ? '#fbbf24' : '#38bdf8'), '21px');
                             if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
+                            if (ally.id === 'n1' && enemy.hp > 0 && (enemy.size || 1) <= 1) {
+                                let kx = Math.sign(enemy.x - ally.x);
+                                let ky = Math.sign(enemy.y - ally.y);
+                                if (kx === 0 && ky === 0) ky = -1;
+                                if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
+                                const nx = enemy.x + kx, ny = enemy.y + ky;
+                                const terr = getTerrainAt(nx, ny);
+                                const blocked = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || (terr && terr.type === 'rock') || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
+                                if (!blocked) {
+                                    enemy.x = nx; enemy.y = ny;
+                                    updateUnitElementPosition(enemy);
+                                    showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', '#fda4af', '13px');
+                                } else {
+                                    const crash = Math.round(ally.atk * 0.4);
+                                    enemy.hp = Math.max(0, enemy.hp - crash);
+                                    showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
+                                }
+                            }
                             if (enemy.hp > 0 && skillInfo.obedience && !isBossEnemy(enemy) && (enemy.size || 1) <= 1 && enemy.presetArt !== 'en_bahamut') {
                                 const obChance = (enemy.hp / enemy.maxHp) <= 0.5 ? 0.65 : 0.3;
                                 if (Math.random() < obChance) {
@@ -7026,6 +7044,7 @@ const SE_AUDIO = {
             if (c.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
             if (c.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
             if (c.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
+            if (c.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
             detail.innerHTML = `
                 <div class="flex gap-3">
@@ -8365,6 +8384,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
             if (ally.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
             if (ally.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
+            if (ally.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
             if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
             if (t.bunshin) traits.push('分身：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する');
