@@ -1822,7 +1822,7 @@
                 getCells: (ux, uy) => { const arr = []; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) arr.push({x, y}); return arr; }
             },
             iron_wall: {
-                name: '周囲2マス・鉄壁の守護',
+                name: '周囲2マス・絶対守護',
                 type: 'guard_buff',
                 mult: 1.0,
                 desc: '自分と周囲2マスの味方が受けるダメージを半減（2ターン）',
@@ -2142,7 +2142,7 @@
             {
                 id: 's2', name: 'スズ', title: '駆け出しの斥候', job: 'scout', element: 'wind', weapon: 'dagger',
                 maxHp: 360, hp: 360, atk: 88,
-                skillName: '疾風の矢', skillPattern: 'hawk_diag2', cutinTheme: 'emerald',
+                skillName: '疾風の刃', skillPattern: 'hawk_diag2', cutinTheme: 'emerald',
                 iconEmoji: '', customIconData: '', presetArt: 'rookie_scout', customFullArtData: ''
             },
             {
@@ -2292,13 +2292,13 @@
             { id: 'n20', name: 'ジークフリート', title: '竜殺しの英雄', job: 'dragonslayer', element: 'light', weapon: 'spear', maxHp: 560, atk: 120, skillName: '竜穿ち', skillPattern: 'dragon_thrust', cutinTheme: 'holy', iconEmoji: '', presetArt: 'dragonslayer' },
             { id: 'n21', name: 'ルアナ', title: '巡りの薬師', job: 'pharmacist', element: 'earth', weapon: 'staff', maxHp: 430, atk: 95, skillName: '再生薬の霧', skillPattern: 'regen_ring', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'pharmacist' },
             { id: 'n22', name: 'ノア', title: '重力の魔女', job: 'gravitymage', element: 'dark', weapon: 'staff', maxHp: 400, atk: 105, skillName: '重力収束', skillPattern: 'gravity_pull', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'gravitymage' },
-            { id: 'k1', name: 'ルディ', title: '鉄壁の騎士', job: 'wallknight', element: 'light', weapon: 'sword', maxHp: 640, atk: 95, skillName: '鉄壁の守護', skillPattern: 'iron_wall', cutinTheme: 'holy', iconEmoji: '', presetArt: 'rudy' },
+            { id: 'k1', name: 'ルディ', title: '鉄壁の騎士', job: 'wallknight', element: 'light', weapon: 'sword', maxHp: 640, atk: 95, skillName: '絶対守護', skillPattern: 'iron_wall', cutinTheme: 'holy', iconEmoji: '', presetArt: 'rudy' },
             { id: 'k2', name: 'クリス', title: '死を運ぶ剣士', job: 'deathbringer', element: 'dark', weapon: 'sword', maxHp: 500, atk: 115, skillName: '死の宣告', skillPattern: 'shadow_fang', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'kris' },
-            { id: 'k3', name: 'デロンズ', title: '魂刈りの暗黒騎士', job: 'reaper', element: 'dark', weapon: 'scythe', maxHp: 560, atk: 118, skillName: '死神の円舞', skillPattern: 'fan_dance', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'dellons' },
-            { id: 'k4', name: 'スパイク', title: '凍結の戦士', job: 'frostwarrior', element: 'ice', weapon: 'axe', maxHp: 540, atk: 112, skillName: 'ブリザードアックス', skillPattern: 'frost_cross2', cutinTheme: 'frost', iconEmoji: '', presetArt: 'spike' },
-            { id: 'k5', name: 'ジェイブ', title: '竜を連れた槍騎士', job: 'wyvernlancer', element: 'fire', weapon: 'spear', maxHp: 490, atk: 110, skillName: '紅蓮の竜槍', skillPattern: 'pierce_cross2', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'jave' },
-            { id: 'k6', name: 'レイチェル', title: '不死鳥の騎士', job: 'phoenixknight', element: 'fire', weapon: 'sword', maxHp: 480, atk: 102, skillName: 'フェニックスの加護', skillPattern: 'revive_ring', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'rachel' },
-            { id: 'k7', name: 'アイリーン', title: '雷霆のアマゾネス', job: 'amazoness', element: 'thunder', weapon: 'spear', maxHp: 500, atk: 115, skillName: '雷霆の槍', skillPattern: 'charge_col', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'eileene' },
+            { id: 'k3', name: 'デロンズ', title: '魂刈りの暗黒騎士', job: 'reaper', element: 'dark', weapon: 'scythe', maxHp: 560, atk: 118, skillName: '深淵の支配者', skillPattern: 'fan_dance', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'dellons' },
+            { id: 'k4', name: 'スパイク', title: '凍結の戦士', job: 'frostwarrior', element: 'ice', weapon: 'axe', maxHp: 540, atk: 112, skillName: '極寒の心臓', skillPattern: 'frost_cross2', cutinTheme: 'frost', iconEmoji: '', presetArt: 'spike' },
+            { id: 'k5', name: 'ジェイブ', title: '竜を連れた槍騎士', job: 'wyvernlancer', element: 'fire', weapon: 'spear', maxHp: 490, atk: 110, skillName: '紅蓮の竜炎', skillPattern: 'pierce_cross2', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'jave' },
+            { id: 'k6', name: 'レイチェル', title: '不死鳥の騎士', job: 'phoenixknight', element: 'fire', weapon: 'sword', maxHp: 480, atk: 102, skillName: '紅蓮の翼', skillPattern: 'revive_ring', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'rachel' },
+            { id: 'k7', name: 'アイリーン', title: '雷霆のアマゾネス', job: 'amazoness', element: 'thunder', weapon: 'spear', maxHp: 500, atk: 115, skillName: 'フォーディナの怒り', skillPattern: 'charge_col', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'eileene' },
             { id: 'k8', name: 'ジョニー', title: '眼鏡の中年サラリーマン', job: 'salaryman', element: 'light', weapon: 'laptop', maxHp: 10, atk: 10, skillName: 'デバッグモード', skillPattern: 'debug_all', cutinTheme: 'golden', iconEmoji: '', presetArt: 'salaryman' },
             { id: 'k9', name: 'レイ', title: '隠れ開発者', job: 'developer', element: 'light', weapon: 'staff', maxHp: 520, atk: 118, skillName: 'グリッチストライク', skillPattern: 'glitch_cross', cutinTheme: 'golden', iconEmoji: '', presetArt: 'developer' },
             { id: 'k10', name: 'ロゼッタ', title: '野ばらの白魔道士', job: 'whitemage', element: 'light', weapon: 'staff', maxHp: 380, atk: 125, skillName: 'ホーリーノヴァ', skillPattern: 'ring2_blast', cutinTheme: 'holy', iconEmoji: '', presetArt: 'whitemage' },
@@ -2931,7 +2931,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.236';
+        const GAME_VERSION = '1.237';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5550,7 +5550,7 @@ const SE_AUDIO = {
                             const occ = getUnitAt(cell.x, cell.y);
                             if (occ && occ.side === 'ally' && occ.unit.hp > 0) { occ.unit.wallT = 2; walledCount++; }
                         });
-                        if (walledCount > 0) showFloatingText(ally.x + 0.5, ally.y, '鉄壁の守護!', '#fcd34d', '13px');
+                        if (walledCount > 0) showFloatingText(ally.x + 0.5, ally.y, '絶対守護!', '#fcd34d', '13px');
                     } else if (skillInfo.type === 'revive') {
                         const dead = state.allies.filter(a => a.hp <= 0);
                         if (dead.length) {
