@@ -559,6 +559,7 @@
         <div class="flex gap-1.5">
             <button id="btn-cutin-speed" onclick="cycleCutinSpeed()" class="flex-1 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 text-[11px] font-bold whitespace-nowrap transition" title="カットイン演出速度">演出:標準</button>
             <button onclick="confirmRetry()" class="flex-1 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 border border-rose-900/80 text-rose-400 hover:text-rose-300 text-[11px] font-bold whitespace-nowrap transition">タイトルに戻る</button>
+                <button id="btn-endless-suspend" onclick="confirmSuspendEndless()" class="flex-1 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 border border-violet-700/80 text-violet-300 text-[11px] font-bold whitespace-nowrap transition hidden">中断（セーブ）</button>
         </div>
     </header>
 
@@ -676,6 +677,7 @@
         <div class="mt-6 flex flex-col gap-2 w-[17rem] max-w-[86vw] rounded-3xl bg-[#050410]/30 backdrop-blur-[2px] px-3 py-2">
             <button onclick="enterFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">story</button>
             <button onclick="enterEndlessFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7; color:#d8b4fe;">endless</button>
+            <button id="endless-resume-btn" onclick="resumeEndless()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98] hidden" style="--acc:#a855f7; color:#e9d5ff;">endless つづき</button>
             <p id="endless-best-label" class="h-4 -my-1.5 text-center text-[11px] text-violet-300"></p>
             <button onclick="openCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f97316; color:#fdba74;">characters</button>
             <button onclick="openEnemyCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#ef4444; color:#fca5a5;">monsters</button>
@@ -874,7 +876,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素：初期パーティーの誰かの名前を、古の呪文に変えると……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その2：反乱軍の合言葉は、野に咲く花の名前……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その3：連邦の黒い悪魔、その名が合言葉……？</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
                         </div>
@@ -2913,12 +2915,13 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.216';
+        const GAME_VERSION = '1.217';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
             if (vEl) vEl.textContent = 'stable ' + GAME_VERSION + '.' + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
             loadPartyFromStorage();
+            refreshEndlessResumeBtn();
             const ebl = document.getElementById('endless-best-label');
             if (ebl) ebl.textContent = state.bestEndless > 0 ? `ABYSS BEST — B${state.bestEndless}F CLEARED` : '';
             createGridCells();
@@ -3248,6 +3251,7 @@ const SE_AUDIO = {
             state.dynamicWave = generateEndlessWave(floor);
             if (vast && state.dynamicWave && state.dynamicWave.title) state.dynamicWave.title = '広大なる' + state.dynamicWave.title;
             loadWave(0);
+            captureEndlessSnapshot();
         }
         function enterEndlessFormation() {
             initAudio();
@@ -3270,6 +3274,77 @@ const SE_AUDIO = {
             renderFormation();
         }
         function quitEndlessToTitle() { location.reload(); }
+
+        // ===== エンドレス中断セーブ =====
+        const SUSPEND_KEY = 'terra_tactics_ex_endless_suspend_v1';
+        function captureEndlessSnapshot() {
+            state._endlessStartSnapshot = {
+                floor: state.endlessFloor,
+                vast: !!state.vastFloor,
+                dynamicWave: state.dynamicWave ? JSON.parse(JSON.stringify(state.dynamicWave)) : null,
+                party: state.allies.map(a => ({ id: a.id, hp: a.hp, sb: a.sb || 0 }))
+            };
+        }
+        function clearEndlessSuspend() { try { localStorage.removeItem(SUSPEND_KEY); } catch (e) {} }
+        function readEndlessSuspend() { try { const s = JSON.parse(localStorage.getItem(SUSPEND_KEY) || 'null'); return (s && s.floor > 0 && Array.isArray(s.party) && s.party.length) ? s : null; } catch (e) { return null; } }
+        function confirmSuspendEndless() {
+            if (!(state.endlessFloor > 0) || state.phase !== 'PLAYER_IDLE') return;
+            state.phase = 'MODAL';
+            const modal = document.getElementById('overlay-modal');
+            document.getElementById('modal-title').textContent = '中断しますか？';
+            document.getElementById('modal-desc').textContent = `B${state.endlessFloor}Fの開始時点の状態をセーブしてタイトルに戻ります。再開はタイトル画面から（この階層の最初から）。`;
+            document.getElementById('modal-choices').innerHTML = `
+                <button onclick="suspendEndlessToTitle()" class="w-full py-3 bg-gradient-to-r from-violet-500 to-purple-400 text-white font-black rounded-lg shadow-lg">セーブしてタイトルへ</button>
+                <button onclick="cancelSuspendEndless()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-lg border border-slate-600">やめる（戦闘に戻る）</button>
+            `;
+            modal.classList.remove('hidden');
+        }
+        function cancelSuspendEndless() {
+            document.getElementById('overlay-modal').classList.add('hidden');
+            state.phase = 'PLAYER_IDLE';
+        }
+        function suspendEndlessToTitle() {
+            if (state._endlessStartSnapshot) { try { localStorage.setItem(SUSPEND_KEY, JSON.stringify(state._endlessStartSnapshot)); } catch (e) {} }
+            location.reload();
+        }
+        function suspendBetweenFloors(nextFloor) {
+            const snap = { floor: nextFloor, vast: null, dynamicWave: null, party: state.allies.map(a => ({ id: a.id, hp: a.hp, sb: a.sb || 0 })) };
+            try { localStorage.setItem(SUSPEND_KEY, JSON.stringify(snap)); } catch (e) {}
+            location.reload();
+        }
+        function abandonEndless() { clearEndlessSuspend(); location.reload(); }
+        function refreshEndlessResumeBtn() {
+            const btn = document.getElementById('endless-resume-btn');
+            if (!btn) return;
+            const snap = readEndlessSuspend();
+            if (snap) { btn.textContent = `endless つづき（B${snap.floor}Fから）`; btn.classList.remove('hidden'); }
+            else btn.classList.add('hidden');
+        }
+        function resumeEndless() {
+            const snap = readEndlessSuspend();
+            if (!snap) return;
+            initAudio();
+            state.splashEnabled = true;
+            document.getElementById('title-screen').classList.add('hidden');
+            state.allies = snap.party.map((p, idx) => {
+                const c = state.partyConfig.find(x => x.id === p.id);
+                if (!c) return null;
+                const maxHp = Math.round(c.maxHp * levelMult(c.id));
+                return { ...JSON.parse(JSON.stringify(c)), maxHp, atk: Math.round(c.atk * levelMult(c.id)), level: getLevel(c.id), hp: Math.max(0, Math.min(maxHp, (p.hp === undefined ? maxHp : p.hp))), sb: p.sb || 0, powerBoost: 0, buffAtk: 1, buffTurns: 0, x: idx + 1, y: 6 };
+            }).filter(Boolean);
+            if (!state.allies.length || !state.allies.some(a => a.hp > 0)) { document.getElementById('title-screen').classList.remove('hidden'); refreshEndlessResumeBtn(); return; }
+            state.battleStarted = true;
+            if (snap.dynamicWave) {
+                state.endlessFloor = snap.floor;
+                state.vastFloor = !!snap.vast;
+                setBoardSize(state.vastFloor ? 8 : 6, state.vastFloor ? 10 : 8);
+                state.dynamicWave = snap.dynamicWave;
+                state._endlessStartSnapshot = snap;
+                loadWave(0);
+            } else {
+                loadEndlessFloor(snap.floor);
+            }
+        }
         const EQUIP_NAMES = {
             s1: '蒼穹の剣', s2: '影縫いの短剣', s3: '聖なる錫杖', s4: '疾風の長弓',
             p1: '重装の鎧', p2: '月影の苦無', p3: '紅蓮の杖', p4: '雷鳴の宝珠', p5: '癒しの聖杯',
@@ -3333,7 +3408,10 @@ const SE_AUDIO = {
                 <button onclick="changeFormationForEndless()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-violet-300 font-bold rounded-lg border border-violet-500/50">
                      編成を変更して次の階層へ
                 </button>
-                <button onclick="quitEndlessToTitle()" class="w-full py-3 mt-2 bg-slate-900 hover:bg-slate-800 text-slate-400 font-bold rounded-lg border border-slate-700">
+                <button onclick="suspendBetweenFloors(${floor + 1})" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-violet-200 font-bold rounded-lg border border-violet-400/60">
+                    セーブして中断（タイトルへ）
+                </button>
+                <button onclick="abandonEndless()" class="w-full py-3 mt-2 bg-slate-900 hover:bg-slate-800 text-slate-400 font-bold rounded-lg border border-slate-700">
                     帰還する（タイトルへ）
                 </button>
             `;
@@ -6345,6 +6423,7 @@ const SE_AUDIO = {
 
         function showGameOverModal(lone) {
             if (state.endlessFloor > 0) {
+                clearEndlessSuspend();
                 state.phase = 'MODAL';
                 const modalE = document.getElementById('overlay-modal');
                 document.getElementById('modal-title').textContent = ' DEFEATED...';
@@ -6969,6 +7048,7 @@ const SE_AUDIO = {
                 return;
             }
             try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            try { localStorage.removeItem(SUSPEND_KEY); } catch (e) {}
             location.reload();
         }
 
@@ -7174,6 +7254,7 @@ const SE_AUDIO = {
             if (state.pendingFloor) {
                 const targetFloor = state.pendingFloor;
                 const freshRun = !!state.pendingFloorFresh;
+                if (freshRun) clearEndlessSuspend();
                 state.pendingFloor = null;
                 state.pendingFloorFresh = false;
                 state.pendingWave = null;
@@ -7695,6 +7776,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
         function updateHeaderUI() {
             document.getElementById('wave-badge').textContent = state.endlessFloor > 0 ? `ENDLESS B${state.endlessFloor}F` : `STAGE ${state.waveIndex + 1} / ${WAVES.length}`;
             document.getElementById('turn-badge').textContent = `TURN ${state.turn}`;
+            const sbBtn = document.getElementById('btn-endless-suspend');
+            if (sbBtn) sbBtn.classList.toggle('hidden', !(state.endlessFloor > 0));
         }
 
         function renderTerrain() {
