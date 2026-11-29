@@ -1001,10 +1001,10 @@
             dwarf: { name: 'ドワーフ工兵', moveTime: 6.0, directMult: 1.1, skillPowerMult: 1.0, badge: 'ドワーフ工兵', desc: 'ギミックマスを整地する職人。岩とトゲを打ち砕き、戦場を切り開く。' },
             timemage: { name: '時魔道士', moveTime: 5.0, directMult: 0.4, skillPowerMult: 1.45, badge: '⏳ 時魔道士', desc: '命中した敵の攻撃カウントを遅らせる妨害魔道士。市松模様に時空を断ち切る。' },
             monk: { name: 'モンク', moveTime: 4.5, directMult: 1.3, skillPowerMult: 1.35, badge: 'モンク', desc: '拳で戦う武闘家。HPが減るほど燃え上がる背水の闘志を持つ。' },
-            paladin: { name: '聖騎士', moveTime: 5.0, directMult: 1.0, skillPowerMult: 1.1, badge: '聖騎士', desc: '隣接する仲間を守護し、攻撃と回復を兼ねる聖なる十字を放つ。' },
+            paladin: { name: '聖騎士', moveTime: 5.0, directMult: 1.0, skillPowerMult: 1.1, badge: '聖騎士', desc: '隣接する仲間を守護し、攻撃と回復を兼ねる聖なる十字を放つ。スキルで回復した味方には最大HP15%のシールド（聖なる加護）も付与する。' },
             dragoon: { name: '竜騎士', moveTime: 5.5, directMult: 1.15, skillPowerMult: 1.3, badge: '竜騎士', desc: '桂馬跳びの軌道で離れた敵を貫く、空を駆ける槍騎士。' },
             summoner: { name: '召喚士', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.3, badge: '召喚士', desc: '精霊を召喚して自動攻撃させる。手数を増やす戦術の要。' },
-            knight: { name: '重騎士', moveTime: 3.0, directMult: 1.15, skillPowerMult: 1.0, badge: '重騎士(3.0s)', desc: '操作時間は短いが最高峰のHPと防御力を誇る前衛の要' },
+            knight: { name: '重騎士', moveTime: 3.0, directMult: 1.15, skillPowerMult: 1.0, badge: '重騎士(3.0s)', desc: '操作時間は短いが最高峰のHPと防御力を誇る前衛の要。敵の攻撃を25%で見切って無効化し、反撃する。' },
             scout: { name: '斥候', moveTime: 6.5, directMult: 0.75, skillPowerMult: 0.9, badge: '斥候(6.5s)', desc: '操作時間が非常に長く、盤面全体を組み替える運び屋' },
             warrior: { name: '戦士', moveTime: 4.5, directMult: 1.30, skillPowerMult: 1.1, badge: '戦士(4.5s)', desc: '直接の挟み撃ち物理火力に優れた万能アタッカー' },
             mage: { name: '魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.65, badge: '魔導士(4.5s)', desc: '直接打撃は弱いがチェーンで超威力の広範囲魔法を放つ' },
@@ -1126,7 +1126,7 @@
             frostwarrior: { crit: 10, freeze: 0.3 },
             wyvernlancer: { crit: 10, dragonpet: true },
             phoenixknight: { crit: 10, phoenix: true },
-            brawler: { crit: 20, counter: 0.6 },
+            brawler: { crit: 20, counter: 1.0 },
             dragonslayer: { crit: 10, dragonbane: true },
             pharmacist: { crit: 5 },
             gravitymage: { crit: 10, chainFull: true },
@@ -3081,7 +3081,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.271';
+        const GAME_VERSION = '1.272';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5610,6 +5610,7 @@ const SE_AUDIO = {
                             if (occ && occ.side === 'ally') {
                                 occ.unit.hp = Math.min(occ.unit.maxHp, occ.unit.hp + healValH);
                                 showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, `+${healValH}`, '#4ade80', '15px');
+                                if (ally.id === 'n8') { occ.unit.shieldHp = Math.max(occ.unit.shieldHp || 0, Math.round(occ.unit.maxHp * 0.15)); showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.55, '聖なる加護!', '#93c5fd', '11px'); }
                             }
                         });
                         const hitEnemyMapH = new Map();
@@ -6413,6 +6414,11 @@ const SE_AUDIO = {
                             } else if (ally.id === 'n17' && Math.random() < 0.3) {
                                 enemy.atkDownT = Math.max(enemy.atkDownT || 0, 2);
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '言いくるめた!', '#fcd34d', '14px');
+                            } else if (ally.id === 'p1' && Math.random() < 0.25) {
+                                const mkg = Math.max(1, Math.round(ally.atk * getElementMultiplier(ally.element, enemy.element)));
+                                enemy.hp = Math.max(0, enemy.hp - mkg);
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '見切り!', '#a5f3fc', '14px');
+                                showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `反撃! -${mkg}`, '#4ade80', '13px');
                             } else {
                                 let hpDmg = dmg;
                                 if ((ally.shieldHp || 0) > 0) { const absorbed = Math.min(ally.shieldHp, hpDmg); ally.shieldHp -= absorbed; hpDmg -= absorbed; if (ally.shieldHp <= 0) showFloatingText(ally.x + 0.5, ally.y + 0.55, 'シールド消滅', '#93c5fd', '11px'); }
@@ -7286,6 +7292,8 @@ const SE_AUDIO = {
             if (c.id === 'p3') traits.push('武闘派魔道士：炎魔導士だが、武杖で殴る直接攻撃が戦士並みに重い');
             if (c.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
             if (c.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
+            if (c.id === 'n8') traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
+            if (c.id === 'p1') traits.push('見切り：敵の攻撃を25%で回避して無効化し、攻撃力分の反撃を行う（回避しなかった攻撃はシールドバッシュで反射）');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
             detail.innerHTML = `
                 <div class="flex gap-3">
@@ -8637,6 +8645,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.id === 'p3') traits.push('武闘派魔道士：炎魔導士だが、武杖で殴る直接攻撃が戦士並みに重い');
             if (ally.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
             if (ally.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
+            if (ally.id === 'n8') traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
+            if (ally.id === 'p1') traits.push('見切り：敵の攻撃を25%で回避して無効化し、攻撃力分の反撃を行う（回避しなかった攻撃はシールドバッシュで反射）');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
             if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
             if (t.bunshin) traits.push('分身：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する');
