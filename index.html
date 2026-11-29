@@ -1027,7 +1027,7 @@
             hero: { name: '勇者', moveTime: 4.5, directMult: 1.15, skillPowerMult: 1.15, badge: '伝説', desc: '魔王を討伐した勇者。いるだけで皆が頑張れる不思議な男。ボスへの一撃は特に重い。伝説の仲間。' },
             archpriest: { name: '大司教', moveTime: 5.0, directMult: 0.6, skillPowerMult: 1.2, badge: '伝説', desc: '勇者一行の僧侶。酒飲みだが女神の魔法は一級品。倒れた仲間を一度だけ確実に蘇らせ、ウェーブ開始時には酒の力で味方を鼓舞する。伝説の仲間。' },
             dwarfchampion: { name: 'ドワーフ戦士', moveTime: 5.5, directMult: 1.3, skillPowerMult: 1.1, badge: '伝説', desc: '勇者一行の戦士。竜に頭を噛まれても無事だった異常な頑丈さを持つ。伝説の仲間。' },
-            archmage: { name: '極魔道士', moveTime: 5.0, directMult: 0.3, skillPowerMult: 1.5, badge: '極魔道士', desc: '全属性を操る極悪の大魔道士。スキル【全属性開放】は火・氷・雷・風・土・光・闇の7属性を同時に叩き込み、相手の弱点を突く。隠しキャラ。' },
+            archmage: { name: '極魔道士', moveTime: 5.0, directMult: 0.3, skillPowerMult: 1.5, badge: '極魔道士', desc: '全属性を操る極悪の大魔道士。スキル【古代魔法の連続魔】は火・氷・雷・風・土・光・闇の7属性を同時に叩き込み、相手の弱点を突く。隠しキャラ。' },
             blackmage: { name: '黒魔道士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.6, badge: '黒魔道士(4.5s)', desc: '攻撃した敵の攻撃と防御を下げる弱体特化の魔道士。広範囲の暗黒爆発も放つ' },
             archer: { name: 'アーチャー', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.25, badge: 'アーチャー(5.5s)', desc: '遠距離狙撃の名手。チェーン時も威力が落ちず、クリティカル率が非常に高い' }
         };
@@ -1808,7 +1808,7 @@
                 desc: '十字3マスに世界の綻びを叩き込む',
                 getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) { if (ux - d >= 0) arr.push({x: ux - d, y: uy}); if (ux + d < COLS) arr.push({x: ux + d, y: uy}); if (uy - d >= 0) arr.push({x: ux, y: uy - d}); if (uy + d < ROWS) arr.push({x: ux, y: uy + d}); } return arr; }
             },
-            omni_blast: { name: '全属性開放', type: 'omni', mult: 0.45, desc: '7属性を一気に開放する極悪魔法（各属性0.45倍×7）', getCells: (ux, uy) => { const cells = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cells.push({x: ux + dx, y: uy + dy}); return cells; } },
+            omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.45, desc: '7属性を一気に開放する極悪魔法（各属性0.45倍×7）', getCells: (ux, uy) => { const cells = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cells.push({x: ux + dx, y: uy + dy}); return cells; } },
             sata_ws: { name: '不意打ち×騙し討ち', type: 'damage', mult: 2.3, desc: '隣接する敵への特大ダメージ（ウェポンスキル）', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             intercept_cross: { name: '截拳連撃', type: 'damage', mult: 2.8, desc: '隣接4マスへ怒涛の連撃（単体級火力）', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             dragon_thrust: { name: '竜穿ち', type: 'damage', mult: 1.4, desc: '自分の行を貫く槍撃', getCells: (ux, uy) => { const arr = []; for (let x = 0; x < COLS; x++) if (x !== ux) arr.push({ x, y: uy }); return arr; } },
@@ -2278,7 +2278,7 @@
             { id: 'n16', name: 'プリム', title: '爆発大好き錬金術師', job: 'alchemist', element: 'fire', weapon: 'staff', maxHp: 370, atk: 108, skillName: '爆裂フラスコ・ボムフラスコ', skillPattern: 'flask_cross', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'alchemist' },
             { id: 'n17', name: 'ミレーユ', title: '銀舌の調停者', job: 'orator', element: 'light', weapon: 'staff', maxHp: 360, atk: 92,
               skillName: '懐柔の弁舌・ゴールデントーク', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'orator' },
-            { id: 'k11', name: 'シャントット', title: '連邦の黒い悪魔', job: 'archmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: '全属性開放', skillPattern: 'omni_blast', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'archmage' },
+            { id: 'k11', name: 'シャントット', title: '連邦の黒い悪魔', job: 'archmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: '古代魔法の連続魔', skillPattern: 'omni_blast', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'archmage' },
             { id: 'k12', name: 'フリーレン', title: '葬送の大魔道士', job: 'elfmage', element: 'none', weapon: 'staff', maxHp: 300, atk: 150, skillName: 'ゾルトラーク', skillPattern: 'zoltraak', cutinTheme: 'frost', iconEmoji: '', presetArt: 'frieren' },
             { id: 'k13', name: 'フェルン', title: '一級魔法使い', job: 'snipemage', element: 'wind', weapon: 'staff', maxHp: 280, atk: 125, skillName: 'ゾルトラーク', skillPattern: 'zoltraak_rapid', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'fern' },
             { id: 'k14', name: 'シュタルク', title: 'ビビりな戦士', job: 'axewarrior', element: 'fire', weapon: 'axe', maxHp: 700, atk: 130, skillName: '閃天撃', skillPattern: 'senten', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'stark' },
@@ -2370,7 +2370,7 @@
             n21: '各地を巡り薬草を集める薬師。彼女の再生薬は、傷を時間をかけて確実に癒す。',
             n22: '重力を操る魔女。星々の引力を指先で束ね、敵の布陣を静かに崩す。',
             n18: '「オヤビン」の異名で知られる戦闘特化のシーフ。短剣二本で前線に立つ実戦派で、不意打ちと騙し討ちの合わせ技が決め手。',
-            k11: '小柄ながら並ぶ者のない魔力を持つ極悪の大魔道士。【全属性開放】で7属性の魔法を一気に解き放つ。口癖は「オーッホッホッホ！」。',
+            k11: '小柄ながら並ぶ者のない魔力を持つ極悪の大魔道士。【古代魔法の連続魔】で7属性の魔法を一気に解き放つ。口癖は「オーッホッホッホ！」。',
             k12: '千年以上を生きるエルフの大魔道士。魔王討伐の後も魔法収集の旅を続けている。倒した魔族の数は誰よりも多い、「葬送のフリーレン」。',
             k13: 'フリーレンの弟子の魔法使い。真面目で几帳面、朝に強い。高速詠唱の連射は一級魔法使いの証。',
             k14: 'アイゼンの弟子の若き戦士。臆病でよく逃げ出すが、仲間のためなら竜にも斧を振るえる。',
@@ -2931,7 +2931,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.237';
+        const GAME_VERSION = '1.238';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5611,7 +5611,7 @@ const SE_AUDIO = {
                             queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[ally.element] || {}).color);
                             const cx = enemy.x + (enemy.size || 1) / 2;
                             const cy = enemy.y + (enemy.size || 1) / 2;
-                            showFloatingText(cx, cy - 0.2, `全属性開放! -${dmg}`, '#f0abfc', '21px');
+                            showFloatingText(cx, cy - 0.2, `古代魔法の連続魔! -${dmg}`, '#f0abfc', '21px');
                             if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
                             drainHeal(ally, dmg);
                         });
