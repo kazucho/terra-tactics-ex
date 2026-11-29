@@ -897,7 +897,7 @@
                         <div class="mt-1 space-y-1.5">
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-fuchsia-300 font-bold">放浪者</span>はパーティー枠を使うが、ドラッグ操作はできず、<span class="text-amber-300 font-bold">挟撃・チェーンには一切参加しない</span>（盤上ではマスを占有する障害物。操作キャラはそのマスに入れない）。味方フェイズに各自が勝手に動き、敵からも狙われる。放浪者だけで編成すると操作できる仲間がいなくなるため、操作フェイズは自動で進む</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>放浪者の与えるダメージは、挟撃に参加できない代わりに<span class="text-amber-300 font-bold">2倍</span>（リエルの幻獣も含む）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>リエル：WAVEに一度、幻獣（炎獣／氷姫／雷翁／風精、覚醒後は光竜）を召喚。幻獣はそのWAVEの間、自由に戦う。本人は非力で敵から逃げ回る</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>リエル：WAVEに一度、幻獣（サラマンダー／シヴァ／ラムウ／ガルーダ、覚醒後はホーリードラゴン）を召喚。幻獣はそのWAVEの間、自由に戦う。本人は非力で敵から逃げ回る</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>フェンリル：最寄りの敵へ一直線に駆け寄り聖牙で噛み付く。ガルフ：最寄りの敵とその隣の敵をまとめて薙ぐ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>タナカ：敵に近づくとフラッシュで<span class="text-amber-300 font-bold">目潰し</span>（2ターンの間、敵の攻撃が50%で外れる）。フラッシュ後は敵から逃げ回り、効果が切れるとまた近づく。エンドレスの完全レア（1%）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ユウギリ：魅了が成功するまでは敵に近づき、成功後は気ままに歩く。隣の敵を<span class="text-amber-300 font-bold">魅了</span>して1ターン行動を止める。目潰し・魅了は状態異常レジストの対象（ボスには効きにくい）</span></div>
@@ -3014,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.257';
+        const GAME_VERSION = '1.258';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4697,11 +4697,11 @@ const SE_AUDIO = {
         // 放浪者（フリー枠）：挟撃・チェーンに参加せず、味方フェイズに自律行動する
         // ==========================================
         const ESPER_INFO = {
-            fire: { name: '炎獣', element: 'fire', effect: 'fire', color: '#fb923c' },
-            ice: { name: '氷姫', element: 'ice', effect: 'ice', color: '#7dd3fc' },
-            thunder: { name: '雷翁', element: 'thunder', effect: 'thunder', color: '#facc15' },
-            wind: { name: '風精', element: 'wind', effect: 'wind', color: '#4ade80' },
-            light: { name: '光竜', element: 'light', effect: 'holy', color: '#fde68a' }
+            fire: { name: 'サラマンダー', element: 'fire', effect: 'fire', color: '#fb923c' },
+            ice: { name: 'シヴァ', element: 'ice', effect: 'ice', color: '#7dd3fc' },
+            thunder: { name: 'ラムウ', element: 'thunder', effect: 'thunder', color: '#facc15' },
+            wind: { name: 'ガルーダ', element: 'wind', effect: 'wind', color: '#4ade80' },
+            light: { name: 'ホーリードラゴン', element: 'light', effect: 'holy', color: '#fde68a' }
         };
 
         async function freeCutinGate(ally, title, prob) {
