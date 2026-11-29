@@ -183,6 +183,7 @@
         .unit.ally.elem-wind .unit-inner { background: linear-gradient(145deg, #dcfce7, #86efac); }
         .unit.ally.elem-earth .unit-inner { background: linear-gradient(145deg, #faedcd, #e0ac69); }
         .unit.ally.elem-dark .unit-inner { background: linear-gradient(145deg, #e9d5ff, #c4b5fd); }
+        .unit.ally.elem-none .unit-inner { background: linear-gradient(145deg, #f1f5f9, #cbd5e1); }
         .unit.ally.elem-light .unit-inner { background: linear-gradient(145deg, #ffffff, #fde68a); }
 
         .unit.enemy { cursor: default; z-index: 16; }
@@ -212,6 +213,7 @@
         .unit.skill-zoom.elem-light .unit-inner { border-color: #e879f9; box-shadow: 0 0 14px 3px rgba(232,121,249,0.95), 0 0 30px 9px rgba(217,70,239,0.55), inset 0 0 10px rgba(232,121,249,0.65); }
         .unit.skill-zoom.elem-ice .unit-inner { border-color: #67e8f9; box-shadow: 0 0 14px 3px rgba(103,232,249,0.95), 0 0 30px 9px rgba(34,211,238,0.55), inset 0 0 10px rgba(103,232,249,0.65); }
         .unit.skill-zoom.elem-dark .unit-inner { border-color: #a78bfa; box-shadow: 0 0 14px 3px rgba(167,139,250,0.95), 0 0 30px 9px rgba(139,92,246,0.55), inset 0 0 10px rgba(167,139,250,0.65); }
+        .unit.skill-zoom.elem-none .unit-inner { border-color: #cbd5e1; box-shadow: 0 0 14px 3px rgba(203,213,225,0.95), 0 0 30px 9px rgba(148,163,184,0.55), inset 0 0 10px rgba(203,213,225,0.65); }
 
         /* 盤面チップ＆体力バー（マス比スケーリング） */
         .unit-chip {
@@ -884,7 +886,7 @@
                 <div class="space-y-1">
                     <div class="font-bold text-amber-300">9. 属性相性＆状態異常レジスト（EX+追加仕様）</div>
                         <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>属性相性：<span class="text-amber-300 font-bold">炎＞風・氷／雷＞炎／風＞雷・地／地＞雷／氷＞地／光⇔闇</span>。有利だとダメージ×1.45で「弱点！」、不利だと×0.75で「耐性」と表示される。攻撃側・防御側のどちらで判定しても同じ結果になる</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>属性相性：<span class="text-amber-300 font-bold">炎＞風・氷／雷＞炎／風＞雷・地／地＞雷／氷＞地／光⇔闇／無属性は有利・不利なし</span>。有利だとダメージ×1.45で「弱点！」、不利だと×0.75で「耐性」と表示される。攻撃側・防御側のどちらで判定しても同じ結果になる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>状態異常（スリップ・攻防ダウン・遅延・凍結・感電）には敵ごとに<span class="text-amber-300 font-bold">レジスト</span>がある：出現時に0〜30%（異色個体は+20%）が割り振られ、弾くと「レジスト！」と表示される</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>氷属性の敵は凍結無効、雷属性の敵は感電無効。ボスは遅延に75%・その他の状態異常に50%の最低レジストを持ち、凍結・感電は効かない</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>同じ状態異常が成功するたび、その敵のレジストは+25%ずつ上がっていく（ハメ対策）</span></div>
@@ -1038,7 +1040,8 @@
             earth: { name: '地', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23fbbf24%22%3E%3Cpath%20d%3D%22M2.5%2019.5%209%206.5l4%206.5%203-4%205.5%2010.5Z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', color: '#fbbf24', strong: 'thunder', weak: 'wind' },
             ice: { name: '氷', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%237dd3fc%22%3E%3Cpath%20d%3D%22M12%202.5v19M4.8%207.2l14.4%209.6M19.2%207.2%204.8%2016.8%22%20stroke%3D%22%237dd3fc%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', color: '#7dd3fc', strong: 'earth', weak: 'fire' },
             light: { name: '光', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23e879f9%22%3E%3Cpath%20d%3D%22M12%202l1.9%207.1L21%2011l-7.1%201.9L12%2020l-1.9-7.1L3%2011l7.1-1.9Z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', color: '#e879f9', strong: 'dark', weak: 'dark' },
-            dark: { name: '闇', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23a78bfa%22%3E%3Cpath%20d%3D%22M20.5%2015.5A8.8%208.8%200%201%201%208.5%203.5a7%207%200%200%200%2012%2012Z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', color: '#a78bfa', strong: 'light', weak: 'light' }
+            dark: { name: '闇', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23a78bfa%22%3E%3Cpath%20d%3D%22M20.5%2015.5A8.8%208.8%200%201%201%208.5%203.5a7%207%200%200%200%2012%2012Z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', color: '#a78bfa', strong: 'light', weak: 'light' },
+            none: { name: '無', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%227%22%20fill%3D%22none%22%20stroke%3D%22%23cbd5e1%22%20stroke-width%3D%222.5%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', color: '#cbd5e1', strong: '', weak: '' }
         };
 
         // 武器種＆三すくみ定義（剣→槍→弓→剣、杖は中立）※本家テラバトル仕様
@@ -2276,7 +2279,7 @@
             { id: 'n17', name: 'ミレーユ', title: '銀舌の調停者', job: 'orator', element: 'light', weapon: 'staff', maxHp: 360, atk: 92,
               skillName: '懐柔の弁舌・ゴールデントーク', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'orator' },
             { id: 'k11', name: 'シャントット', title: '連邦の黒い悪魔', job: 'archmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: '全属性開放', skillPattern: 'omni_blast', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'archmage' },
-            { id: 'k12', name: 'フリーレン', title: '葬送の大魔道士', job: 'elfmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: 'ゾルトラーク', skillPattern: 'zoltraak', cutinTheme: 'frost', iconEmoji: '', presetArt: 'frieren' },
+            { id: 'k12', name: 'フリーレン', title: '葬送の大魔道士', job: 'elfmage', element: 'none', weapon: 'staff', maxHp: 300, atk: 150, skillName: 'ゾルトラーク', skillPattern: 'zoltraak', cutinTheme: 'frost', iconEmoji: '', presetArt: 'frieren' },
             { id: 'k13', name: 'フェルン', title: '一級魔法使い', job: 'snipemage', element: 'wind', weapon: 'staff', maxHp: 280, atk: 125, skillName: 'ゾルトラーク', skillPattern: 'zoltraak_rapid', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'fern' },
             { id: 'k14', name: 'シュタルク', title: 'ビビりな戦士', job: 'axewarrior', element: 'fire', weapon: 'axe', maxHp: 700, atk: 130, skillName: '閃天撃', skillPattern: 'senten', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'stark' },
             { id: 'k15', name: 'ザイン', title: '破戒僧', job: 'goddesspriest', element: 'light', weapon: 'staff', maxHp: 380, atk: 95, skillName: '女神の加護', skillPattern: 'goddess_grace', cutinTheme: 'holy', iconEmoji: '', presetArt: 'sein' },
@@ -2928,7 +2931,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.229';
+        const GAME_VERSION = '1.231';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4214,7 +4217,7 @@ const SE_AUDIO = {
             const bc = document.getElementById('board-container');
             if (bc) bc.classList.remove('fx-shake');
         }
-        function playMagicFx(mode) {
+        function playMagicFx(mode, allowNecro) {
             if (state.cutinSpeedMode === 2) return;
             const ov = document.getElementById('magic-fx');
             const cv = document.getElementById('magic-fx-canvas');
@@ -4225,7 +4228,7 @@ const SE_AUDIO = {
             const ctx = cv.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ov.classList.remove('hidden');
-            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total: state.cutinSpeedMode === 0 ? 1000 : 520, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, shook: false, raf: 0 };
+            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total: state.cutinSpeedMode === 0 ? 1000 : 520, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, raf: 0 };
             const step = (now) => {
                 if (!mfx) return;
                 const p = (now - mfx.start) / mfx.total;
@@ -4250,7 +4253,7 @@ const SE_AUDIO = {
             ctx.clearRect(0, 0, W, H);
             const nc = document.getElementById('magic-fx-necro');
             if (nc) {
-                if (el === 'dark' && !s.necroOn) { s.necroOn = true; nc.style.transition = 'opacity 0.38s ease-out, transform 0.5s ease-out'; nc.style.opacity = '0.97'; nc.style.transform = 'translate(-50%, -4%) scale(1.07)'; }
+                if (el === 'dark' && s.allowNecro && !s.necroOn) { s.necroOn = true; nc.style.transition = 'opacity 0.38s ease-out, transform 0.5s ease-out'; nc.style.opacity = '0.97'; nc.style.transform = 'translate(-50%, -4%) scale(1.07)'; }
                 else if (el !== 'dark' && s.necroOn) { s.necroOn = false; nc.style.opacity = '0'; }
             }
             if (el === 'earth' && !s.shook) {
@@ -5303,7 +5306,7 @@ const SE_AUDIO = {
                     // 全画面立ち絵カットイン再生！
                     try { await playFullScreenCutin(ally); } catch (e) {}
                     await applyDirectHit(ally);
-                    try { const _mel = magicElementFor(ally, skillInfo); if (_mel) playMagicFx(_mel); } catch (e) {}
+                    try { const _mel = magicElementFor(ally, skillInfo); if (_mel) playMagicFx(_mel, ally.job === 'necromancer'); } catch (e) {}
 
                     // 盤面フラッシュ演出
 
@@ -5723,6 +5726,7 @@ const SE_AUDIO = {
             if (wk === 'bow') return 'shot';
             if (wk === 'fist' || wk === 'hammer' || wk === 'fan' || wk === 'laptop') return 'blunt';
             if (wk !== 'staff') return 'slash';
+            if (unit.element === 'none') return 'none';
             return { fire: 'fire', ice: 'ice', thunder: 'thunder', wind: 'wind', earth: 'earth', light: 'holy', dark: 'dark' }[unit.element] || 'fire';
         }
         function effectKindForEnemy(enemy) {
