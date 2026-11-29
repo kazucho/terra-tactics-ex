@@ -900,7 +900,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>リエル：WAVEに一度、幻獣（サラマンダー／シヴァ／ラムウ／ガルーダ）を召喚。覚醒後はホーリードラゴンが出やすくなる（光40%・他15%ずつ）。幻獣はそのWAVEの間、自由に戦う（HPはリエルの最大HP×1.2。倒されたらそのWAVEは再召喚できない）。本人は非力で敵から逃げ回る</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>フェンリル：最寄りの敵へ一直線に駆け寄り聖牙で噛み付く。ガルフ：最寄りの敵とその隣の敵をまとめて薙ぐ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>タナカ：敵に近づくとフラッシュで<span class="text-amber-300 font-bold">目潰し</span>（2ターンの間、敵の攻撃が50%で外れる）。フラッシュ後は敵から逃げ回り、効果が切れるとまた近づく。エンドレスの完全レア（1%）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ユウギリ：魅了が成功するまでは敵に近づき、成功後は気ままに歩く。隣の敵を<span class="text-amber-300 font-bold">魅了</span>して1ターン行動を止める。目潰し・魅了は状態異常レジストの対象（ボスには効きにくい）</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ユウギリ：敵に近づいて隣の敵を<span class="text-amber-300 font-bold">魅了</span>して1ターン行動を止める。魅了中の敵がいなくなると、また次の敵に向かう。目潰し・魅了は状態異常レジストの対象（ボスには効きにくい）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ミミル：毎ターン、仲間の攻撃スキルをランダムで真似て放つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クロ：半分の確率で昼寝し、それ以外は3連続引っ掻き。敵の攻撃を40%でかわす</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ホーク：最もHPの高い敵（ボス優先）を射程2から狙撃。ボスにはダメージ1.5倍</span></div>
@@ -3014,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.261';
+        const GAME_VERSION = '1.262';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4917,14 +4917,15 @@ const SE_AUDIO = {
                         await freeMoveToward(a, nearest, 2);
                     }
                 } else if (a.id === 'f5') {
-                    if (!a._yuugiriCharmed && nearest) await freeMoveToward(a, nearest, 3);
+                    const charmedAlive = state.enemies.some(e => e.hp > 0 && (e.charmedStopT || 0) > 0);
+                    if (!charmedAlive && nearest) await freeMoveToward(a, nearest, 3);
                     else await freeWander(a, 2);
                     const adj = state.enemies.filter(e => e.hp > 0 && followerDist(a, e) <= 1);
                     let charmed = 0;
                     for (const e of adj) {
                         if (Math.random() < 0.65 && tryApplyStatus(e, 'charm')) { e.charmedStopT = Math.max(e.charmedStopT || 0, 1); addResBonus(e, 'charm'); charmed++; showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.1, '魅了♥', '#f9a8d4', '14px'); }
                     }
-                    if (charmed >= 1) { a._yuugiriCharmed = true; await playFreeCutin(a, a.skillName); }
+                    if (charmed >= 1) { await playFreeCutin(a, a.skillName); }
                     if (!charmed && adj.length) await freeHit(a, adj[0], 0.4, '扇の一撃');
                     if (charmed) { renderUnits(); await sleep(250); }
                 } else if (a.id === 'f6') {
