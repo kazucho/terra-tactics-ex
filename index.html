@@ -2987,7 +2987,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.245';
+        const GAME_VERSION = '1.246';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3533,7 +3533,7 @@ const SE_AUDIO = {
             const knightOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).headlessKnight);
             if (knightOwner) state.knight = { ownerId: knightOwner.id, power: Math.round(knightOwner.atk * 1.2) };
             const foxOwner = state.allies.find(a => a.hp > 0 && a.id === 'n10');
-            if (foxOwner) state.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3) };
+            if (foxOwner) state.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3), summonTurn: state.turn };
             state.mines = []; state.curses = []; state.bombs = [];
             state.enemies = JSON.parse(JSON.stringify(waveData.enemies));
             state.enemies.forEach(e => {
@@ -5456,7 +5456,7 @@ const SE_AUDIO = {
                     } else if (skillInfo.type === 'summon') {
                         playSE('heal');
                         const power = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * boost);
-                        state.spirit = { ownerId: ally.id, turnsLeft: 3, power };
+                        state.spirit = { ownerId: ally.id, turnsLeft: 3, power, summonTurn: state.turn };
                         { const sc = freeCellNear(ally.x, ally.y, state.spirit); state.spirit.x = sc.x; state.spirit.y = sc.y; }
                         showFloatingText(ally.x + 0.5, ally.y - 0.2, ' 精霊召喚！ 3ターン自動攻撃', '#fcd34d', '14px');
                         renderUnits();
@@ -6207,7 +6207,7 @@ const SE_AUDIO = {
                                     enemy.hp = Math.max(0, enemy.hp - ct);
                                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `引っ掻き返し! -${ct}`, '#4ade80', '13px');
                                 }
-                            } else if (ally.id === 'n10' && state.spirit && (state.spirit.turnsLeft || 0) > 0) {
+                            } else if (ally.id === 'n10' && state.spirit && state.spirit.summonTurn === state.turn) {
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '白狐の身代わり!', '#fcd34d', '14px');
                             } else if (ally.id === 'n12' && (getTerrainAt(ally.x, ally.y) || {}).type === 'spring') {
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '地脈の守り!', '#4ade80', '14px');
@@ -7032,7 +7032,7 @@ const SE_AUDIO = {
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
-            if (c.id === 'n10') traits.push('白狐の身代わり：白狐がいる間、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (c.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンだけ、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
             if (c.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
             if (c.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
             if (c.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
@@ -8372,7 +8372,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
-            if (ally.id === 'n10') traits.push('白狐の身代わり：白狐がいる間、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (ally.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンだけ、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
             if (ally.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
             if (ally.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
             if (ally.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
