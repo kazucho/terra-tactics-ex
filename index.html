@@ -2297,7 +2297,7 @@
                 iconEmoji: '', customIconData: '', presetArt: 'mage_ice', customFullArtData: ''
             },
             {
-                id: 'p10', name: 'シルフ', title: '嵐を呼ぶ風魔導士', job: 'mage_wind', element: 'wind', weapon: 'staff',
+                id: 'p10', name: 'シルフィエット', title: '嵐を呼ぶ風魔導士', job: 'mage_wind', element: 'wind', weapon: 'staff',
                 maxHp: 385, hp: 385, atk: 122,
                 skillName: 'ヴォルテックス・クロス', skillPattern: 'vortex_cross', cutinTheme: 'emerald',
                 iconEmoji: '', customIconData: '', presetArt: 'mage_wind', customFullArtData: ''
@@ -3046,7 +3046,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.267';
+        const GAME_VERSION = '1.268';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7209,7 +7209,7 @@ const SE_AUDIO = {
             if (c.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
             if (c.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
             if (c.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
-            if (c.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
+            if (c.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフィエットから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
             detail.innerHTML = `
                 <div class="flex gap-3">
@@ -8552,7 +8552,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
             if (ally.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
             if (ally.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
-            if (ally.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
+            if (ally.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフィエットから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
             if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
             if (t.bunshin) traits.push('分身：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する');
