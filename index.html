@@ -849,7 +849,7 @@
                     <div class="font-bold text-amber-300">7. コンボ＆バフ＆新ジョブ（EX+追加仕様）</div>
                         <div class="mt-1 space-y-1.5">
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>攻撃が当たるたびに<span class="text-amber-300 font-bold">コンボ</span>が増え、1ヒットごとにダメージ+2%（最大+50%）。敵を倒すと追加+1コンボ。画面右上のカウンターに表示される</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">吟遊詩人</span>の英雄歌は、範囲内の味方にATK+30%（2ターン）とSB+10を与えるバフ専門スキル</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">吟遊詩人</span>の英雄歌は、発動ごとに4つの歌（力＝味方ATK+30%＆SB+10／守り＝味方の被ダメ-20%／弱体＝敵のATK低下／鎧砕き＝敵の防御低下）からランダムで1つを歌うバフ専門スキル（いずれも範囲5×5・2ターン）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">レンジャー</span>はトゲ床のダメージを受けない</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>騎兵は操作時間7.5秒で全職最長、忍者は発動率85%</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>パーティはタイトル画面／ヘッダーの<span class="text-amber-300 font-bold">編成画面</span>で最大6人まで自由に組み替えられる（全50人から選択）</span></div>
@@ -1013,7 +1013,7 @@
             samurai: { name: '侍', moveTime: 4.0, directMult: 1.25, skillPowerMult: 1.3, badge: '侍(4.0s)', desc: '横一列を薙ぎ払う居合の達人。一閃の高火力で戦線を断つ' },
             cavalry: { name: '騎兵', moveTime: 7.5, directMult: 1.1, skillPowerMult: 1.15, badge: '騎兵(7.5s)', desc: '操作時間は全職最長。縦列を貫く突撃槍で戦線を切り開く' },
             ranger: { name: 'レンジャー', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.2, badge: 'レンジャー(5.5s)', desc: '地形ギミック（トゲ床）のダメージを完全無効化する野戦の専門家' },
-            bard: { name: '吟遊詩人', moveTime: 5.0, directMult: 0.3, skillPowerMult: 1.0, badge: '吟遊詩人(5.0s)', desc: 'バフ専門職。英雄歌で範囲内の味方の攻撃力+30%とSBを高める' },
+            bard: { name: '吟遊詩人', moveTime: 5.0, directMult: 0.3, skillPowerMult: 1.0, badge: '吟遊詩人(5.0s)', desc: 'バフ専門職。英雄歌は発動ごとに力・守り・弱体・鎧砕きの4歌からランダムで1つを歌う' },
             mage_fire: { name: '炎魔導士', moveTime: 4.5, directMult: 1.0, skillPowerMult: 1.65, badge: '炎魔導士(4.5s)', desc: '縦1列を業火の柱で焼き払う紅蓮の魔法使い。武杖で殴る直接攻撃も戦士並みに重い' },
             mage_ice: { name: '氷魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.6, badge: '氷魔導士(4.5s)', desc: '十字2マスを凍てつかせ、命中した敵を凍結させる極北の魔法使い' },
             mage_thunder: { name: '雷魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.65, badge: '雷魔導士(4.5s)', desc: '斜め直線に紫電の雷撃を放つ魔法使い' },
@@ -2143,7 +2143,7 @@
                 name: '周囲2マス・鼓舞の英雄歌',
                 type: 'buff',
                 mult: 1.0,
-                desc: '自分と周囲2マスの味方に ATK+30%（2ターン）＆ SB+10 の鼓舞を与える',
+                desc: '自分中心5×5に、4つの歌からランダムで1つを歌う（各2ターン）：力の歌＝味方ATK+30%＆SB+10／守りの歌＝味方の被ダメ-20%／弱体の歌＝敵のATK低下／鎧砕きの歌＝敵の防御低下',
                 getCells: (ux, uy) => {
                     const arr = [];
                     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
@@ -3081,7 +3081,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.273';
+        const GAME_VERSION = '1.274';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3679,6 +3679,7 @@ const SE_AUDIO = {
                 ally.powerBoost = 0;
                 ally.buffAtk = 1;
                 ally.buffTurns = 0;
+                ally.buffDefT = 0;
                 ally.regenT = 0;
                 ally.bunshin = (JOB_TRAITS[ally.job] || {}).bunshin || 0;
                 if (ally.hp > 0) {
@@ -3815,6 +3816,7 @@ const SE_AUDIO = {
             fitBoard();
             state.allies.forEach(a => {
                 if (a.buffTurns > 0) { a.buffTurns--; if (a.buffTurns <= 0) a.buffAtk = 1; }
+                if ((a.buffDefT || 0) > 0) a.buffDefT--;
                 if ((a.wallT || 0) > 0) a.wallT--;
                 if ((a.wallTauntT || 0) > 0) a.wallTauntT--;
             });
@@ -5584,6 +5586,37 @@ const SE_AUDIO = {
                         if (pulledAny) await sleepFx(320);
                     } else if (skillInfo.type === 'buff') {
                         playSE('heal');
+                        if (ally.skillPattern === 'hero_song') {
+                            const verse = Math.floor(Math.random() * 4);
+                            const inCellsE = e => targetCells.some(cell => cell.x >= e.x && cell.x < e.x + (e.size || 1) && cell.y >= e.y && cell.y < e.y + (e.size || 1));
+                            if (verse === 0) {
+                                showFloatingText(ally.x + 0.5, ally.y - 0.5, '♪力の歌!', '#fbbf24', '16px');
+                                targetCells.forEach(cell => {
+                                    const occ = getUnitAt(cell.x, cell.y);
+                                    if (occ && occ.side === 'ally') {
+                                        occ.unit.buffAtk = 1.3;
+                                        occ.unit.buffTurns = 2;
+                                        occ.unit.sb = Math.min(40, (occ.unit.sb || 0) + 10);
+                                        showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, 'ATK+30%! SB+10', '#fbbf24', '13px');
+                                    }
+                                });
+                            } else if (verse === 1) {
+                                showFloatingText(ally.x + 0.5, ally.y - 0.5, '♪守りの歌!', '#93c5fd', '16px');
+                                targetCells.forEach(cell => {
+                                    const occ = getUnitAt(cell.x, cell.y);
+                                    if (occ && occ.side === 'ally') {
+                                        occ.unit.buffDefT = 2;
+                                        showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, '被ダメ-20%!', '#93c5fd', '13px');
+                                    }
+                                });
+                            } else if (verse === 2) {
+                                showFloatingText(ally.x + 0.5, ally.y - 0.5, '♪弱体の歌!', '#c4b5fd', '16px');
+                                state.enemies.forEach(e => { if (e.hp > 0 && inCellsE(e)) { e.atkDownT = Math.max(e.atkDownT || 0, 2); showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, 'ATK低下!', '#c4b5fd', '13px'); } });
+                            } else {
+                                showFloatingText(ally.x + 0.5, ally.y - 0.5, '♪鎧砕きの歌!', '#fca5a5', '16px');
+                                state.enemies.forEach(e => { if (e.hp > 0 && inCellsE(e)) { e.defDownT = Math.max(e.defDownT || 0, 2); showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, '防御低下!', '#fca5a5', '13px'); } });
+                            }
+                        } else {
                         targetCells.forEach(cell => {
                             const occ = getUnitAt(cell.x, cell.y);
                             if (occ && occ.side === 'ally') {
@@ -5593,6 +5626,7 @@ const SE_AUDIO = {
                                 showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, 'ATK+30%! SB+10', '#fbbf24', '13px');
                             }
                         });
+                        }
                         renderUnits();
                         renderPartyBar();
                         await sleepFx(320);
@@ -6381,7 +6415,7 @@ const SE_AUDIO = {
                             const guardMult = walled ? 0.6 : (guarded ? 0.75 : 1.0);
                             const elemMult = getElementMultiplier(enemy.element, ally.element);
                             const weapMult = getWeaponMultiplier(enemy, ally);
-                            let dmg = Math.round(enemy.atk * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1));
+                            let dmg = Math.round(enemy.atk * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1) * ((ally.buffDefT || 0) > 0 ? 0.8 : 1));
                             if (ally.id === 'n22' && Math.random() < 0.35) {
                                 dmg = Math.max(1, Math.ceil(dmg / 2));
                                 if ((enemy.size || 1) === 1) {
@@ -7296,6 +7330,7 @@ const SE_AUDIO = {
             if (c.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
             if (c.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
             if (c.id === 'n8') traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
+            if (c.id === 'p12') traits.push('運命の歌：発動ごとに力の歌（味方ATK+30%）／守りの歌（味方の被ダメ-20%）／弱体の歌（敵ATK低下）／鎧砕きの歌（敵防御低下）からランダムで1つを歌う');
             if (c.id === 'p1') traits.push('見切り：敵の攻撃を25%で回避して無効化し、攻撃力分の反撃を行う（回避しなかった攻撃はシールドバッシュで反射）');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
             detail.innerHTML = `
@@ -8649,6 +8684,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
             if (ally.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
             if (ally.id === 'n8') traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
+            if (ally.id === 'p12') traits.push('運命の歌：発動ごとに力の歌（味方ATK+30%）／守りの歌（味方の被ダメ-20%）／弱体の歌（敵ATK低下）／鎧砕きの歌（敵防御低下）からランダムで1つを歌う');
             if (ally.id === 'p1') traits.push('見切り：敵の攻撃を25%で回避して無効化し、攻撃力分の反撃を行う（回避しなかった攻撃はシールドバッシュで反射）');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
             if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
