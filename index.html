@@ -763,7 +763,7 @@
     <!-- 先攻コイントス -->
     <div id="coin-overlay" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[96] hidden flex-col items-center justify-center gap-6">
         <div id="coin" class="coin3d"><div class="coin-face coin-front"><img id="coin-img-heads" alt="竜の金貨"></div><div class="coin-face coin-back"><img id="coin-img-tails" alt="星と月の銀貨"></div></div>
-        <div id="coin-result" class="text-2xl font-black tracking-widest text-amber-300"></div>
+        <div id="coin-result" class="h-10 flex items-center justify-center text-3xl font-black tracking-[0.35em] text-amber-300"></div>
         <div class="text-xs text-slate-400">コイントスで先攻を決める…</div>
     </div>
 
@@ -3014,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.253';
+        const GAME_VERSION = '1.254';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3686,7 +3686,7 @@ const SE_AUDIO = {
                 playSE('cutin');
                 setTimeout(() => {
                     res.textContent = heads ? 'PLAYER' : 'ENEMY';
-                    res.className = 'text-3xl font-black tracking-[0.35em] ' + (heads ? 'text-sky-300' : 'text-rose-400');
+                    res.className = 'h-10 flex items-center justify-center text-3xl font-black tracking-[0.35em] ' + (heads ? 'text-sky-300' : 'text-rose-400');
                     playSE(heads ? 'heal' : 'skill_blast');
                 }, 2650);
                 setTimeout(() => { ov.classList.add('hidden'); ov.classList.remove('flex'); resolve(heads); }, 3150);
