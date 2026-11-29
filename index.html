@@ -801,7 +801,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>挟んだ2人と同じ行・列の直線上にいる味方は、<span class="text-sky-300 font-bold">離れていてもチェーン発動</span>し、全身カットインと共に固有範囲スキルを放つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>間に敵が居る味方は繋がらない</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーンで繋がった人数が多いほど火力倍率が上がる（3人で×1.15、4人で×1.30、5人で×1.45、6人で×1.60）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>精霊・子竜・懐柔した敵などの<span class="text-amber-300 font-bold">随行ユニット</span>は盤面に出て自律的に戦うが、挟撃・チェーンには参加しない</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>精霊・子竜・懐柔した敵などの<span class="text-amber-300 font-bold">随行ユニット</span>は盤面に出て自律的に戦うが、挟撃・チェーンには参加しない。随行ユニットにもHPがあり（本体の最大HP連動）、敵に攻撃されて倒されることがある。倒れたらそのWAVE中は消滅する</span></div>
                         </div>
                     </div>
                 <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
@@ -897,7 +897,7 @@
                         <div class="mt-1 space-y-1.5">
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-fuchsia-300 font-bold">放浪者</span>はパーティー枠を使うが、ドラッグ操作はできず、<span class="text-amber-300 font-bold">挟撃・チェーンには一切参加しない</span>（盤上ではマスを占有する障害物。操作キャラはそのマスに入れない）。味方フェイズに各自が勝手に動き、敵からも狙われる。放浪者だけで編成すると操作できる仲間がいなくなるため、操作フェイズは自動で進む</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>放浪者の与えるダメージは、挟撃に参加できない代わりに<span class="text-amber-300 font-bold">2倍</span>（リエルの幻獣も含む）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>リエル：WAVEに一度、幻獣（サラマンダー／シヴァ／ラムウ／ガルーダ、覚醒後はホーリードラゴン）を召喚。幻獣はそのWAVEの間、自由に戦う。本人は非力で敵から逃げ回る</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>リエル：WAVEに一度、幻獣（サラマンダー／シヴァ／ラムウ／ガルーダ）を召喚。覚醒後はホーリードラゴンが出やすくなる（光40%・他15%ずつ）。幻獣はそのWAVEの間、自由に戦う（HPはリエルの最大HP×1.2。倒されたらそのWAVEは再召喚できない）。本人は非力で敵から逃げ回る</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>フェンリル：最寄りの敵へ一直線に駆け寄り聖牙で噛み付く。ガルフ：最寄りの敵とその隣の敵をまとめて薙ぐ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>タナカ：敵に近づくとフラッシュで<span class="text-amber-300 font-bold">目潰し</span>（2ターンの間、敵の攻撃が50%で外れる）。フラッシュ後は敵から逃げ回り、効果が切れるとまた近づく。エンドレスの完全レア（1%）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ユウギリ：魅了が成功するまでは敵に近づき、成功後は気ままに歩く。隣の敵を<span class="text-amber-300 font-bold">魅了</span>して1ターン行動を止める。目潰し・魅了は状態異常レジストの対象（ボスには効きにくい）</span></div>
@@ -3014,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.260';
+        const GAME_VERSION = '1.261';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3554,13 +3554,14 @@ const SE_AUDIO = {
             state.pet = null;
             state.esper = null;
             state.knight = null;
+            state._esperUsed = false;
             state.allies.forEach(a => { if (a.id === 'f5') a._yuugiriCharmed = false; });
             const petOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).dragonpet);
-            if (petOwner) state.pet = { ownerId: petOwner.id, power: Math.round(petOwner.atk * 0.9) };
+            if (petOwner) state.pet = { ownerId: petOwner.id, power: Math.round(petOwner.atk * 0.9), hp: Math.round(petOwner.maxHp * 0.6), maxHp: Math.round(petOwner.maxHp * 0.6) };
             const knightOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).headlessKnight);
-            if (knightOwner) state.knight = { ownerId: knightOwner.id, power: Math.round(knightOwner.atk * 1.2) };
+            if (knightOwner) state.knight = { ownerId: knightOwner.id, power: Math.round(knightOwner.atk * 1.2), hp: Math.round(knightOwner.maxHp * 0.8), maxHp: Math.round(knightOwner.maxHp * 0.8) };
             const foxOwner = state.allies.find(a => a.hp > 0 && a.id === 'n10');
-            if (foxOwner) state.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3), summonTurn: state.turn };
+            if (foxOwner) state.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3), summonTurn: state.turn, hp: Math.round(foxOwner.maxHp * 0.5), maxHp: Math.round(foxOwner.maxHp * 0.5) };
             state.mines = []; state.curses = []; state.bombs = [];
             state.enemies = JSON.parse(JSON.stringify(waveData.enemies));
             state.enemies.forEach(e => {
@@ -3933,6 +3934,23 @@ const SE_AUDIO = {
             const list = [state.spirit, state.pet, state.charmed, state.esper, state.knight];
             for (const f of list) { if (f && f.x === x && f.y === y) return f; }
             return null;
+        }
+        // 敵に狙われる随行（描画条件と一致：精霊は残ターンあり、子竜・騎士は本体が生存中）
+        function targetableFollowers() {
+            const out = [];
+            if (state.spirit && state.spirit.turnsLeft > 0 && state.spirit.hp > 0 && state.spirit.x !== undefined) out.push(state.spirit);
+            if (state.pet && state.pet.hp > 0 && state.pet.x !== undefined) { const o = state.allies.find(a => a.id === state.pet.ownerId); if (o && o.hp > 0) out.push(state.pet); }
+            if (state.knight && state.knight.hp > 0 && state.knight.x !== undefined) { const o = state.allies.find(a => a.id === state.knight.ownerId); if (o && o.hp > 0) out.push(state.knight); }
+            if (state.charmed && state.charmed.hp > 0 && state.charmed.x !== undefined) out.push(state.charmed);
+            if (state.esper && state.esper.hp > 0 && state.esper.x !== undefined) out.push(state.esper);
+            return out;
+        }
+        function killFollower(f) {
+            if (state.spirit === f) state.spirit = null;
+            else if (state.pet === f) state.pet = null;
+            else if (state.charmed === f) state.charmed = null;
+            else if (state.esper === f) state.esper = null;
+            else if (state.knight === f) state.knight = null;
         }
         function applySpikeStep(unit) {
             if (!unit || unit.hp <= 0) return;
@@ -4843,11 +4861,14 @@ const SE_AUDIO = {
                 if (!living.length) break;
                 const nearest = living.reduce((m, e) => followerDist(a, e) < followerDist(a, m) ? e : m, living[0]);
                 if (a.id === 'f1') {
-                    if (!state.esper) {
-                        const kind = isAwakened(a) ? 'light' : ['fire', 'ice', 'thunder', 'wind'][Math.floor(Math.random() * 4)];
+                    if (!state.esper && !state._esperUsed) {
+                        let kind;
+                        if (isAwakened(a)) { const r = Math.random(); kind = r < 0.40 ? 'light' : r < 0.55 ? 'fire' : r < 0.70 ? 'ice' : r < 0.85 ? 'thunder' : 'wind'; }
+                        else kind = ['fire', 'ice', 'thunder', 'wind'][Math.floor(Math.random() * 4)];
                         const info = ESPER_INFO[kind];
                         const spot = freeCellNear(a.x, a.y, null);
-                        state.esper = { ownerId: 'f1', esperKind: kind, power: Math.round(a.atk * (kind === 'light' ? 2.9 : 2.2) * 2), x: spot.x, y: spot.y };
+                        state.esper = { ownerId: 'f1', esperKind: kind, power: Math.round(a.atk * (kind === 'light' ? 2.9 : 2.2) * 2), hp: Math.round(a.maxHp * 1.2), maxHp: Math.round(a.maxHp * 1.2), x: spot.x, y: spot.y };
+                        state._esperUsed = true;
                         await playFreeCutin(a, '幻獣召喚');
                         playSkillEffect([{ x: spot.x, y: spot.y }], 'holy', info.color);
                         playSE('skill_blast', 1.0);
@@ -5469,7 +5490,7 @@ const SE_AUDIO = {
                     } else if (skillInfo.type === 'summon') {
                         playSE('heal');
                         const power = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * boost);
-                        state.spirit = { ownerId: ally.id, turnsLeft: 3, power, summonTurn: state.turn };
+                        state.spirit = { ownerId: ally.id, turnsLeft: 3, power, summonTurn: state.turn, hp: Math.round(ally.maxHp * 0.5), maxHp: Math.round(ally.maxHp * 0.5) };
                         { const sc = freeCellNear(ally.x, ally.y, state.spirit); state.spirit.x = sc.x; state.spirit.y = sc.y; }
                         showFloatingText(ally.x + 0.5, ally.y - 0.2, ' 精霊召喚！ 3ターン自動攻撃', '#fcd34d', '14px');
                         renderUnits();
@@ -5599,7 +5620,7 @@ const SE_AUDIO = {
                             const chance = Math.max(0.1, Math.min(0.75, 0.75 - (enemy.maxHp - 400) * 0.0004));
                             if (Math.random() < chance) {
                                 enemy.hp = 0; enemy.charmedGone = true;
-                                state.charmed = { name: enemy.name, presetArt: enemy.presetArt, power: Math.round(enemy.atk * 1.5), x: enemy.x, y: enemy.y };
+                                state.charmed = { name: enemy.name, presetArt: enemy.presetArt, power: Math.round(enemy.atk * 1.5), hp: enemy.hp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y };
                                 showFloatingText(enemy.x + 0.5, enemy.y, `懐柔成功！ ${enemy.name}が味方になった！`, '#f9a8d4', '14px');
                             } else {
                                 showFloatingText(enemy.x + 0.5, enemy.y, `懐柔失敗…（成功率${Math.round(chance * 100)}%）`, '#94a3b8', '12px');
@@ -5753,7 +5774,7 @@ const SE_AUDIO = {
                                 const obChance = (enemy.hp / enemy.maxHp) <= 0.5 ? 0.65 : 0.3;
                                 if (Math.random() < obChance) {
                                     enemy.hp = 0; enemy.charmedGone = true;
-                                    state.charmed = { name: enemy.name, presetArt: enemy.presetArt, power: Math.round(enemy.atk * 1.5), x: enemy.x, y: enemy.y };
+                                    state.charmed = { name: enemy.name, presetArt: enemy.presetArt, power: Math.round(enemy.atk * 1.5), hp: enemy.hp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y };
                                     showFloatingText(cx, cy - 0.5, `服従！ ${enemy.name}が人形になった！`, '#c4b5fd', '14px');
                                     renderUnits();
                                 } else {
@@ -6163,7 +6184,7 @@ const SE_AUDIO = {
                     await moveEnemyAggressively(enemy);
                     renderUnits();
                     const preTargets = getEnemyAttackCells(enemy);
-                    const canHitNow = preTargets.some(cell => { const occ = getUnitAt(cell.x, cell.y); return occ && occ.side === 'ally'; });
+                    const canHitNow = preTargets.some(cell => { const occ = getUnitAt(cell.x, cell.y); return (occ && occ.side === 'ally') || targetableFollowers().some(f => f.x === cell.x && f.y === cell.y); });
                     if (!canHitNow) { enemy.cd = 1; await sleepFx(200); continue; }
                     await playEnemyCutin(enemy);
                     if ((enemy.blindT || 0) > 0 && Math.random() < 0.5) {
@@ -6273,6 +6294,19 @@ const SE_AUDIO = {
                             if (!hitAllies.includes(ally)) hitAllies.push(ally);
 
                             queueHitReaction(ally, hitKindOf(enemy, true), (ELEMENTS[enemy.element] || {}).color);
+                        }
+                        const fol = followerAt(cell.x, cell.y);
+                        if (fol && fol.hp > 0 && targetableFollowers().includes(fol)) {
+                            hitAny = true;
+                            const fe = fol === state.esper ? (ESPER_INFO[fol.esperKind] || {}).element : (fol === state.charmed ? fol.element : null);
+                            const fm = fe ? getElementMultiplier(enemy.element, fe) : 1;
+                            const fdmg = Math.max(1, Math.round(enemy.atk * fm * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1)));
+                            fol.hp = Math.max(0, fol.hp - fdmg);
+                            showFloatingText(cell.x + 0.5, cell.y + 0.3, `-${fdmg}`, '#f87171', '16px');
+                            if (fol.hp <= 0) {
+                                showFloatingText(cell.x + 0.5, cell.y + 0.85, '倒れた!', '#fda4af', '13px');
+                                killFollower(fol);
+                            }
                         }
                     });
 
@@ -6424,10 +6458,18 @@ const SE_AUDIO = {
                         dmg += enemy.atk * getElementMultiplier(enemy.element, a.element);
                     }
                 }
+                for (const f of targetableFollowers()) {
+                    if (cells.some(cl => cl.x === f.x && cl.y === f.y)) {
+                        hits++;
+                        const fe = f === state.esper ? (ESPER_INFO[f.esperKind] || {}).element : (f === state.charmed ? f.element : null);
+                        dmg += enemy.atk * (fe ? getElementMultiplier(enemy.element, fe) : 1);
+                    }
+                }
                 let score = dmg * 2 + Math.random() * 6;
                 if (!hits) {
                     let minD = 99;
                     for (const a of allies) minD = Math.min(minD, Math.max(Math.abs(a.x - c.x), Math.abs(a.y - c.y)));
+                    for (const f of targetableFollowers()) minD = Math.min(minD, Math.max(Math.abs(f.x - c.x), Math.abs(f.y - c.y)));
                     score -= minD * 10;
                 }
                 if (score > bestScore) { bestScore = score; best = c; }
@@ -6441,7 +6483,7 @@ const SE_AUDIO = {
                 enemy.x = x; enemy.y = y;
                 const cells = getEnemyAttackCells(enemy);
                 enemy.x = kx; enemy.y = ky;
-                return state.allies.some(a => a.hp > 0 && cells.some(c => c.x === a.x && c.y === a.y));
+                return state.allies.some(a => a.hp > 0 && cells.some(c => c.x === a.x && c.y === a.y)) || targetableFollowers().some(f => cells.some(c => c.x === f.x && c.y === f.y));
             };
             if (canHitFrom(enemy.x, enemy.y)) { const bx0 = enemy.x, by0 = enemy.y; tryStepEnemySmartly(enemy); if (enemy.x !== bx0 || enemy.y !== by0) { renderUnits(); await sleepFx(130); } return; }
             // 攻撃が届かない間は2マス接近する（BFSで射程に入れる最短経路を進む）
@@ -8261,7 +8303,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 else if (kind === 'knight') { imgSrc = FOLLOWER_ART.knight; chipText = '首なし騎士'; ring = '#a78bfa'; }
                 else if (kind === 'esper') { imgSrc = (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || ''; chipText = `${(ESPER_INFO[f.esperKind] || {}).name || ''}`; ring = '#fcd34d'; }
                 else { const p = PRESET_ART[f.presetArt]; imgSrc = p ? p.icon : ''; chipText = `♥ ${f.name}`; ring = '#f472b6'; }
-                el.innerHTML = `<div class="unit-inner"><img src="${imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="border-radius:10px; outline:2px solid ${ring}; outline-offset:-2px;"><div class="unit-chip">${chipText}</div></div>`;
+                const hpBarF = f.maxHp ? `<div class="unit-hp"><div class="bg-gradient-to-r from-teal-500/90 to-emerald-300/90 transition-all" style="width:${Math.max(0, Math.round((f.hp || 0) / f.maxHp * 100))}%"></div></div>` : '';
+                el.innerHTML = `<div class="unit-inner"><img src="${imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="border-radius:10px; outline:2px solid ${ring}; outline-offset:-2px;"><div class="unit-chip">${chipText}</div>${hpBarF}</div>`;
                 unitLayer.appendChild(el);
             });
 
