@@ -2551,7 +2551,7 @@
                     { x: 1, y: 6, type: 'spring' }, { x: 4, y: 6, type: 'spring' }
                 ],
                 enemies: [
-                    { id: 'e17', presetArt: 'en_valhart', cutinTheme: 'crimson', skillName: '天覇ダイブ', name: '竜騎士ヴァルハルト', weapon: 'spear', icon: '', element: 'fire', size: 1, maxHp: 1600, hp: 1600, atk: 140, cdMax: 2, cd: 1, x: 2, y: 1, pattern: 'cross', isBoss: true, enrage: true },
+                    { id: 'e17', presetArt: 'en_valhart', cutinTheme: 'crimson', skillName: '天覇ダイブ', name: '竜騎士ヴァルハルト', weapon: 'spear', icon: '', element: 'fire', size: 1, maxHp: 2200, hp: 2200, atk: 140, cdMax: 2, cd: 1, x: 2, y: 1, pattern: 'cross', isBoss: true, enrage: true, leap: true },
                     { id: 'e18', presetArt: 'en_dragonguard', cutinTheme: 'lightning', skillName: '雷槍の守護', name: '竜の近衛騎士', weapon: 'spear', icon: '', element: 'thunder', size: 1, maxHp: 680, hp: 680, atk: 110, cdMax: 2, cd: 1, x: 0, y: 2, pattern: 'col' },
                     { id: 'e19', presetArt: 'en_dragonpriest', cutinTheme: 'emerald', skillName: '竜の加護', name: '竜の祭司', weapon: 'staff', icon: '', element: 'wind', size: 1, maxHp: 620, hp: 620, atk: 105, cdMax: 3, cd: 2, x: 5, y: 2, pattern: 'row' }
                 ]
@@ -3046,7 +3046,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.263';
+        const GAME_VERSION = '1.264';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -6239,6 +6239,25 @@ const SE_AUDIO = {
                     // 攻撃前に移動する（ボス含む・毎ターン移動可）。射程に誰もいなければ空振りしない
                     await moveEnemyAggressively(enemy);
                     renderUnits();
+                    if (enemy.leap) {
+                        const cellsNow = getEnemyAttackCells(enemy);
+                        const canHit0 = cellsNow.some(cell => { const occ = getUnitAt(cell.x, cell.y); return (occ && occ.side === 'ally') || targetableFollowers().some(f => f.x === cell.x && f.y === cell.y); });
+                        if (!canHit0) {
+                            const diveTargets = state.allies.filter(a => a.hp > 0);
+                            if (diveTargets.length) {
+                                const t = diveTargets.slice().sort((p, q) => q.hp - p.hp)[0];
+                                let bestCell = null, bestD = 1e9;
+                                for (let cx = 0; cx < COLS; cx++) for (let cy = 0; cy < ROWS; cy++) {
+                                    if (Math.abs(cx - enemy.x) + Math.abs(cy - enemy.y) > 4) continue;
+                                    if (followerDist({ x: cx, y: cy }, t) !== 1) continue;
+                                    if (followerBlocked(cx, cy, enemy)) continue;
+                                    const d = Math.abs(cx - enemy.x) + Math.abs(cy - enemy.y);
+                                    if (d < bestD) { bestD = d; bestCell = { x: cx, y: cy }; }
+                                }
+                                if (bestCell) { enemy.x = bestCell.x; enemy.y = bestCell.y; renderUnits(); await sleepFx(220); }
+                            }
+                        }
+                    }
                     const preTargets = getEnemyAttackCells(enemy);
                     const canHitNow = preTargets.some(cell => { const occ = getUnitAt(cell.x, cell.y); return (occ && occ.side === 'ally') || targetableFollowers().some(f => f.x === cell.x && f.y === cell.y); });
                     if (!canHitNow) { enemy.cd = 1; await sleepFx(200); continue; }
