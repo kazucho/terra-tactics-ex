@@ -906,6 +906,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ホーク：最もHPの高い敵（ボス優先）を射程2から狙撃。ボスにはダメージ1.5倍</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>水着バルガス：目隠しで気ままに歩き回り、隣の敵を木剣で叩く（目隠しゆえ3割ほど空振り）。声援の誘導で、ターンごとに敵へ寄っていく確率が上がる。古の遊具の有名コマンドで出現する特別な放浪者</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>花火プリム：25%の確率で敵へ近づき、それ以外は花火に夢中でふらふら歩く。届く範囲の敵に花火を打ち込む（爆風は周りの敵にも広がる）。古の遊具の有名コマンド（III）で出現する特別な放浪者</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ヴァルハルト：最も手強い敵（ボス優先）へ最大4マス跳躍し、天覇ダイブで急襲。着地の衝撃は周りの敵にも届く。STAGE 5の中ボスで、倒すと仲間になる放浪者</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>最後の1人が放浪者だけになっても敗北にはならず、放浪者は戦い続ける</span></div>
                         </div>
                     </div>
@@ -975,6 +976,7 @@
             bountyhunter: { name: '賞金稼ぎ', moveTime: 5.5, directMult: 1.1, skillPowerMult: 1.15, badge: '放浪者', desc: '賞金首だけを狙う一匹狼ホーク。味方フェイズに最も手強い敵（ボス優先）へ狙いを定め、クロスボウで撃つ。ボスには追加ダメージ。挟撃・チェーンには参加しない放浪者。' },
             swimknight: { name: '水着騎士', moveTime: 5.5, directMult: 1.1, skillPowerMult: 1.2, badge: '放浪者', desc: '真夏の重騎士バルガス。目隠しのスイカ割りを楽しむあまり戦場に迷い込んだ。味方フェイズに気ままに歩き回るが、スイカ割りと同じく周りの声援でターンごとに敵へ寄っていく確率が上がっていく。隣り合った敵を木剣で叩く（目隠しゆえ時々空振り）。挟撃・チェーンには参加しない放浪者。' },
             fireworker: { name: '花火師', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.2, badge: '放浪者', desc: 'バルガスと浜辺に遊びに来たプリム。テンションが上がりすぎて戦場でも花火を打ちまくる。味方フェイズ、25%の確率で敵へ近づき、それ以外は花火に夢中でふらふら歩き回る。届く範囲の敵に花火を打ち込む（爆風は周りの敵にも広がる）。挟撃・チェーンには参加しない放浪者。' },
+            crimsondragoon: { name: '緋の竜騎士', moveTime: 5.5, directMult: 1.15, skillPowerMult: 1.3, badge: '放浪者', desc: 'カイトの兄。竜騎士団を離れ、終焉竜への道を守っていた。STAGE 5で倒すと仲間になる放浪者。味方フェイズに最も手強い敵（ボス優先）へ最大4マス跳躍して天覇ダイブを放ち、着地の衝撃は周りの敵にも届く。挟撃・チェーンには参加しない。' },
             geomancer: { name: '風水師', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.0, badge: '風水師', desc: '地脈を読み、戦場に魔力泉を生み出す地形の魔術師。' },
             karakuri: { name: 'からくり師', moveTime: 5.0, directMult: 0.9, skillPowerMult: 1.0, badge: 'からくり師', desc: '地雷を仕掛ける罠の専門家。敵の足元に死を置く。' },
             warper: { name: '空間魔道士', moveTime: 6.0, directMult: 0.35, skillPowerMult: 1.0, badge: '空間魔道士', desc: '仲間全員を自分の周囲へ転送する、次元を操る魔道士。' },
@@ -1060,9 +1062,9 @@
             staff: { name: '杖', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Crect%20x%3D%2211%22%20y%3D%228%22%20width%3D%222%22%20height%3D%2214%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225%22%20r%3D%223.4%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
             fan: { name: '扇', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M12%2020.5%203.5%208.5a10.5%2010.5%200%200%201%2017%200Z%22%2F%3E%3Cpath%20d%3D%22M12%2020.5%2012%209.5M12%2020.5%206.8%2011M12%2020.5l5.2-9.5%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2220.3%22%20r%3D%221.5%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null }
         };
-        const JOB_WEAPONS = { brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff' };
+        const JOB_WEAPONS = { brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff' };
         // ジョブ別スキル基礎発動率（本家仕様：発動・不発でスキルブーストSBが上昇）
-        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80 };
+        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75 };
 
         function getWeaponOf(unit) {
             if (unit.weapon && WEAPONS[unit.weapon]) return unit.weapon;
@@ -1112,6 +1114,7 @@
             bountyhunter: { crit: 15 },
             swimknight: { crit: 10 },
             fireworker: { crit: 15 },
+            crimsondragoon: { crit: 15, flying: true },
             trainee: { crit: 35 }, apprenticemage: { crit: 35 },
             knight: { crit: 5, shieldbash: 0.2 },
             wallknight: { crit: 5, guard2: true, shieldbash: 0.2 },
@@ -1177,10 +1180,11 @@
             });
             state._sisterAlive = (state.enemies || []).filter(e => e.sisterGroup && e.hp > 0).length;
             (state.enemies || []).forEach(e => {
-                e._dmgMult = (!e.sisterGroup && !e.twinGroup) ? (() => 1) : (ally => {
+                e._dmgMult = (!e.sisterGroup && !e.twinGroup && !e.enrage) ? (() => 1) : (ally => {
                     let m = 1;
                     if (e.sisterGroup) { const alive = state._sisterAlive !== undefined ? state._sisterAlive : state.enemies.filter(x => x.sisterGroup && x.hp > 0).length; m *= alive >= 3 ? 1.3 : 1 + 0.25 * (3 - alive); }
                     if (e.twinGroup && state._twinHitSet && state._twinHitSet.has(ally.id)) m *= 1.5;
+                    if (e.enrage && e.hp <= e.maxHp / 2) m *= 1.2;
                     return m;
                 });
             });
@@ -1800,6 +1804,18 @@
                 icon: 'assets/262b0079f306480a.webp',
                 awFull: 'assets/93899bc96821f477.webp',
                 awIcon: 'assets/7dd351fb4600dff3.webp'
+            },
+            valhart: {
+                full: 'assets/5942a367f8e4a653.webp',
+                icon: 'assets/3cf63b2b973d27ed.webp',
+                awFull: 'assets/52438e11b399fe63.webp',
+                awIcon: 'assets/87a31d6eb5a3a820.webp'
+            },
+            en_valhart: {
+                full: 'assets/5942a367f8e4a653.webp',
+                icon: 'assets/3cf63b2b973d27ed.webp',
+                awFull: 'assets/52438e11b399fe63.webp',
+                awIcon: 'assets/87a31d6eb5a3a820.webp'
             }
         };
 
@@ -2393,6 +2409,7 @@
             { id: 'f8', name: 'ホーク', title: '必中の賞金稼ぎ', job: 'bountyhunter', element: 'wind', weapon: 'bow', maxHp: 420, atk: 115, skillName: '必中の矢', skillPattern: 'hawk_diag2', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'bountyhunter', free: true },
             { id: 'f9', name: '水着バルガス', title: '真夏の重騎士', job: 'swimknight', element: 'ice', weapon: 'sword', maxHp: 620, atk: 115, skillName: 'スイカ割り', skillPattern: 'cross_slash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimknight', free: true },
             { id: 'f10', name: '花火プリム', title: '真夏の花火師', job: 'fireworker', element: 'ice', weapon: 'staff', maxHp: 370, atk: 108, skillName: '花火乱れ打ち', skillPattern: 'flask_cross', cutinTheme: 'frost', iconEmoji: '', presetArt: 'fireworker', free: true },
+            { id: 'f11', name: 'ヴァルハルト', title: '緋の竜騎士', job: 'crimsondragoon', element: 'fire', weapon: 'spear', maxHp: 560, atk: 125, skillName: '天覇ダイブ', skillPattern: 'knight_leap', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'valhart', free: true },
         ];
 
         const STARTER_IDS = ['s1', 's2', 's3', 's4'];
@@ -2402,7 +2419,7 @@
             'p3', 'p4', 'p5', 'p9', 'p10', 'n4', 'n23', 'n6', 'n10', 'n12', 'n14', 'n15', 'n16', 'n22',
             'p12', 'n1', 'n13', 'n17', 'n21', 'f1', 'f2', 'f3', 'f5', 'f6', 'f7', 'f8',
             'k8', 'f4',
-            'k9', 'k10', 'f9', 'f10',
+            'k9', 'k10', 'f9', 'f10', 'f11',
             'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19']
         function rosterSort(arr) {
             return [...arr].sort((a, b) => {
@@ -2474,7 +2491,7 @@
             k10: '野ばらの紋章を掲げる、攻める白魔道士。合言葉を知る者の前にだけ現れる。癒しの力ではなく、裁きの光で道を切り開く。',
         };
 
-        // 6ステージ構成（地形ギミック＆大型ボス含む）
+        // 7ステージ構成（地形ギミック＆大型ボス含む）
         const WAVES = [
             {
                 wave: 1, title: '岩山の前哨戦',
@@ -2527,20 +2544,33 @@
                 ]
             },
             {
-                wave: 5, title: '双星の守護者',
+                wave: 5, title: '緋の竜騎士ヴァルハルト',
                 terrain: [
                     { x: 2, y: 3, type: 'rock' }, { x: 3, y: 3, type: 'rock' },
                     { x: 0, y: 4, type: 'spike' }, { x: 5, y: 4, type: 'spike' },
                     { x: 1, y: 6, type: 'spring' }, { x: 4, y: 6, type: 'spring' }
                 ],
                 enemies: [
-                    { id: 'e14', presetArt: 'en_silverknight', cutinTheme: 'holy', skillName: '白銀の突撃', name: '白銀の槍騎士', weapon: 'spear', icon: '', element: 'light', size: 1, maxHp: 980, hp: 980, atk: 130, cdMax: 2, cd: 1, x: 1, y: 1, pattern: 'cross' },
-                    { id: 'e15', presetArt: 'en_obsidian', cutinTheme: 'golden', skillName: '黒曜の一閃', name: '黒曜の剣聖', weapon: 'sword', icon: '', element: 'earth', size: 1, maxHp: 980, hp: 980, atk: 135, cdMax: 2, cd: 2, x: 4, y: 1, pattern: 'cross' },
-                    { id: 'e16', presetArt: 'en_stormpriest', cutinTheme: 'emerald', skillName: '嵐の裁き', name: '嵐の神官', weapon: 'staff', icon: '', element: 'wind', size: 1, maxHp: 620, hp: 620, atk: 110, cdMax: 3, cd: 2, x: 2, y: 0, pattern: 'around', effect: 'knockback' }
+                    { id: 'e17', presetArt: 'en_valhart', cutinTheme: 'crimson', skillName: '天覇ダイブ', name: '竜騎士ヴァルハルト', weapon: 'spear', icon: '', element: 'fire', size: 1, maxHp: 1600, hp: 1600, atk: 140, cdMax: 2, cd: 1, x: 2, y: 1, pattern: 'cross', isBoss: true, enrage: true },
+                    { id: 'e18', presetArt: 'en_dragonguard', cutinTheme: 'lightning', skillName: '雷槍の守護', name: '竜の近衛騎士', weapon: 'spear', icon: '', element: 'thunder', size: 1, maxHp: 680, hp: 680, atk: 110, cdMax: 2, cd: 1, x: 0, y: 2, pattern: 'col' },
+                    { id: 'e19', presetArt: 'en_dragonpriest', cutinTheme: 'emerald', skillName: '竜の加護', name: '竜の祭司', weapon: 'staff', icon: '', element: 'wind', size: 1, maxHp: 620, hp: 620, atk: 105, cdMax: 3, cd: 2, x: 5, y: 2, pattern: 'row' }
                 ]
             },
             {
-                wave: 6, title: 'FINAL BOSS: 終焉竜バハムート',
+                wave: 6, title: '双星の守護者', board: [8, 10],
+                terrain: [
+                    { x: 3, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' },
+                    { x: 0, y: 5, type: 'spike' }, { x: 7, y: 5, type: 'spike' },
+                    { x: 2, y: 8, type: 'spring' }, { x: 5, y: 8, type: 'spring' }
+                ],
+                enemies: [
+                    { id: 'e14', presetArt: 'en_silverknight', cutinTheme: 'holy', skillName: '白銀の突撃', name: '白銀の槍騎士', weapon: 'spear', icon: '', element: 'light', size: 1, maxHp: 980, hp: 980, atk: 130, cdMax: 2, cd: 1, x: 1, y: 2, pattern: 'cross' },
+                    { id: 'e15', presetArt: 'en_obsidian', cutinTheme: 'golden', skillName: '黒曜の一閃', name: '黒曜の剣聖', weapon: 'sword', icon: '', element: 'earth', size: 1, maxHp: 980, hp: 980, atk: 135, cdMax: 2, cd: 2, x: 6, y: 2, pattern: 'cross' },
+                    { id: 'e16', presetArt: 'en_stormpriest', cutinTheme: 'emerald', skillName: '嵐の裁き', name: '嵐の神官', weapon: 'staff', icon: '', element: 'wind', size: 1, maxHp: 620, hp: 620, atk: 110, cdMax: 3, cd: 2, x: 4, y: 1, pattern: 'around', effect: 'knockback' }
+                ]
+            },
+            {
+                wave: 7, title: 'FINAL BOSS: 終焉竜バハムート',
                 terrain: [
                     { x: 0, y: 3, type: 'spike' }, { x: 5, y: 3, type: 'spike' },
                     { x: 1, y: 6, type: 'spring' }, { x: 4, y: 6, type: 'spring' }
@@ -2723,7 +2753,9 @@ const SE_AUDIO = {
             stark: 'assets/780338b5eddc7438.webp',
             aura: 'assets/3a07eebbb3924f42.webp',
             youngknight: 'assets/67022e4e30ea7276.webp',
-            youngmorgana: 'assets/4b62fca7c21a74ea.webp'
+            youngmorgana: 'assets/4b62fca7c21a74ea.webp',
+            valhart: 'assets/1d30af8a874270ce.webp',
+            en_valhart: 'assets/1d30af8a874270ce.webp'
         };
 
         const sePool = [];
@@ -3014,7 +3046,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.262';
+        const GAME_VERSION = '1.263';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3543,7 +3575,7 @@ const SE_AUDIO = {
         }
 
         function loadWave(idx) {
-            if (state.endlessFloor === 0) setBoardSize(6, 8);
+            if (state.endlessFloor === 0) { const b = WAVES[idx] && WAVES[idx].board; setBoardSize(b ? b[0] : 6, b ? b[1] : 8); }
             state.waveIndex = idx;
             state.turn = 1;
             state.reinforced = false;
@@ -3639,7 +3671,7 @@ const SE_AUDIO = {
             updateHeaderUI();
             renderAll();
             setPlayerReady(true);
-            startBGM(state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (idx >= WAVES.length - 1 ? 'boss' : 'stage' + (idx + 1)));
+            startBGM(state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (idx >= WAVES.length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5)));
             if (state.splashEnabled) showWaveSplash(idx);
             runBattleStartSequence(idx);
         }
@@ -4999,6 +5031,29 @@ const SE_AUDIO = {
                         const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(t, e) <= 1);
                         for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 1.0, '爆風'); }
                     }
+                } else if (a.id === 'f11') {
+                    const foes = living.filter(e => e.hp > 0);
+                    if (foes.length) {
+                        const t = foes.slice().sort((p, q) => ((isBossEnemy(q) ? 1 : 0) - (isBossEnemy(p) ? 1 : 0)) || (q.hp - p.hp))[0];
+                        if (followerDist(a, t) > 1) {
+                            let bestCell = null, bestD = 1e9;
+                            for (let cx = 0; cx < COLS; cx++) for (let cy = 0; cy < ROWS; cy++) {
+                                if (Math.abs(cx - a.x) + Math.abs(cy - a.y) > 4) continue;
+                                if (followerDist({ x: cx, y: cy }, t) !== 1) continue;
+                                if (followerBlocked(cx, cy, a)) continue;
+                                const d = Math.abs(cx - a.x) + Math.abs(cy - a.y);
+                                if (d < bestD) { bestD = d; bestCell = { x: cx, y: cy }; }
+                            }
+                            if (bestCell) { a.x = bestCell.x; a.y = bestCell.y; renderUnits(); await sleep(220); }
+                            else await freeMoveToward(a, t, 3);
+                        }
+                        if (t.hp > 0 && followerDist(a, t) <= 1) {
+                            await freeCutinGate(a, a.skillName, 0.3);
+                            await freeHit(a, t, 1.5, '天覇ダイブ');
+                            const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(a, e) <= 1);
+                            for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 0.6, '着地の衝撃'); }
+                        }
+                    }
                 }
             }
             renderUnits();
@@ -6201,6 +6256,7 @@ const SE_AUDIO = {
                     setTimeout(() => boardEl.classList.remove('board-shake'), 250);
 
                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y, `${enemy.name}の攻撃！`, '#fda4af', '13px');
+                    if (enemy.enrage && enemy.hp <= enemy.maxHp / 2 && !enemy._enrageShown) { enemy._enrageShown = true; showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + (enemy.size || 1) + 0.4, '本気！', '#f87171', '15px'); }
                     flashSkillTiles(targets, 'rgba(225, 29, 72, 0.75)');
                     zoomSkillUser(enemy);
                     playSkillEffect(targets, effectKindForEnemy(enemy), (ELEMENTS[enemy.element] || {}).color);
@@ -6583,11 +6639,23 @@ const SE_AUDIO = {
             box.classList.add('flex');
         }
 
+        async function maybeGrantValhart() {
+            if (state.ownedIds.includes('f11')) return;
+            const c = state.partyConfig.find(x => x.id === 'f11');
+            if (!c) return;
+            state.ownedIds.push('f11');
+            if (!state.newIds.includes('f11')) state.newIds.push('f11');
+            savePartyToStorage();
+            await playSummonSequence(c, { type: 'new' });
+        }
+
         async function handleWaveClear() {
             state.phase = 'MODAL';
             await sleep(380);
 
             if (state.endlessFloor > 0) { await handleEndlessFloorClear(); return; }
+
+            if (state.waveIndex === 4) await maybeGrantValhart();
 
             if (state.waveIndex >= WAVES.length - 1) {
                 // ストーリー最終面クリア＝エンディングへ
@@ -6805,7 +6873,7 @@ const SE_AUDIO = {
 
         const LEGEND_IDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19'];
         function getSummonPool() {
-            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && c.id !== 'k10' && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'p14' && c.id !== 'n23' && !LEGEND_IDS.includes(c.id));
+            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && c.id !== 'k10' && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'p14' && c.id !== 'n23' && !LEGEND_IDS.includes(c.id));
         }
         function getLevel(id) { return (state.levels && state.levels[id]) || 1; }
         function levelMult(id) { return 1 + 0.05 * (getLevel(id) - 1); }
