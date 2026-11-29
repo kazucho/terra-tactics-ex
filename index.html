@@ -3014,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.256';
+        const GAME_VERSION = '1.257';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4847,7 +4847,7 @@ const SE_AUDIO = {
                         const kind = isAwakened(a) ? 'light' : ['fire', 'ice', 'thunder', 'wind'][Math.floor(Math.random() * 4)];
                         const info = ESPER_INFO[kind];
                         const spot = freeCellNear(a.x, a.y, null);
-                        state.esper = { ownerId: 'f1', esperKind: kind, power: Math.round(a.atk * (kind === 'light' ? 4.8 : 3.6) * 2), x: spot.x, y: spot.y };
+                        state.esper = { ownerId: 'f1', esperKind: kind, power: Math.round(a.atk * (kind === 'light' ? 2.9 : 2.2) * 2), x: spot.x, y: spot.y };
                         await playFreeCutin(a, '幻獣召喚');
                         playSkillEffect([{ x: spot.x, y: spot.y }], 'holy', info.color);
                         playSE('skill_blast', 1.0);
