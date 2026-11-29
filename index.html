@@ -2915,7 +2915,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.223';
+        const GAME_VERSION = '1.224';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -6464,10 +6464,13 @@ const SE_AUDIO = {
                 savePartyToStorage();
                 await playSummonSequence(c, { type: 'new' });
             } else {
-                const from = getLevel(id);
-                state.levels[id] = from + 1;
-                savePartyToStorage();
-                await playSummonSequence(c, { type: 'levelup', from, to: from + 1 });
+                const modal = document.getElementById('overlay-modal');
+                document.getElementById('modal-title').textContent = '取得済み';
+                document.getElementById('modal-desc').textContent = `${c.name}は既に仲間になっています。隠しキャラの入手は1回のみです。`;
+                document.getElementById('modal-choices').innerHTML = `
+                    <button onclick="document.getElementById('overlay-modal').classList.add('hidden')" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">閉じる</button>
+                `;
+                modal.classList.remove('hidden');
             }
         }
 
