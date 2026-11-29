@@ -1889,6 +1889,17 @@
                     return arr;
                 }
             },
+            arrow_line: {
+                name: '横1列・アースアロー',
+                type: 'damage',
+                mult: 1.25,
+                desc: '自分と同じ横1列すべてを矢の雨で制圧する',
+                getCells: (ux, uy) => {
+                    const arr = [];
+                    for (let x = 0; x < COLS; x++) if (x !== ux) arr.push({ x, y: uy });
+                    return arr;
+                }
+            },
             diag_thunder: {
                 name: '斜めX字・紫電雷撃',
                 type: 'damage',
@@ -2060,6 +2071,22 @@
                     return arr;
                 }
             },
+            dash_slash2: {
+                name: '直線2マス・疾風の斬撃',
+                type: 'damage',
+                mult: 1.15,
+                desc: '縦横の直線2マス先まで、疾風の斬撃を走らせる',
+                getCells: (ux, uy) => {
+                    const arr = [];
+                    for (let d = 1; d <= 2; d++) {
+                        [[d, 0], [-d, 0], [0, d], [0, -d]].forEach(([dx, dy]) => {
+                            const nx = ux + dx, ny = uy + dy;
+                            if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({ x: nx, y: ny });
+                        });
+                    }
+                    return arr;
+                }
+            },
             blind_flash: {
                 name: '隣接・目潰しフラッシュ',
                 type: 'debuff',
@@ -2184,7 +2211,7 @@
             {
                 id: 's2', name: 'スズ', title: '駆け出しの斥候', job: 'scout', element: 'wind', weapon: 'dagger',
                 maxHp: 360, hp: 360, atk: 97,
-                skillName: '疾風の刃', skillPattern: 'hawk_diag2', cutinTheme: 'emerald',
+                skillName: '疾風の刃', skillPattern: 'dash_slash2', cutinTheme: 'emerald',
                 iconEmoji: '', customIconData: '', presetArt: 'rookie_scout', customFullArtData: ''
             },
             {
@@ -2196,7 +2223,7 @@
             {
                 id: 's4', name: 'レン', title: '駆け出しの弓使い', job: 'ranger', element: 'earth', weapon: 'bow',
                 maxHp: 380, hp: 380, atk: 101,
-                skillName: 'アースアロー', skillPattern: 'row_gale', cutinTheme: 'golden',
+                skillName: 'アースアロー', skillPattern: 'arrow_line', cutinTheme: 'golden',
                 iconEmoji: '', customIconData: '', presetArt: 'rookie_archer', customFullArtData: ''
             },
             {
@@ -2987,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.248';
+        const GAME_VERSION = '1.249';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
