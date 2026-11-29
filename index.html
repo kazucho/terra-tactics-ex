@@ -1137,9 +1137,46 @@
         const DRAGON_ART_KEYS = ['en_bahamut', 'en_wyvern', 'en_dragonguard', 'en_dragonpriest'];
         function dragonMult(ally, enemy) { return ((JOB_TRAITS[ally.job] || {}).dragonbane && DRAGON_ART_KEYS.includes(enemy.presetArt)) ? 1.6 : 1; }
         const HOLY_BANE_KEYS = ['en_skeleton', 'en_lich', 'en_wraith', 'en_dullahan', 'en_necromancer', 'en_succubus', 'en_demon', 'en_lucifer', 'en_bargan', 'en_cerberus'];
-        function legendMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; let m = 1; if (t.holybane && enemy && HOLY_BANE_KEYS.includes(enemy.presetArt)) m *= 1.4; if (t.bossbane && enemy && enemy.isBoss) m *= 1.5; if (t.funeral) { const prog = state.endlessFloor > 0 ? state.endlessFloor : (state.waveIndex || 0); m *= Math.min(1.5, 1 + 0.1 * prog); } if (state.allies && state.allies.some(a => a.id === 'k16')) m *= 1.1; if (state.allies && ((ally.id === 'k14' && state.allies.some(a => a.id === 'k18')) || (ally.id === 'k18' && state.allies.some(a => a.id === 'k14')))) m *= 1.1; return m; }
-        function legendSkillMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (t.masterLink && state.allies && state.allies.some(a => a.id === 'k12')) return 1.15; return 1; }
-        function toughMult(ally) { const t = JOB_TRAITS[ally.job] || {}; return t.tough ? (1 - t.tough) : 1; }
+        // 特性は戦闘開始時（loadWave）にキャラごとの専用関数・定数へ解決しておく。
+        // ダメージ計算のたびに編成全員を走査しないための事前計算で、倍率の意味は従来と同一。
+        function buildTraitIndex() {
+            const allies = state.allies || [];
+            const has = id => allies.some(a => a.id === id);
+            const himmelIn = has('k16'), frierenIn = has('k12'), starkIn = has('k14'), eisenIn = has('k18');
+            state._guardians = [];
+            allies.forEach(ally => {
+                const t = JOB_TRAITS[ally.job] || {};
+                let c = 1;
+                if (himmelIn) c *= 1.1;
+                if ((ally.id === 'k14' && eisenIn) || (ally.id === 'k18' && starkIn)) c *= 1.1;
+                const hb = !!t.holybane, bb = !!t.bossbane, fn = !!t.funeral;
+                ally._legendMult = (!hb && !bb && !fn) ? (() => c) : (enemy => {
+                    let m = c;
+                    if (hb && enemy && HOLY_BANE_KEYS.includes(enemy.presetArt)) m *= 1.4;
+                    if (bb && enemy && enemy.isBoss) m *= 1.5;
+                    if (fn) { const prog = state.endlessFloor > 0 ? state.endlessFloor : (state.waveIndex || 0); m *= Math.min(1.5, 1 + 0.1 * prog); }
+                    return m;
+                });
+                ally._legendSkillMult = (t.masterLink && frierenIn) ? (() => 1.15) : (() => 1);
+                ally._toughMult = t.tough ? (1 - t.tough) : 1;
+                ally._shieldbashRate = t.shieldbash || 0;
+                ally._counterRate = t.counter || 0;
+                if (t.guard) state._guardians.push({ u: ally, mult: 0.75 });
+                if (t.guard2) state._guardians.push({ u: ally, mult: 0.6 });
+            });
+            state._sisterAlive = (state.enemies || []).filter(e => e.sisterGroup && e.hp > 0).length;
+            (state.enemies || []).forEach(e => {
+                e._dmgMult = (!e.sisterGroup && !e.twinGroup) ? (() => 1) : (ally => {
+                    let m = 1;
+                    if (e.sisterGroup) { const alive = state._sisterAlive !== undefined ? state._sisterAlive : state.enemies.filter(x => x.sisterGroup && x.hp > 0).length; m *= alive >= 3 ? 1.3 : 1 + 0.25 * (3 - alive); }
+                    if (e.twinGroup && state._twinHitSet && state._twinHitSet.has(ally.id)) m *= 1.5;
+                    return m;
+                });
+            });
+        }
+        function legendMult(ally, enemy) { if (!ally._legendMult) buildTraitIndex(); return ally._legendMult ? ally._legendMult(enemy) : 1; }
+        function legendSkillMult(ally, enemy) { if (!ally._legendSkillMult) buildTraitIndex(); return ally._legendSkillMult ? ally._legendSkillMult(enemy) : 1; }
+        function toughMult(ally) { if (ally._toughMult === undefined) buildTraitIndex(); return ally._toughMult !== undefined ? ally._toughMult : 1; }
         function terrainMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (!t.terrain || !enemy) return 1; return getTerrainAt(enemy.x, enemy.y) ? 1.3 : 1; }
         function drainHeal(ally, dmg) { const t = JOB_TRAITS[ally.job] || {}; if (!t.drain || dmg <= 0 || ally.hp <= 0) return; const h = Math.max(1, Math.round(dmg * t.drain)); ally.hp = Math.min(ally.maxHp, ally.hp + h); showFloatingText(ally.x + 0.5, ally.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
         function placeCurse(ally, enemy) {
@@ -2876,7 +2913,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.214';
+        const GAME_VERSION = '1.215';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3396,6 +3433,7 @@ const SE_AUDIO = {
                 }
             });
 
+            buildTraitIndex();
             const heiterU = state.allies.find(a => a.id === 'k17' && a.hp > 0);
             if (heiterU) {
                 const roll = Math.random();
@@ -5757,13 +5795,8 @@ const SE_AUDIO = {
         }
 
         function twinSisterMult(enemy, ally) {
-            let m = 1;
-            if (enemy.sisterGroup) {
-                const alive = state.enemies.filter(e => e.sisterGroup && e.hp > 0).length;
-                m *= alive >= 3 ? 1.3 : 1 + 0.25 * (3 - alive);
-            }
-            if (enemy.twinGroup && state._twinHitSet && state._twinHitSet.has(ally.id)) m *= 1.5;
-            return m;
+            if (!enemy._dmgMult) buildTraitIndex();
+            return enemy._dmgMult ? enemy._dmgMult(ally) : 1;
         }
 
         function processEnemySplits() {
@@ -5861,6 +5894,7 @@ const SE_AUDIO = {
                 processEnemySplits(); if (state.enemies.filter(e => e.hp > 0).length === 0) { await handleWaveClear(); return; }
             }
 
+            state._sisterAlive = state.enemies.filter(e => e.sisterGroup && e.hp > 0).length;
             const activeEnemies = state.enemies.filter(e => e.hp > 0);
             for (const enemy of activeEnemies) {
                 enemy.cd -= 1;
@@ -5929,8 +5963,9 @@ const SE_AUDIO = {
                             const ally = occ.unit;
                             // 重騎士は被ダメージ25%軽減！
                             const jobMitigation = ally.job === 'knight' ? 0.75 : 1.0;
-                            const guarded = state.allies.some(g => g.id !== ally.id && g.hp > 0 && (JOB_TRAITS[g.job] || {}).guard && Math.max(Math.abs(g.x - ally.x), Math.abs(g.y - ally.y)) <= 1);
-                            const walled = state.allies.some(g => g.id !== ally.id && g.hp > 0 && (JOB_TRAITS[g.job] || {}).guard2 && Math.max(Math.abs(g.x - ally.x), Math.abs(g.y - ally.y)) <= 1);
+                            if (!state._guardians) buildTraitIndex();
+                            let guarded = false, walled = false;
+                            for (const g of state._guardians) { if (g.u.id !== ally.id && g.u.hp > 0 && Math.max(Math.abs(g.u.x - ally.x), Math.abs(g.u.y - ally.y)) <= 1) { if (g.mult <= 0.6) walled = true; else guarded = true; } }
                             const guardMult = walled ? 0.6 : (guarded ? 0.75 : 1.0);
                             const elemMult = getElementMultiplier(enemy.element, ally.element);
                             const weapMult = getWeaponMultiplier(enemy, ally);
@@ -5944,18 +5979,19 @@ const SE_AUDIO = {
                                 ally.hp = Math.max(0, ally.hp - dmg);
                                 if (guarded) showFloatingText(ally.x + 0.5, ally.y + 0.85, '守護!', '#fcd34d', '12px');
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, `-${dmg}`, '#f87171', '18px');
-                                const sbRate = (JOB_TRAITS[ally.job] || {}).shieldbash;
+                                const sbRate = ally._shieldbashRate !== undefined ? ally._shieldbashRate : (JOB_TRAITS[ally.job] || {}).shieldbash;
                                 if (sbRate && dmg > 0 && enemy.hp > 0) {
                                     const reflect = Math.max(1, Math.round(dmg * sbRate));
                                     enemy.hp = Math.max(0, enemy.hp - reflect);
                                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, `シールドバッシュ! -${reflect}`, '#fcd34d', '13px');
                                 }
-                                const ctRate = (JOB_TRAITS[ally.job] || {}).counter;
+                                const ctRate = ally._counterRate !== undefined ? ally._counterRate : (JOB_TRAITS[ally.job] || {}).counter;
                                 if (ctRate && dmg > 0 && enemy.hp > 0 && ally.hp > 0) {
                                     const ct = Math.max(1, Math.round(ally.atk * ctRate * getElementMultiplier(ally.element, enemy.element)));
                                     enemy.hp = Math.max(0, enemy.hp - ct);
                                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `カウンター! -${ct}`, '#4ade80', '13px');
                                 }
+                                if (enemy.hp <= 0 && enemy.sisterGroup && !enemy._sisterCounted) { enemy._sisterCounted = true; if (state._sisterAlive !== undefined) state._sisterAlive--; }
                                 if (enemy.twinGroup && state._twinHitSet) {
                                     if (state._twinHitSet.has(ally.id)) showFloatingText(ally.x + 0.5, ally.y + 0.85, '双星の挟撃!', '#fda4af', '12px');
                                     state._twinHitSet.add(ally.id);
