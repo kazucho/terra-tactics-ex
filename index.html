@@ -1128,7 +1128,7 @@
             orator:     { crit: 5, persuade: true },
             dwarf:      { crit: 10, terraform: true },
             timemage:   { crit: 5, delay: true },
-            monk:       { crit: 10, desperate: true },
+            monk:       { crit: 10, desperate: true, tough: 0.25 },
             paladin:    { crit: 5, guard: true, shieldbash: 0.2 },
             dragoon:    { crit: 15, flying: true },
             summoner:   { crit: 5, summon: true },
@@ -2320,7 +2320,7 @@
                 iconEmoji: '', customIconData: '', presetArt: 'archer', customFullArtData: ''
             },
             { id: 'n6', name: 'ティア', title: '時を紡ぐ魔道士', job: 'timemage', element: 'light', weapon: 'staff', maxHp: 360, atk: 105, skillName: '時空断絶・クロノブレイク', skillPattern: 'checker5', cutinTheme: 'holy', iconEmoji: '⏳', presetArt: 'timemage' },
-            { id: 'n7', name: 'ガイ', title: '不屈の武闘家', job: 'monk', element: 'earth', weapon: 'fist', maxHp: 560, atk: 118, skillName: '旋風連脚', skillPattern: 'spin_ring1', cutinTheme: 'golden', iconEmoji: '', presetArt: 'monk' },
+            { id: 'n7', name: 'ガイ', title: '不屈の武闘家', job: 'monk', element: 'light', weapon: 'fist', maxHp: 560, atk: 118, skillName: '旋風連脚', skillPattern: 'spin_ring1', cutinTheme: 'golden', iconEmoji: '', presetArt: 'monk' },
             { id: 'n8', name: 'セラ', title: '暁の聖騎士', job: 'paladin', element: 'light', weapon: 'sword', maxHp: 540, atk: 100, skillName: '聖十字・ホーリークロス', skillPattern: 'holy_cross_hybrid', cutinTheme: 'holy', iconEmoji: '', presetArt: 'paladin' },
             { id: 'n9', name: 'リュカ', title: '蒼空の竜騎士', job: 'dragoon', element: 'wind', weapon: 'spear', maxHp: 500, atk: 115, skillName: '蒼竜跳躍・ドラゴンダイブ', skillPattern: 'knight_leap', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'dragoon' },
             { id: 'n10', name: 'ミコト', title: '精霊を呼ぶ巫女', job: 'summoner', element: 'light', weapon: 'staff', maxHp: 350, atk: 125, skillName: '精霊召喚・コンジュア', skillPattern: 'summon_spirit', cutinTheme: 'holy', iconEmoji: '', presetArt: 'summoner' },
@@ -2987,7 +2987,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.247';
+        const GAME_VERSION = '1.248';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7027,6 +7027,7 @@ const SE_AUDIO = {
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
             if (c.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンと次のターンは、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (c.id === 'n7') traits.push('鍛えた肉体：受けるダメージを25%カットする');
             if (c.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
             if (c.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
             if (c.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
@@ -8367,6 +8368,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
             if (ally.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンと次のターンは、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (ally.id === 'n7') traits.push('鍛えた肉体：受けるダメージを25%カットする');
             if (ally.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
             if (ally.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
             if (ally.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
