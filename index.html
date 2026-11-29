@@ -3081,7 +3081,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.272';
+        const GAME_VERSION = '1.273';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3117,6 +3117,9 @@ const SE_AUDIO = {
                     return;
                 }
                 DESIGN_FIELDS.forEach(k => { if (dc[k] !== undefined) ex[k] = dc[k]; });
+                const OFFICIAL_RENAMES = { p10: ['シルフ', 'シルフィエット'] };
+                const rn = OFFICIAL_RENAMES[dc.id];
+                if (rn && ex.name === rn[0]) ex.name = rn[1];
             });
         }
         function loadPartyFromStorage() {
