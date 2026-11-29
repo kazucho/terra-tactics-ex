@@ -1017,7 +1017,7 @@
             mage_fire: { name: '炎魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.65, badge: '炎魔導士(4.5s)', desc: '縦1列を業火の柱で焼き払う紅蓮の魔法使い' },
             mage_ice: { name: '氷魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.6, badge: '氷魔導士(4.5s)', desc: '十字2マスを凍てつかせる極北の魔法使い' },
             mage_thunder: { name: '雷魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.65, badge: '雷魔導士(4.5s)', desc: '斜め直線に紫電の雷撃を放つ魔法使い' },
-            mage_wind: { name: '風魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.5, badge: '風魔導士(4.5s)', desc: '縦横十字の全列を烈風で貫く嵐の魔法使い' },
+            mage_wind: { name: '風魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.5, badge: '風魔導士(4.5s)', desc: '縦横十字の全列を烈風で貫き、命中した敵を吹き飛ばす嵐の魔法使い' },
             dancer: { name: '踊り子', moveTime: 5.5, directMult: 0.8, skillPowerMult: 1.0, badge: '踊り子(5.5s)', desc: '扇の舞で周囲と十字の広範囲を薙ぐ舞踏戦士。火力は控えめだが範囲と手数で圧倒する' },
             lancer: { name: 'ランサー', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.15, badge: 'ランサー(5.0s)', desc: '挟み撃ちが敵を貫通して背後の敵まで届く槍の達人。十字2マスの貫通槍も持つ' },
             darkknight: { name: '暗黒騎士', moveTime: 4.5, directMult: 1.2, skillPowerMult: 1.2, badge: '暗黒騎士(4.5s)', desc: '攻撃した敵にスリップダメージを付与し、闇の蝕みで苦しめ続ける騎士' },
@@ -2062,8 +2062,8 @@
             vortex_cross: {
                 name: '十字全列・烈風渦',
                 type: 'damage',
-                mult: 1.05,
-                desc: '自分の縦1列と横1列のすべてを烈風の渦で貫く（超広範囲）',
+                mult: 1.15,
+                desc: '自分の縦1列と横1列のすべてを烈風の渦で貫き、命中した敵を1マス吹き飛ばす（超広範囲）',
                 getCells: (ux, uy) => {
                     const arr = [];
                     for (let y = 0; y < ROWS; y++) if (y !== uy) arr.push({x: ux, y});
@@ -3046,7 +3046,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.266';
+        const GAME_VERSION = '1.267';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5826,6 +5826,24 @@ const SE_AUDIO = {
                                     showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
                                 }
                             }
+                            if (ally.id === 'p10' && enemy.hp > 0 && (enemy.size || 1) <= 1) {
+                                let kx = Math.sign(enemy.x - ally.x);
+                                let ky = Math.sign(enemy.y - ally.y);
+                                if (kx === 0 && ky === 0) ky = -1;
+                                if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
+                                const nx = enemy.x + kx, ny = enemy.y + ky;
+                                const terr = getTerrainAt(nx, ny);
+                                const blocked = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || (terr && terr.type === 'rock') || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
+                                if (!blocked) {
+                                    enemy.x = nx; enemy.y = ny;
+                                    updateUnitElementPosition(enemy);
+                                    showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', '#6ee7b7', '13px');
+                                } else {
+                                    const crash = Math.round(ally.atk * 0.4);
+                                    enemy.hp = Math.max(0, enemy.hp - crash);
+                                    showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
+                                }
+                            }
                             if (enemy.hp > 0 && skillInfo.obedience && !isBossEnemy(enemy) && (enemy.size || 1) <= 1 && enemy.presetArt !== 'en_bahamut') {
                                 const obChance = (enemy.hp / enemy.maxHp) <= 0.5 ? 0.65 : 0.3;
                                 if (Math.random() < obChance) {
@@ -7191,6 +7209,7 @@ const SE_AUDIO = {
             if (c.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
             if (c.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
             if (c.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
+            if (c.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
             detail.innerHTML = `
                 <div class="flex gap-3">
@@ -8533,6 +8552,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
             if (ally.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
             if (ally.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
+            if (ally.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
             if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
             if (t.bunshin) traits.push('分身：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する');
