@@ -612,7 +612,19 @@
         <canvas id="magic-fx-canvas" class="absolute inset-0 w-full h-full block"></canvas>
     </div>
 
-    <div id="battle-detail-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3" style="z-index: 95;" onclick="if (event.target === this) closeBattleDetail()">
+    <div id="dice-overlay" class="fixed inset-0 hidden items-center justify-center" style="z-index: 96; pointer-events: none;">
+        <div class="flex flex-col items-center">
+            <div id="dice-box" style="width:92px;height:92px;background:linear-gradient(145deg,#ffffff,#d7dde8);border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.65), inset 0 0 0 3px #94a3b8;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;box-sizing:border-box;"></div>
+            <div id="dice-label" class="mt-3 text-xl font-black tracking-widest" style="color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9);"></div>
+        </div>
+    </div>
+    <style>
+        #dice-box .pip { display:flex; align-items:center; justify-content:center; }
+        #dice-box .pip i { width:17px; height:17px; border-radius:50%; background:#1e293b; display:block; }
+        #dice-box .pip.red i { background:#dc2626; }
+        #dice-box.jackpot { box-shadow:0 0 44px 10px rgba(251,191,36,.85), inset 0 0 0 3px #f59e0b; }
+    </style>
+<div id="battle-detail-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3" style="z-index: 95;" onclick="if (event.target === this) closeBattleDetail()">
         <div class="bg-[#161923] border border-amber-500/50 rounded-2xl max-w-md w-full max-h-[88vh] overflow-y-auto thin-scroll shadow-2xl">
             <div id="battle-detail-content" class="p-4 pb-0"></div>
             <div class="p-4">
@@ -915,6 +927,7 @@
                         <div class="mt-1 space-y-1.5">
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">伝説の仲間</span>（セブンナイツの7人、シャントット、葬送の旅人と勇者一行の7人、断頭台のアウラ）は、<span class="text-amber-300 font-bold">召喚やドロップでは出会えない</span>特別な仲間</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>加入方法：<span class="text-amber-300 font-bold">図鑑のカスタムで、カイトの名前を仲間にしたい伝説の名前（例：フリーレン）に変える</span>と加入する。入手は1回のみで、すでに仲間の場合は「取得済み」と表示される</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">リオ</span>（運命のディーラー）も同じ方法で加入する隠れた仲間。キーワードは「リオ」または「ブラックジャック」。スキルはダイスの出目で効果が変わる：6=隣接に超火力、5=味方の攻撃アップ、4=周囲に札回し、3=シールド、2=小突き、1=大回復</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>シナジーは「同時編成」だけで発動する（隣接・生存は条件にしない）。ヒンメルの鼓舞、フリーレンとフェルンの師弟、シュタルクとアイゼンの師弟など</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">アウラ</span>はWAVE開始時に<span class="text-amber-300 font-bold">首なし騎士</span>を1体従える。スキル《アゼリューゼ》で倒しきれなかった敵は確率で<span class="text-amber-300 font-bold">服従</span>し、そのステージの間人形として戦う（ボス無効・操れるのは1体まで）</span></div>
                         </div>
@@ -1019,6 +1032,7 @@
             mage_thunder: { name: '雷魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.65, badge: '雷魔導士(4.5s)', desc: '斜め直線に紫電の雷撃を放つ魔法使い' },
             mage_wind: { name: '風魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.5, badge: '風魔導士(4.5s)', desc: '縦横十字の全列を烈風で貫き、命中した敵を吹き飛ばす嵐の魔法使い' },
             mage_earth: { name: '土魔道士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.45, badge: '土魔道士(4.5s)', desc: '自分中心5×5の大地で敵を縫い止める土の魔法使い。相棒の粘土ゴーレムが随行する' },
+            gambler: { name: 'ギャンブラー', moveTime: 4.5, directMult: 1.0, skillPowerMult: 1.2, badge: 'ギャンブラー(4.5s)', desc: 'ダイスの出目で効果が変わる運命のディーラー。6で超火力、1で超回復、はずれは小突きだけ' },
             dancer: { name: '踊り子', moveTime: 5.5, directMult: 0.8, skillPowerMult: 1.0, badge: '踊り子(5.5s)', desc: '扇の舞で周囲と十字の広範囲を薙ぐ舞踏戦士。火力は控えめだが範囲と手数で圧倒する' },
             lancer: { name: 'ランサー', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.15, badge: 'ランサー(5.0s)', desc: '挟み撃ちが敵を貫通して背後の敵まで届く槍の達人。十字2マスの貫通槍も持つ' },
             darkknight: { name: '暗黒騎士', moveTime: 4.5, directMult: 1.2, skillPowerMult: 1.2, badge: '暗黒騎士(4.5s)', desc: '攻撃した敵にスリップダメージを付与し、闇の蝕みで苦しめ続ける騎士' },
@@ -1061,11 +1075,12 @@
             spear: { name: '槍', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M12%201l3%207h-6z%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%228%22%20width%3D%222%22%20height%3D%2214%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: 'bow' },
             bow: { name: '弓', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M7%202C15%207%2015%2017%207%2022%22%20fill%3D%22none%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%202v20%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M3%2012h15%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M18.5%2012%2015.5%2010.4v3.2z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: 'sword' },
             staff: { name: '杖', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Crect%20x%3D%2211%22%20y%3D%228%22%20width%3D%222%22%20height%3D%2214%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225%22%20r%3D%223.4%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
-            fan: { name: '扇', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M12%2020.5%203.5%208.5a10.5%2010.5%200%200%201%2017%200Z%22%2F%3E%3Cpath%20d%3D%22M12%2020.5%2012%209.5M12%2020.5%206.8%2011M12%2020.5l5.2-9.5%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2220.3%22%20r%3D%221.5%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null }
+            fan: { name: '扇', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M12%2020.5%203.5%208.5a10.5%2010.5%200%200%201%2017%200Z%22%2F%3E%3Cpath%20d%3D%22M12%2020.5%2012%209.5M12%2020.5%206.8%2011M12%2020.5l5.2-9.5%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2220.3%22%20r%3D%221.5%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
+            card: { name: 'オラクルカード', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%226%22%20y%3D%223%22%20width%3D%2212%22%20height%3D%2218%22%20rx%3D%221.5%22%20fill%3D%22none%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M14.8%208.2a3.4%203.4%200%201%200%201.2%205.8%204.2%204.2%200%201%201-1.2-5.8Z%22%20fill%3D%22%23d9e2ec%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null }
         };
-        const JOB_WEAPONS = { brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', mage_earth: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff' };
+        const JOB_WEAPONS = { gambler: 'card', brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', mage_earth: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff' };
         // ジョブ別スキル基礎発動率（本家仕様：発動・不発でスキルブーストSBが上昇）
-        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, mage_earth: 60, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75 };
+        const JOB_SKILL_RATE = { gambler: 65, brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, mage_earth: 60, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75 };
 
         function getWeaponOf(unit) {
             if (unit.weapon && WEAPONS[unit.weapon]) return unit.weapon;
@@ -1089,6 +1104,7 @@
         // ジョブ特性（クリティカル率／スリップ付与／デバフ／貫通／遠距離チェーン）
         const JOB_TRAITS = {
             mage_earth: { crit: 5, golem: 1.3 },
+            gambler: { crit: 10, chainFull: true },
             mage_ice: { freeze: 0.2 },
             geomancer:  { crit: 5, create: true },
             karakuri:   { crit: 10, trap: true },
@@ -1825,6 +1841,12 @@
                 icon: 'assets/c15640db2bfe0572.webp',
                 awFull: 'assets/c4b4673327c1c46f.webp',
                 awIcon: 'assets/72382d555e2fe1d9.webp'
+            },
+            gambler: {
+                full: 'assets/9715b22e54df6a7d.webp',
+                icon: 'assets/39444537e12ce5a0.webp',
+                awFull: 'assets/3f1503b0d231242a.webp',
+                awIcon: 'assets/40c01e802ebb0afe.webp'
             }
         };
 
@@ -1937,6 +1959,23 @@
                             const nx = ux + dx, ny = uy + dy;
                             if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny});
                         });
+                    }
+                    return arr;
+                }
+            },
+            dice_gamble: {
+                name: '運命のダイス',
+                type: 'gamble',
+                mult: 1.0,
+                desc: 'ダイスを振り、出目で効果が決まる。6=隣接に超火力×3.2、5=周囲の味方の攻撃+30%、4=周囲5×5の敵に×0.8、3=自分と隣接味方にシールド、2=隣接に×0.3、1=周囲の味方を超回復×2.0',
+                getCells: (ux, uy) => {
+                    const arr = [];
+                    for (let dy = -2; dy <= 2; dy++) {
+                        for (let dx = -2; dx <= 2; dx++) {
+                            if (dx === 0 && dy === 0) continue;
+                            const nx = ux + dx, ny = uy + dy;
+                            if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny});
+                        }
                     }
                     return arr;
                 }
@@ -2336,6 +2375,12 @@
                 iconEmoji: '', customIconData: '', presetArt: 'mage_earth', customFullArtData: ''
             },
             {
+                id: 'p16', name: 'リオ', title: '運命のディーラー', job: 'gambler', element: 'dark', weapon: 'card',
+                maxHp: 420, hp: 420, atk: 112,
+                skillName: 'オール・オア・ナッシング', skillPattern: 'dice_gamble', cutinTheme: 'golden',
+                iconEmoji: '', customIconData: '', presetArt: 'gambler', customFullArtData: ''
+            },
+            {
                 id: 'p11', name: 'ロビン', title: '森のレンジャー', job: 'ranger', element: 'earth', weapon: 'bow',
                 maxHp: 440, hp: 440, atk: 108,
                 skillName: 'ホークアイ・狙撃', skillPattern: 'hawk_diag2', cutinTheme: 'emerald',
@@ -2452,7 +2497,7 @@
             'p3', 'p4', 'p5', 'p9', 'p10', 'p15', 'n4', 'n23', 'n6', 'n10', 'n12', 'n14', 'n15', 'n16', 'n22',
             'p12', 'n1', 'n13', 'n17', 'n21', 'f1', 'f2', 'f3', 'f5', 'f6', 'f7', 'f8',
             'k8', 'f4',
-            'k9', 'k10', 'f9', 'f10', 'f11',
+            'k9', 'k10', 'p16', 'f9', 'f10', 'f11',
             'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19']
         function rosterSort(arr) {
             return [...arr].sort((a, b) => {
@@ -2477,6 +2522,7 @@
             p9: '極北出身の氷魔導士。冷静沈着で感情を表に出さないが、仲間思いの一面も持つ。',
             p10: '嵐を呼ぶ風魔導士。気まぐれで掴みどころがないが、その烈風は戦局を一変させる。',
             p15: '粘土を捏ねてゴーレムを作る土魔道士。自分は華奢で直接攻撃は弱いが、大地を固めて敵を縫い止め、相棒に殴らせるのが得意。',
+            p16: '運命のカードとダイスを操るディーラー。賭けに勝った時のにやりとした笑みが何よりの報酬。外れても文句は言わない、それが勝負師の流儀。',
             p11: '野戦の専門家。地形を読み尽くし、トゲ床すらものともしないサバイバルの達人。',
             p12: '旅の吟遊詩人。英雄歌で仲間の力を引き出す。世界中の戦場に歌を届けるのが夢。',
             p13: '疾駆の騎兵。長い操作時間で戦場を駆け抜け、縦列を貫く突撃槍の使い手。',
@@ -2790,7 +2836,8 @@ const SE_AUDIO = {
             youngmorgana: 'assets/4b62fca7c21a74ea.webp',
             valhart: 'assets/1d30af8a874270ce.webp',
             en_valhart: 'assets/1d30af8a874270ce.webp',
-            mage_earth: 'assets/56d263e51492cd0a.webp'
+            mage_earth: 'assets/56d263e51492cd0a.webp',
+            gambler: 'assets/4f14b1ca93aea5d5.webp'
         };
 
         const sePool = [];
@@ -3081,7 +3128,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.274';
+        const GAME_VERSION = '1.275';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5223,6 +5270,50 @@ const SE_AUDIO = {
             await followerStrike(ch, { range: 1, steps: 3, effect: 'buff', fxColor: '#f9a8d4', label: ch.name });
         }
 
+        function diceFaceHTML(n) {
+            const layouts = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+            const cells = layouts[n] || [4];
+            let html = '';
+            for (let i = 0; i < 9; i++) html += cells.includes(i) ? `<div class="pip${n === 1 ? ' red' : ''}"><i></i></div>` : '<div></div>';
+            return html;
+        }
+
+        function showDiceRoll(result) {
+            return new Promise(resolve => {
+                const ov = document.getElementById('dice-overlay');
+                const box = document.getElementById('dice-box');
+                const label = document.getElementById('dice-label');
+                if (!ov || !box || !label) { resolve(); return; }
+                const names = { 6: '大当たり!', 5: '幸運!', 4: '札回し!', 3: '守り!', 2: 'スカ…', 1: 'ピン!' };
+                const colors = { 6: '#fbbf24', 5: '#4ade80', 4: '#38bdf8', 3: '#93c5fd', 2: '#94a3b8', 1: '#fbbf24' };
+                ov.classList.remove('hidden');
+                ov.classList.add('flex');
+                box.classList.remove('jackpot');
+                label.textContent = '🎲 運命のダイス…';
+                label.style.color = '#e2e8f0';
+                let rot = 0, delay = 55, elapsed = 0;
+                const step = () => {
+                    box.innerHTML = diceFaceHTML(1 + Math.floor(Math.random() * 6));
+                    rot += 24 + Math.random() * 30;
+                    box.style.transform = `rotate(${rot}deg) scale(${1 + Math.random() * 0.07})`;
+                    elapsed += delay;
+                    delay = Math.min(300, delay * 1.32);
+                    if (elapsed < 880) { setTimeout(step, delay); return; }
+                    box.innerHTML = diceFaceHTML(result);
+                    box.style.transform = 'rotate(0deg) scale(1)';
+                    label.textContent = `🎲${result} ${names[result] || ''}`;
+                    label.style.color = colors[result] || '#fff';
+                    if (result === 6 || result === 1) box.classList.add('jackpot');
+                    setTimeout(() => {
+                        ov.classList.add('hidden');
+                        ov.classList.remove('flex');
+                        resolve();
+                    }, (result === 6 || result === 1) ? 620 : 380);
+                };
+                step();
+            });
+        }
+
         async function knightAttack() {
             const kn = state.knight;
             if (!kn) return;
@@ -5467,6 +5558,8 @@ const SE_AUDIO = {
                             skillUseful = enemyTargetable || targetCells.some(cell => { const t = getTerrainAt(cell.x, cell.y); return t && (t.type === 'rock' || t.type === 'spike'); }); break;
                         case 'hybrid':
                             skillUseful = enemyTargetable || hurtAllyInCells; break;
+                        case 'gamble':
+                            skillUseful = enemyTargetable || hurtAllyInCells || allyInCells; break;
                         case 'heal':
                             skillUseful = hurtAllyInCells; break;
                         case 'regen': case 'buff': case 'guard_buff':
@@ -5499,7 +5592,7 @@ const SE_AUDIO = {
                     if (!skillUseful) { deferredDirect.push(ally); continue; }
 
                     // 直接攻撃スキル（物理系）は1回の解決につき1人1回まで。魔法系は何度でも発動できる
-                    const PHYS_ONCE_TYPES = ['damage', 'omni', 'hybrid', 'terrain'];
+                    const PHYS_ONCE_TYPES = ['damage', 'omni', 'hybrid', 'terrain', 'gamble'];
                     const isMagicUser = MAGIC_JOBS.includes(ally.job) || ['gravitymage', 'timemage', 'necromancer', 'warper'].includes(ally.job);
                     if (PHYS_ONCE_TYPES.includes(skillInfo.type) && !isMagicUser && state._physSkillUsed && state._physSkillUsed.has(ally.id)) {
                         deferredDirect.push(ally);
@@ -5674,6 +5767,82 @@ const SE_AUDIO = {
                         renderUnits();
                         renderPartyBar();
                         await sleepFx(480);
+                    } else if (skillInfo.type === 'gamble') {
+                        const roll = 1 + Math.floor(Math.random() * 6);
+                        try { await showDiceRoll(roll); } catch (e) {}
+                        const cross = crossCells(ally.x, ally.y, false);
+                        const selfCross = crossCells(ally.x, ally.y, true);
+                        const dmgTo = (cells, mult, color) => {
+                            const hitMap = new Map();
+                            cells.forEach(cell => {
+                                const occ = getUnitAt(cell.x, cell.y);
+                                if (occ && occ.side === 'enemy' && occ.unit.hp > 0) hitMap.set(occ.unit.id, (hitMap.get(occ.unit.id) || 0) + 1);
+                            });
+                            hitMap.forEach((hitTiles, enemyId) => {
+                                const enemy = state.enemies.find(e => e.id === enemyId);
+                                if (!enemy || enemy.hp <= 0) return;
+                                const elemMult = getElementMultiplier(ally.element, enemy.element) * getWeaponMultiplier(ally, enemy);
+                                const multiTileBonus = 1 + (hitTiles - 1) * 0.25;
+                                const comboMult = addCombo(1);
+                                const critS = rollCrit(ally);
+                                const dmg = Math.round(ally.atk * mult * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
+                                const wasAliveS = enemy.hp > 0;
+                                enemy.hp = Math.max(0, enemy.hp - dmg);
+                                if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
+                                showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : color, '19px');
+                                showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
+                                if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
+                                drainHeal(ally, dmg);
+                            });
+                        };
+                        if (roll === 6) {
+                            playSE('skill_blast', 1.0);
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲6 大当たり!', '#fbbf24', '17px');
+                            dmgTo(cross, 3.2, '#fbbf24');
+                        } else if (roll === 5) {
+                            playSE('heal');
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲5 幸運!', '#4ade80', '16px');
+                            targetCells.forEach(cell => {
+                                const occ = getUnitAt(cell.x, cell.y);
+                                if (occ && occ.side === 'ally' && occ.unit.hp > 0) {
+                                    occ.unit.buffAtk = Math.max(occ.unit.buffAtk || 1, 1.3);
+                                    occ.unit.buffTurns = Math.max(occ.unit.buffTurns || 0, 2);
+                                    showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, '攻撃+30%!', '#4ade80', '12px');
+                                }
+                            });
+                        } else if (roll === 4) {
+                            playSE('skill_blast', 0.9);
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲4 札回し!', '#38bdf8', '16px');
+                            dmgTo(targetCells, 0.8, '#38bdf8');
+                        } else if (roll === 3) {
+                            playSE('heal');
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲3 守り!', '#93c5fd', '16px');
+                            selfCross.forEach(cell => {
+                                const occ = getUnitAt(cell.x, cell.y);
+                                if (occ && occ.side === 'ally' && occ.unit.hp > 0) {
+                                    occ.unit.shieldHp = Math.max(occ.unit.shieldHp || 0, Math.round(occ.unit.maxHp * 0.2));
+                                    showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, 'シールド!', '#93c5fd', '12px');
+                                }
+                            });
+                        } else if (roll === 2) {
+                            playSE('skill_slash', 0.8);
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲2 スカ…', '#94a3b8', '15px');
+                            dmgTo(cross, 0.3, '#94a3b8');
+                        } else {
+                            playSE('heal');
+                            const healVal = Math.round(ally.atk * 2.0 * skillInfo.mult * jobInfo.skillPowerMult * boost);
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲1 ピン! 大回復!', '#fbbf24', '16px');
+                            targetCells.forEach(cell => {
+                                const occ = getUnitAt(cell.x, cell.y);
+                                if (occ && occ.side === 'ally' && occ.unit.hp > 0) {
+                                    occ.unit.hp = Math.min(occ.unit.maxHp, occ.unit.hp + healVal);
+                                    showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, `+${healVal}`, '#4ade80', '16px');
+                                }
+                            });
+                        }
+                        renderUnits();
+                        renderPartyBar();
+                        await sleepFx(420);
                     } else if (skillInfo.type === 'terrain') {
                         playSE('skill_blast', 0.9);
                         let cleared = 0;
@@ -7024,7 +7193,7 @@ const SE_AUDIO = {
 
         const LEGEND_IDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19'];
         function getSummonPool() {
-            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && c.id !== 'k10' && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'p14' && c.id !== 'n23' && !LEGEND_IDS.includes(c.id));
+            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && c.id !== 'k10' && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'p14' && c.id !== 'n23' && c.id !== 'p16' && !LEGEND_IDS.includes(c.id));
         }
         function getLevel(id) { return (state.levels && state.levels[id]) || 1; }
         function levelMult(id) { return 1 + 0.05 * (getLevel(id) - 1); }
@@ -7326,6 +7495,7 @@ const SE_AUDIO = {
             if (c.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフィエットから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (c.id === 'p15') traits.push('アースバインド：自分中心5×5の大地を隆起させる土魔法。命中した敵は次のターン移動できなくなる（足止め・レジスト判定あり。攻撃やスキルは可能）');
             if (c.id === 'p15') traits.push('相棒ゴーレム：ウェーブ開始時に粘土ゴーレムが随行する（HPはペトラの最大HP×1.5、拳はペトラの攻撃力×1.3、移動は2マスとゆっくり）。足止め中の敵を殴るとダメージ×1.5。ペトラが覚醒するとゴーレムはミスリル化する');
+            if (c.id === 'p16') traits.push('運命のダイス：スキル発動時にダイスを振り、出目で効果が変わる。6=隣接の敵に超火力×3.2、5=周囲5×5の味方の攻撃+30%（2ターン）、4=周囲5×5の敵に×0.8、3=自分と隣接の味方にシールド（最大HPの20%）、2=隣接の敵に×0.3、1=周囲5×5の味方を超回復×2.0');
             if (c.id === 'p3') traits.push('武闘派魔道士：炎魔導士だが、武杖で殴る直接攻撃が戦士並みに重い');
             if (c.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
             if (c.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
@@ -8172,6 +8342,12 @@ const SE_AUDIO = {
                 grantHiddenChar('k19');
                 return;
             }
+            if (field === 'name' && ch && ch.id === 's1' && ['リオ', 'ブラックジャック'].includes(String(value).trim())) {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('p16');
+                return;
+            }
             if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ロリバルガス') {
                 renderPartyEditor();
                 closePartyEditor();
@@ -8680,6 +8856,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフィエットから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (ally.id === 'p15') traits.push('アースバインド：自分中心5×5の大地を隆起させる土魔法。命中した敵は次のターン移動できなくなる（足止め・レジスト判定あり。攻撃やスキルは可能）');
             if (ally.id === 'p15') traits.push('相棒ゴーレム：ウェーブ開始時に粘土ゴーレムが随行する（HPはペトラの最大HP×1.5、拳はペトラの攻撃力×1.3、移動は2マスとゆっくり）。足止め中の敵を殴るとダメージ×1.5。ペトラが覚醒するとゴーレムはミスリル化する');
+            if (ally.id === 'p16') traits.push('運命のダイス：スキル発動時にダイスを振り、出目で効果が変わる。6=隣接の敵に超火力×3.2、5=周囲5×5の味方の攻撃+30%（2ターン）、4=周囲5×5の敵に×0.8、3=自分と隣接の味方にシールド（最大HPの20%）、2=隣接の敵に×0.3、1=周囲5×5の味方を超回復×2.0');
             if (ally.id === 'p3') traits.push('武闘派魔道士：炎魔導士だが、武杖で殴る直接攻撃が戦士並みに重い');
             if (ally.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
             if (ally.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
