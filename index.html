@@ -2931,7 +2931,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.232';
+        const GAME_VERSION = '1.233';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -2959,10 +2959,14 @@ const SE_AUDIO = {
 
         const PRE_UPDATE_IDS = [...STARTER_IDS, 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13'];
         function mergeDefaultCharacters() {
+            const DESIGN_FIELDS = ['title', 'job', 'element', 'skillName', 'skillPattern', 'cutinTheme', 'iconEmoji', 'presetArt', 'maxHp', 'atk', 'free'];
             DEFAULT_PARTY.forEach(dc => {
-                if (!state.partyConfig.some(c => c.id === dc.id)) {
+                const ex = state.partyConfig.find(c => c.id === dc.id);
+                if (!ex) {
                     state.partyConfig.push(JSON.parse(JSON.stringify(dc)));
+                    return;
                 }
+                DESIGN_FIELDS.forEach(k => { if (dc[k] !== undefined) ex[k] = dc[k]; });
             });
         }
         function loadPartyFromStorage() {
