@@ -2915,7 +2915,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.219';
+        const GAME_VERSION = '1.220';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7552,13 +7552,13 @@ const SE_AUDIO = {
 
         function updateCharField(field, value) {
             const ch = state.partyConfig[state.editingIndex];
-            if (field === 'name' && ch && ch.id === 'n16' && String(value).trim() === '↑↑↓↓LRLRBA') {
+            if (field === 'name' && ch && ch.id === 'n16' && (String(value).trim() === '↑↑↓↓LRLRBA' || String(value).trim() === '花火プリム')) {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('f10');
                 return;
             }
-            if (field === 'name' && ch && ch.id === 'p1' && String(value).trim() === '↑↑↓↓←→←→BA') {
+            if (field === 'name' && ch && ch.id === 'p1' && (String(value).trim() === '↑↑↓↓←→←→BA' || String(value).trim() === '水着バルガス')) {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('f9');
