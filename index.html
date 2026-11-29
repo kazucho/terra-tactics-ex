@@ -1062,7 +1062,7 @@
         };
         const JOB_WEAPONS = { brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff' };
         // ジョブ別スキル基礎発動率（本家仕様：発動・不発でスキルブーストSBが上昇）
-        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 65, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80 };
+        const JOB_SKILL_RATE = { brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80 };
 
         function getWeaponOf(unit) {
             if (unit.weapon && WEAPONS[unit.weapon]) return unit.weapon;
@@ -1112,6 +1112,7 @@
             bountyhunter: { crit: 15 },
             swimknight: { crit: 10 },
             fireworker: { crit: 15 },
+            trainee: { crit: 35 }, apprenticemage: { crit: 35 },
             knight: { crit: 5, shieldbash: 0.2 },
             wallknight: { crit: 5, guard2: true, shieldbash: 0.2 },
             deathbringer: { crit: 15, deathblow: 0.2 },
@@ -1143,7 +1144,7 @@
             dancer:     { crit: 10 }
         };
         function getCritRate(unit) { return (JOB_TRAITS[unit.job] || {}).crit ?? 5; }
-        function desperateMult(ally) { const t = JOB_TRAITS[ally.job] || {}; if (t.bibiri && ally.hp > 0) { const r = ally.hp / ally.maxHp; if (r <= 0.25) return 1.6; if (r <= 0.5) return 1.3; return 1; } return (t.desperate && ally.hp > 0 && ally.hp <= ally.maxHp * 0.5) ? 1.3 : 1; }
+        function desperateMult(ally) { const t = JOB_TRAITS[ally.job] || {}; if (t.bibiri && ally.hp > 0) { const r = ally.hp / ally.maxHp; if (r <= 0.25) return 1.6; if (r <= 0.5) return 1.3; return 1; } if (ally.id === 's1' && ally.hp > 0 && ally.hp <= ally.maxHp * 0.3) return 1.3; return (t.desperate && ally.hp > 0 && ally.hp <= ally.maxHp * 0.5) ? 1.3 : 1; }
         const DRAGON_ART_KEYS = ['en_bahamut', 'en_wyvern', 'en_dragonguard', 'en_dragonpriest'];
         function dragonMult(ally, enemy) { return ((JOB_TRAITS[ally.job] || {}).dragonbane && DRAGON_ART_KEYS.includes(enemy.presetArt)) ? 1.6 : 1; }
         const HOLY_BANE_KEYS = ['en_skeleton', 'en_lich', 'en_wraith', 'en_dullahan', 'en_necromancer', 'en_succubus', 'en_demon', 'en_lucifer', 'en_bargan', 'en_cerberus'];
@@ -1822,7 +1823,7 @@
                 desc: '十字3マスに世界の綻びを叩き込む',
                 getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) { if (ux - d >= 0) arr.push({x: ux - d, y: uy}); if (ux + d < COLS) arr.push({x: ux + d, y: uy}); if (uy - d >= 0) arr.push({x: ux, y: uy - d}); if (uy + d < ROWS) arr.push({x: ux, y: uy + d}); } return arr; }
             },
-            omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.45, desc: '7属性を一気に開放する極悪魔法（各属性0.45倍×7）', getCells: (ux, uy) => { const cells = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cells.push({x: ux + dx, y: uy + dy}); return cells; } },
+            omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.3, desc: '7属性を一気に開放する極悪魔法（各属性0.3倍×7）', getCells: (ux, uy) => { const cells = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cells.push({x: ux + dx, y: uy + dy}); return cells; } },
             sata_ws: { name: '不意打ち×騙し討ち', type: 'damage', mult: 2.3, desc: '隣接する敵への特大ダメージ（ウェポンスキル）', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             intercept_cross: { name: '截拳連撃', type: 'damage', mult: 2.8, desc: '隣接4マスへ怒涛の連撃（単体級火力）', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             dragon_thrust: { name: '竜穿ち', type: 'damage', mult: 1.4, desc: '自分の行を貫く槍撃', getCells: (ux, uy) => { const arr = []; for (let x = 0; x < COLS; x++) if (x !== ux) arr.push({ x, y: uy }); return arr; } },
@@ -1850,7 +1851,7 @@
                 getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } return arr; }
             },
             summon_spirit: { name: '精霊召喚', type: 'summon', mult: 1.3, desc: '精霊を召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
-            zoltraak: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 2.1, desc: '上下左右3マスまでを貫く攻撃魔法。元は人を殺す魔法だった', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            zoltraak: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 1.4, desc: '上下左右3マスまでを貫く攻撃魔法。元は人を殺す魔法だった', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             zoltraak_rapid: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 0.7, hits: 3, desc: '上下左右3マスまでの敵に、高速詠唱でゾルトラークを3連射する', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             senten: { name: '隣接・閃天撃', type: 'damage', mult: 2.4, desc: '隣接する敵への渾身の一閃。HPが減るほど威力が上がる', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             goddess_grace: { name: '周囲2マス・女神の加護', type: 'heal', mult: 1.3, desc: '自分と周囲2マスの味方のHPを大回復。回復量は女神の気まぐれ', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
@@ -2176,13 +2177,13 @@
         const DEFAULT_PARTY = [
             {
                 id: 's1', name: 'カイト', title: '駆け出しの剣士', job: 'warrior', element: 'fire', weapon: 'sword',
-                maxHp: 430, hp: 430, atk: 98,
+                maxHp: 430, hp: 430, atk: 106,
                 skillName: 'フレイムスラッシュ', skillPattern: 'cross_slash', cutinTheme: 'crimson',
                 iconEmoji: '', customIconData: '', presetArt: 'rookie_warrior', customFullArtData: ''
             },
             {
                 id: 's2', name: 'スズ', title: '駆け出しの斥候', job: 'scout', element: 'wind', weapon: 'dagger',
-                maxHp: 360, hp: 360, atk: 88,
+                maxHp: 360, hp: 360, atk: 97,
                 skillName: '疾風の刃', skillPattern: 'hawk_diag2', cutinTheme: 'emerald',
                 iconEmoji: '', customIconData: '', presetArt: 'rookie_scout', customFullArtData: ''
             },
@@ -2194,7 +2195,7 @@
             },
             {
                 id: 's4', name: 'レン', title: '駆け出しの弓使い', job: 'ranger', element: 'earth', weapon: 'bow',
-                maxHp: 380, hp: 380, atk: 92,
+                maxHp: 380, hp: 380, atk: 101,
                 skillName: 'アースアロー', skillPattern: 'row_gale', cutinTheme: 'golden',
                 iconEmoji: '', customIconData: '', presetArt: 'rookie_archer', customFullArtData: ''
             },
@@ -2322,14 +2323,14 @@
             { id: 'n7', name: 'ガイ', title: '不屈の武闘家', job: 'monk', element: 'earth', weapon: 'fist', maxHp: 560, atk: 118, skillName: '旋風連脚', skillPattern: 'spin_ring1', cutinTheme: 'golden', iconEmoji: '', presetArt: 'monk' },
             { id: 'n8', name: 'セラ', title: '暁の聖騎士', job: 'paladin', element: 'light', weapon: 'sword', maxHp: 540, atk: 100, skillName: '聖十字・ホーリークロス', skillPattern: 'holy_cross_hybrid', cutinTheme: 'holy', iconEmoji: '', presetArt: 'paladin' },
             { id: 'n9', name: 'リュカ', title: '蒼空の竜騎士', job: 'dragoon', element: 'wind', weapon: 'spear', maxHp: 500, atk: 115, skillName: '蒼竜跳躍・ドラゴンダイブ', skillPattern: 'knight_leap', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'dragoon' },
-            { id: 'n10', name: 'ミコト', title: '精霊を呼ぶ巫女', job: 'summoner', element: 'light', weapon: 'staff', maxHp: 350, atk: 100, skillName: '精霊召喚・コンジュア', skillPattern: 'summon_spirit', cutinTheme: 'holy', iconEmoji: '', presetArt: 'summoner' },
+            { id: 'n10', name: 'ミコト', title: '精霊を呼ぶ巫女', job: 'summoner', element: 'light', weapon: 'staff', maxHp: 350, atk: 125, skillName: '精霊召喚・コンジュア', skillPattern: 'summon_spirit', cutinTheme: 'holy', iconEmoji: '', presetArt: 'summoner' },
             { id: 'n11', name: 'ボルグ', title: '戦場の工兵長', job: 'dwarf', element: 'earth', weapon: 'hammer', maxHp: 580, atk: 108, skillName: '整地ハンマー・ランドシェイプ', skillPattern: 'terraform', cutinTheme: 'golden', iconEmoji: '', presetArt: 'dwarf' },
-            { id: 'n12', name: 'ミズハ', title: '地脈を読む風水師', job: 'geomancer', element: 'earth', weapon: 'staff', maxHp: 380, atk: 95, skillName: '霊泉生成・フォーチュンスプリング', skillPattern: 'spring_ring', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'geomancer' },
+            { id: 'n12', name: 'ミズハ', title: '地脈を読む風水師', job: 'geomancer', element: 'earth', weapon: 'staff', maxHp: 380, atk: 120, skillName: '霊泉生成・フォーチュンスプリング', skillPattern: 'spring_ring', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'geomancer' },
             { id: 'n13', name: 'ゲンマ', title: '罠仕掛けのからくり師', job: 'karakuri', element: 'thunder', weapon: 'fist', maxHp: 420, atk: 100, skillName: '地雷設置・カラクリマイン', skillPattern: 'mine_ring', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'karakuri' },
-            { id: 'n14', name: 'ノクス', title: '次元を渡る空間魔道士', job: 'warper', element: 'dark', weapon: 'staff', maxHp: 340, atk: 95, skillName: '集合転送・テレポートサークル', skillPattern: 'teleport_circle', cutinTheme: 'frost', iconEmoji: '', presetArt: 'warper' },
+            { id: 'n14', name: 'ノクス', title: '次元を渡る空間魔道士', job: 'warper', element: 'dark', weapon: 'staff', maxHp: 340, atk: 120, skillName: '集合転送・テレポートサークル', skillPattern: 'teleport_circle', cutinTheme: 'frost', iconEmoji: '', presetArt: 'warper' },
             { id: 'n15', name: 'リリム', title: '死を紡ぐネクロマンサー', job: 'necromancer', element: 'dark', weapon: 'staff', maxHp: 330, atk: 122, skillName: '魂縛十字・ソウルバインド', skillPattern: 'curse_cross', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'necromancer' },
             { id: 'n16', name: 'プリム', title: '爆発大好き錬金術師', job: 'alchemist', element: 'fire', weapon: 'staff', maxHp: 370, atk: 108, skillName: '爆裂フラスコ・ボムフラスコ', skillPattern: 'flask_cross', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'alchemist' },
-            { id: 'n17', name: 'ミレーユ', title: '銀舌の調停者', job: 'orator', element: 'light', weapon: 'staff', maxHp: 360, atk: 92,
+            { id: 'n17', name: 'ミレーユ', title: '銀舌の調停者', job: 'orator', element: 'light', weapon: 'staff', maxHp: 360, atk: 115,
               skillName: '懐柔の弁舌・ゴールデントーク', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'orator' },
             { id: 'k11', name: 'シャントット', title: '連邦の黒い悪魔', job: 'archmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: '古代魔法の連続魔', skillPattern: 'omni_blast', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'archmage' },
             { id: 'k12', name: 'フリーレン', title: '葬送の大魔道士', job: 'elfmage', element: 'none', weapon: 'staff', maxHp: 300, atk: 165, skillName: 'ゾルトラーク', skillPattern: 'zoltraak', cutinTheme: 'frost', iconEmoji: '', presetArt: 'frieren' },
@@ -2344,7 +2345,7 @@
             { id: 'n19', name: 'リー・ファン', title: '截拳の武闘家', job: 'brawler', element: 'wind', weapon: 'fist', maxHp: 520, atk: 118, skillName: '截拳連撃', skillPattern: 'intercept_cross', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'brawler' },
             { id: 'n20', name: 'ジークフリート', title: '竜殺しの英雄', job: 'dragonslayer', element: 'light', weapon: 'spear', maxHp: 560, atk: 120, skillName: '竜穿ち', skillPattern: 'dragon_thrust', cutinTheme: 'holy', iconEmoji: '', presetArt: 'dragonslayer' },
             { id: 'n21', name: 'ルアナ', title: '巡りの薬師', job: 'pharmacist', element: 'earth', weapon: 'staff', maxHp: 430, atk: 95, skillName: '再生薬の霧', skillPattern: 'regen_ring', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'pharmacist' },
-            { id: 'n22', name: 'ノア', title: '重力の魔女', job: 'gravitymage', element: 'dark', weapon: 'staff', maxHp: 400, atk: 105, skillName: '重力収束', skillPattern: 'gravity_pull', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'gravitymage' },
+            { id: 'n22', name: 'ノア', title: '重力の魔女', job: 'gravitymage', element: 'dark', weapon: 'staff', maxHp: 400, atk: 125, skillName: '重力収束', skillPattern: 'gravity_pull', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'gravitymage' },
             { id: 'k1', name: 'ルディ', title: '鉄壁の騎士', job: 'wallknight', element: 'light', weapon: 'sword', maxHp: 760, atk: 135, skillName: '絶対守護', skillPattern: 'iron_wall', cutinTheme: 'holy', iconEmoji: '', presetArt: 'rudy' },
             { id: 'k2', name: 'クリス', title: '死を運ぶ剣士', job: 'deathbringer', element: 'dark', weapon: 'sword', maxHp: 500, atk: 140, skillName: '死の宣告', skillPattern: 'shadow_fang', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'kris' },
             { id: 'k3', name: 'デロンズ', title: '魂刈りの暗黒騎士', job: 'reaper', element: 'dark', weapon: 'scythe', maxHp: 560, atk: 150, skillName: '深淵の支配者', skillPattern: 'fan_dance', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'dellons' },
@@ -2355,13 +2356,13 @@
             { id: 'k8', name: 'ジョニー', title: '眼鏡の中年サラリーマン', job: 'salaryman', element: 'light', weapon: 'laptop', maxHp: 10, atk: 10, skillName: 'デバッグモード', skillPattern: 'debug_all', cutinTheme: 'golden', iconEmoji: '', presetArt: 'salaryman' },
             { id: 'k9', name: 'レイ', title: '隠れ開発者', job: 'developer', element: 'light', weapon: 'staff', maxHp: 520, atk: 118, skillName: 'グリッチストライク', skillPattern: 'glitch_cross', cutinTheme: 'golden', iconEmoji: '', presetArt: 'developer' },
             { id: 'k10', name: 'ロゼッタ', title: '野ばらの白魔道士', job: 'whitemage', element: 'light', weapon: 'staff', maxHp: 380, atk: 125, skillName: 'ホーリーノヴァ', skillPattern: 'ring2_blast', cutinTheme: 'holy', iconEmoji: '', presetArt: 'whitemage' },
-            { id: 'f1', name: 'リエル', title: '幻獣と歩む少女', job: 'espercaller', element: 'wind', weapon: 'staff', maxHp: 260, atk: 55, skillName: '幻獣召喚', skillPattern: 'summon_spirit', cutinTheme: 'holy', iconEmoji: '', presetArt: 'espercaller', free: true },
+            { id: 'f1', name: 'リエル', title: '幻獣と歩む少女', job: 'espercaller', element: 'wind', weapon: 'staff', maxHp: 260, atk: 85, skillName: '幻獣召喚', skillPattern: 'summon_spirit', cutinTheme: 'holy', iconEmoji: '', presetArt: 'espercaller', free: true },
             { id: 'f2', name: 'フェンリル', title: '古の盟約の聖獣', job: 'holybeast', element: 'light', weapon: 'fist', maxHp: 520, atk: 118, skillName: '聖牙・天駆け', skillPattern: 'shadow_fang', cutinTheme: 'golden', iconEmoji: '', presetArt: 'holybeast', free: true },
             { id: 'f3', name: 'ガルフ', title: '笑う狂戦士', job: 'berserker', element: 'earth', weapon: 'axe', maxHp: 640, atk: 128, skillName: '大地砕き', skillPattern: 'spin_ring1', cutinTheme: 'golden', iconEmoji: '', presetArt: 'berserker', free: true },
             { id: 'f4', name: 'タナカ', title: '異世界の観光客', job: 'tourist', element: 'light', weapon: 'bow', maxHp: 300, atk: 5, skillName: '絶景フラッシュ', skillPattern: 'blind_flash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'tourist', free: true },
             { id: 'f5', name: 'ユウギリ', title: '夢幻の花魁', job: 'oiran', element: 'dark', weapon: 'fan', maxHp: 300, atk: 70, skillName: '魅惑の舞', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'oiran', free: true },
             { id: 'f6', name: 'ミミル', title: '千の仮面のものまね師', job: 'copycat', element: 'dark', weapon: 'staff', maxHp: 380, atk: 95, skillName: 'ものまね', skillPattern: 'glitch_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'copycat', free: true },
-            { id: 'f7', name: 'クロ', title: '気まぐれな黒猫', job: 'blackcat', element: 'dark', weapon: 'dagger', maxHp: 240, atk: 85, skillName: '猫乱舞', skillPattern: 'cross_slash', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'blackcat', free: true },
+            { id: 'f7', name: 'クロ', title: '気まぐれな黒猫', job: 'blackcat', element: 'dark', weapon: 'dagger', maxHp: 240, atk: 100, skillName: '猫乱舞', skillPattern: 'cross_slash', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'blackcat', free: true },
             { id: 'f8', name: 'ホーク', title: '必中の賞金稼ぎ', job: 'bountyhunter', element: 'wind', weapon: 'bow', maxHp: 420, atk: 115, skillName: '必中の矢', skillPattern: 'hawk_diag2', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'bountyhunter', free: true },
             { id: 'f9', name: '水着バルガス', title: '真夏の重騎士', job: 'swimknight', element: 'ice', weapon: 'sword', maxHp: 620, atk: 115, skillName: 'スイカ割り', skillPattern: 'cross_slash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimknight', free: true },
             { id: 'f10', name: '花火プリム', title: '真夏の花火師', job: 'fireworker', element: 'ice', weapon: 'staff', maxHp: 370, atk: 108, skillName: '花火乱れ打ち', skillPattern: 'flask_cross', cutinTheme: 'frost', iconEmoji: '', presetArt: 'fireworker', free: true },
@@ -2986,7 +2987,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.243';
+        const GAME_VERSION = '1.244';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3531,6 +3532,8 @@ const SE_AUDIO = {
             if (petOwner) state.pet = { ownerId: petOwner.id, power: Math.round(petOwner.atk * 0.9) };
             const knightOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).headlessKnight);
             if (knightOwner) state.knight = { ownerId: knightOwner.id, power: Math.round(knightOwner.atk * 1.2) };
+            const foxOwner = state.allies.find(a => a.hp > 0 && a.id === 'n10');
+            if (foxOwner) state.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3) };
             state.mines = []; state.curses = []; state.bombs = [];
             state.enemies = JSON.parse(JSON.stringify(waveData.enemies));
             state.enemies.forEach(e => {
@@ -4645,6 +4648,14 @@ const SE_AUDIO = {
             if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return true;
             return [state.spirit, state.pet, state.charmed, state.esper, state.knight].some(f => f && f !== self && f.x === x && f.y === y);
         }
+        function phaseShiftAlly(ally) {
+            const dirs = [[0, -1], [-1, 0], [1, 0], [0, 1]].sort(() => Math.random() - 0.5);
+            for (const [dx, dy] of dirs) {
+                const nx = ally.x + dx, ny = ally.y + dy;
+                if (!followerBlocked(nx, ny, ally)) { ally.x = nx; ally.y = ny; renderUnits(); return true; }
+            }
+            return false;
+        }
         function freeCellNear(cx, cy, self) {
             const cand = [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -2], [-2, 0], [2, 0], [0, 2], [0, -3], [-3, 0], [3, 0], [0, 3]];
             for (const [dx, dy] of cand) { const x = cx + dx, y = cy + dy; if (!followerBlocked(x, y, self)) return { x, y }; }
@@ -4875,7 +4886,7 @@ const SE_AUDIO = {
                     const adj = state.enemies.filter(e => e.hp > 0 && followerDist(a, e) <= 1);
                     let charmed = 0;
                     for (const e of adj) {
-                        if (Math.random() < 0.55 && tryApplyStatus(e, 'charm')) { e.charmedStopT = Math.max(e.charmedStopT || 0, 1); addResBonus(e, 'charm'); charmed++; showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.1, '魅了♥', '#f9a8d4', '14px'); }
+                        if (Math.random() < 0.65 && tryApplyStatus(e, 'charm')) { e.charmedStopT = Math.max(e.charmedStopT || 0, 1); addResBonus(e, 'charm'); charmed++; showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.1, '魅了♥', '#f9a8d4', '14px'); }
                     }
                     if (charmed >= 1) { a._yuugiriCharmed = true; await playFreeCutin(a, a.skillName); }
                     if (!charmed && adj.length) await freeHit(a, adj[0], 0.4, '扇の一撃');
@@ -4911,7 +4922,7 @@ const SE_AUDIO = {
                     await freeMoveToward(a, target, 3, 2);
                     if (target.hp > 0 && followerDist(a, target) <= 2) {
                         await freeCutinGate(a, a.skillName, 0.25);
-                        await freeHit(a, target, 1.3 * (isBossEnemy(target) ? 1.5 : 1), '必中の矢');
+                        await freeHit(a, target, 1.3 * (isBossEnemy(target) ? 1.8 : 1), '必中の矢');
                     }
                 } else if (a.id === 'f9') {
                     const guideRate = Math.min(0.85, 0.4 + 0.15 * (a._guideTurns || 0));
@@ -5572,7 +5583,7 @@ const SE_AUDIO = {
                                 showFloatingText(enemy.x + 0.5, enemy.y, 'ボスには効かない！', '#f87171', '13px');
                                 continue;
                             }
-                            const chance = Math.max(0.1, Math.min(0.7, 0.7 - (enemy.maxHp - 400) * 0.0004));
+                            const chance = Math.max(0.1, Math.min(0.75, 0.75 - (enemy.maxHp - 400) * 0.0004));
                             if (Math.random() < chance) {
                                 enemy.hp = 0; enemy.charmedGone = true;
                                 state.charmed = { name: enemy.name, presetArt: enemy.presetArt, power: Math.round(enemy.atk * 1.5), x: enemy.x, y: enemy.y };
@@ -6156,12 +6167,42 @@ const SE_AUDIO = {
                             const guardMult = walled ? 0.6 : (guarded ? 0.75 : 1.0);
                             const elemMult = getElementMultiplier(enemy.element, ally.element);
                             const weapMult = getWeaponMultiplier(enemy, ally);
-                            const dmg = Math.round(enemy.atk * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1));
+                            let dmg = Math.round(enemy.atk * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1));
+                            if (ally.id === 'n22' && Math.random() < 0.35) {
+                                dmg = Math.max(1, Math.ceil(dmg / 2));
+                                if ((enemy.size || 1) === 1) {
+                                    const edx = enemy.x - ally.x, edy = enemy.y - ally.y;
+                                    const mx = Math.abs(edx) >= Math.abs(edy) ? Math.sign(edx) : 0;
+                                    const my = mx === 0 ? Math.sign(edy) : 0;
+                                    const nx = enemy.x + mx, ny = enemy.y + my;
+                                    if ((mx !== 0 || my !== 0) && !followerBlocked(nx, ny, enemy)) { enemy.x = nx; enemy.y = ny; renderUnits(); }
+                                }
+                                showFloatingText(ally.x + 0.5, ally.y + 0.85, '重力反発!', '#c4b5fd', '12px');
+                            }
                             if ((ally.bunshin || 0) > 0) {
                                 ally.bunshin--;
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '分身！ 回避', '#a5f3fc', '16px');
                             } else if (ally.job === 'blackcat' && Math.random() < 0.4) {
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fcd34d', '16px');
+                                if (ally.id === 'f7' && enemy.hp > 0) {
+                                    const ct = Math.max(1, Math.round(ally.atk * 1.1));
+                                    enemy.hp = Math.max(0, enemy.hp - ct);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `引っ掻き返し! -${ct}`, '#4ade80', '13px');
+                                }
+                            } else if (ally.id === 'n10' && state.spirit && (state.spirit.turnsLeft || 0) > 0) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '白狐の身代わり!', '#fcd34d', '14px');
+                            } else if (ally.id === 'n12' && (getTerrainAt(ally.x, ally.y) || {}).type === 'spring') {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '地脈の守り!', '#4ade80', '14px');
+                            } else if (ally.id === 's2' && !ally._afterimageUsed) {
+                                ally._afterimageUsed = true;
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '残像! 回避', '#a5f3fc', '16px');
+                            } else if (ally.id === 'n14' && Math.random() < 0.3 && phaseShiftAlly(ally)) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '位相ずらし!', '#c4b5fd', '14px');
+                            } else if (ally.id === 'p2' && Math.random() < 0.4) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '風読み! 回避', '#a5f3fc', '14px');
+                            } else if (ally.id === 'n17' && Math.random() < 0.3) {
+                                enemy.atkDownT = Math.max(enemy.atkDownT || 0, 2);
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '言いくるめた!', '#fcd34d', '14px');
                             } else {
                                 ally.hp = Math.max(0, ally.hp - dmg);
                                 if (guarded) showFloatingText(ally.x + 0.5, ally.y + 0.85, '守護!', '#fcd34d', '12px');
@@ -6177,6 +6218,20 @@ const SE_AUDIO = {
                                     const ct = Math.max(1, Math.round(ally.atk * ctRate * getElementMultiplier(ally.element, enemy.element)));
                                     enemy.hp = Math.max(0, enemy.hp - ct);
                                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `カウンター! -${ct}`, '#4ade80', '13px');
+                                }
+                                if (ally.id === 'f5' && enemy.hp > 0 && Math.random() < 0.35 && tryApplyStatus(enemy, 'charm')) {
+                                    enemy.charmedStopT = Math.max(enemy.charmedStopT || 0, 1);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, '色香に魅了!', '#f9a8d4', '13px');
+                                }
+                                if (ally.id === 'f1' && state.esper && enemy.hp > 0) {
+                                    const ep = Math.max(1, Math.round(state.esper.power * 0.5));
+                                    enemy.hp = Math.max(0, enemy.hp - ep);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `幻獣の反撃! -${ep}`, '#4ade80', '13px');
+                                }
+                                if (ally.id === 's4' && enemy.hp > 0 && ally.hp > 0 && Math.random() < 0.4) {
+                                    const ct2 = Math.max(1, Math.round(ally.atk * getElementMultiplier(ally.element, enemy.element)));
+                                    enemy.hp = Math.max(0, enemy.hp - ct2);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `撃ち返し! -${ct2}`, '#4ade80', '13px');
                                 }
                                 if (enemy.hp <= 0 && enemy.sisterGroup && !enemy._sisterCounted) { enemy._sisterCounted = true; if (state._sisterAlive !== undefined) state._sisterAlive--; }
                                 if (enemy.twinGroup && state._twinHitSet) {
@@ -6959,6 +7014,18 @@ const SE_AUDIO = {
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
+            if (c.id === 'n10') traits.push('白狐の身代わり：白狐がいる間、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (c.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
+            if (c.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
+            if (c.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
+            if (c.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
+            if (c.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
+            if (c.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
+            if (c.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
+            if (c.id === 'p2') traits.push('風読み：攻撃を受けた時40%で回避する');
+            if (c.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
+            if (c.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
+            if (c.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
             detail.innerHTML = `
                 <div class="flex gap-3">
@@ -8286,6 +8353,18 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
             if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
+            if (ally.id === 'n10') traits.push('白狐の身代わり：白狐がいる間、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (ally.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
+            if (ally.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
+            if (ally.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
+            if (ally.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
+            if (ally.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
+            if (ally.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
+            if (ally.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
+            if (ally.id === 'p2') traits.push('風読み：攻撃を受けた時40%で回避する');
+            if (ally.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
+            if (ally.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
+            if (ally.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
             if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
             if (t.bunshin) traits.push('分身：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する');
