@@ -3014,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.250';
+        const GAME_VERSION = '1.251';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3834,6 +3834,7 @@ const SE_AUDIO = {
                 startMoveTimer();
                 state._dragRect = boardEl.getBoundingClientRect();
                 state._dragBlocks = null;
+                state._dragVis = null;
                 moveDraggedUnitVisual(e.touches ? e.touches[0].clientX : e.clientX, e.touches ? e.touches[0].clientY : e.clientY);
             };
 
@@ -3909,20 +3910,18 @@ const SE_AUDIO = {
                     state._dragBlocks = built;
                 }
                 const blocks = state._dragBlocks;
-                const rx = cellW * 0.51, ry = cellH * 0.51;
-                for (let pass = 0; pass < 2; pass++) {
-                    blocks.forEach(b => {
-                        const ox = (b.x + 0.5) * cellW, oy = (b.y + 0.5) * cellH;
-                        const dxn = (cx - ox) / rx, dyn = (cy - oy) / ry;
-                        const d2 = dxn * dxn + dyn * dyn;
-                        if (d2 < 1) {
-                            if (d2 < 0.000001) { cy = oy - ry; return; }
-                            const push = 1 / Math.sqrt(d2);
-                            cx = ox + dxn * push * rx;
-                            cy = oy + dyn * push * ry;
-                        }
-                    });
+                const inBlockCell = (px, py) => blocks.some(b => px >= b.x * cellW && px < (b.x + 1) * cellW && py >= b.y * cellH && py < (b.y + 1) * cellH);
+                const prevVis = state._dragVis || { x: (du.x + 0.5) * cellW, y: (du.y + 0.5) * cellH };
+                const segDist = Math.hypot(cx - prevVis.x, cy - prevVis.y);
+                const segSteps = Math.max(1, Math.ceil(segDist / (Math.min(cellW, cellH) * 0.5)));
+                let gx = prevVis.x, gy = prevVis.y;
+                for (let s = 1; s <= segSteps; s++) {
+                    const px = prevVis.x + (cx - prevVis.x) * (s / segSteps), py = prevVis.y + (cy - prevVis.y) * (s / segSteps);
+                    if (inBlockCell(px, py)) break;
+                    gx = px; gy = py;
                 }
+                state._dragVis = { x: gx, y: gy };
+                cx = gx; cy = gy;
             }
             cx = Math.max(0, Math.min(rect.width, cx));
             cy = Math.max(0, Math.min(rect.height, cy));
@@ -3932,12 +3931,6 @@ const SE_AUDIO = {
 
         function followerAt(x, y) {
             const list = [state.spirit, state.pet, state.charmed, state.esper, state.knight];
-            for (const f of list) { if (f && f.x === x && f.y === y) return f; }
-            return null;
-        }
-        function swappableFollowerAt(x, y) {
-            // 場所交換できる随行ユニットは精霊・ペット・召喚獣のみ（魅了した敵とは交換しない）
-            const list = [state.spirit, state.pet, state.esper, state.knight];
             for (const f of list) { if (f && f.x === x && f.y === y) return f; }
             return null;
         }
@@ -4008,7 +4001,7 @@ const SE_AUDIO = {
             activeUnit.x = nextX;
             activeUnit.y = nextY;
             // 着地できるマス（岩・敵・他ユニットがいないマス）だけを帰還先として記録する
-            const landable = !flying || !(destTerr && destTerr.type === 'rock')
+            const landable = !(destTerr && destTerr.type === 'rock')
                 && !state.enemies.some(e => e.hp > 0 && nextX >= e.x && nextX < e.x + (e.size || 1) && nextY >= e.y && nextY < e.y + (e.size || 1))
                 && !state.allies.some(a => a.hp > 0 && a !== activeUnit && a.x === nextX && a.y === nextY)
                 && !followerAt(nextX, nextY);
