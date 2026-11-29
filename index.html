@@ -2915,7 +2915,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.220';
+        const GAME_VERSION = '1.221';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7580,6 +7580,18 @@ const SE_AUDIO = {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('k8');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着バルガス') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f9');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '花火プリム') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f10');
                 return;
             }
                         if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ルディ') {
