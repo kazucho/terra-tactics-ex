@@ -2931,7 +2931,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.233';
+        const GAME_VERSION = '1.234';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5365,7 +5365,7 @@ const SE_AUDIO = {
                                 if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
                                 const terr = getTerrainAt(nx, ny);
                                 if (terr && terr.type === 'rock') continue;
-                                if (getUnitAt(nx, ny)) continue;
+                                if (getUnitAt(nx, ny) || followerAt(nx, ny)) continue;
                                 e.x = nx; e.y = ny; pulledAny = true;
                                 showFloatingText(e.x + 0.5, e.y + 0.3, '引力!', '#c4b5fd', '13px');
                                 break;
@@ -5491,7 +5491,7 @@ const SE_AUDIO = {
                             if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
                             const t = getTerrainAt(nx, ny);
                             if (t && t.type === 'rock') continue;
-                            if (getUnitAt(nx, ny)) continue;
+                            if (getUnitAt(nx, ny) || followerAt(nx, ny)) continue;
                             spots.push({ x: nx, y: ny });
                         }
                         const others = state.allies.filter(a => a.id !== ally.id && a.hp > 0);
@@ -5946,7 +5946,7 @@ const SE_AUDIO = {
                     if (cx < 0 || cx >= COLS || cy < 0 || cy >= ROWS) continue;
                     const t = getTerrainAt(cx, cy);
                     if (t && t.type === 'rock') continue;
-                    if (getUnitAt(cx, cy)) continue;
+                    if (getUnitAt(cx, cy) || followerAt(cx, cy)) continue;
                     const m = JSON.parse(JSON.stringify(def));
                     state._splitSeq = (state._splitSeq || 0) + 1;
                     m.id = 'split_' + state._splitSeq;
@@ -6150,7 +6150,7 @@ const SE_AUDIO = {
                             const nx = ally.x + kx, ny = ally.y + ky;
                             const terr = getTerrainAt(nx, ny);
                             const blocked = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS
-                                || (terr && terr.type === 'rock') || !!getUnitAt(nx, ny);
+                                || (terr && terr.type === 'rock') || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
                             if (!blocked) {
                                 ally.x = nx; ally.y = ny;
                                 updateUnitElementPosition(ally);
@@ -6184,7 +6184,7 @@ const SE_AUDIO = {
                                     if (cx < 0 || cx >= COLS || cy < 0 || cy >= ROWS) continue;
                                     const t = getTerrainAt(cx, cy);
                                     if (t && t.type === 'rock') continue;
-                                    if (!getUnitAt(cx, cy)) cells.push({ x: cx, y: cy });
+                                    if (!getUnitAt(cx, cy) && !followerAt(cx, cy)) cells.push({ x: cx, y: cy });
                                 }
                                 if (cells.length) {
                                     const spot = cells[Math.floor(Math.random() * cells.length)];
