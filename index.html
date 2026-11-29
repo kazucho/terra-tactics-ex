@@ -3014,7 +3014,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.249';
+        const GAME_VERSION = '1.250';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3625,13 +3625,13 @@ const SE_AUDIO = {
                 const roll = Math.random();
                 if (roll < 0.34) {
                     state.allies.forEach(a => { if (a.hp > 0) { a.buffAtk = 1.25; a.buffTurns = 2; } });
-                    showFloatingText(heiterU.x + 0.5, heiterU.y, '酒バフ：攻撃アップ!', '#fbbf24', '13px');
+                    state._sakeAnnounce = { x: heiterU.x + 0.5, y: heiterU.y, text: '酒バフ：攻撃アップ!', color: '#fbbf24' };
                 } else if (roll < 0.67) {
                     state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.15)); });
-                    showFloatingText(heiterU.x + 0.5, heiterU.y, '酒バフ：回復!', '#4ade80', '13px');
+                    state._sakeAnnounce = { x: heiterU.x + 0.5, y: heiterU.y, text: '酒バフ：回復!', color: '#4ade80' };
                 } else {
                     state.allies.forEach(a => { if (a.hp > 0) a.wallT = 2; });
-                    showFloatingText(heiterU.x + 0.5, heiterU.y, '酒バフ：守護!', '#93c5fd', '13px');
+                    state._sakeAnnounce = { x: heiterU.x + 0.5, y: heiterU.y, text: '酒バフ：守護!', color: '#93c5fd' };
                 }
             }
             calculateEnemyDangerZones();
@@ -3658,6 +3658,7 @@ const SE_AUDIO = {
                 await sleep(200); waited += 200;
             }
             if (countStandingAllies() <= 1 && state.enemies.some(e => e.hp > 0)) { showGameOver(true); return; }
+            if (state._sakeAnnounce) { const sa = state._sakeAnnounce; state._sakeAnnounce = null; showFloatingText(sa.x, sa.y, sa.text, sa.color, '15px'); await sleep(650); }
             const playerFirst = await playCoinToss();
             if (playerFirst) { setPlayerReady(); }
             else {
