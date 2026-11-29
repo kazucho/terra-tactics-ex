@@ -682,7 +682,7 @@
             <button onclick="openCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f97316; color:#fdba74;">characters</button>
             <button onclick="openEnemyCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#ef4444; color:#fca5a5;">monsters</button>
             <button onclick="openHelp()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#3b82f6; color:#93c5fd;">guide</button>
-            <button id="reset-data-btn" onclick="resetAllData()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">all clear</button>
+            <button id="reset-data-btn" onclick="resetAllData()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">reset</button>
         </div>
         <p class="mt-4 font-cinzel text-[10px] tracking-[0.2em] text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">6 STAGES · PARTY OF 6 · ORIGINAL SOUNDTRACK</p>
         </div>
@@ -2915,7 +2915,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.224';
+        const GAME_VERSION = '1.225';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7045,7 +7045,7 @@ const SE_AUDIO = {
                     clearTimeout(resetArmTimer);
                     resetArmTimer = setTimeout(() => {
                         btn.dataset.armed = '';
-                        btn.textContent = 'データリセット';
+                        btn.textContent = 'reset';
                     }, 3500);
                 }
                 return;
