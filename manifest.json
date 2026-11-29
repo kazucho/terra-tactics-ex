@@ -4,7 +4,7 @@
   "description": "挟み撃ちタクティカルパズルRPG（ファンメイド作品）",
   "start_url": ".",
   "scope": ".",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#0b0d14",
   "theme_color": "#0b0d14",
