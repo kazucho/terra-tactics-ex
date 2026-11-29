@@ -2931,7 +2931,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.235';
+        const GAME_VERSION = '1.236';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7190,13 +7190,21 @@ const SE_AUDIO = {
             document.getElementById('formation-count').textContent = `${state.partyIds.length} / 6人`;
             const slots = document.getElementById('formation-slots');
             slots.innerHTML = '';
+            const battleStatOf = (id) => {
+                if (!state.battleStarted) return null;
+                const a = state.allies.find(x => x.id === id);
+                if (!a) return null;
+                if (a.hp <= 0) return { down: true };
+                if (a.hp < a.maxHp) return { pct: Math.ceil(a.hp / a.maxHp * 100) };
+                return null;
+            };
             for (let i = 0; i < 6; i++) {
                 const id = state.partyIds[i];
                 const c = id ? state.partyConfig.find(x => x.id === id) : null;
                 const div = document.createElement('div');
                 if (c) {
                     div.className = 'relative bg-slate-900 border border-amber-500/60 rounded-lg p-1 text-center cursor-pointer';
-                    div.innerHTML = `<div class="h-10 flex items-center justify-center overflow-hidden">${charArtHtml(c, 'h-10 w-auto object-contain')}</div><div class="text-[9px] font-bold text-slate-100 truncate">${c.name}</div><span class="absolute top-0.5 left-1 text-[9px] font-black text-amber-300">${i + 1}</span>${(() => { const a = state.allies.find(x => x.id === c.id); if (!a || !state.battleStarted) return ''; if (a.hp <= 0) return '<span class="absolute top-0.5 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; if (a.hp < a.maxHp) return '<span class="absolute top-0.5 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + Math.ceil(a.hp / a.maxHp * 100) + '%</span>'; return ''; })()}`;
+                    div.innerHTML = `<div class="h-10 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${charArtHtml(c, 'h-10 w-auto object-contain')}</div><div class="text-[9px] font-bold text-slate-100 truncate">${c.name}</div><span class="absolute top-0.5 left-1 text-[9px] font-black text-amber-300">${i + 1}</span>${(() => { const a = state.allies.find(x => x.id === c.id); if (!a || !state.battleStarted) return ''; if (a.hp <= 0) return '<span class="absolute top-0.5 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; if (a.hp < a.maxHp) return '<span class="absolute top-0.5 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + Math.ceil(a.hp / a.maxHp * 100) + '%</span>'; return ''; })()}`;
                     div.onclick = () => {
                         const nowTap = Date.now();
                         if (slotTapState.id === c.id && nowTap - slotTapState.t < 320) {
@@ -7224,7 +7232,7 @@ const SE_AUDIO = {
                 const focus = state.rosterFocusId === c.id;
                 const div = document.createElement('div');
                 div.className = `relative rounded-xl p-2 text-center cursor-pointer border transition ${selIdx >= 0 ? 'bg-amber-500/15 border-amber-400' : 'bg-slate-900 border-slate-700 hover:border-slate-500'} ${focus ? 'ring-2 ring-sky-400' : ''}`;
-                div.innerHTML = `<div class="h-24 flex items-center justify-center overflow-hidden">${charArtHtml(c, 'h-24 w-auto object-contain')}</div><div class="text-[11px] font-bold text-slate-100 truncate">${c.name}</div><div class="text-[9px] text-slate-400">${(JOB_CLASSES[c.job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>${selIdx >= 0 ? `<span class="absolute top-0.5 right-1 bg-amber-400 text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">${selIdx + 1}</span>` : ''}`;
+                div.innerHTML = `<div class="h-24 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${charArtHtml(c, 'h-24 w-auto object-contain')}</div><div class="text-[11px] font-bold text-slate-100 truncate">${c.name}</div><div class="text-[9px] text-slate-400">${(JOB_CLASSES[c.job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>${selIdx >= 0 ? `<span class="absolute top-0.5 right-1 bg-amber-400 text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">${selIdx + 1}</span>` : ''}${(() => { const st = battleStatOf(c.id); if (!st) return ''; if (st.down) return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + st.pct + '%</span>'; })()}`;
                 div.onclick = () => togglePartyMember(c.id);
                 rosterEl.appendChild(div);
                 if (!state.ownedIds.includes(c.id)) {
