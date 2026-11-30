@@ -686,6 +686,18 @@
         </div>
     </div>
 
+    <!-- EXTRAステージ開始イントロ -->
+    <div id="extra-intro" class="fixed inset-0 z-[66] hidden items-center justify-center bg-black cursor-pointer" onclick="dismissExtraIntro()">
+        <img id="extra-intro-img" class="absolute inset-0 w-full h-full object-cover opacity-85">
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60"></div>
+        <div class="relative text-center px-4 splash-anim">
+            <div id="extra-intro-cat" class="text-amber-400 font-cinzel font-bold tracking-[0.5em] text-sm sm:text-base mb-2">EXTRA BATTLE</div>
+            <div id="extra-intro-label" class="text-slate-200 font-cinzel font-bold tracking-[0.4em] text-base sm:text-lg mb-2">STAGE 1</div>
+            <div id="extra-intro-title" class="text-3xl sm:text-5xl font-black text-white" style="text-shadow: 0 4px 24px rgba(0,0,0,0.9);"></div>
+            <div class="mt-6 text-[11px] tracking-[0.3em] text-slate-300 animate-pulse">― TAP TO START ―</div>
+        </div>
+    </div>
+
     <!-- エンディング（ストーリー全クリア） -->
     <div id="ending-splash" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black">
         <img id="ending-splash-img" class="absolute inset-0 w-full h-full object-cover opacity-70">
@@ -932,9 +944,12 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その3：連邦の黒い悪魔、その名が合言葉……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その4：眼鏡のサラリーマンの肩書き（職業）が、そのまま合言葉……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その5：異世界の観光客が愛する、砂漠の観光都市の名が合言葉……？</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その6：死霊術師の幼い姿を呼ぶ合言葉は、「ロリ」と、その名を合わせたもの……？</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その7：巫女の幼い姿を呼ぶ合言葉も、「ロリ」と、その名を合わせたもの……？</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その8：死霊術師と巫女、それぞれに異なる矢印の舞（キー入力）を名に刻むと、真夏の姿が現れる……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」の3カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全3ステージを戦い抜く。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは2ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
                         </div>
@@ -1089,6 +1104,10 @@
             archer: { name: 'アーチャー', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.25, badge: 'アーチャー(5.5s)', desc: '遠距離狙撃の名手。チェーン時も威力が落ちず、クリティカル率が非常に高い' },
             trainee: { name: '見習い騎士', moveTime: 5.0, directMult: 1.0, skillPowerMult: 1.0, badge: '見習い騎士(5.0s)', desc: '重騎士の見習い。まだ力は弱いが、木剣の連続斬りで手数を稼ぐ。' },
             apprenticemage: { name: '見習い魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '見習い魔道士(5.0s)', desc: '黒魔道士の見習い。小さな魔力弾を連射する。親に隠れて特訓中。' },
+            apprenticenecro: { name: '見習い死霊術師', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '見習い死霊術師(5.0s)', desc: 'ネクロマンサーの見習い。攻撃で死霊の刻印を刻み、刻印の敵は小さな骸骨の死霊として蘇る。' },
+            apprenticeshrine: { name: '見習い巫女', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '見習い巫女(5.0s)', desc: '召喚士の見習い。子狐シロを召喚して自動攻撃させる。' },
+            swimnecro: { name: '水着死霊術師', moveTime: 5.5, directMult: 1.1, skillPowerMult: 1.2, badge: '放浪者', desc: '日焼けを嫌うリリムの真夏の姿。日傘の下で大盛り焼きそばを食べながら気ままに1マス歩き、届く範囲の敵に魂縛十字を放つ。攻撃で死霊の刻印も刻む。挟撃・チェーンには参加しない放浪者。' },
+            swimshrine: { name: '水着巫女', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.2, badge: '放浪者', desc: 'ミコトの真夏の姿。ビーチボールを小脇に、シロと海ではしゃぐ。気ままに2マス歩き、届く範囲の敵にシロの水しぶきを浴びせる（飛沫は周りの敵にも広がる）。挟撃・チェーンには参加しない放浪者。' },
             soulguide: { name: '魂案内人', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.0, badge: '魂案内人', desc: '極上の人魂を餌に敵を騙し、列をなして連れ歩く元魔族の執事。騙された敵は味方の敵を攻撃し、近くの敵を次々と誘い込む。ただし本人が倒れると騙しは全て解けてしまう。' },
             twinmage: { name: '双子魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '双子魔道士', desc: '水の兄ニクスと火の妹サラの双子魔道士。妹サラが分身体として付き従い、2人で敵を挟むと水と火が衝突する『相反爆発』が起きる。' },
             dollmaker: { name: '人形師', moveTime: 4.5, directMult: 0.9, skillPowerMult: 1.2, badge: '人形師', desc: '呪いのツギハギ人形を操る人形師。スキル命中時に身代わり人形を置き、敵の攻撃を引き付ける。壊れると針の爆発で周囲を巻き込む。' },
@@ -1124,9 +1143,9 @@
             soul: { name: '人魂', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M12%202.5c2.8%202.8%204.3%205%204.3%207.7a4.3%204.3%200%201%201-8.6%200C7.7%207.5%209.2%205.3%2012%202.5Z%22%2F%3E%3Cpath%20d%3D%22M9.5%2019.5c1.2-1%201.8.6%203%200s1.8.6%202.5%201.2c-.4-1.6-.2-2.6.5-3.7-1.3.8-2%20.4-3.5.4s-2.2.4-3.5-.4c.7%201.1.9%202.1.5%203.7Z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
             needle: { name: '針', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M19.5%203.5%2010%2013l-1.2-1.2z%22%2F%3E%3Crect%20x%3D%228.6%22%20y%3D%2212.4%22%20width%3D%223.4%22%20height%3D%221.8%22%20transform%3D%22rotate(45%2010.3%2013.3)%22%2F%3E%3Cpath%20d%3D%22M8.8%2014.2%203%2020l1-2.8%202.8-1z%22%2F%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%225.2%22%20r%3D%221.1%22%20fill%3D%22%230b0d14%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null }
         };
-        const JOB_WEAPONS = { cutmage: 'staff', courtmage: 'staff', mindmage: 'staff', feathermage: 'staff', hairmage: 'staff', clonemage: 'staff', gambler: 'card', brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', mage_earth: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff', soulguide: 'soul', twinmage: 'staff', dollmaker: 'needle', lovers: 'sword' };
+        const JOB_WEAPONS = { cutmage: 'staff', courtmage: 'staff', mindmage: 'staff', feathermage: 'staff', hairmage: 'staff', clonemage: 'staff', gambler: 'card', brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', mage_earth: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff', soulguide: 'soul', twinmage: 'staff', dollmaker: 'needle', lovers: 'sword', apprenticenecro: 'staff', apprenticeshrine: 'staff', swimnecro: 'staff', swimshrine: 'staff' };
         // ジョブ別スキル基礎発動率（本家仕様：発動・不発でスキルブーストSBが上昇）
-        const JOB_SKILL_RATE = { cutmage: 70, courtmage: 65, mindmage: 70, feathermage: 70, hairmage: 65, clonemage: 65, gambler: 65, brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, mage_earth: 60, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75, soulguide: 65, twinmage: 70, dollmaker: 70, lovers: 70 };
+        const JOB_SKILL_RATE = { cutmage: 70, courtmage: 65, mindmage: 70, feathermage: 70, hairmage: 65, clonemage: 65, gambler: 65, brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, mage_earth: 60, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75, soulguide: 65, twinmage: 70, dollmaker: 70, lovers: 70, apprenticenecro: 60, apprenticeshrine: 60, swimnecro: 60, swimshrine: 60 };
 
         function getWeaponOf(unit) {
             if (unit.weapon && WEAPONS[unit.weapon]) return unit.weapon;
@@ -1156,6 +1175,8 @@
             karakuri:   { crit: 10, trap: true },
             warper:     { crit: 5, warp: true },
             necromancer:{ crit: 5, necro: true },
+            apprenticenecro: { crit: 5, necro: true },
+            swimnecro: { crit: 5, necro: true },
             alchemist:  { crit: 5, bombSet: true },
             whitemage: { crit: 10 },
             developer: { crit: 20, delay: true },
@@ -1206,6 +1227,8 @@
             paladin:    { crit: 5, guard: true, shieldbash: 0.2 },
             dragoon:    { crit: 15, flying: true },
             summoner:   { crit: 5, summon: true },
+            apprenticeshrine: { crit: 5, summon: true },
+            swimshrine: { crit: 5 },
             ranger:     { crit: 5, terrain: true },
             scout:      { crit: 25, slip: 0.05 },
             ninja:      { crit: 25, bunshin: 2 },
@@ -1274,6 +1297,7 @@
             if (!(JOB_TRAITS[ally.job] || {}).necro) return;
             if (enemy.deathMark) return;
             enemy.deathMark = true;
+            enemy.deathMarkBy = ally.id;
             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.15, '死霊の刻印!', '#a78bfa', '12px');
         }
         function raiseSpirit(enemy) {
@@ -1283,7 +1307,7 @@
             if (!state.spirits) state.spirits = [];
             if (state.spirits.length >= 3) return;
             enemy._markRaised = true;
-            state.spirits.push({ name: '死霊', presetArt: enemy.presetArt, power: Math.ceil((enemy.atk || 0) / 2), hp: Math.ceil((enemy.maxHp || 1) / 2), maxHp: Math.ceil((enemy.maxHp || 1) / 2), element: enemy.element, pattern: enemy.pattern || 'cross', x: enemy.x, y: enemy.y });
+            state.spirits.push({ name: enemy.deathMarkBy === 'n28' ? '小死霊' : '死霊', presetArt: enemy.deathMarkBy === 'n28' ? 'en_skeleton' : enemy.presetArt, power: Math.ceil((enemy.atk || 0) / 2), hp: Math.ceil((enemy.maxHp || 1) / 2), maxHp: Math.ceil((enemy.maxHp || 1) / 2), element: enemy.element, pattern: enemy.pattern || 'cross', x: enemy.x, y: enemy.y });
             showFloatingText(enemy.x + 0.5, enemy.y, '死霊として蘇った!', '#93c5fd', '13px');
             renderUnits();
         }
@@ -1992,6 +2016,30 @@
                 icon: 'assets/47b1cf26786322f8.webp',
                 awFull: 'assets/e7f0e508c38c5250.webp',
                 awIcon: 'assets/7676f3c7a35d2782.webp'
+            },
+            youngnecro: {
+                full: 'assets/de4b31e61514166f.webp',
+                icon: 'assets/edc7695fe935a1b1.webp',
+                awFull: 'assets/1df8b730029bc6d7.webp',
+                awIcon: 'assets/94704878dc41c14c.webp'
+            },
+            youngshrine: {
+                full: 'assets/47372b2566d22c71.webp',
+                icon: 'assets/7f281674ae6c606c.webp',
+                awFull: 'assets/4ee38451e0eb3483.webp',
+                awIcon: 'assets/8256b6e1861f37ec.webp'
+            },
+            swimnecro: {
+                full: 'assets/cb495308ea034348.webp',
+                icon: 'assets/b64fe18225bcf25e.webp',
+                awFull: 'assets/4a1d7392b270108f.webp',
+                awIcon: 'assets/30eaf7ca2615896e.webp'
+            },
+            swimshrine: {
+                full: 'assets/29434689818838ca.webp',
+                icon: 'assets/b2c505e3f00e8cea.webp',
+                awFull: 'assets/bfd7dd941006cf03.webp',
+                awIcon: 'assets/33c961ff612c8d5a.webp'
             }
         };
 
@@ -2001,6 +2049,7 @@
             mine_ring: { name: '地雷設置', type: 'trap', mult: 2.0, desc: '周囲8マスに地雷を設置（敵が踏むと爆発）', getCells: (ux, uy) => { return [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             teleport_circle: { name: '集合転送', type: 'warp', mult: 1.0, desc: '仲間全員を自分の周囲に転送する', getCells: (ux, uy) => [{x: ux, y: uy}] },
             curse_cross: { name: '魂縛十字', type: 'damage', mult: 1.35, desc: '十字2マスを攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            curse_cross_s: { name: 'ちいさな魂縛り', type: 'damage', mult: 1.1, desc: '十字1マスを攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             flask_cross: { name: '爆裂フラスコ', type: 'bomb', mult: 2.2, desc: '十字2マスの敵に時限ボムを設置（次の攻撃フェイズに爆発）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             persuade_cross: { name: '懐柔の弁舌', type: 'persuade', mult: 1.0, desc: '十字2マスの敵を懐柔（ボス無効・強い敵ほど低確率）し、そのステージの間味方にする', getCells: (ux, uy) => { const cells = [[0,0]]; for (let d = 1; d <= 2; d++) { cells.push([d,0],[-d,0],[0,d],[0,-d]); } return cells.filter(([dx,dy]) => { const x = ux+dx, y = uy+dy; return x >= 0 && x < 6 && y >= 0 && y < 8; }).map(([dx,dy]) => ({ x: ux+dx, y: uy+dy })); } },
             auserlese: { name: '服従の魔法《アゼリューゼ》', type: 'damage', mult: 1.5, obedience: true, desc: '十字2マスに魔力の秤を傾ける一撃。生き残った敵は確率で服従し人形になる（ボス無効・残HP50%以下で65%、それ以外30%）', getCells: (ux, uy) => { const cells = [[0,0]]; for (let d = 1; d <= 2; d++) { cells.push([d,0],[-d,0],[0,d],[0,-d]); } return cells.filter(([dx,dy]) => { const x = ux+dx, y = uy+dy; return x >= 0 && x < 6 && y >= 0 && y < 8; }).map(([dx,dy]) => ({ x: ux+dx, y: uy+dy })); } },
@@ -2043,6 +2092,7 @@
                 getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } return arr; }
             },
             summon_spirit: { name: '精霊召喚', type: 'summon', mult: 1.3, desc: '精霊を召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
+            summon_babyfox: { name: 'シロといっしょ', type: 'summon', mult: 1.0, desc: '子狐シロを召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
             zoltraak: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 1.4, desc: '上下左右3マスまでを貫く攻撃魔法。元は人を殺す魔法だった', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             zoltraak_rapid: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 0.7, hits: 3, desc: '上下左右3マスまでの敵に、高速詠唱でゾルトラークを3連射する', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             senten: { name: '隣接・閃天撃', type: 'damage', mult: 2.4, desc: '隣接する敵への渾身の一閃。HPが減るほど威力が上がる', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
@@ -2461,6 +2511,20 @@
         }
 
         // 初期ロスター（13体）＆初期パーティは先頭6体
+        const STAGE_BG_ART = {
+            stagebg_knights1: 'assets/e90c7d9c1b6bc604.webp',
+            stagebg_knights2: 'assets/426ffa6a7216f97d.webp',
+            stagebg_knights3: 'assets/d1645df6ccd56713.webp',
+            stagebg_hero1: 'assets/0b3cb1fa628599c3.webp',
+            stagebg_hero2: 'assets/cc802265da5f602b.webp',
+            stagebg_hero3: 'assets/98bf38de09948dfd.webp',
+            stagebg_assoc1: 'assets/0bd1331790df70fb.webp',
+            stagebg_assoc2: 'assets/56611e7da968cd10.webp',
+            stagebg_assoc3: 'assets/9071e20db39f6ef3.webp',
+            stagebg_summer1: 'assets/3692d81eec58bfe6.webp',
+            stagebg_summer2: 'assets/c27fd8b6c7e2fe62.webp'
+        };
+
         const STAGE_ART = [
             'assets/b23c74fb13371ab1.webp',
             'assets/d427dc3a8dd43ea6.webp',
@@ -2480,17 +2544,15 @@
             grass: 'assets/037bea646b844f5d.webp',
             dungeon: 'assets/1b66d530c12f4133.webp',
             marble: 'assets/0e819dd011dbe5e8.webp',
-            ruins: 'assets/411c124b8527d81e.webp'
+            ruins: 'assets/411c124b8527d81e.webp',
+            wood: 'assets/fd1c15d6e27a1c8c.webp',
+            sand: 'assets/7362d0b3e6cf2d4e.webp'
         };
 
         function pickFloorTheme(idx) {
             if (state.endlessFloor > 0) {
-                if (state.endlessFloor % 5 === 0) return 'marble';
-                if (state._floorThemeFloor !== state.endlessFloor) {
-                    state._floorThemeFloor = state.endlessFloor;
-                    state._floorThemePick = ['grass', 'dungeon', 'ruins'][Math.floor(Math.random() * 3)];
-                }
-                return state._floorThemePick || 'dungeon';
+                if (state.endlessFloor % 5 === 0) return 'dungeon';
+                return ['grass', 'dungeon', 'wood', 'sand'][(state.endlessFloor % 5) - 1];
             }
             return ['grass', 'dungeon', 'ruins', 'dungeon', 'ruins', 'marble'][idx] || 'grass';
         }
@@ -2663,11 +2725,13 @@
             { id: 'n8', name: 'セラ', title: '暁の聖騎士', job: 'paladin', element: 'light', weapon: 'sword', maxHp: 540, atk: 100, skillName: '聖十字・ホーリークロス', skillPattern: 'holy_cross_hybrid', cutinTheme: 'holy', iconEmoji: '', presetArt: 'paladin' },
             { id: 'n9', name: 'リュカ', title: '蒼空の竜騎士', job: 'dragoon', element: 'wind', weapon: 'spear', maxHp: 500, atk: 115, skillName: '蒼竜跳躍・ドラゴンダイブ', skillPattern: 'knight_leap', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'dragoon' },
             { id: 'n10', name: 'ミコト', title: '精霊を呼ぶ巫女', job: 'summoner', element: 'light', weapon: 'staff', maxHp: 350, atk: 125, skillName: '精霊召喚・コンジュア', skillPattern: 'summon_spirit', cutinTheme: 'holy', iconEmoji: '', presetArt: 'summoner' },
+            { id: 'n29', name: '幼ミコト', title: '鈴の巫女見習い', job: 'apprenticeshrine', element: 'light', weapon: 'staff', maxHp: 320, atk: 58, skillName: 'シロといっしょ', skillPattern: 'summon_babyfox', cutinTheme: 'holy', iconEmoji: '', presetArt: 'youngshrine' },
             { id: 'n11', name: 'ボルグ', title: '戦場の工兵長', job: 'dwarf', element: 'earth', weapon: 'hammer', maxHp: 580, atk: 108, skillName: '整地ハンマー・ランドシェイプ', skillPattern: 'terraform', cutinTheme: 'golden', iconEmoji: '', presetArt: 'dwarf' },
             { id: 'n12', name: 'ミズハ', title: '地脈を読む風水師', job: 'geomancer', element: 'earth', weapon: 'staff', maxHp: 380, atk: 120, skillName: '霊泉生成・フォーチュンスプリング', skillPattern: 'spring_ring', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'geomancer' },
             { id: 'n13', name: 'ゲンマ', title: '罠仕掛けのからくり師', job: 'karakuri', element: 'thunder', weapon: 'fist', maxHp: 420, atk: 100, skillName: '地雷設置・カラクリマイン', skillPattern: 'mine_ring', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'karakuri' },
             { id: 'n14', name: 'ノクス', title: '次元を渡る空間魔道士', job: 'warper', element: 'dark', weapon: 'staff', maxHp: 340, atk: 120, skillName: '集合転送・テレポートサークル', skillPattern: 'teleport_circle', cutinTheme: 'frost', iconEmoji: '', presetArt: 'warper' },
             { id: 'n15', name: 'リリム', title: '死を紡ぐネクロマンサー', job: 'necromancer', element: 'dark', weapon: 'staff', maxHp: 330, atk: 122, skillName: '魂縛十字・ソウルバインド', skillPattern: 'curse_cross', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'necromancer' },
+            { id: 'n28', name: '幼リリム', title: '小さな死霊術師', job: 'apprenticenecro', element: 'dark', weapon: 'staff', maxHp: 300, atk: 62, skillName: 'ちいさな魂縛り', skillPattern: 'curse_cross_s', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'youngnecro' },
             { id: 'n16', name: 'プリム', title: '爆発大好き錬金術師', job: 'alchemist', element: 'fire', weapon: 'staff', maxHp: 370, atk: 108, skillName: '爆裂フラスコ・ボムフラスコ', skillPattern: 'flask_cross', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'alchemist' },
             { id: 'n17', name: 'ミレーユ', title: '銀舌の調停者', job: 'orator', element: 'light', weapon: 'staff', maxHp: 360, atk: 115,
               skillName: '懐柔の弁舌・ゴールデントーク', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'orator' },
@@ -2715,6 +2779,8 @@
             { id: 'f8', name: 'ホーク', title: '必中の賞金稼ぎ', job: 'bountyhunter', element: 'wind', weapon: 'bow', maxHp: 420, atk: 115, skillName: '必中の矢', skillPattern: 'hawk_diag2', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'bountyhunter', free: true },
             { id: 'f9', name: '水着バルガス', title: '真夏の重騎士', job: 'swimknight', element: 'ice', weapon: 'sword', maxHp: 620, atk: 115, skillName: 'スイカ割り', skillPattern: 'cross_slash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimknight', free: true },
             { id: 'f10', name: '花火プリム', title: '真夏の花火師', job: 'fireworker', element: 'ice', weapon: 'staff', maxHp: 370, atk: 108, skillName: '花火乱れ打ち', skillPattern: 'flask_cross', cutinTheme: 'frost', iconEmoji: '', presetArt: 'fireworker', free: true },
+            { id: 'f12', name: '水着リリム', title: '浜辺の死霊術師', job: 'swimnecro', element: 'ice', weapon: 'staff', maxHp: 330, atk: 122, skillName: '魂縛十字', skillPattern: 'curse_cross', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimnecro', free: true },
+            { id: 'f13', name: '水着ミコト', title: '浜辺の巫女', job: 'swimshrine', element: 'ice', weapon: 'staff', maxHp: 350, atk: 125, skillName: 'シロの水しぶき', skillPattern: 'flask_cross', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimshrine', free: true },
             { id: 'f11', name: 'ヴァルハルト', title: '緋の竜騎士', job: 'crimsondragoon', element: 'fire', weapon: 'spear', maxHp: 560, atk: 125, skillName: '天覇ダイブ', skillPattern: 'knight_leap', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'valhart', free: true },
         ];
 
@@ -2722,10 +2788,10 @@
         // 編成・図鑑の表示順：初期メンバー → 物理 → 魔道士 → 特殊 → レアドロップ → 隠し・レア → 伝説
         const ROSTER_ORDER = ['s1', 's2', 's3', 's4',
             'p1', 'p14', 'p2', 'p6', 'p7', 'p8', 'p11', 'p13', 'n2', 'n3', 'n5', 'n7', 'n8', 'n9', 'n11', 'n18', 'n19', 'n20',
-            'p3', 'p4', 'p5', 'p9', 'p10', 'p15', 'n4', 'n23', 'n6', 'n10', 'n12', 'n14', 'n15', 'n16', 'n22', 'n24', 'n25', 'n26', 'n27',
+            'p3', 'p4', 'p5', 'p9', 'p10', 'p15', 'n4', 'n23', 'n6', 'n10', 'n29', 'n12', 'n14', 'n15', 'n28', 'n16', 'n22', 'n24', 'n25', 'n26', 'n27',
             'p12', 'n1', 'n13', 'n17', 'n21', 'f1', 'f2', 'f3', 'f5', 'f6', 'f7', 'f8',
             'k8', 'f4',
-            'k9', 'k10', 'p16', 'f9', 'f10', 'f11',
+            'k9', 'k10', 'p16', 'f9', 'f10', 'f12', 'f13', 'f11',
             'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19', 'k20', 'k21', 'k22', 'k23', 'k24', 'k25']
         function rosterSort(arr) {
             return [...arr].sort((a, b) => {
@@ -2764,11 +2830,13 @@
             n8: '暁の騎士団に所属する聖騎士。太陽の紋章を掲げ、隣に立つ仲間を決して倒れさせないという誓いを胸に戦う。',
             n9: '竜と心を通わせる竜騎士。桂馬跳びの軌道で空を駆け、離れた獲物も確実に槍で仕留める自由奔放な青年。',
             n10: '白狐の精霊シロを従える巫女。鈴の音とともに精霊を呼び出し、戦場に小さな奇跡を何度も起こす。',
+            n29: '白狐シロと育ったミコトの幼少期。鈴を鳴らして、小さな奇跡を呼ぶ練習中。',
             n11: '鉱山育ちのドワーフ工兵。岩だろうとトゲだろうと、邪魔なものは全部ハンマーで均して平らにするのが信条。',
             n12: '地脈と水脈を読む風水師。羅盤が指す先に泉を湧かせ、戦場そのものを味方につける穏やかな策士。',
             n13: '機械人形と地雷を愛するからくり師。ニヤリと笑った時、敵の足元ではすでに何かがカチッと音を立てている。',
             n14: '次元の狭間を渡る空間魔道士。口数は少ないが、その転送で何人もの仲間の命を拾ってきた。',
             n15: '死霊と契約したネクロマンサー。倒れた敵の魂を縛り、戦場に呪いの花を咲かせ続ける物憂げな美少女。',
+            n28: '死霊と契約したリリムの幼少期。小さな骨のお友達を連れて、物憂げに戦場をさまよう。',
             n16: '爆発こそ正義と信じる錬金術師。フラスコを投げた後のカウントダウンが、彼女の一番好きな音楽。',
             n17: '戦場に平和を売り込む調停者。その銀舌は剣より強く、敵の心すら陥落させる。ただし竜には通じない。',
             n19: '風のように速く、水のように流れる拳の達人。敵の攻撃を迎え撃つカウンターこそが彼の哲学。',
@@ -2797,6 +2865,8 @@
             k25: '分身魔法の使い手の一級魔法使い。戦場に立つ彼すら分身で、本体は離れた小屋で優雅に紅茶を飲んでいる。',
             f9: '鉄壁の重騎士バルガスの、真夏のもう一つの姿。目隠しでスイカ割りを楽しみ、木剣を振るう。普段の生真面目さはどこへやら、本人はとても楽しそう。',
             f10: '爆発大好き錬金術師プリムの、真夏のもう一つの姿。バルガスと浜辺に遊びに来て、花火に目覚めてしまった。笑顔で特大花火を打ち上げるその破壊力は、爆裂フラスコ以上。',
+            f12: '日焼けを嫌い、日傘の下で大盛り焼きそばを食べるリリム。クールな顔で、浜辺いちばんの幸せ者。',
+            f13: 'ビーチボールとシロと海ではしゃぐミコト。夏の浜辺の小さな奇跡係。',
             k1: '城塞の紋章を背負う若き騎士。その大盾は王国の城壁そのものと讃えられ、仲間の盾となることに誇りを持つ。',
             k2: 'フードの下に死の呪いを宿す剣士。その一閃は稀に、敵の命をその場で刈り取るという。',
             k3: '大鎌で魂を刈る暗黒騎士。倒した敵の生命を吸い取り、戦い続ける死神のごとき存在。',
@@ -3089,7 +3159,11 @@ const SE_AUDIO = {
             soulguide: 'assets/6dd88f45e2a5218d.webp',
             twinmage: 'assets/9c6ac28d8752956c.webp',
             dollmaker: 'assets/d3c9b4e1cbf9db4b.webp',
-            lovers: 'assets/ce03a7dc470e10f7.webp'
+            lovers: 'assets/ce03a7dc470e10f7.webp',
+            youngnecro: 'assets/1f04ff843d32546e.webp',
+            youngshrine: 'assets/131c705003395e67.webp',
+            swimnecro: 'assets/3e36381791ec98b1.webp',
+            swimshrine: 'assets/95032261f513e752.webp'
         };
 
         const sePool = [];
@@ -3380,7 +3454,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.300';
+        const GAME_VERSION = '1.301';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3519,6 +3593,34 @@ const SE_AUDIO = {
         }
 
         let splashTimer = null;
+        let extraIntroTimer = null;
+        function showExtraStageIntro() {
+            const ex = state.extra;
+            if (!ex) return;
+            const o = document.getElementById('extra-intro');
+            if (!o) return;
+            const img = document.getElementById('extra-intro-img');
+            if (img) {
+                img.onerror = () => { img.style.display = 'none'; };
+                const bg = ex.bg && typeof STAGE_BG_ART !== 'undefined' ? STAGE_BG_ART[ex.bg] : null;
+                if (bg) { img.style.display = ''; img.src = bg; }
+                else { img.style.display = 'none'; img.removeAttribute('src'); }
+            }
+            const catEl = document.getElementById('extra-intro-cat');
+            if (catEl) catEl.textContent = 'EXTRA BATTLE ― ' + ex.catName;
+            const lab = document.getElementById('extra-intro-label');
+            if (lab) lab.textContent = 'STAGE ' + (ex.stageIdx + 1) + ' / ' + EXTRA_CATS[ex.catIdx].stages.length;
+            const tit = document.getElementById('extra-intro-title');
+            if (tit) tit.textContent = ex.title || '';
+            o.classList.remove('hidden'); o.classList.add('flex');
+            if (extraIntroTimer) clearTimeout(extraIntroTimer);
+            extraIntroTimer = setTimeout(dismissExtraIntro, 2800);
+        }
+        function dismissExtraIntro() {
+            if (extraIntroTimer) { clearTimeout(extraIntroTimer); extraIntroTimer = null; }
+            const o = document.getElementById('extra-intro');
+            if (o) { o.classList.add('hidden'); o.classList.remove('flex'); }
+        }
         function showWaveSplash(idx) {
             const img = document.getElementById('wave-splash-img');
             const box = document.getElementById('wave-splash');
@@ -3535,7 +3637,7 @@ const SE_AUDIO = {
             }
             if (state.extra) {
                 img.src = STAGE_ART[(state.extra.catIdx * 2 + state.extra.stageIdx) % STAGE_ART.length];
-                document.getElementById('wave-splash-label').textContent = `EXTRA BATTLE ― ${state.extra.catName} STAGE ${state.extra.stageIdx + 1}/3`;
+                document.getElementById('wave-splash-label').textContent = `EXTRA BATTLE ― ${state.extra.catName} STAGE ${state.extra.stageIdx + 1}/${EXTRA_CATS[state.extra.catIdx].stages.length}`;
                 document.getElementById('wave-splash-title').textContent = state.extra.waves[idx].title;
                 box.classList.remove('hidden');
                 box.classList.add('flex');
@@ -3742,20 +3844,20 @@ const SE_AUDIO = {
         };
         const EXTRA_CATS = [
             { name: 'セブンナイツ', stages: [
-                { title: '氷結と雷霆', pool: ['k4', 'k7'], waves: [
+                { title: '七つの旗の下に', bg: 'stagebg_knights1', tile: 'dungeon', pool: ['k4', 'k7'], waves: [
                     { title: '氷結と雷霆', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
                         { c: 'k4', m: 4, p: 'around', cd: 2, x: 1, y: 1 },
                         { c: 'k7', m: 4, p: 'col', cd: 2, x: 4, y: 1 }
                     ] }
                 ] },
-                { title: '死と竜槍', pool: ['k5', 'k2', 'k3'], waves: [
+                { title: '騎士たちの試練場', bg: 'stagebg_knights2', tile: 'dungeon', pool: ['k5', 'k2', 'k3'], waves: [
                     { title: '死と竜槍', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 0, y: 5, type: 'spring' }], foes: [
                         { c: 'k5', m: 4.5, p: 'cross', cd: 2, x: 0, y: 1 },
                         { c: 'k2', m: 4.5, p: 'cross', cd: 2, x: 2, y: 2 },
                         { c: 'k3', m: 4.5, p: 'around', cd: 2, x: 4, y: 1 }
                     ] }
                 ] },
-                { title: '七騎士総力戦', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
+                { title: '鉄壁と死剣', bg: 'stagebg_knights3', tile: 'marble', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
                     { title: '総力戦 ― 前哨', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'spring' }], foes: [
                         { c: 'k4', m: 5, p: 'around', cd: 2, x: 0, y: 1 },
                         { c: 'k7', m: 5, p: 'col', cd: 2, x: 2, y: 1 },
@@ -3770,7 +3872,7 @@ const SE_AUDIO = {
                 ] }
             ] },
             { name: '勇者一行', stages: [
-                { title: '新勇者一行', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
+                { title: '旅立ちの草原', bg: 'stagebg_hero1', tile: 'grass', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
                     { title: '新勇者一行', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
                         { c: 'k14', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
                         { c: 'k12', m: 5, p: 'row', cd: 2, x: 2, y: 1 },
@@ -3778,7 +3880,7 @@ const SE_AUDIO = {
                         { c: 'k15', m: 5, p: 'cross', cd: 3, x: 5, y: 2, healer: true }
                     ] }
                 ] },
-                { title: '旧勇者一行', pool: ['k12', 'k16', 'k17', 'k18'], waves: [
+                { title: 'かつての勇者たち', bg: 'stagebg_hero2', tile: 'ruins', pool: ['k12', 'k16', 'k17', 'k18'], waves: [
                     { title: '旧勇者一行', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 1, y: 5, type: 'spring' }], foes: [
                         { c: 'k18', m: 4.5, p: 'around', cd: 3, x: 0, y: 2 },
                         { c: 'k16', m: 5, p: 'cross', cd: 2, x: 2, y: 1 },
@@ -3786,7 +3888,7 @@ const SE_AUDIO = {
                         { c: 'k17', m: 5, p: 'cross', cd: 3, x: 5, y: 2, healer: true }
                     ] }
                 ] },
-                { title: '断頭台の軍勢', pool: ['k19'], waves: [
+                { title: '断頭台のアウラ', bg: 'stagebg_hero3', tile: 'dungeon', pool: ['k19'], waves: [
                     { title: '断頭台の軍勢', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 3, y: 6, type: 'rock' }, { x: 1, y: 7, type: 'spring' }, { x: 6, y: 7, type: 'spring' }], foes: [
                         { mob: 'dullahan', x: 1, y: 1 }, { mob: 'wraith', x: 3, y: 1 }, { mob: 'succubus', x: 5, y: 1 },
                         { mob: 'necromancer', x: 6, y: 2 }, { mob: 'dullahan', x: 2, y: 2 }, { mob: 'wraith', x: 4, y: 2 }
@@ -3798,27 +3900,45 @@ const SE_AUDIO = {
                 ] }
             ] },
             { name: '大陸魔法協会', stages: [
-                { title: '切断と分身', pool: ['k20', 'k25'], waves: [
+                { title: '協会の試験場', bg: 'stagebg_assoc1', tile: 'dungeon', pool: ['k20', 'k25'], waves: [
                     { title: '切断と分身', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
                         { c: 'k20', m: 4, p: 'cross', cd: 2, x: 1, y: 1 },
                         { c: 'k25', m: 4, p: 'cross', cd: 2, x: 4, y: 2 },
                         { mob: 'blackmage', x: 0, y: 1 }, { mob: 'blackmage', x: 5, y: 1 }, { mob: 'priest', x: 2, y: 2 }
                     ] }
                 ] },
-                { title: '精神と黒金', pool: ['k22', 'k23'], waves: [
+                { title: '禁書の図書塔', bg: 'stagebg_assoc2', tile: 'wood', pool: ['k22', 'k23'], waves: [
                     { title: '精神と黒金', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'spring' }], foes: [
                         { c: 'k22', m: 4.5, p: 'col', cd: 3, x: 1, y: 1 },
                         { c: 'k23', m: 4.5, p: 'row', cd: 2, x: 4, y: 1 },
                         { mob: 'golem', x: 2, y: 2 }, { mob: 'blackmage', x: 0, y: 2 }, { mob: 'stormpriest', x: 5, y: 2 }
                     ] }
                 ] },
-                { title: '協会総力戦', pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
+                { title: '大魔法の審判', bg: 'stagebg_assoc3', tile: 'marble', pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
                     { title: '大陸魔法協会 ― 総力戦', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
                         { c: 'k21', m: 5, p: 'around', cd: 3, x: 2, y: 1 },
                         { c: 'k22', m: 5, p: 'col', cd: 3, x: 4, y: 1 },
                         { c: 'k20', m: 5, p: 'cross', cd: 2, x: 0, y: 2 },
                         { c: 'k23', m: 5, p: 'row', cd: 2, x: 5, y: 2 },
                         { c: 'k25', m: 5, p: 'cross', cd: 2, x: 3, y: 2 }
+                    ] }
+                ] }
+            ] },
+            { name: 'サマーバケーション', stages: [
+                { title: '夏休みチビっ子合宿', bg: 'stagebg_summer1', tile: 'grass', atkM: 1.15, pool: ['p14', 'n23', 'n28', 'n29'], waves: [
+                    { title: '夏休みチビっ子合宿', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
+                        { c: 'p14', m: 5.5, p: 'cross', cd: 2, x: 0, y: 1 },
+                        { c: 'n23', m: 5.5, p: 'cross', cd: 2, x: 2, y: 2 },
+                        { c: 'n28', m: 5.5, p: 'cross', cd: 2, x: 4, y: 1 },
+                        { c: 'n29', m: 5.5, p: 'cross', cd: 2, x: 5, y: 2 }
+                    ] }
+                ] },
+                { title: '夏だ！海だ！水着だ！', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.25, pool: ['f9', 'f10', 'f12', 'f13'], waves: [
+                    { title: '夏だ！海だ！水着だ！', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
+                        { c: 'f9', m: 6.5, p: 'around', cd: 2, x: 0, y: 1 },
+                        { c: 'f10', m: 6.5, p: 'around', cd: 2, x: 2, y: 2 },
+                        { c: 'f12', m: 6.5, p: 'cross', cd: 2, x: 4, y: 1 },
+                        { c: 'f13', m: 6.5, p: 'around', cd: 2, x: 5, y: 2 }
                     ] }
                 ] }
             ] }
@@ -3843,10 +3963,18 @@ const SE_AUDIO = {
             k21: { effect: 'knockback', atkM: 1.15, resist: 0.2 },
             k22: { cd: 2, atkM: 1.15 },
             k23: { atkM: 1.2 },
-            k25: { resist: 0.25, atkM: 1.1 }
+            k25: { resist: 0.25, atkM: 1.1 },
+            p14: { p: 'flurry10', atkM: 1.1 },
+            n23: { effect: 'slip' },
+            n28: { effect: 'slip', splitInto: 'en_skeleton' },
+            n29: { summoner: 'en_skeleton' },
+            f9: { p: 'around', cd: 2, enrage: true },
+            f10: { p: 'around', cd: 2, atkM: 1.1 },
+            f12: { effect: 'slip', resist: 0.2 },
+            f13: { p: 'around', cd: 2, summoner: 'en_skeleton' }
         };
-        function buildExtraEnemy(spec, idx, stageIdx) {
-            const atkMult = [0.9, 1.0, 1.1][stageIdx || 0];
+        function buildExtraEnemy(spec, idx, stageIdx, stageAtkM) {
+            const atkMult = stageAtkM || [0.9, 1.0, 1.1][stageIdx || 0];
             if (spec.mob) {
                 const base = X_MOBS[spec.mob].mob;
                 const mHp = Math.round(base.maxHp * (1 + 0.15 * (stageIdx || 0)));
@@ -3872,18 +4000,21 @@ const SE_AUDIO = {
                 if (fx.leap) e.leap = true;
                 if (fx.resist) e.statusResist = fx.resist;
                 if (fx.atkM) e.atk = Math.round(e.atk * fx.atkM);
+                if (fx.splitInto) e.splitInto = fx.splitInto;
+                if (fx.summoner) e.summoner = fx.summoner;
             }
             return e;
         }
         function buildExtraRun(catIdx, stageIdx) {
             const cat = EXTRA_CATS[catIdx];
             const st = cat.stages[stageIdx];
+            state._extraIntroPending = true;
             return {
-                catIdx, stageIdx, catName: cat.name, title: st.title, pool: st.pool.slice(),
+                catIdx, stageIdx, catName: cat.name, title: st.title, bg: st.bg || null, tile: st.tile || null, pool: st.pool.slice(),
                 waves: st.waves.map(w => ({
                     title: w.title, board: w.board || null,
                     terrain: JSON.parse(JSON.stringify(w.terrain || [])),
-                    enemies: w.foes.map((f, i) => buildExtraEnemy(f, i, stageIdx))
+                    enemies: w.foes.map((f, i) => buildExtraEnemy(f, i, stageIdx, st.atkM))
                 }))
             };
         }
@@ -4219,7 +4350,7 @@ const SE_AUDIO = {
             state.waveIndex = idx;
             state.turn = 1;
             state.reinforced = false;
-            applyFloorTheme(pickFloorTheme(idx));
+            applyFloorTheme(state.extra && state.extra.tile ? state.extra.tile : pickFloorTheme(idx));
             const waveData = state.endlessFloor > 0 ? state.dynamicWave : (state.extra ? state.extra.waves[idx] : WAVES[idx]);
             state.spirit = null;
             state.charmed = null;
@@ -4244,6 +4375,8 @@ const SE_AUDIO = {
             if (golemOwner) state.golem = { ownerId: golemOwner.id, power: Math.round(golemOwner.atk * (JOB_TRAITS[golemOwner.job].golem || 1.3)), hp: Math.round(golemOwner.maxHp * 1.5), maxHp: Math.round(golemOwner.maxHp * 1.5) };
             const foxOwner = state.allies.find(a => a.hp > 0 && a.id === 'n10');
             if (foxOwner) state.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3), summonTurn: state.turn, hp: Math.round(foxOwner.maxHp * 0.5), maxHp: Math.round(foxOwner.maxHp * 0.5) };
+            const babyFoxOwner = state.allies.find(a => a.hp > 0 && a.id === 'n29');
+            if (babyFoxOwner && !state.spirit) state.spirit = { ownerId: babyFoxOwner.id, turnsLeft: 3, power: Math.round(babyFoxOwner.atk * 1.0 * 1.2), summonTurn: state.turn, hp: Math.round(babyFoxOwner.maxHp * 0.35), maxHp: Math.round(babyFoxOwner.maxHp * 0.35), babyFox: true };
             const twinOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).twinSara);
             if (twinOwner) state.twin = { ownerId: twinOwner.id, name: 'サラ', presetArt: 'sara', power: Math.round(twinOwner.atk), hp: Math.round(twinOwner.maxHp * 0.8), maxHp: Math.round(twinOwner.maxHp * 0.8), element: 'fire' };
             const luceOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).lucePartner);
@@ -4328,6 +4461,7 @@ const SE_AUDIO = {
             setPlayerReady(true);
             startBGM(state.extra ? (state.extra.stageIdx === 2 ? 'boss' : pickEndlessBGM()) : state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (idx >= WAVES.length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5)));
             if (state.splashEnabled) showWaveSplash(idx);
+            if (state.extra && state._extraIntroPending) { state._extraIntroPending = false; dismissWaveSplash(); showExtraStageIntro(); }
             runBattleStartSequence(idx);
         }
 
@@ -5002,7 +5136,7 @@ const SE_AUDIO = {
         }
 
         // ===== 全画面魔法エフェクト（魔道士系ジョブの魔法スキルのみ・約1秒） =====
-        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage'];
+        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage', 'apprenticenecro', 'apprenticeshrine'];
         function magicElementFor(unit, skillInfo) {
             if (!unit || !skillInfo || !MAGIC_JOBS.includes(unit.job)) return null;
             if (unit.id === 'k11') return 'all';
@@ -5726,6 +5860,25 @@ const SE_AUDIO = {
                             const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(a, e) <= 1);
                             for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 0.6, '着地の衝撃'); }
                         }
+                    }
+                } else if (a.id === 'f12') {
+                    await freeWander(a, 1);
+                    const foes = living.filter(e => e.hp > 0 && followerDist(a, e) <= 3);
+                    if (foes.length) {
+                        const t = foes[Math.floor(Math.random() * foes.length)];
+                        await freeCutinGate(a, a.skillName, 0.3);
+                        applyDeathMark(a, t);
+                        await freeHit(a, t, 1.35, '魂縛十字');
+                    }
+                } else if (a.id === 'f13') {
+                    await freeWander(a, 2);
+                    const foes = living.filter(e => e.hp > 0 && followerDist(a, e) <= 3);
+                    if (foes.length) {
+                        const t = foes.slice().sort((p, q) => followerDist(a, p) - followerDist(a, q))[0];
+                        await freeCutinGate(a, a.skillName, 0.3);
+                        await freeHit(a, t, 1.6, 'シロの水しぶき');
+                        const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(t, e) <= 1);
+                        for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 1.0, '飛沫'); }
                     }
                 }
             }
@@ -6625,7 +6778,8 @@ const SE_AUDIO = {
                     } else if (skillInfo.type === 'summon') {
                         playSE('heal');
                         const power = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * boost);
-                        state.spirit = { ownerId: ally.id, turnsLeft: 3, power, summonTurn: state.turn, hp: Math.round(ally.maxHp * 0.5), maxHp: Math.round(ally.maxHp * 0.5) };
+                        const _foxFrac = ally.id === 'n29' ? 0.35 : 0.5;
+                        state.spirit = { ownerId: ally.id, turnsLeft: 3, power, summonTurn: state.turn, hp: Math.round(ally.maxHp * _foxFrac), maxHp: Math.round(ally.maxHp * _foxFrac), babyFox: ally.id === 'n29' };
                         { const sc = freeCellNear(ally.x, ally.y, state.spirit); state.spirit.x = sc.x; state.spirit.y = sc.y; }
                         showFloatingText(ally.x + 0.5, ally.y - 0.2, ' 精霊召喚！ 3ターン自動攻撃', '#fcd34d', '14px');
                         renderUnits();
@@ -8172,7 +8326,7 @@ const SE_AUDIO = {
 
         const LEGEND_IDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19', 'k20', 'k21', 'k22', 'k23', 'k24', 'k25'];
         function getSummonPool() {
-            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && c.id !== 'k10' && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'p14' && c.id !== 'n23' && c.id !== 'p16' && !LEGEND_IDS.includes(c.id));
+            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && c.id !== 'k10' && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'f12' && c.id !== 'f13' && c.id !== 'p14' && c.id !== 'n23' && c.id !== 'n28' && c.id !== 'n29' && c.id !== 'p16' && !LEGEND_IDS.includes(c.id));
         }
         function getLevel(id) { return (state.levels && state.levels[id]) || 1; }
         function levelMult(id) { return 1 + 0.05 * (getLevel(id) - 1); }
@@ -9269,6 +9423,18 @@ const SE_AUDIO = {
                 grantHiddenChar('f9');
                 return;
             }
+            if (field === 'name' && ch && ch.id === 'n15' && String(value).trim() === '↑↑↓↓←→←→AB') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f12');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 'n10' && String(value).trim() === '↓↓↑↑→←→←BA') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f13');
+                return;
+            }
             if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'のばら') {
                 renderPartyEditor();
                 closePartyEditor();
@@ -9453,6 +9619,18 @@ const SE_AUDIO = {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('n23');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ロリリリム') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('n28');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ロリミコト') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('n29');
                 return;
             }
 if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オーッホッホッホ'].includes(String(value).trim())) {
