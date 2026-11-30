@@ -705,6 +705,7 @@
             <button onclick="enterFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">story</button>
             <button onclick="enterEndlessFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7; color:#d8b4fe;">endless</button>
             <button id="endless-resume-btn" onclick="resumeEndless()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98] hidden" style="--acc:#a855f7; color:#e9d5ff;">再開</button>
+            <button onclick="openExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f43f5e; color:#fda4af;">extra battle</button>
             <p id="endless-best-label" class="h-4 -my-1.5 text-center text-[11px] text-violet-300"></p>
             <button onclick="openCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f97316; color:#fdba74;">characters</button>
             <button onclick="openEnemyCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#ef4444; color:#fca5a5;">monsters</button>
@@ -714,6 +715,22 @@
         <p class="mt-4 font-cinzel text-[10px] tracking-[0.2em] text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">6 STAGES · PARTY OF 6 · ORIGINAL SOUNDTRACK</p>
         </div>
         <p id="version-label" class="absolute z-10 top-3 right-4 font-mono text-[10px] tracking-[0.2em] text-slate-400"></p>
+    </div>
+
+    <!-- ==========================================
+         EXTRA BATTLE ステージ選択
+         ========================================== -->
+    <div id="extra-select" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[75] hidden items-center justify-center p-2 sm:p-4">
+        <div class="bg-[#161923] border border-rose-500/50 rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-[#10121a] border-b border-slate-700 flex items-start justify-between shrink-0">
+                <div>
+                    <h2 class="text-base sm:text-lg font-black text-rose-300">EXTRA BATTLE</h2>
+                    <p class="text-[11px] text-slate-400">伝説の強敵たちに挑む特別戦。勝利すると10%の確率で、そのステージの相手のうち、まだ仲間でない1人が加入します。</p>
+                </div>
+                <button onclick="closeExtraSelect()" class="ml-3 shrink-0 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">✕</button>
+            </div>
+            <div id="extra-select-body" class="p-3 overflow-y-auto space-y-4"></div>
+        </div>
     </div>
 
     <!-- ==========================================
@@ -905,6 +922,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その5：異世界の観光客が愛する、砂漠の観光都市の名が合言葉……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」の3カテゴリ×3ステージで、伝説の仲間たちが敵として立ちはだかる。勝利すると10%の確率で、そのステージの相手のうち未所持の1人が仲間に加入する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
                         </div>
@@ -2827,6 +2845,9 @@
             dynamicWave: null,
             pendingFloor: null,
             pendingFloorFresh: false,
+            pendingExtra: null,
+            pendingExtraWave: null,
+            extra: null,
             bestEndless: 0,
             seenEnemies: [],
             mines: [],
@@ -3267,7 +3288,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.283';
+        const GAME_VERSION = '1.284';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3368,6 +3389,7 @@ const SE_AUDIO = {
             document.getElementById('overlay-modal').classList.add('hidden');
             state.waveIndex = 0;
             state.endlessFloor = 0;
+            state.extra = null;
             state.turn = 1;
             state.allies = getPartyMembers().map((c, idx) => ({
                 ...JSON.parse(JSON.stringify(c)),
@@ -3413,6 +3435,16 @@ const SE_AUDIO = {
                 img.src = (state.dynamicWave.isBossFloor && BOSS_DOOR_ART) ? BOSS_DOOR_ART : STAGE_ART[state.endlessFloor % STAGE_ART.length];
                 document.getElementById('wave-splash-label').textContent = state.dynamicWave.isBossFloor ? `ENDLESS B${state.endlessFloor}F ― BOSS AREA` : `ENDLESS B${state.endlessFloor}F`;
                 document.getElementById('wave-splash-title').textContent = state.dynamicWave.title;
+                box.classList.remove('hidden');
+                box.classList.add('flex');
+                clearTimeout(splashTimer);
+                splashTimer = setTimeout(dismissWaveSplash, 3400);
+                return;
+            }
+            if (state.extra) {
+                img.src = STAGE_ART[(state.extra.catIdx * 2 + state.extra.stageIdx) % STAGE_ART.length];
+                document.getElementById('wave-splash-label').textContent = `EXTRA BATTLE ― ${state.extra.catName}`;
+                document.getElementById('wave-splash-title').textContent = state.extra.waves[idx].title;
                 box.classList.remove('hidden');
                 box.classList.add('flex');
                 clearTimeout(splashTimer);
@@ -3602,6 +3634,217 @@ const SE_AUDIO = {
             const title = isBossFloor ? enemies[0].name : ENDLESS_EPITHETS[Math.floor(Math.random() * ENDLESS_EPITHETS.length)];
             return { wave: floor, title, terrain, enemies, isBossFloor };
         }
+        // ===== EXTRA BATTLE =====
+        function xMob(presetArt, cutinTheme, skillName, name, weapon, element, maxHp, atk, pattern, cdMax, opts) {
+            return Object.assign({ mob: { presetArt, cutinTheme, skillName, name, weapon, element, maxHp, atk, pattern, cdMax } }, opts || {});
+        }
+        const X_MOBS = {
+            blackmage: xMob('en_blackmage', 'holy', '暗黒魔導', '黒魔導士', 'staff', 'light', 800, 125, 'around', 3),
+            priest: xMob('en_healerpriest', 'holy', '聖なる光', '癒しの神官', 'staff', 'light', 700, 100, 'cross', 3, { healer: true }),
+            golem: xMob('en_golem', 'golden', '岩塊崩し', 'ストーンゴーレム', 'staff', 'earth', 1200, 130, 'around', 3, { effect: 'knockback' }),
+            stormpriest: xMob('en_stormpriest', 'emerald', '嵐の裁き', '嵐の神官', 'staff', 'wind', 900, 120, 'around', 3, { effect: 'knockback' }),
+            dullahan: xMob('en_dullahan', 'crimson', '断頭の一閃', '首なし騎士デュラハン', 'sword', 'dark', 820, 130, 'cross', 2),
+            wraith: xMob('en_wraith', 'holy', '亡霊の大剣', '亡霊騎士レイス', 'sword', 'dark', 700, 115, 'cross', 2),
+            succubus: xMob('en_succubus', 'crimson', '夢魔の誘惑', '夢魔サキュバス', 'staff', 'dark', 650, 120, 'row', 2),
+            necromancer: xMob('en_necromancer', 'crimson', '骸骨召喚', '死霊術師モルグ', 'staff', 'dark', 600, 100, 'cross', 3, { summoner: 'en_skeleton' })
+        };
+        const EXTRA_CATS = [
+            { name: 'セブンナイツ', stages: [
+                { title: '氷結と雷霆', pool: ['k4', 'k7'], waves: [
+                    { title: '氷結と雷霆', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
+                        { c: 'k4', m: 4, p: 'around', cd: 2, x: 1, y: 1 },
+                        { c: 'k7', m: 4, p: 'col', cd: 2, x: 4, y: 1 }
+                    ] }
+                ] },
+                { title: '死と竜槍', pool: ['k5', 'k2', 'k3'], waves: [
+                    { title: '死と竜槍', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 0, y: 5, type: 'spring' }], foes: [
+                        { c: 'k5', m: 4.5, p: 'cross', cd: 2, x: 0, y: 1 },
+                        { c: 'k2', m: 4.5, p: 'cross', cd: 2, x: 2, y: 2 },
+                        { c: 'k3', m: 4.5, p: 'around', cd: 2, x: 4, y: 1 }
+                    ] }
+                ] },
+                { title: '七騎士総力戦', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
+                    { title: '総力戦 ― 前哨', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'spring' }], foes: [
+                        { c: 'k4', m: 5, p: 'around', cd: 2, x: 0, y: 1 },
+                        { c: 'k7', m: 5, p: 'col', cd: 2, x: 2, y: 1 },
+                        { c: 'k5', m: 5, p: 'cross', cd: 2, x: 3, y: 2 },
+                        { c: 'k6', m: 5, p: 'cross', cd: 2, x: 5, y: 1 }
+                    ] },
+                    { title: '総力戦 ― 本隊', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 0, y: 5, type: 'spring' }], foes: [
+                        { c: 'k2', m: 5, p: 'cross', cd: 2, x: 0, y: 2 },
+                        { c: 'k1', m: 5, p: 'cross', cd: 3, x: 2, y: 1, boss: true },
+                        { c: 'k3', m: 5, p: 'around', cd: 2, x: 5, y: 2 }
+                    ] }
+                ] }
+            ] },
+            { name: '勇者一行', stages: [
+                { title: '新勇者一行', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
+                    { title: '新勇者一行', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
+                        { c: 'k14', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
+                        { c: 'k12', m: 5, p: 'row', cd: 2, x: 2, y: 1 },
+                        { c: 'k13', m: 5, p: 'col', cd: 2, x: 4, y: 1 },
+                        { c: 'k15', m: 5, p: 'cross', cd: 3, x: 5, y: 2, healer: true }
+                    ] }
+                ] },
+                { title: '旧勇者一行', pool: ['k12', 'k16', 'k17', 'k18'], waves: [
+                    { title: '旧勇者一行', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 1, y: 5, type: 'spring' }], foes: [
+                        { c: 'k18', m: 4.5, p: 'around', cd: 3, x: 0, y: 2 },
+                        { c: 'k16', m: 5, p: 'cross', cd: 2, x: 2, y: 1 },
+                        { c: 'k12', m: 5, p: 'row', cd: 2, x: 3, y: 1, name: 'フリーレン（影）', el: 'dark', tint: 'grayscale(1) brightness(0.55) contrast(1.15)' },
+                        { c: 'k17', m: 5, p: 'cross', cd: 3, x: 5, y: 2, healer: true }
+                    ] }
+                ] },
+                { title: '断頭台の軍勢', pool: ['k19'], waves: [
+                    { title: '断頭台の軍勢', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 3, y: 6, type: 'rock' }, { x: 1, y: 7, type: 'spring' }, { x: 6, y: 7, type: 'spring' }], foes: [
+                        { mob: 'dullahan', x: 1, y: 1 }, { mob: 'wraith', x: 3, y: 1 }, { mob: 'succubus', x: 5, y: 1 },
+                        { mob: 'necromancer', x: 6, y: 2 }, { mob: 'dullahan', x: 2, y: 2 }, { mob: 'wraith', x: 4, y: 2 }
+                    ] },
+                    { title: '断頭台アウラ', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 3, y: 6, type: 'rock' }, { x: 1, y: 7, type: 'spring' }, { x: 6, y: 7, type: 'spring' }], foes: [
+                        { c: 'k19', m: 6, p: 'around', cd: 2, x: 3, y: 1, boss: true },
+                        { mob: 'dullahan', x: 1, y: 2 }, { mob: 'succubus', x: 5, y: 2 }, { mob: 'necromancer', x: 6, y: 1 }
+                    ] }
+                ] }
+            ] },
+            { name: '大陸魔法協会', stages: [
+                { title: '切断と分身', pool: ['k20', 'k25'], waves: [
+                    { title: '切断と分身', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
+                        { c: 'k20', m: 4, p: 'cross', cd: 2, x: 1, y: 1 },
+                        { c: 'k25', m: 4, p: 'cross', cd: 2, x: 4, y: 2 },
+                        { mob: 'blackmage', x: 0, y: 1 }, { mob: 'blackmage', x: 5, y: 1 }, { mob: 'priest', x: 2, y: 2 }
+                    ] }
+                ] },
+                { title: '精神と黒金', pool: ['k22', 'k23'], waves: [
+                    { title: '精神と黒金', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'spring' }], foes: [
+                        { c: 'k22', m: 4.5, p: 'col', cd: 3, x: 1, y: 1 },
+                        { c: 'k23', m: 4.5, p: 'row', cd: 2, x: 4, y: 1 },
+                        { mob: 'golem', x: 2, y: 2 }, { mob: 'blackmage', x: 0, y: 2 }, { mob: 'stormpriest', x: 5, y: 2 }
+                    ] }
+                ] },
+                { title: '協会総力戦', pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
+                    { title: '大陸魔法協会 ― 総力戦', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
+                        { c: 'k21', m: 5, p: 'around', cd: 3, x: 2, y: 1 },
+                        { c: 'k22', m: 5, p: 'col', cd: 3, x: 4, y: 1 },
+                        { c: 'k20', m: 5, p: 'cross', cd: 2, x: 0, y: 2 },
+                        { c: 'k23', m: 5, p: 'row', cd: 2, x: 5, y: 2 },
+                        { c: 'k25', m: 5, p: 'cross', cd: 2, x: 3, y: 2 }
+                    ] }
+                ] }
+            ] }
+        ];
+        function buildExtraEnemy(spec, idx) {
+            if (spec.mob) {
+                const base = X_MOBS[spec.mob].mob;
+                const e = { id: 'xm_' + spec.mob + '_' + idx, presetArt: base.presetArt, cutinTheme: base.cutinTheme, skillName: base.skillName, name: base.name, weapon: base.weapon, icon: '', element: base.element, size: 1, maxHp: base.maxHp, hp: base.maxHp, atk: base.atk, cdMax: base.cdMax, cd: base.cdMax, x: spec.x, y: spec.y, pattern: base.pattern };
+                const extra = X_MOBS[spec.mob];
+                if (extra.healer) e.healer = true;
+                if (extra.effect) e.effect = extra.effect;
+                if (extra.summoner) e.summoner = extra.summoner;
+                return e;
+            }
+            const c = state.partyConfig.find(p => p.id === spec.c);
+            const hp = Math.round(c.maxHp * spec.m);
+            const e = { id: 'x_' + spec.c + '_' + idx, presetArt: c.presetArt, cutinTheme: c.cutinTheme, skillName: c.skillName, name: spec.name || c.name, weapon: c.weapon, icon: '', element: spec.el || c.element, size: 1, maxHp: hp, hp: hp, atk: c.atk, cdMax: spec.cd, cd: spec.cd, x: spec.x, y: spec.y, pattern: spec.p };
+            if (spec.healer) e.healer = true;
+            if (spec.boss) e.isBoss = true;
+            if (spec.tint) e.tint = spec.tint;
+            return e;
+        }
+        function buildExtraRun(catIdx, stageIdx) {
+            const cat = EXTRA_CATS[catIdx];
+            const st = cat.stages[stageIdx];
+            return {
+                catIdx, stageIdx, catName: cat.name, title: st.title, pool: st.pool.slice(),
+                waves: st.waves.map(w => ({
+                    title: w.title, board: w.board || null,
+                    terrain: JSON.parse(JSON.stringify(w.terrain || [])),
+                    enemies: w.foes.map((f, i) => buildExtraEnemy(f, i))
+                }))
+            };
+        }
+        function openExtraSelect() {
+            renderExtraSelect();
+            const o = document.getElementById('extra-select');
+            o.classList.remove('hidden'); o.classList.add('flex');
+        }
+        function closeExtraSelect() {
+            const o = document.getElementById('extra-select');
+            o.classList.add('hidden'); o.classList.remove('flex');
+        }
+        function renderExtraSelect() {
+            const body = document.getElementById('extra-select-body');
+            body.innerHTML = EXTRA_CATS.map((cat, ci) => `
+                <div>
+                    <div class="font-black text-rose-200 mb-1.5">${cat.name}</div>
+                    <div class="space-y-1.5">
+                    ${cat.stages.map((st, si) => {
+                        const names = st.pool.map(id => { const c = state.partyConfig.find(p => p.id === id); return c ? c.name : id; }).join('・');
+                        return `<button onclick="enterExtraFormation(${ci}, ${si})" class="w-full text-left px-3 py-2.5 bg-slate-800/80 hover:bg-slate-700 rounded-lg border border-slate-600">
+                            <span class="font-bold text-slate-100">STAGE ${si + 1}：${st.title}</span>
+                            <span class="block text-[11px] text-slate-400 mt-0.5">対戦相手：${names}${st.waves.length > 1 ? ' ほか' : ''}</span>
+                        </button>`;
+                    }).join('')}
+                    </div>
+                </div>`).join('');
+        }
+        function enterExtraFormation(catIdx, stageIdx) {
+            initAudio();
+            closeExtraSelect();
+            document.getElementById('title-screen').classList.add('hidden');
+            state.formationFromTitle = true;
+            state.pendingExtra = { catIdx, stageIdx };
+            openFormation();
+        }
+        function quitExtraToTitle() { location.reload(); }
+        function retryExtraBattle() {
+            document.getElementById('overlay-modal').classList.add('hidden');
+            state.allies.forEach(a => { a.hp = a.maxHp; });
+            loadWave(0);
+        }
+        function changeFormationForExtra() {
+            document.getElementById('overlay-modal').classList.add('hidden');
+            state.formationFromTitle = false;
+            state.pendingExtraWave = state.waveIndex + 1;
+            openFormation();
+            renderFormation();
+        }
+        async function handleExtraClear() {
+            const ex = state.extra;
+            if (state.waveIndex < ex.waves.length - 1) {
+                state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.4)); });
+                startBGM('victory');
+                const modal = document.getElementById('overlay-modal');
+                document.getElementById('modal-title').textContent = 'WAVE CLEAR!';
+                document.getElementById('modal-desc').textContent = `HPが40%回復しました。最終戦「${ex.waves[state.waveIndex + 1].title}」へ進みますか？`;
+                document.getElementById('modal-choices').innerHTML = `
+                    <button onclick="nextWave()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">最終戦へ進む &rarr;</button>
+                    <button onclick="changeFormationForExtra()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold rounded-lg border border-rose-500/50">編成を変更して最終戦へ</button>
+                `;
+                modal.classList.remove('hidden');
+                return;
+            }
+            let dropped = null;
+            const unowned = ex.pool.filter(id => !state.ownedIds.includes(id));
+            if (unowned.length && Math.random() < 0.10) dropped = unowned[Math.floor(Math.random() * unowned.length)];
+            if (dropped) {
+                const c = state.partyConfig.find(x => x.id === dropped);
+                state.ownedIds.push(dropped);
+                if (!state.newIds.includes(dropped)) state.newIds.push(dropped);
+                savePartyToStorage();
+                await playSummonSequence(c, { type: 'new' });
+            }
+            startBGM('victory');
+            const modal = document.getElementById('overlay-modal');
+            document.getElementById('modal-title').textContent = 'EXTRA CLEAR!';
+            document.getElementById('modal-desc').textContent = dropped
+                ? `「${ex.catName} ― ${ex.title}」制覇！`
+                : (unowned.length ? `「${ex.catName} ― ${ex.title}」制覇！ 今回はドロップしませんでした（確率10%）。` : `「${ex.catName} ― ${ex.title}」制覇！ このステージの相手は全員仲間になっています。`);
+            document.getElementById('modal-choices').innerHTML = `
+                <button onclick="retryExtraBattle()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">もう一度挑戦する</button>
+                <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
+            `;
+            modal.classList.remove('hidden');
+        }
+
         function loadEndlessFloor(floor) {
             state.endlessFloor = floor;
             const vast = (floor % 5 !== 0) && Math.random() < 0.10;
@@ -3799,12 +4042,12 @@ const SE_AUDIO = {
         }
 
         function loadWave(idx) {
-            if (state.endlessFloor === 0) { const b = WAVES[idx] && WAVES[idx].board; setBoardSize(b ? b[0] : 6, b ? b[1] : 8); }
+            if (state.endlessFloor === 0) { const b = state.extra ? state.extra.waves[idx].board : (WAVES[idx] && WAVES[idx].board); setBoardSize(b ? b[0] : 6, b ? b[1] : 8); }
             state.waveIndex = idx;
             state.turn = 1;
             state.reinforced = false;
             applyFloorTheme(pickFloorTheme(idx));
-            const waveData = state.endlessFloor > 0 ? state.dynamicWave : WAVES[idx];
+            const waveData = state.endlessFloor > 0 ? state.dynamicWave : (state.extra ? state.extra.waves[idx] : WAVES[idx]);
             state.spirit = null;
             state.charmed = null;
             state.pet = null;
@@ -3834,7 +4077,7 @@ const SE_AUDIO = {
             state.terrain = JSON.parse(JSON.stringify(waveData.terrain || []));
             randomizeWaveLayout();
             state.mimicPresent = state.enemies.some(e => e.presetArt === 'en_mimic');
-            if (state.endlessFloor === 0 && idx < WAVES.length - 1 && !state.mimicPresent && Math.random() < 0.25) {
+            if (state.endlessFloor === 0 && !state.extra && idx < WAVES.length - 1 && !state.mimicPresent && Math.random() < 0.25) {
                 const mdef = EXTRA_ENDLESS_ENEMIES.find(d => d.presetArt === 'en_mimic');
                 if (mdef) {
                     const used = new Set();
@@ -3901,7 +4144,7 @@ const SE_AUDIO = {
             updateHeaderUI();
             renderAll();
             setPlayerReady(true);
-            startBGM(state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (idx >= WAVES.length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5)));
+            startBGM(state.extra ? (state.extra.stageIdx === 2 ? 'boss' : pickEndlessBGM()) : state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (idx >= WAVES.length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5)));
             if (state.splashEnabled) showWaveSplash(idx);
             runBattleStartSequence(idx);
         }
@@ -7181,6 +7424,8 @@ const SE_AUDIO = {
 
             if (state.endlessFloor > 0) { await handleEndlessFloorClear(); return; }
 
+            if (state.extra) { await handleExtraClear(); return; }
+
             if (state.waveIndex === 4) await maybeGrantValhart();
 
             if (state.waveIndex >= WAVES.length - 1) {
@@ -7249,6 +7494,18 @@ const SE_AUDIO = {
         }
 
         function showGameOverModal(lone) {
+            if (state.extra) {
+                state.phase = 'MODAL';
+                const modalX = document.getElementById('overlay-modal');
+                document.getElementById('modal-title').textContent = ' DEFEATED...';
+                document.getElementById('modal-desc').textContent = `「${state.extra.catName} ― ${state.extra.title}」で力尽きました…`;
+                document.getElementById('modal-choices').innerHTML = `
+                    <button onclick="retryExtraBattle()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold rounded-lg">再挑戦する</button>
+                    <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
+                `;
+                modalX.classList.remove('hidden');
+                return;
+            }
             if (state.endlessFloor > 0) {
                 clearEndlessSuspend();
                 state.phase = 'MODAL';
@@ -7984,6 +8241,8 @@ const SE_AUDIO = {
             state.pendingFloor = null;
             state.pendingFloorFresh = false;
             state.pendingWave = null;
+            state.pendingExtra = null;
+            state.pendingExtraWave = null;
             closeFormation();
             document.getElementById('title-screen').classList.remove('hidden');
         }
@@ -8101,7 +8360,11 @@ const SE_AUDIO = {
             }
             const startBtn = document.getElementById('formation-start-btn');
             startBtn.style.opacity = state.partyIds.length ? '1' : '0.4';
-            if (state.pendingFloor) {
+            if (state.pendingExtra) {
+                startBtn.textContent = 'この編成で EXTRA BATTLE へ ▶';
+            } else if (state.pendingExtraWave !== null && state.pendingExtraWave !== undefined) {
+                startBtn.textContent = 'この編成で最終戦へ ▶';
+            } else if (state.pendingFloor) {
                 startBtn.textContent = state.pendingFloorFresh ? 'この編成で深淵へ潜る ▶' : `この編成で B${state.pendingFloor}F へ ▶`;
             } else if (state.pendingWave !== null && state.pendingWave !== undefined) {
                 startBtn.textContent = state.pendingWave > state.waveIndex
@@ -8121,6 +8384,55 @@ const SE_AUDIO = {
             state.splashEnabled = true;
             savePartyToStorage();
             closeFormation();
+            if (state.pendingExtra) {
+                const pe = state.pendingExtra;
+                state.pendingExtra = null;
+                state.pendingWave = null;
+                state.pendingFloor = null;
+                state.pendingFloorFresh = false;
+                state.endlessFloor = 0;
+                state.extra = buildExtraRun(pe.catIdx, pe.stageIdx);
+                state.allies = getPartyMembers().map((c, idx) => ({
+                    ...JSON.parse(JSON.stringify(c)),
+                    maxHp: Math.round(c.maxHp * levelMult(c.id)),
+                    atk: Math.round(c.atk * levelMult(c.id)),
+                    level: getLevel(c.id),
+                    hp: Math.round(c.maxHp * levelMult(c.id)),
+                    sb: 0,
+                    powerBoost: 0,
+                    buffAtk: 1,
+                    buffTurns: 0,
+                    x: idx + 1,
+                    y: 6
+                }));
+                state.battleStarted = true;
+                loadWave(0);
+                return;
+            }
+            if (state.pendingExtraWave !== null && state.pendingExtraWave !== undefined) {
+                const targetX = state.pendingExtraWave;
+                state.pendingExtraWave = null;
+                state.pendingWave = null;
+                const prevHpX = {}, prevSbX = {};
+                state.allies.forEach(a => { prevHpX[a.id] = a.hp; prevSbX[a.id] = a.sb || 0; });
+                state.allies = getPartyMembers().map((c, idx) => ({
+                    ...JSON.parse(JSON.stringify(c)),
+                    maxHp: Math.round(c.maxHp * levelMult(c.id)),
+                    atk: Math.round(c.atk * levelMult(c.id)),
+                    level: getLevel(c.id),
+                    hp: prevHpX[c.id] === undefined ? Math.round(c.maxHp * levelMult(c.id)) : Math.max(0, prevHpX[c.id]),
+                    sb: prevSbX[c.id] || 0,
+                    powerBoost: 0,
+                    buffAtk: 1,
+                    buffTurns: 0,
+                    x: idx + 1,
+                    y: 6
+                }));
+                if (!state.allies.some(a => a.hp > 0)) state.allies.forEach(a => { a.hp = a.maxHp; });
+                state.battleStarted = true;
+                loadWave(targetX);
+                return;
+            }
             if (state.pendingFloor) {
                 const targetFloor = state.pendingFloor;
                 const freshRun = !!state.pendingFloorFresh;
