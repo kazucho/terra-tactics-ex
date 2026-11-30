@@ -3536,7 +3536,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.3.133157';
+        const GAME_VERSION = '2.4.153817';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5843,21 +5843,25 @@ const SE_AUDIO = {
                 }
             };
             const pincers = participants.filter(a => p.pincerAllyIds.has(a.id));
-            const chains = participants.filter(a => !p.pincerAllyIds.has(a.id));
-            if (pincers.length >= 2) segCells(cu(pincers[0]), cu(pincers[1]));
-            chains.forEach(a => {
-                const ca = cu(a);
-                let best = null, bestD = Infinity;
-                participants.forEach(b2 => {
-                    if (b2.id === a.id) return;
-                    const cb = cu(b2);
-                    // チェーンの線は同じ行・同じ列に並んだ相手とだけ結ぶ（斜め線を描かない）
-                    if (Math.abs(ca.x - cb.x) > 0.01 && Math.abs(ca.y - cb.y) > 0.01) return;
-                    const d = (ca.x - cb.x) * (ca.x - cb.x) + (ca.y - cb.y) * (ca.y - cb.y);
-                    if (d < bestD) { bestD = d; best = cb; }
-                });
-                if (best) segCells(ca, best);
+            // 並んだ参加者同士を順番に繋ぐ：同じ行に並べば横の線、同じ列に並べば縦の線。
+            const drawnPairs = new Set();
+            const linkPair = (a, b) => {
+                const key = [a.id, b.id].sort().join(':');
+                if (drawnPairs.has(key)) return;
+                drawnPairs.add(key);
+                segCells(cu(a), cu(b));
+            };
+            const rowsMap = new Map(), colsMap = new Map();
+            participants.forEach(a => {
+                if (!rowsMap.has(a.y)) rowsMap.set(a.y, []);
+                rowsMap.get(a.y).push(a);
+                if (!colsMap.has(a.x)) colsMap.set(a.x, []);
+                colsMap.get(a.x).push(a);
             });
+            rowsMap.forEach(list => { list.sort((m, n) => m.x - n.x); for (let i = 0; i + 1 < list.length; i++) linkPair(list[i], list[i + 1]); });
+            colsMap.forEach(list => { list.sort((m, n) => m.y - n.y); for (let i = 0; i + 1 < list.length; i++) linkPair(list[i], list[i + 1]); });
+            // 角のL字挟み（行も列も共有しない挟み手同士）だけはL字で繋ぐ
+            if (pincers.length >= 2 && pincers[0].x !== pincers[1].x && pincers[0].y !== pincers[1].y) linkPair(pincers[0], pincers[1]);
             const beam = document.createElement('div');
             beam.className = 'chain-beam-layer';
             beam.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="filter: drop-shadow(0 0 6px rgba(125,211,252,0.8));">${lines}</svg>`;
