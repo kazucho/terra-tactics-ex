@@ -3205,6 +3205,7 @@ const SE_AUDIO = {
             holy: 'assets/a9146c59aa426e06.mp3',
             dark: 'assets/7b1f49ee45e23805.mp3',
             buff: 'assets/3dd6f1a945263153.mp3',
+            rumble: 'assets/fc0ac92c7a1b4c4e.mp3',
         };
         const sfxPool = [];
         function sfxEl(kind) {
@@ -3223,7 +3224,7 @@ const SE_AUDIO = {
             try {
                 const el = sfxEl(kind);
                 if (!el) return;
-                el.volume = 0.45;
+                el.volume = kind === 'rumble' ? 0.6 : 0.45;
                 el.currentTime = 0;
                 const p = el.play();
                 if (p && p.catch) p.catch(() => {});
@@ -3530,7 +3531,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.315';
+        const GAME_VERSION = '1.316';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5242,7 +5243,9 @@ const SE_AUDIO = {
         let mfx = null;
         function stopMagicFx() {
             if (mfx && mfx.raf) cancelAnimationFrame(mfx.raf);
+            const curFx = mfx;
             mfx = null;
+            if (curFx && curFx._resolve) curFx._resolve();
             const ov = document.getElementById('magic-fx');
             if (ov) { ov.classList.add('hidden'); ov.style.background = 'transparent'; }
             const nc = document.getElementById('magic-fx-necro');
@@ -5252,16 +5255,20 @@ const SE_AUDIO = {
         }
         let mfxQueue = [];
         function playMagicFx(mode, allowNecro, reverse) {
-            if (state.cutinSpeedMode === 2) return;
-            if (mfx) {
-                // 再生中は打ち切らずキューで直列化（最大2件・溢れたら古い順に破棄）。戦闘ロジックはブロックしない
-                mfxQueue.push({ mode, allowNecro: !!allowNecro, reverse: !!reverse });
-                while (mfxQueue.length > 2) mfxQueue.shift();
-                return;
-            }
-            startMagicFx(mode, allowNecro, reverse);
+            if (state.cutinSpeedMode === 2) return Promise.resolve();
+            return trackPresentation(new Promise(resolve => {
+                const item = { mode, allowNecro: !!allowNecro, reverse: !!reverse, resolve };
+                if (mfx) {
+                    // 再生中は打ち切らずキューで直列化（最大2件・溢れたら古い順に破棄し、待機側は即解放する）
+                    mfxQueue.push(item);
+                    while (mfxQueue.length > 2) { const dropped = mfxQueue.shift(); dropped.resolve(); }
+                    return;
+                }
+                startMagicFx(item);
+            }));
         }
-        function startMagicFx(mode, allowNecro, reverse) {
+        function startMagicFx(item) {
+            const mode = item.mode, allowNecro = item.allowNecro, reverse = item.reverse;
             const ov = document.getElementById('magic-fx');
             const cv = document.getElementById('magic-fx-canvas');
             if (!ov || !cv) return;
@@ -5271,14 +5278,14 @@ const SE_AUDIO = {
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ov.classList.remove('hidden');
             const total = mode === 'all' ? (state.cutinSpeedMode === 0 ? 3850 : 1820) : (state.cutinSpeedMode === 0 ? 1000 : 520); // 'all'（シャントット連続魔）は7属性×550ms（高速260ms）で順に全て見せる
-            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, rev: !!reverse, raf: 0 };
+            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, rev: !!reverse, raf: 0, _resolve: item.resolve };
             const step = (now) => {
                 if (!mfx) return;
                 const p = (now - mfx.start) / mfx.total;
                 if (p >= 1) {
                     const next = mfxQueue.shift();
                     stopMagicFx();
-                    if (next) startMagicFx(next.mode, next.allowNecro, next.reverse);
+                    if (next) startMagicFx(next);
                     return;
                 }
                 drawMagicFx(mfx, magicFxElement(mfx, p), p, now);
@@ -5751,7 +5758,8 @@ const SE_AUDIO = {
             await sleep(opts.tailMs == null ? 130 : opts.tailMs);
         }
 
-        async function playFullScreenCutin(ally) {
+        function playFullScreenCutin(ally) { return trackPresentation(playFullScreenCutinImpl(ally)); }
+        async function playFullScreenCutinImpl(ally) {
             if (state.cutinSpeedMode === 2) return; // OFFモード
             const durSec = state.cutinSpeedMode === 0 ? 1.92 : 0.52;
             const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
@@ -5851,25 +5859,14 @@ const SE_AUDIO = {
             beam.className = 'chain-beam-layer';
             beam.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="filter: drop-shadow(0 0 6px rgba(125,211,252,0.8));">${lines}</svg>`;
             layer.appendChild(beam);
-            const spark = document.createElement('div');
-            spark.className = 'chain-sparkle-layer';
-            let sh = '';
-            for (let i = 0; i < 26; i++) {
-                const l = (Math.random() * 96 + 2).toFixed(1), t = (Math.random() * 94 + 3).toFixed(1), s = (Math.random() * 7 + 5).toFixed(0), d = (Math.random() * 1.3).toFixed(2), dur = (Math.random() * 0.7 + 0.85).toFixed(2);
-                sh += `<span class="chain-spark" style="left:${l}%;top:${t}%;width:${s}px;height:${s}px;animation-delay:${d}s;animation-duration:${dur}s"></span>`;
-            }
-            for (let i = 0; i < 5; i++) {
-                const l = (Math.random() * 94 + 3).toFixed(1), h = (Math.random() * 14 + 20).toFixed(0), d = (Math.random() * 2.2).toFixed(2);
-                sh += `<span class="chain-streak" style="left:${l}%;height:${h}%;animation-delay:${d}s"></span>`;
-            }
-            spark.innerHTML = sh;
-            layer.appendChild(spark);
-            setTimeout(() => { beam.remove(); spark.remove(); }, 30000);
+            // 線はこのグループの参加者同士だけを結ぶ。盤面全体への装飾（瞬き・流れ星）は置かない。
+            // 消去はグループ解決の終了時（clearChainFxLayers）と次グループ表示時に行う
         }
 
         function playChainEffects(participants, pincerIds) {
             const layer = document.getElementById('effect-layer');
             if (!layer) return;
+            playSFX('rumble'); // 挟撃成立の地鳴り（盤の震え・威圧演出と同時）
             const cw = 100 / COLS, ch = 100 / ROWS;
             let chainCount = 0;
             participants.forEach((ally, idx) => {
@@ -5952,7 +5949,8 @@ const SE_AUDIO = {
             await playFreeCutin(ally, title);
         }
 
-                async function playFreeCutin(ally, title) {
+                function playFreeCutin(ally, title) { return trackPresentation(playFreeCutinImpl(ally, title)); }
+                async function playFreeCutinImpl(ally, title) {
             if (state.cutinSpeedMode === 2) return;
             const durSec = state.cutinSpeedMode === 0 ? 1.92 : 0.52;
             const awakened = isAwakened(ally);
@@ -6410,7 +6408,8 @@ const SE_AUDIO = {
         const SLOT_ART = { moon: 'assets/ec31244cc0427968.webp', horn: 'assets/c6f00d7deeb00641.webp', cards: 'assets/1b94535af23f0fd1.webp', shield: 'assets/3ce000cce68a9e9a.webp', coin: 'assets/3ac74b09a104c5d1.webp', grail: 'assets/78fe9f26fd1f753e.webp' };
         const SLOT_KEYS = ['grail', 'coin', 'shield', 'cards', 'horn', 'moon'];
 
-        function showSlotRoll(result) {
+        function showSlotRoll(result) { return trackPresentation(showSlotRollImpl(result)); }
+        function showSlotRollImpl(result) {
             return new Promise(resolve => {
                 const ov = document.getElementById('slot-overlay');
                 const machine = document.getElementById('slot-machine');
@@ -7067,8 +7066,12 @@ const SE_AUDIO = {
 
                     // 全画面立ち絵カットイン再生！
                     try { await playFullScreenCutin(ally); } catch (e) {}
+                    // リオのスロットは、演出が終わるまで自分の直接打撃・スキル解決を一切始めない
+                    let preSlotRoll = null;
+                    if (skillInfo.type === 'gamble') { preSlotRoll = 1 + Math.floor(Math.random() * 6); try { await showSlotRoll(preSlotRoll); } catch (e) {} }
                     await applyDirectHit(ally);
-                    try { const _mel = magicElementFor(ally, skillInfo); if (_mel) playMagicFx(_mel, ally.job === 'necromancer'); } catch (e) {}
+                    // 全画面魔法エフェクトは、消え切ってからスキルを解決する（シャントットの連続魔だけは属性セグメント同期のため従来どおり並行）
+                    try { const _mel = magicElementFor(ally, skillInfo); if (_mel) { if (skillInfo.type === 'omni') playMagicFx(_mel, ally.job === 'necromancer'); else await playMagicFx(_mel, ally.job === 'necromancer'); } } catch (e) {}
                     // ノクス特性『時戻し』：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHP50%で蘇生する
                     if (ally.id === 'n14') { try { await tryNoxRewind(ally); } catch (e) {} }
 
@@ -7232,8 +7235,8 @@ const SE_AUDIO = {
                         renderPartyBar();
                         await sleepFx(480);
                     } else if (skillInfo.type === 'gamble') {
-                        const roll = 1 + Math.floor(Math.random() * 6);
-                        try { await showSlotRoll(roll); } catch (e) {}
+                        const roll = preSlotRoll != null ? preSlotRoll : 1 + Math.floor(Math.random() * 6);
+                        if (preSlotRoll == null) { try { await showSlotRoll(roll); } catch (e) {} }
                         const cross = crossCells(ally.x, ally.y, false);
                         const selfCross = crossCells(ally.x, ally.y, true);
                         const dmgTo = (cells, mult, color) => {
@@ -7791,6 +7794,19 @@ const SE_AUDIO = {
             if (boardFxTail === t) boardFxTail = null;
         }
 
+        // ===== 演出ゲート（全画面FX・カットイン・スロット共通の単一機構） =====
+        // 「見せてから解決する」演出は、演出側が trackPresentation(promise) で終了を登録し、
+        // 登録と同時に返る Promise を解決側が await する形に統一する。個別の待ちは作らない。
+        // 演出の登録漏れ確認・一括待ちには awaitPresentations() を使う。
+        // （盤面FXだけは上の trackBoardFx / waitBoardFx が担当する。機構はこの2系統のみ）
+        let presGateTail = Promise.resolve();
+        function trackPresentation(p) {
+            const q = Promise.resolve(p).then(() => {}, () => {});
+            presGateTail = presGateTail.then(() => q);
+            return q;
+        }
+        function awaitPresentations() { return presGateTail; }
+
         function playSkillEffect(cells, kind, accent) {
             if (!cells || !cells.length) return;
             playSFX(kind);
@@ -8096,11 +8112,12 @@ const SE_AUDIO = {
             const target = eligible[Math.floor(Math.random() * eligible.length)];
             const spot = findRewindSpot(target._fellX !== undefined ? target._fellX : target.x, target._fellY !== undefined ? target._fellY : target.y);
             if (!spot) return null;
+            // 逆回転の時計が消え切ってから蘇生を解決する
+            await playMagicFx('clock', false, true); // 時計を逆回転させて巻き戻しを表現
             target.x = spot.x; target.y = spot.y;
             target.hp = Math.floor(target.maxHp * 0.5);
             target._fellTurn = undefined; target._fellX = undefined; target._fellY = undefined;
             recentRevives.add(target.id);
-            playMagicFx('clock', false, true); // 時計を逆回転させて巻き戻しを表現
             playSkillEffect([{ x: spot.x, y: spot.y }], 'holy', '#fde68a');
             showFloatingText(spot.x + 0.5, spot.y, '時戻し！', '#fde68a', '17px');
             renderUnits(); renderPartyBar();
