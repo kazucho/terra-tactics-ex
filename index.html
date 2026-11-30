@@ -723,7 +723,7 @@
     <div id="extra-select" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[90] hidden items-center justify-center p-4">
         <div class="w-[19rem] max-w-[88vw]">
             <div class="text-center font-cinzel font-black text-rose-300 tracking-[0.3em] text-lg mb-1">EXTRA BATTLE</div>
-            <p class="text-center text-[11px] text-slate-300 mb-4">勝利すると10%の確率で、そのステージの相手のうち、まだ仲間でない1人が加入します</p>
+            <p class="text-center text-[11px] text-slate-300 mb-4">カテゴリを選ぶと、STAGE 1から順に全ステージを戦い抜きます。各ステージの勝利で、相手のうち未所持の1人が10%の確率で加入します</p>
             <div id="extra-select-body"></div>
         </div>
     </div>
@@ -917,7 +917,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その5：異世界の観光客が愛する、砂漠の観光都市の名が合言葉……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」の3カテゴリ×3ステージで、伝説の仲間たちが敵として立ちはだかる。勝利すると10%の確率で、そのステージの相手のうち未所持の1人が仲間に加入する</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」の3カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全3ステージを戦い抜く。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で10%の確率で、そのステージの相手のうち未所持の1人が仲間に加入する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
                         </div>
@@ -3283,7 +3283,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.289';
+        const GAME_VERSION = '1.290';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3438,7 +3438,7 @@ const SE_AUDIO = {
             }
             if (state.extra) {
                 img.src = STAGE_ART[(state.extra.catIdx * 2 + state.extra.stageIdx) % STAGE_ART.length];
-                document.getElementById('wave-splash-label').textContent = `EXTRA BATTLE ― ${state.extra.catName}`;
+                document.getElementById('wave-splash-label').textContent = `EXTRA BATTLE ― ${state.extra.catName} STAGE ${state.extra.stageIdx + 1}/3`;
                 document.getElementById('wave-splash-title').textContent = state.extra.waves[idx].title;
                 box.classList.remove('hidden');
                 box.classList.add('flex');
@@ -3770,25 +3770,9 @@ const SE_AUDIO = {
         function renderExtraCats() {
             const body = document.getElementById('extra-select-body');
             body.innerHTML = `<div class="flex flex-col gap-2">
-                ${EXTRA_CATS.map((cat, ci) => `<button onclick="renderExtraStages(${ci})" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f43f5e; color:#fda4af;">${cat.name}</button>`).join('')}
+                ${EXTRA_CATS.map((cat, ci) => `<button onclick="enterExtraFormation(${ci}, 0)" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f43f5e; color:#fda4af;">${cat.name}</button>`).join('')}
                 <button onclick="closeExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
             </div>`;
-        }
-        function renderExtraStages(ci) {
-            const cat = EXTRA_CATS[ci];
-            const body = document.getElementById('extra-select-body');
-            body.innerHTML = `
-                <div class="text-center font-black text-rose-200 tracking-[0.2em] mb-3">${cat.name}</div>
-                <div class="flex flex-col gap-2">
-                ${cat.stages.map((st, si) => {
-                    const names = st.pool.map(id => { const c = state.partyConfig.find(p => p.id === id); return c ? c.name : id; }).join('・');
-                    return `<button onclick="enterExtraFormation(${ci}, ${si})" class="title-btn fancy-border w-full py-2.5 px-9 transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f43f5e; color:#fda4af;">
-                        <span class="font-cinzel font-bold tracking-[0.12em]">STAGE ${si + 1}：${st.title}</span>
-                        <span class="block text-[11px] text-slate-300 mt-0.5">対戦相手：${names}${st.waves.length > 1 ? ' ほか' : ''}</span>
-                    </button>`;
-                }).join('')}
-                <button onclick="renderExtraCats()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
-                </div>`;
         }
         function enterExtraFormation(catIdx, stageIdx) {
             initAudio();
@@ -3836,17 +3820,54 @@ const SE_AUDIO = {
                 savePartyToStorage();
                 await playSummonSequence(c, { type: 'new' });
             }
+            state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.4)); });
             startBGM('victory');
             const modal = document.getElementById('overlay-modal');
-            document.getElementById('modal-title').textContent = 'EXTRA CLEAR!';
-            document.getElementById('modal-desc').textContent = dropped
-                ? `「${ex.catName} ― ${ex.title}」制覇！`
-                : (unowned.length ? `「${ex.catName} ― ${ex.title}」制覇！ 今回はドロップしませんでした（確率10%）。` : `「${ex.catName} ― ${ex.title}」制覇！ このステージの相手は全員仲間になっています。`);
-            document.getElementById('modal-choices').innerHTML = `
-                <button onclick="retryExtraBattle()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">もう一度挑戦する</button>
-                <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
-            `;
+            const dropNote = dropped ? '' : (unowned.length ? ' 今回はドロップしませんでした（確率10%）。' : ' このステージの相手は全員仲間になっています。');
+            if (ex.stageIdx < EXTRA_CATS[ex.catIdx].stages.length - 1) {
+                const nextStage = EXTRA_CATS[ex.catIdx].stages[ex.stageIdx + 1];
+                document.getElementById('modal-title').textContent = `STAGE ${ex.stageIdx + 1} CLEAR!`;
+                document.getElementById('modal-desc').textContent = `「${ex.title}」突破！${dropNote} HPが40%回復しました。次は STAGE ${ex.stageIdx + 2}「${nextStage.title}」です。`;
+                document.getElementById('modal-choices').innerHTML = `
+                    <button onclick="advanceExtraStage(false)" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">STAGE ${ex.stageIdx + 2} へ進む &rarr;</button>
+                    <button onclick="advanceExtraStage(true)" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold rounded-lg border border-rose-500/50">編成を変えて進む</button>
+                    <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
+                `;
+            } else {
+                document.getElementById('modal-title').textContent = 'EXTRA CLEAR!';
+                document.getElementById('modal-desc').textContent = `「${ex.catName}」全ステージ制覇！${dropNote}`;
+                document.getElementById('modal-choices').innerHTML = `
+                    <button onclick="retryExtraCategory()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">STAGE 1 からもう一度挑戦</button>
+                    <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
+                `;
+            }
             modal.classList.remove('hidden');
+        }
+        function advanceExtraStage(withFormation) {
+            document.getElementById('overlay-modal').classList.add('hidden');
+            const ex = state.extra;
+            const next = { catIdx: ex.catIdx, stageIdx: ex.stageIdx + 1 };
+            if (withFormation) {
+                const carry = {};
+                state.allies.forEach(a => { carry[a.id] = { hp: a.hp, sb: a.sb || 0 }; });
+                state._extraCarryHp = carry;
+                state.pendingExtra = next;
+                state.formationFromTitle = false;
+                openFormation();
+                renderFormation();
+            } else {
+                state.extra = buildExtraRun(next.catIdx, next.stageIdx);
+                state.battleStarted = true;
+                loadWave(0);
+            }
+        }
+        function retryExtraCategory() {
+            document.getElementById('overlay-modal').classList.add('hidden');
+            state._extraCarryHp = null;
+            state.pendingExtra = { catIdx: state.extra.catIdx, stageIdx: 0 };
+            state.formationFromTitle = false;
+            openFormation();
+            renderFormation();
         }
 
         function loadEndlessFloor(floor) {
@@ -8249,6 +8270,7 @@ const SE_AUDIO = {
             state.pendingWave = null;
             state.pendingExtra = null;
             state.pendingExtraWave = null;
+            state._extraCarryHp = null;
             closeFormation();
             document.getElementById('title-screen').classList.remove('hidden');
         }
@@ -8398,19 +8420,21 @@ const SE_AUDIO = {
                 state.pendingFloorFresh = false;
                 state.endlessFloor = 0;
                 state.extra = buildExtraRun(pe.catIdx, pe.stageIdx);
+                const carryX = state._extraCarryHp; state._extraCarryHp = null;
                 state.allies = getPartyMembers().map((c, idx) => ({
                     ...JSON.parse(JSON.stringify(c)),
                     maxHp: Math.round(c.maxHp * levelMult(c.id)),
                     atk: Math.round(c.atk * levelMult(c.id)),
                     level: getLevel(c.id),
-                    hp: Math.round(c.maxHp * levelMult(c.id)),
-                    sb: 0,
+                    hp: carryX && carryX[c.id] ? Math.max(0, carryX[c.id].hp) : Math.round(c.maxHp * levelMult(c.id)),
+                    sb: carryX && carryX[c.id] ? (carryX[c.id].sb || 0) : 0,
                     powerBoost: 0,
                     buffAtk: 1,
                     buffTurns: 0,
                     x: idx + 1,
                     y: 6
                 }));
+                if (carryX && !state.allies.some(a => a.hp > 0)) state.allies.forEach(a => { a.hp = a.maxHp; });
                 state.battleStarted = true;
                 loadWave(0);
                 return;
