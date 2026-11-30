@@ -3288,7 +3288,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.284';
+        const GAME_VERSION = '1.285';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3731,10 +3731,12 @@ const SE_AUDIO = {
                 ] }
             ] }
         ];
-        function buildExtraEnemy(spec, idx) {
+        function buildExtraEnemy(spec, idx, stageIdx) {
+            const atkMult = [0.9, 1.0, 1.1][stageIdx || 0];
             if (spec.mob) {
                 const base = X_MOBS[spec.mob].mob;
-                const e = { id: 'xm_' + spec.mob + '_' + idx, presetArt: base.presetArt, cutinTheme: base.cutinTheme, skillName: base.skillName, name: base.name, weapon: base.weapon, icon: '', element: base.element, size: 1, maxHp: base.maxHp, hp: base.maxHp, atk: base.atk, cdMax: base.cdMax, cd: base.cdMax, x: spec.x, y: spec.y, pattern: base.pattern };
+                const mHp = Math.round(base.maxHp * (1 + 0.15 * (stageIdx || 0)));
+                const e = { id: 'xm_' + spec.mob + '_' + idx, presetArt: base.presetArt, cutinTheme: base.cutinTheme, skillName: base.skillName, name: base.name, weapon: base.weapon, icon: '', element: base.element, size: 1, maxHp: mHp, hp: mHp, atk: Math.round(base.atk * atkMult), cdMax: base.cdMax, cd: base.cdMax, x: spec.x, y: spec.y, pattern: base.pattern };
                 const extra = X_MOBS[spec.mob];
                 if (extra.healer) e.healer = true;
                 if (extra.effect) e.effect = extra.effect;
@@ -3743,7 +3745,7 @@ const SE_AUDIO = {
             }
             const c = state.partyConfig.find(p => p.id === spec.c);
             const hp = Math.round(c.maxHp * spec.m);
-            const e = { id: 'x_' + spec.c + '_' + idx, presetArt: c.presetArt, cutinTheme: c.cutinTheme, skillName: c.skillName, name: spec.name || c.name, weapon: c.weapon, icon: '', element: spec.el || c.element, size: 1, maxHp: hp, hp: hp, atk: c.atk, cdMax: spec.cd, cd: spec.cd, x: spec.x, y: spec.y, pattern: spec.p };
+            const e = { id: 'x_' + spec.c + '_' + idx, presetArt: c.presetArt, cutinTheme: c.cutinTheme, skillName: c.skillName, name: spec.name || c.name, weapon: c.weapon, icon: '', element: spec.el || c.element, size: 1, maxHp: hp, hp: hp, atk: Math.round(c.atk * atkMult), cdMax: spec.cd, cd: spec.cd, x: spec.x, y: spec.y, pattern: spec.p };
             if (spec.healer) e.healer = true;
             if (spec.boss) e.isBoss = true;
             if (spec.tint) e.tint = spec.tint;
@@ -3757,7 +3759,7 @@ const SE_AUDIO = {
                 waves: st.waves.map(w => ({
                     title: w.title, board: w.board || null,
                     terrain: JSON.parse(JSON.stringify(w.terrain || [])),
-                    enemies: w.foes.map((f, i) => buildExtraEnemy(f, i))
+                    enemies: w.foes.map((f, i) => buildExtraEnemy(f, i, stageIdx))
                 }))
             };
         }
