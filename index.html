@@ -498,6 +498,9 @@
         @keyframes fxMistFx { 0% { transform: scale(0.6) rotate(0deg); opacity: 0; } 35% { opacity: 0.8; } 100% { transform: scale(1.3) rotate(50deg); opacity: 0; } }
         @keyframes fxNoteRise { 0% { transform: translateY(6px) rotate(-8deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-46px) rotate(10deg); opacity: 0; } }
         .fx-box { position: absolute; pointer-events: none; animation: fxBoxLife 0.72s ease-out forwards; }
+        .fx-ibox { position: absolute; overflow: hidden; pointer-events: none; }
+        .fx-illust { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; pointer-events: none; animation: fxIllustFx 0.82s ease-out forwards; }
+        @keyframes fxIllustFx { 0% { opacity: 0; transform: scale(0.92); } 12% { opacity: 1; } 72% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
         .fx-p { position: absolute; border-radius: 9999px; pointer-events: none; animation: fxParticle 0.68s ease-out forwards; box-shadow: 0 0 6px currentColor; }
         .fx-slash-line { stroke-dasharray: 140; stroke-dashoffset: 140; animation: fxSlashAnim 0.5s ease-out forwards; }
         .fx-impact-star { transform-box: fill-box; transform-origin: center; animation: fxImpactStar 0.45s ease-out; }
@@ -3189,6 +3192,47 @@ const SE_AUDIO = {
         };
 
         const sePool = [];
+        // v314: 盤上エフェクト連動の攻撃効果音（CC0音源のみ使用。出典は segen-work/sfx314/SOURCES.md）
+        const SFX_AUDIO = {
+            slash: 'assets/83ff992319f893b6.mp3',
+            blunt: 'assets/3593711d2b8396e0.mp3',
+            shot: 'assets/f44b2197bff703a4.mp3',
+            fire: 'assets/5a57961c1fac251f.mp3',
+            ice: 'assets/3e3e6060dd791571.mp3',
+            thunder: 'assets/78d12bc1821a6fcc.mp3',
+            wind: 'assets/f5a431d60b0fff54.mp3',
+            earth: 'assets/deee01e36396fed9.mp3',
+            holy: 'assets/a9146c59aa426e06.mp3',
+            dark: 'assets/7b1f49ee45e23805.mp3',
+            buff: 'assets/3dd6f1a945263153.mp3',
+        };
+        const sfxPool = [];
+        function sfxEl(kind) {
+            const src = SFX_AUDIO[kind];
+            if (!src) return null;
+            let el = sfxPool.find(a => a.__sfxKind === kind && (a.paused || a.ended));
+            if (el) return el;
+            if (sfxPool.length < 12) { el = new Audio(); el.preload = 'auto'; sfxPool.push(el); }
+            else { el = sfxPool.find(a => a.paused || a.ended) || sfxPool[0]; }
+            el.__sfxKind = kind;
+            el.src = src;
+            return el;
+        }
+        function playSFX(kind) {
+            if (!soundEnabled) return;
+            try {
+                const el = sfxEl(kind);
+                if (!el) return;
+                el.volume = 0.45;
+                el.currentTime = 0;
+                const p = el.play();
+                if (p && p.catch) p.catch(() => {});
+            } catch (e) {}
+        }
+        function preloadSFX() {
+            try { Object.keys(SFX_AUDIO).forEach(k => { const el = sfxEl(k); if (el) el.load(); }); } catch (e) {}
+        }
+
         function playSE(type, pitch = 1) {
             if (!soundEnabled) return;
             const url = SE_AUDIO[type];
@@ -3476,11 +3520,12 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.312';
+        const GAME_VERSION = '1.314';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
             if (vEl) vEl.textContent = 'stable ' + GAME_VERSION + '.' + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+            preloadSFX();
             loadPartyFromStorage();
             refreshEndlessResumeBtn();
             const ebl = document.getElementById('endless-best-label');
@@ -6011,6 +6056,7 @@ const SE_AUDIO = {
             renderUnits();
             renderPartyBar();
             await sleep(280);
+            await waitBoardFx();
             return true;
         }
 
@@ -6079,6 +6125,7 @@ const SE_AUDIO = {
                         });
                         renderUnits();
                         await sleep(300);
+                        await waitBoardFx();
                         await freeFlee(a, 2);
                     } else if (living.some(e => (e.blindT || 0) > 0)) {
                         await freeFlee(a, 2);
@@ -6270,6 +6317,7 @@ const SE_AUDIO = {
                 renderUnits();
                 renderPartyBar();
                 await sleep(300);
+                await waitBoardFx();
                 return true;
             }
             const cells = [];
@@ -6286,6 +6334,7 @@ const SE_AUDIO = {
             renderUnits();
             renderPartyBar();
             await sleep(300);
+            await waitBoardFx();
             return true;
         }
 
@@ -6592,6 +6641,7 @@ const SE_AUDIO = {
                             });
                             renderUnits(); renderPartyBar();
                             await sleep(300);
+                            await waitBoardFx();
                         }
                     } else {
                         // 届かなければ最も近い敵へ最大2歩近づく（移動のみで消滅）
@@ -6655,6 +6705,7 @@ const SE_AUDIO = {
                     pairSplash(owner, sand, 1.0, '相反爆発', '#f472b6');
                     renderUnits(); renderPartyBar();
                     await sleep(300);
+                    await waitBoardFx();
                 }
                 return;
             }
@@ -6735,6 +6786,7 @@ const SE_AUDIO = {
                 renderFieldMarks();
                 renderUnits();
                 await sleepFx(420);
+                await waitBoardFx();
                 processEnemySplits(); if (state.enemies.filter(e => e.hp > 0).length === 0) { await handleWaveClear(); return; }
             }
             state.allies.forEach(a => {
@@ -6773,6 +6825,7 @@ const SE_AUDIO = {
                     renderUnits();
                     renderPartyBar();
                     if (burstHit) await sleepFx(480);
+                    await waitBoardFx();
                 }
             }
                         for (const a of state.allies) {
@@ -6912,6 +6965,7 @@ const SE_AUDIO = {
                         setTimeout(() => boardEl.classList.remove('board-shake'), 260);
                         renderPartyBar();
                         await sleepFx(300);
+                        await waitBoardFx();
                     }
                     return hitAny;
                 };
@@ -7439,6 +7493,7 @@ const SE_AUDIO = {
                                 if (i === 0) playSkillEffect(targetCells, kind, col);
                                 else setTimeout(() => playSkillEffect(targetCells, kind, col), segMs * i);
                             });
+                            trackBoardFx(segMs * (OMNI_SEQ.length - 1) + 820 * fxScale());
                         }
                         const hitEnemyMap = new Map();
                         targetCells.forEach(cell => {
@@ -7606,6 +7661,7 @@ const SE_AUDIO = {
                         renderUnits();
                         await sleepFx(480);
                     }
+                    await waitBoardFx();
                 }
 
                 for (const a of deferredDirect) { await applyDirectHit(a); }
@@ -7696,8 +7752,79 @@ const SE_AUDIO = {
             setTimeout(() => el.classList.remove('skill-zoom'), 900 * fxScale());
         }
 
+        // 盤上エフェクト用イラスト（黒背景のイラストをスクリーン合成で各マスにぴったり重ねる）
+        const FX_ART = {
+            slash: 'assets/dfe2628de7249a7e.webp',
+            blunt: 'assets/448eb0e1cf0a3819.webp',
+            shot: 'assets/e6b2c2a140573393.webp',
+            fire: 'assets/f9ee39ebcb5e19ee.webp',
+            ice: 'assets/58edf03a6ee7ad7c.webp',
+            thunder: 'assets/bac6ee3093ddd352.webp',
+            wind: 'assets/7e5cd8182bbbb55e.webp',
+            earth: 'assets/263ee99b87e0cf65.webp',
+            holy: 'assets/6f65cb309a4e79df.webp',
+            dark: 'assets/70afdc9c9138b9ec.webp',
+            buff: 'assets/f58c97ff9cd94f46.webp',
+        };
+
+        // v314: 盤上エフェクトの表示完了（820ms x fxScale）を追跡し、次の攻撃ステップ開始前に待てるようにする
+        let boardFxTail = null;
+        function trackBoardFx(ms) {
+            const p = new Promise(res => setTimeout(res, ms));
+            boardFxTail = boardFxTail ? Promise.all([boardFxTail, p]).then(() => {}) : p;
+        }
+        async function waitBoardFx() {
+            if (state.cutinSpeedMode === 2) return;
+            const t = boardFxTail;
+            if (!t) return;
+            await t;
+            if (boardFxTail === t) boardFxTail = null;
+        }
+
         function playSkillEffect(cells, kind, accent) {
             if (!cells || !cells.length) return;
+            playSFX(kind);
+            trackBoardFx(820 * fxScale());
+            const src = FX_ART[kind];
+            if (!src) { playSkillEffectSvg(cells, kind, accent); return; }
+            const layer = document.getElementById('effect-layer');
+            if (!layer) return;
+            const seen = new Set();
+            const boxes = [];
+            cells.forEach(c => {
+                const key = c.x + ',' + c.y;
+                if (seen.has(key)) return;
+                seen.add(key);
+                const box = document.createElement('div');
+                box.className = 'fx-ibox';
+                box.style.left = `${(c.x / COLS) * 100}%`;
+                box.style.top = `${(c.y / ROWS) * 100}%`;
+                box.style.width = `${(100 / COLS)}%`;
+                box.style.height = `${(100 / ROWS)}%`;
+                const img = document.createElement('img');
+                img.className = 'fx-illust';
+                img.src = src;
+                img.alt = '';
+                img.style.position = 'absolute';
+                img.style.inset = '0';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                img.style.mixBlendMode = 'screen';
+                img.style.pointerEvents = 'none';
+                img.style.animation = 'fxIllustFx 0.82s ease-out forwards';
+                box.appendChild(img);
+                layer.appendChild(box);
+                boxes.push(box);
+            });
+            if (!boxes.length) return;
+            if (fxScale() !== 1) boxes.forEach(b => { if (b.getAnimations) b.getAnimations({ subtree: true }).forEach(a => { a.playbackRate = 1 / fxScale(); }); });
+            setTimeout(() => boxes.forEach(b => b.remove()), 820 * fxScale());
+        }
+
+        function playSkillEffectSvg(cells, kind, accent) {
+            if (!cells || !cells.length) return;
+            trackBoardFx(820 * fxScale());
             const layer = document.getElementById('effect-layer');
             if (!layer) return;
             const xs = cells.map(c => c.x), ys = cells.map(c => c.y);
@@ -8011,7 +8138,7 @@ const SE_AUDIO = {
                     } else remainM.push(mine);
                 }
                 state.mines = remainM;
-                if (boom) { playSE('skill_blast', 1.0); renderFieldMarks(); renderUnits(); await sleep(380); }
+                if (boom) { playSE('skill_blast', 1.0); renderFieldMarks(); renderUnits(); await sleep(380); await waitBoardFx(); }
                 processEnemySplits(); if (state.enemies.filter(e => e.hp > 0).length === 0) { await handleWaveClear(); return; }
             }
 
@@ -8055,6 +8182,7 @@ const SE_AUDIO = {
                             renderUnits();
                             renderPartyBar();
                             await sleep(420);
+                            await waitBoardFx();
                             continue;
                         }
                     }
@@ -8284,6 +8412,7 @@ const SE_AUDIO = {
                     renderUnits();
                     renderPartyBar();
                     await sleepFx(hitAny ? 520 : 340);
+                    await waitBoardFx();
                 } else {
                     await moveEnemyAggressively(enemy);
                     renderUnits();
@@ -10686,7 +10815,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                     await Promise.all(regs.map(r => r.update().catch(() => {})));
                     if (window.caches) {
                         const keys = await caches.keys();
-                        await Promise.all(keys.map(k => caches.delete(k)));
+                        await Promise.all(keys.filter(k => k !== 'terra-assets-v1').map(k => caches.delete(k)));
                     }
                     location.reload();
                 } catch (e) { clearTimeout(showTimer); hideUpdateOverlay(); }
