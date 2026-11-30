@@ -3275,6 +3275,10 @@ const SE_AUDIO = {
         // BGMシステム（Web Audio合成・オリジナル重厚バトル曲 2曲ループ）
         // ==========================================
         const BGM_AUDIO = {
+            extra_knights: 'assets/a20532536a346fc7.mp3',
+            extra_hero: 'assets/9ea2b69419de3050.mp3',
+            extra_assoc: 'assets/547aba3d17d2192a.mp3',
+            extra_summer: 'assets/e3b43835640ebdd3.mp3',
             jazz: 'assets/a3e072a3d2834cd5.mp3',
             pop: 'assets/f6dc2da7a58c88c5.mp3',
             title: 'assets/d99b5dcf4793cbe7.mp3',
@@ -3477,10 +3481,16 @@ const SE_AUDIO = {
             if (mel) bgmBrassNote(t, mel[0], mel[1] * stepDur * 0.95);
         }
         function pickEndlessBGM() {
-            const pool = ['stage1', 'stage2', 'stage3', 'stage4', 'stage5'];
+            const pool = ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'extra_knights', 'extra_hero', 'extra_assoc', 'extra_summer'];
             let pick = pool[Math.floor(Math.random() * pool.length)];
             if (pick === bgm.track) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
             return pick;
+        }
+        // v315: EXTRAバトルはカテゴリ専用BGM（全ステージ共通）
+        const EXTRA_BGM_KEYS = ['extra_knights', 'extra_hero', 'extra_assoc', 'extra_summer'];
+        function extraBGMKey() {
+            if (!state.extra) return 'battle';
+            return EXTRA_BGM_KEYS[state.extra.catIdx] || 'battle';
         }
         function startBGM(key) {
             bgm.pending = key;
@@ -3520,7 +3530,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.314';
+        const GAME_VERSION = '1.315';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4528,7 +4538,7 @@ const SE_AUDIO = {
             updateHeaderUI();
             renderAll();
             setPlayerReady(true);
-            startBGM(state.extra ? (state.extra.stageIdx === 2 ? 'boss' : pickEndlessBGM()) : state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (idx >= WAVES.length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5)));
+            startBGM(state.extra ? extraBGMKey() : state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (idx >= WAVES.length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5)));
             if (state.splashEnabled) showWaveSplash(idx);
             runBattleStartSequence(idx);
         }

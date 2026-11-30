@@ -1,4 +1,4 @@
-const CACHE = 'terra-tactics-ex-v314';
+const CACHE = 'terra-tactics-ex-v315';
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
   './manifest.json',
@@ -230,6 +230,7 @@ const ASSET_FILES = [
   './assets/53dbd44f090747df.webp',
   './assets/540a5a3f7b717a96.webp',
   './assets/5440530c65953756.webp',
+  './assets/547aba3d17d2192a.mp3',
   './assets/557e0dc925a5ce32.webp',
   './assets/5592ae4dcda6246f.webp',
   './assets/5635788937163ee1.webp',
@@ -427,11 +428,13 @@ const ASSET_FILES = [
   './assets/9d5efb3a10df6131.webp',
   './assets/9d719f90556f7741.webp',
   './assets/9e11b0dda92f6019.webp',
+  './assets/9ea2b69419de3050.mp3',
   './assets/9ed202b5a8642885.webp',
   './assets/9f4355cfd3193d40.webp',
   './assets/9f8126b2612ae95b.webp',
   './assets/a0b8f6b7df11405c.webp',
   './assets/a16837778979c6ff.webp',
+  './assets/a20532536a346fc7.mp3',
   './assets/a2208ae80e7d0f6a.webp',
   './assets/a22ec43b8a5d95ad.webp',
   './assets/a25c19e8e0b63220.webp',
@@ -592,6 +595,7 @@ const ASSET_FILES = [
   './assets/e2a9768e886bf027.webp',
   './assets/e2e876a8ac78080e.webp',
   './assets/e357c5dc9e4c971f.webp',
+  './assets/e3b43835640ebdd3.mp3',
   './assets/e3d9bc6e63974b29.webp',
   './assets/e4252e67a27f3149.webp',
   './assets/e5b9c7a710c4b8cc.webp',
