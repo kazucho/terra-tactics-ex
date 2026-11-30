@@ -3476,7 +3476,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.309';
+        const GAME_VERSION = '1.310';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4390,6 +4390,7 @@ const SE_AUDIO = {
             state.spirits = [];
             state._esperUsed = false;
             state.allies.forEach(a => { if (a.id === 'f5') a._yuugiriCharmed = false; });
+            state.allies.forEach(a => { a._fellTurn = undefined; a._fellX = undefined; a._fellY = undefined; });
             const petOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).dragonpet);
             if (petOwner) state.pet = { ownerId: petOwner.id, power: Math.round(petOwner.atk * 0.9), hp: Math.round(petOwner.maxHp * 0.6), maxHp: Math.round(petOwner.maxHp * 0.6) };
             const knightOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).headlessKnight);
@@ -5175,7 +5176,9 @@ const SE_AUDIO = {
         // ===== 全画面魔法エフェクト（魔道士系ジョブの魔法スキルのみ・約1秒） =====
         const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage', 'apprenticenecro', 'apprenticeshrine'];
         function magicElementFor(unit, skillInfo) {
-            if (!unit || !skillInfo || !MAGIC_JOBS.includes(unit.job)) return null;
+            if (!unit || !skillInfo) return null;
+            if (unit.id === 'n14') return 'clock'; // ノクス専用エフェクト：時計（属性・相性は闇のまま）
+            if (!MAGIC_JOBS.includes(unit.job)) return null;
             if (unit.id === 'k11') return 'all';
             if (skillInfo.type === 'heal') return 'light';
             if (skillInfo.type !== 'damage' && skillInfo.type !== 'omni') return null;
@@ -5193,17 +5196,17 @@ const SE_AUDIO = {
             if (bc) bc.classList.remove('fx-shake');
         }
         let mfxQueue = [];
-        function playMagicFx(mode, allowNecro) {
+        function playMagicFx(mode, allowNecro, reverse) {
             if (state.cutinSpeedMode === 2) return;
             if (mfx) {
                 // 再生中は打ち切らずキューで直列化（最大2件・溢れたら古い順に破棄）。戦闘ロジックはブロックしない
-                mfxQueue.push({ mode, allowNecro: !!allowNecro });
+                mfxQueue.push({ mode, allowNecro: !!allowNecro, reverse: !!reverse });
                 while (mfxQueue.length > 2) mfxQueue.shift();
                 return;
             }
-            startMagicFx(mode, allowNecro);
+            startMagicFx(mode, allowNecro, reverse);
         }
-        function startMagicFx(mode, allowNecro) {
+        function startMagicFx(mode, allowNecro, reverse) {
             const ov = document.getElementById('magic-fx');
             const cv = document.getElementById('magic-fx-canvas');
             if (!ov || !cv) return;
@@ -5213,14 +5216,14 @@ const SE_AUDIO = {
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ov.classList.remove('hidden');
             const total = mode === 'all' ? (state.cutinSpeedMode === 0 ? 2450 : 1050) : (state.cutinSpeedMode === 0 ? 1000 : 520);
-            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, raf: 0 };
+            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, rev: !!reverse, raf: 0 };
             const step = (now) => {
                 if (!mfx) return;
                 const p = (now - mfx.start) / mfx.total;
                 if (p >= 1) {
                     const next = mfxQueue.shift();
                     stopMagicFx();
-                    if (next) startMagicFx(next.mode, next.allowNecro);
+                    if (next) startMagicFx(next.mode, next.allowNecro, next.reverse);
                     return;
                 }
                 drawMagicFx(mfx, magicFxElement(mfx, p), p, now);
@@ -5233,7 +5236,7 @@ const SE_AUDIO = {
             const order = ['fire', 'thunder', 'ice', 'wind', 'earth', 'dark', 'light'];
             return order[Math.min(6, Math.floor(p * 7))];
         }
-        const MFX_TINT = { fire: [56, 10, 0, 0.42], ice: [170, 215, 255, 0.20], thunder: [8, 8, 40, 0.55], wind: [6, 38, 18, 0.38], earth: [34, 22, 8, 0.34], dark: [3, 0, 12, 0.80], light: [255, 238, 190, 0.20], none: [205, 230, 255, 0.13] };
+        const MFX_TINT = { fire: [56, 10, 0, 0.42], ice: [170, 215, 255, 0.20], thunder: [8, 8, 40, 0.55], wind: [6, 38, 18, 0.38], earth: [34, 22, 8, 0.34], dark: [3, 0, 12, 0.80], light: [255, 238, 190, 0.20], none: [205, 230, 255, 0.13], clock: [255, 226, 170, 0.10] };
         function drawMagicFx(s, el, p, now) {
             const { ctx, W, H } = s;
             const env = Math.sin(Math.PI * Math.min(1, p * 1.12));
@@ -5392,6 +5395,66 @@ const SE_AUDIO = {
                 }
                 ctx.stroke();
                 ctx.beginPath(); ctx.arc(0, 0, R * 0.07, 0, 7); ctx.stroke();
+                ctx.restore();
+            }
+            if (el === 'clock') {
+                // ノクス専用：巨大な時計盤（文字盤は固定、針だけが高速回転。時戻しの再生では逆回転）
+                const prog = Math.min(1, Math.max(0, (now - s.start) / s.total));
+                const ccx = W / 2, ccy = H / 2;
+                const CR = Math.min(W, H) * 0.46;
+                const dir = s.rev ? -1 : 1;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const glow = ctx.createRadialGradient(ccx, ccy, 0, ccx, ccy, CR * 1.3);
+                glow.addColorStop(0, `rgba(255, 236, 190, ${(0.12 * env).toFixed(3)})`);
+                glow.addColorStop(0.7, `rgba(240, 210, 150, ${(0.05 * env).toFixed(3)})`);
+                glow.addColorStop(1, 'rgba(240, 210, 150, 0)');
+                ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+                // 背後の淡い同心リング
+                ctx.strokeStyle = `rgba(255, 240, 205, ${(0.18 * env).toFixed(3)})`; ctx.lineWidth = 1;
+                for (const rr of [1.18, 1.32]) { ctx.beginPath(); ctx.arc(ccx, ccy, CR * rr, 0, 7); ctx.stroke(); }
+                // 文字盤：二重リング
+                ctx.shadowColor = 'rgba(255, 220, 150, 0.85)'; ctx.shadowBlur = 12;
+                ctx.strokeStyle = `rgba(255, 244, 214, ${(0.8 * env).toFixed(3)})`; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(ccx, ccy, CR, 0, 7); ctx.stroke();
+                ctx.strokeStyle = `rgba(230, 200, 140, ${(0.55 * env).toFixed(3)})`; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.arc(ccx, ccy, CR * 0.92, 0, 7); ctx.stroke();
+                // 60分の目盛り（時の目盛りは長く太く）
+                ctx.strokeStyle = `rgba(255, 240, 205, ${(0.7 * env).toFixed(3)})`;
+                for (let i = 0; i < 60; i++) {
+                    const a = (i / 60) * Math.PI * 2;
+                    const hour = i % 5 === 0;
+                    const r1 = CR * 0.92, r0 = CR * (hour ? 0.80 : 0.86);
+                    ctx.lineWidth = hour ? 2.6 : 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(ccx + Math.cos(a) * r0, ccy + Math.sin(a) * r0);
+                    ctx.lineTo(ccx + Math.cos(a) * r1, ccy + Math.sin(a) * r1);
+                    ctx.stroke();
+                }
+                ctx.shadowBlur = 8;
+                // 針（薄い残像つき）：分針は約3回転／時針はその1/12／秒針は約9回転
+                const hand = (ang, len, wdt, alpha, col) => {
+                    ctx.save();
+                    ctx.translate(ccx, ccy);
+                    ctx.rotate(ang);
+                    ctx.strokeStyle = `rgba(${col}, ${(alpha * env).toFixed(3)})`;
+                    ctx.lineWidth = wdt;
+                    ctx.beginPath(); ctx.moveTo(0, len * 0.18); ctx.lineTo(0, -len); ctx.stroke();
+                    ctx.restore();
+                };
+                const minA = dir * prog * Math.PI * 2 * 3 - Math.PI / 3;
+                const hrA = dir * prog * Math.PI * 2 * 0.25 + Math.PI / 5;
+                const secA = dir * prog * Math.PI * 2 * 9;
+                for (const lag of [0.30, 0.15]) {
+                    hand(minA - dir * lag, CR * 0.78, 3.4, 0.16, '255, 232, 180');
+                    hand(hrA - dir * lag * 0.4, CR * 0.52, 4.6, 0.16, '255, 232, 180');
+                }
+                hand(hrA, CR * 0.52, 4.6, 0.85, '255, 244, 214');
+                hand(minA, CR * 0.78, 3.4, 0.9, '255, 244, 214');
+                hand(secA, CR * 0.86, 1.2, 0.55, '252, 211, 119');
+                // 中心ピン
+                ctx.fillStyle = `rgba(255, 244, 214, ${(0.9 * env).toFixed(3)})`;
+                ctx.beginPath(); ctx.arc(ccx, ccy, CR * 0.03 + 1.5, 0, 7); ctx.fill();
                 ctx.restore();
             }
             s.parts = s.parts.filter(pt => pt.life > 0.02);
@@ -6792,6 +6855,8 @@ const SE_AUDIO = {
                     try { await playFullScreenCutin(ally); } catch (e) {}
                     await applyDirectHit(ally);
                     try { const _mel = magicElementFor(ally, skillInfo); if (_mel) playMagicFx(_mel, ally.job === 'necromancer'); } catch (e) {}
+                    // ノクス特性『時戻し』：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHP50%で蘇生する
+                    if (ally.id === 'n14') { try { await tryNoxRewind(ally); } catch (e) {} }
 
                     // 盤面フラッシュ演出
 
@@ -7686,6 +7751,65 @@ const SE_AUDIO = {
             return state.allies.filter(a => a.hp > 0 || ((JOB_TRAITS[a.job] || {}).phoenix && !a._phoenixUsed)).length;
         }
 
+        // ===== ノクス特性『時戻し』 =====
+        // ターン境界（敵ターン終了・ターン加算の直前）で、そのターンに新たに倒れた味方へ
+        // 倒れたターン番号と位置を刻む。敵攻撃・トゲ・スリップ・反射など死因を問わず拾える。
+        function stampFallenAllies() {
+            for (const a of state.allies) {
+                if (a.hp <= 0 && a._fellTurn === undefined) {
+                    a._fellTurn = state.turn;
+                    a._fellX = a.x; a._fellY = a.y;
+                }
+            }
+        }
+        // 蘇生先：死亡マスが空いていればそこ、なければBFSで最も近い空きマス（トゲマスは代替がある限り避ける）
+        function findRewindSpot(tx, ty) {
+            const isFree = (x, y) => {
+                if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
+                const t = getTerrainAt(x, y);
+                if (t && t.type === 'rock') return false;
+                if (getUnitAt(x, y)) return false;
+                if (followerAt(x, y)) return false;
+                return true;
+            };
+            const isSpike = (x, y) => { const t = getTerrainAt(x, y); return !!(t && t.type === 'spike'); };
+            const seen = new Set([tx + ',' + ty]);
+            const q = [{ x: tx, y: ty }];
+            let firstSpike = null;
+            while (q.length) {
+                const c = q.shift();
+                if (isFree(c.x, c.y)) {
+                    if (!isSpike(c.x, c.y)) return c;
+                    if (!firstSpike) firstSpike = c;
+                }
+                for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                    const nx = c.x + dx, ny = c.y + dy, k = nx + ',' + ny;
+                    if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || seen.has(k)) continue;
+                    seen.add(k); q.push({ x: nx, y: ny });
+                }
+            }
+            return firstSpike; // 空きマスが無ければ null（不発）
+        }
+        // ノクスのスキル発動後に呼ばれる。対象がいなければ抽選自体を行わない。
+        async function tryNoxRewind(nox) {
+            const eligible = state.allies.filter(a => a.hp <= 0 && a._fellTurn === state.turn - 1);
+            if (!eligible.length) return null;
+            if (Math.random() >= 0.5) return null;
+            const target = eligible[Math.floor(Math.random() * eligible.length)];
+            const spot = findRewindSpot(target._fellX !== undefined ? target._fellX : target.x, target._fellY !== undefined ? target._fellY : target.y);
+            if (!spot) return null;
+            target.x = spot.x; target.y = spot.y;
+            target.hp = Math.floor(target.maxHp * 0.5);
+            target._fellTurn = undefined; target._fellX = undefined; target._fellY = undefined;
+            recentRevives.add(target.id);
+            playMagicFx('clock', false, true); // 時計を逆回転させて巻き戻しを表現
+            playSkillEffect([{ x: spot.x, y: spot.y }], 'holy', '#fde68a');
+            showFloatingText(spot.x + 0.5, spot.y, '時戻し！', '#fde68a', '17px');
+            renderUnits(); renderPartyBar();
+            await sleepFx(500);
+            return target;
+        }
+
         async function proceedToEnemyTurn() {
             markEnemiesSeen();
             state._twinHitSet = new Set();
@@ -8024,6 +8148,7 @@ const SE_AUDIO = {
                 if ((e.defDownT || 0) > 0) e.defDownT -= 1;
                 if ((e.blindT || 0) > 0) e.blindT -= 1;
             });
+            stampFallenAllies();
             if (!state.noTurnIncrement) state.turn += 1;
             state.noTurnIncrement = false;
             if (state.turn === 10 && !state.reinforced) { state.reinforced = true; spawnReinforcements(); }
@@ -8751,6 +8876,7 @@ const SE_AUDIO = {
             if (c.id === 'n7') traits.push('鍛えた肉体：受けるダメージを25%カットする');
             if (c.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
             if (c.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
+            if (c.id === 'n14') traits.push('時戻し：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHPの50%で蘇生する');
             if (c.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
             if (c.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
             if (c.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
@@ -10251,6 +10377,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.id === 'n7') traits.push('鍛えた肉体：受けるダメージを25%カットする');
             if (ally.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
             if (ally.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
+            if (ally.id === 'n14') traits.push('時戻し：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHPの50%で蘇生する');
             if (ally.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
             if (ally.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
             if (ally.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
