@@ -891,7 +891,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>剣は槍に強く、槍は弓に強く、弓は剣に強い（有利×1.25／不利×0.8、杖は中立）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>武器は編成画面で変更可能</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>挟んだ本人のスキルは<span class="text-amber-200 font-bold">Pスキル</span>（固有範囲・フル威力）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーンした味方は<span class="text-sky-300 font-bold">Cスキル</span>（十字範囲・威力85%）</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーンした味方は<span class="text-sky-300 font-bold">Cスキル</span>（固有範囲・フル威力）</span></div>
                         </div>
                     </div>
                 <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
@@ -1100,7 +1100,7 @@
             dwarfchampion: { name: 'ドワーフ戦士', moveTime: 5.5, directMult: 1.3, skillPowerMult: 1.1, badge: '伝説', desc: '勇者一行の戦士。竜に頭を噛まれても無事だった異常な頑丈さを持つ。伝説の仲間。' },
             archmage: { name: '極魔道士', moveTime: 5.0, directMult: 0.3, skillPowerMult: 1.5, badge: '極魔道士', desc: '全属性を操る極悪の大魔道士。スキル【古代魔法の連続魔】は火・氷・雷・風・土・光・闇の7属性を同時に叩き込み、相手の弱点を突く。隠しキャラ。' },
             blackmage: { name: '黒魔道士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.6, badge: '黒魔道士(4.5s)', desc: '攻撃した敵の攻撃と防御を下げる弱体特化の魔道士。広範囲の暗黒爆発も放つ' },
-            archer: { name: 'アーチャー', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.25, badge: 'アーチャー(5.5s)', desc: '遠距離狙撃の名手。チェーン時も威力が落ちず、クリティカル率が非常に高い' },
+            archer: { name: 'アーチャー', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.25, badge: 'アーチャー(5.5s)', desc: '遠距離狙撃の名手。クリティカル率が非常に高い' },
             trainee: { name: '見習い騎士', moveTime: 5.0, directMult: 1.0, skillPowerMult: 1.0, badge: '見習い騎士(5.0s)', desc: '重騎士の見習い。まだ力は弱いが、木剣の連続斬りで手数を稼ぐ。' },
             apprenticemage: { name: '見習い魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '見習い魔道士(5.0s)', desc: '黒魔道士の見習い。小さな魔力弾を連射する。親に隠れて特訓中。' },
             apprenticenecro: { name: '見習い死霊術師', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '見習い死霊術師(5.0s)', desc: 'ネクロマンサーの見習い。攻撃で死霊の刻印を刻み、刻印の敵は小さな骸骨の死霊として蘇る。' },
@@ -2759,19 +2759,19 @@
               skillName: '懐柔の弁舌・ゴールデントーク', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'orator' },
             { id: 'k11', name: 'シャントット', title: '連邦の黒い悪魔', job: 'archmage', element: 'dark', weapon: 'staff', maxHp: 300, atk: 150, skillName: '古代魔法の連続魔', skillPattern: 'omni_blast', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'archmage' },
             { id: 'k12', name: 'フリーレン', title: '葬送の大魔道士', job: 'elfmage', element: 'none', weapon: 'staff', maxHp: 300, atk: 165, skillName: 'ゾルトラーク', skillPattern: 'zoltraak', cutinTheme: 'frost', iconEmoji: '', presetArt: 'frieren' },
-            { id: 'k13', name: 'フェルン', title: '一級魔法使い', job: 'snipemage', element: 'wind', weapon: 'staff', maxHp: 280, atk: 118, skillName: 'ゾルトラーク', skillPattern: 'zoltraak_rapid', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'fern' },
+            { id: 'k13', name: 'フェルン', title: '一級魔法使い', job: 'snipemage', element: 'none', weapon: 'staff', maxHp: 280, atk: 118, skillName: 'ゾルトラーク', skillPattern: 'zoltraak_rapid', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'fern' },
             { id: 'k14', name: 'シュタルク', title: 'ビビりな戦士', job: 'axewarrior', element: 'fire', weapon: 'axe', maxHp: 700, atk: 130, skillName: '閃天撃', skillPattern: 'senten', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'stark' },
             { id: 'k15', name: 'ザイン', title: '破戒僧', job: 'goddesspriest', element: 'light', weapon: 'staff', maxHp: 380, atk: 95, skillName: '女神の加護', skillPattern: 'goddess_grace', cutinTheme: 'holy', iconEmoji: '', presetArt: 'sein' },
             { id: 'k16', name: 'ヒンメル', title: '勇者', job: 'hero', element: 'light', weapon: 'sword', maxHp: 620, atk: 150, skillName: '勇者の一閃', skillPattern: 'hero_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'himmel' },
             { id: 'k17', name: 'ハイター', title: '酒飲み大司教', job: 'archpriest', element: 'light', weapon: 'staff', maxHp: 400, atk: 112, skillName: '女神の鉄槌', skillPattern: 'goddess_hammer', cutinTheme: 'holy', iconEmoji: '', presetArt: 'heiter' },
             { id: 'k18', name: 'アイゼン', title: '不屈のドワーフ戦士', job: 'dwarfchampion', element: 'earth', weapon: 'axe', maxHp: 880, atk: 120, skillName: '閃天撃', skillPattern: 'mighty_blow', cutinTheme: 'golden', iconEmoji: '', presetArt: 'eisen' },
             { id: 'k19', name: 'アウラ', title: '断頭台の大魔族', job: 'demonmage', element: 'dark', weapon: 'staff', maxHp: 330, atk: 144, skillName: '服従の魔法《アゼリューゼ》', skillPattern: 'auserlese', cutinTheme: 'frost', iconEmoji: '', presetArt: 'aura' },
-            { id: 'k20', name: 'ユーベル', title: '戦闘狂の一級魔法使い', job: 'cutmage', element: 'wind', weapon: 'staff', maxHp: 300, atk: 138, skillName: 'なんでも切る魔法《レイルザイデン》', skillPattern: 'reelseiden', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'ubel' },
+            { id: 'k20', name: 'ユーベル', title: '戦闘狂の一級魔法使い', job: 'cutmage', element: 'none', weapon: 'staff', maxHp: 300, atk: 138, skillName: 'なんでも切る魔法《レイルザイデン》', skillPattern: 'reelseiden', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'ubel' },
             { id: 'k21', name: 'デンケン', title: '帝国の宮廷魔法使い', job: 'courtmage', element: 'wind', weapon: 'staff', maxHp: 460, atk: 122, skillName: '嵐を呼ぶ風', skillPattern: 'storm_wind', cutinTheme: 'frost', iconEmoji: '', presetArt: 'denken' },
             { id: 'k22', name: 'メトーデ', title: '微笑みの精神魔法使い', job: 'mindmage', element: 'light', weapon: 'staff', maxHp: 340, atk: 112, skillName: '心を縛る魔法', skillPattern: 'mind_bind', cutinTheme: 'holy', iconEmoji: '', presetArt: 'methode' },
             { id: 'k23', name: 'ゲナウ', title: '黒金の一級魔法使い', job: 'feathermage', element: 'dark', weapon: 'staff', maxHp: 320, atk: 128, skillName: '黒金の羽根', skillPattern: 'black_feathers', cutinTheme: 'frost', iconEmoji: '', presetArt: 'genau' },
             { id: 'k24', name: 'ゼンゼ', title: '平和主義の試験官', job: 'hairmage', element: 'earth', weapon: 'staff', maxHp: 480, atk: 105, skillName: '髪の檻', skillPattern: 'hair_cage', cutinTheme: 'golden', iconEmoji: '', presetArt: 'sense' },
-            { id: 'k25', name: 'ラント', title: '分身の一級魔法使い', job: 'clonemage', element: 'earth', weapon: 'staff', maxHp: 340, atk: 125, skillName: '分身魔法', skillPattern: 'clone_magic', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'luntz' },
+            { id: 'k25', name: 'ラント', title: '分身の一級魔法使い', job: 'clonemage', element: 'none', weapon: 'staff', maxHp: 340, atk: 125, skillName: '分身魔法', skillPattern: 'clone_magic', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'luntz' },
             { id: 'n18', name: 'オヤビン', title: '二刀の戦闘シーフ', job: 'thief', element: 'wind', weapon: 'dagger', maxHp: 420, atk: 102, skillName: '不意打ち×騙し討ち', skillPattern: 'sata_ws', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'thief' },
             { id: 'n19', name: 'リー・ファン', title: '截拳の武闘家', job: 'brawler', element: 'wind', weapon: 'fist', maxHp: 520, atk: 118, skillName: '截拳連撃', skillPattern: 'intercept_cross', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'brawler' },
             { id: 'n20', name: 'ジークフリート', title: '竜殺しの英雄', job: 'dragonslayer', element: 'light', weapon: 'spear', maxHp: 560, atk: 120, skillName: '竜穿ち', skillPattern: 'dragon_thrust', cutinTheme: 'holy', iconEmoji: '', presetArt: 'dragonslayer' },
@@ -3476,7 +3476,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.308';
+        const GAME_VERSION = '1.309';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5192,22 +5192,37 @@ const SE_AUDIO = {
             const bc = document.getElementById('board-container');
             if (bc) bc.classList.remove('fx-shake');
         }
+        let mfxQueue = [];
         function playMagicFx(mode, allowNecro) {
             if (state.cutinSpeedMode === 2) return;
+            if (mfx) {
+                // 再生中は打ち切らずキューで直列化（最大2件・溢れたら古い順に破棄）。戦闘ロジックはブロックしない
+                mfxQueue.push({ mode, allowNecro: !!allowNecro });
+                while (mfxQueue.length > 2) mfxQueue.shift();
+                return;
+            }
+            startMagicFx(mode, allowNecro);
+        }
+        function startMagicFx(mode, allowNecro) {
             const ov = document.getElementById('magic-fx');
             const cv = document.getElementById('magic-fx-canvas');
             if (!ov || !cv) return;
-            stopMagicFx();
             const dpr = Math.min(2, window.devicePixelRatio || 1);
             cv.width = Math.floor(innerWidth * dpr); cv.height = Math.floor(innerHeight * dpr);
             const ctx = cv.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ov.classList.remove('hidden');
-            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total: state.cutinSpeedMode === 0 ? 1000 : 520, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, raf: 0 };
+            const total = mode === 'all' ? (state.cutinSpeedMode === 0 ? 2450 : 1050) : (state.cutinSpeedMode === 0 ? 1000 : 520);
+            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, raf: 0 };
             const step = (now) => {
                 if (!mfx) return;
                 const p = (now - mfx.start) / mfx.total;
-                if (p >= 1) { stopMagicFx(); return; }
+                if (p >= 1) {
+                    const next = mfxQueue.shift();
+                    stopMagicFx();
+                    if (next) startMagicFx(next.mode, next.allowNecro);
+                    return;
+                }
                 drawMagicFx(mfx, magicFxElement(mfx, p), p, now);
                 mfx.raf = requestAnimationFrame(step);
             };
@@ -6623,7 +6638,7 @@ const SE_AUDIO = {
                     const hk = hitKindOf(ally, isSkill);
                     if (hk === 'blunt') return 'blunt';
                     if (hk === 'shot') return 'shot';
-                    if (hk === 'magic') return ({ fire: 'fire', ice: 'ice', thunder: 'thunder', wind: 'wind', earth: 'earth', light: 'holy', dark: 'dark' }[ally.element] || 'fire');
+                    if (hk === 'magic') return ({ fire: 'fire', ice: 'ice', thunder: 'thunder', wind: 'wind', earth: 'earth', light: 'holy', dark: 'dark', none: 'blunt' }[ally.element] || 'fire');
                     return 'slash';
                 };
                 const applyDirectHit = async (ally) => {
@@ -6697,20 +6712,13 @@ const SE_AUDIO = {
 
                     const isPincer = p.pincerAllyIds.has(ally.id);
 
-                    // Pスキル=固有範囲そのまま / Cスキル（チェーン）=十字範囲・威力85%（本家仕様）
+                    // スキルは挟撃（P）・チェーン（C）とも全員が固有範囲・フル威力で発動する（チェーン時の縮小は無し）
                     const crossCells = (ux, uy, withSelf) => {
                         const arr = [{x: ux, y: uy - 1}, {x: ux, y: uy + 1}, {x: ux - 1, y: uy}, {x: ux + 1, y: uy}];
                         if (withSelf) arr.push({x: ux, y: uy});
                         return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS);
                     };
-                    const chainFull = !isPincer && (JOB_TRAITS[ally.job] || {}).chainFull;
-                    const skillInfo = isPincer ? { ...baseSkillInfo, mult: baseSkillInfo.mult * chainMult } : (chainFull ? {
-                        name: baseSkillInfo.name, type: baseSkillInfo.type, obedience: baseSkillInfo.obedience, mult: baseSkillInfo.mult * chainMult * 0.95,
-                        getCells: baseSkillInfo.getCells
-                    } : {
-                        name: baseSkillInfo.name, type: baseSkillInfo.type, obedience: baseSkillInfo.obedience, mult: baseSkillInfo.mult * chainMult * 0.85,
-                        getCells: (ux, uy) => crossCells(ux, uy, baseSkillInfo.type === 'heal' || baseSkillInfo.type === 'buff')
-                    });
+                    const skillInfo = { ...baseSkillInfo, mult: baseSkillInfo.mult * chainMult };
                     ally._skillKind = isPincer ? 'P' : 'C';
 
                     // 対象マスを先に算出し、対象が無い攻撃スキルは発動しない（整地は岩・トゲも対象）
@@ -7444,7 +7452,7 @@ const SE_AUDIO = {
             if (wk === 'bow') return 'shot';
             if (wk === 'fist' || wk === 'hammer' || wk === 'fan' || wk === 'laptop') return 'blunt';
             if (wk !== 'staff') return 'slash';
-            if (unit.element === 'none') return 'none';
+            if (unit.element === 'none') return 'blunt';
             return { fire: 'fire', ice: 'ice', thunder: 'thunder', wind: 'wind', earth: 'earth', light: 'holy', dark: 'dark' }[unit.element] || 'fire';
         }
         function effectKindForEnemy(enemy) {
@@ -8696,7 +8704,6 @@ const SE_AUDIO = {
             if (t.slip) traits.push(`攻撃命中でスリップ付与（最大HPの${Math.round(t.slip * 100)}%／ターン・2ターン）`);
             if (t.debuff) traits.push('攻撃命中で攻防ダウン付与（2ターン）');
             if (t.pierce) traits.push('挟み撃ちが背後の敵まで貫通（80%）');
-            if (t.chainFull) traits.push('チェーン時も固有範囲・威力95%で発動');
             if (t.delay) traits.push('命中した敵の攻撃カウントを+1遅延');
             if (t.desperate) traits.push('背水：HP50%以下で与ダメージ1.3倍');
             if (t.guard) traits.push('守護：隣接する味方の被ダメージ-25%');
@@ -10197,7 +10204,6 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (t.slip) traits.push(`攻撃命中でスリップ付与（最大HPの${Math.round(t.slip * 100)}%／ターン・2ターン）`);
             if (t.debuff) traits.push('攻撃命中で攻防ダウン付与（2ターン）');
             if (t.pierce) traits.push('挟み撃ちが背後の敵まで貫通（80%）');
-            if (t.chainFull) traits.push('チェーン時も固有範囲・威力95%で発動');
             if (t.delay) traits.push('命中した敵の攻撃カウントを+1遅延');
             if (t.desperate) traits.push('背水：HP50%以下で与ダメージ1.3倍');
             if (t.guard) traits.push('守護：隣接する味方の被ダメージ-25%');
