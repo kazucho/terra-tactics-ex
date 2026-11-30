@@ -780,7 +780,7 @@
                 </div>
             </div>
             <div class="px-4 py-3 bg-[#10121a] border-t border-slate-700 shrink-0 flex gap-2">
-                <button id="formation-start-btn" onclick="startBattleFromFormation()" class="flex-1 px-4 py-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:brightness-110 text-black text-lg font-black tracking-widest shadow-lg start-glow"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%231c1917%22%3E%3Cpath%20d%3D%22M11%203h2v11h-2z%22%2F%3E%3Cpath%20d%3D%22M11%203%2012%201l1%202z%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2214%22%20width%3D%2212%22%20height%3D%222%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2216%22%20width%3D%222%22%20height%3D%224%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2221.4%22%20r%3D%221.6%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt=""> 戦闘開始 </button>
+                <button id="formation-start-btn" onclick="startBattleFromFormation()" class="flex-1 px-4 py-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:brightness-110 text-black text-lg font-black tracking-widest shadow-lg start-glow"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%231c1917%22%3E%3Cpath%20d%3D%22M11%203h2v11h-2z%22%2F%3E%3Cpath%20d%3D%22M11%203%2012%201l1%202z%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2214%22%20width%3D%2212%22%20height%3D%222%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2216%22%20width%3D%222%22%20height%3D%224%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2221.4%22%20r%3D%221.6%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt=""> 戦闘開始 ▶ </button>
                 <button id="formation-back-btn" onclick="backFromFormationToTitle()" class="px-5 py-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-200 text-base font-black tracking-widest shadow-lg shrink-0">戻る</button>
             </div>
         </div>
@@ -3476,7 +3476,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.305';
+        const GAME_VERSION = '1.308';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3629,7 +3629,7 @@ const SE_AUDIO = {
                 else { img.style.display = 'none'; img.removeAttribute('src'); }
             }
             const catEl = document.getElementById('extra-intro-cat');
-            if (catEl) catEl.textContent = 'EXTRA BATTLE ― ' + ex.catName;
+            if (catEl) catEl.innerHTML = '- EXTRA BATTLE -<br>' + ex.catName;
             const lab = document.getElementById('extra-intro-label');
             if (lab) lab.textContent = 'STAGE ' + (ex.stageIdx + 1) + ' / ' + EXTRA_CATS[ex.catIdx].stages.length;
             const tit = document.getElementById('extra-intro-title');
@@ -5179,7 +5179,7 @@ const SE_AUDIO = {
             if (unit.id === 'k11') return 'all';
             if (skillInfo.type === 'heal') return 'light';
             if (skillInfo.type !== 'damage' && skillInfo.type !== 'omni') return null;
-            return ['fire', 'ice', 'thunder', 'wind', 'earth', 'light', 'dark'].includes(unit.element) ? unit.element : null;
+            return ['fire', 'ice', 'thunder', 'wind', 'earth', 'light', 'dark', 'none'].includes(unit.element) ? unit.element : null;
         }
         let mfx = null;
         function stopMagicFx() {
@@ -5218,7 +5218,7 @@ const SE_AUDIO = {
             const order = ['fire', 'thunder', 'ice', 'wind', 'earth', 'dark', 'light'];
             return order[Math.min(6, Math.floor(p * 7))];
         }
-        const MFX_TINT = { fire: [56, 10, 0, 0.42], ice: [170, 215, 255, 0.20], thunder: [8, 8, 40, 0.55], wind: [6, 38, 18, 0.38], earth: [34, 22, 8, 0.34], dark: [3, 0, 12, 0.80], light: [255, 238, 190, 0.20] };
+        const MFX_TINT = { fire: [56, 10, 0, 0.42], ice: [170, 215, 255, 0.20], thunder: [8, 8, 40, 0.55], wind: [6, 38, 18, 0.38], earth: [34, 22, 8, 0.34], dark: [3, 0, 12, 0.80], light: [255, 238, 190, 0.20], none: [205, 230, 255, 0.13] };
         function drawMagicFx(s, el, p, now) {
             const { ctx, W, H } = s;
             const env = Math.sin(Math.PI * Math.min(1, p * 1.12));
@@ -5312,6 +5312,71 @@ const SE_AUDIO = {
                 rg.addColorStop(0, `rgba(255, 240, 200, ${(0.28 * env).toFixed(3)})`);
                 rg.addColorStop(1, 'rgba(255, 240, 200, 0)');
                 ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+                ctx.restore();
+            }
+            if (el === 'none') {
+                // 無属性：画面全体に広がる大魔法陣（ゆっくり回転する二重リング＋六芒星＋ルーン刻み、内陣は逆回転）
+                const prog = Math.min(1, Math.max(0, (now - s.start) / s.total));
+                const cx2 = W / 2, cy2 = H / 2;
+                const R = Math.min(W, H) * 0.46;
+                const rot = prog * Math.PI * 0.8;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const glow = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, R * 1.25);
+                glow.addColorStop(0, `rgba(190, 225, 255, ${(0.13 * env).toFixed(3)})`);
+                glow.addColorStop(0.7, `rgba(160, 200, 255, ${(0.06 * env).toFixed(3)})`);
+                glow.addColorStop(1, 'rgba(160, 200, 255, 0)');
+                ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+                ctx.translate(cx2, cy2);
+                ctx.rotate(rot);
+                ctx.shadowColor = 'rgba(170, 220, 255, 0.9)'; ctx.shadowBlur = 14;
+                ctx.strokeStyle = `rgba(225, 242, 255, ${(0.75 * env).toFixed(3)})`; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
+                ctx.strokeStyle = `rgba(255, 240, 200, ${(0.55 * env).toFixed(3)})`; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.arc(0, 0, R * 0.93, 0, 7); ctx.stroke();
+                ctx.strokeStyle = `rgba(200, 232, 255, ${(0.65 * env).toFixed(3)})`;
+                for (let i = 0; i < 24; i++) {
+                    const a = (i / 24) * Math.PI * 2;
+                    const long = i % 6 === 0;
+                    const r1 = R * 0.93, r0 = R * (long ? 0.82 : 0.875);
+                    ctx.lineWidth = long ? 2.4 : 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+                    ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = `rgba(255, 244, 214, ${(0.8 * env).toFixed(3)})`;
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                    ctx.beginPath(); ctx.arc(Math.cos(a) * R * 0.755, Math.sin(a) * R * 0.755, R * 0.016 + 1.2, 0, 7); ctx.fill();
+                }
+                ctx.strokeStyle = `rgba(190, 228, 255, ${(0.6 * env).toFixed(3)})`; ctx.lineWidth = 2;
+                for (const off of [-Math.PI / 2, Math.PI / 2]) {
+                    ctx.beginPath();
+                    for (let i = 0; i <= 3; i++) {
+                        const a = off + (i % 3) * (Math.PI * 2 / 3);
+                        const px = Math.cos(a) * R * 0.86, py = Math.sin(a) * R * 0.86;
+                        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.translate(cx2, cy2);
+                ctx.rotate(-rot * 1.5);
+                ctx.shadowColor = 'rgba(255, 230, 170, 0.8)'; ctx.shadowBlur = 10;
+                ctx.strokeStyle = `rgba(255, 238, 196, ${(0.6 * env).toFixed(3)})`; ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.arc(0, 0, R * 0.52, 0, 7); ctx.stroke();
+                ctx.strokeStyle = `rgba(200, 232, 255, ${(0.5 * env).toFixed(3)})`; ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 4; i++) {
+                    const a = (i % 4) * (Math.PI / 2) + Math.PI / 4;
+                    const px = Math.cos(a) * R * 0.52, py = Math.sin(a) * R * 0.52;
+                    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+                }
+                ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 0, R * 0.07, 0, 7); ctx.stroke();
                 ctx.restore();
             }
             s.parts = s.parts.filter(pt => pt.life > 0.02);
@@ -9095,15 +9160,15 @@ const SE_AUDIO = {
             const startBtn = document.getElementById('formation-start-btn');
             startBtn.style.opacity = state.partyIds.length ? '1' : '0.4';
             if (state.pendingExtra) {
-                startBtn.textContent = '戦闘開始';
+                startBtn.textContent = '戦闘開始 ▶';
             } else if (state.pendingExtraWave !== null && state.pendingExtraWave !== undefined) {
-                startBtn.textContent = '戦闘開始';
+                startBtn.textContent = '戦闘開始 ▶';
             } else if (state.pendingFloor) {
-                startBtn.textContent = '戦闘開始';
+                startBtn.textContent = '戦闘開始 ▶';
             } else if (state.pendingWave !== null && state.pendingWave !== undefined) {
-                startBtn.textContent = '戦闘開始';
+                startBtn.textContent = '戦闘開始 ▶';
             } else {
-                startBtn.textContent = '戦闘開始';
+                startBtn.textContent = '戦闘開始 ▶';
             }
         }
         function openPartyEditorFromFormation() {
