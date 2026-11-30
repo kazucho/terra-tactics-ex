@@ -2039,6 +2039,12 @@
                 icon: 'assets/b2c505e3f00e8cea.webp',
                 awFull: 'assets/bfd7dd941006cf03.webp',
                 awIcon: 'assets/33c961ff612c8d5a.webp'
+            },
+            babyfox: {
+                full: 'assets/a39c7f9ed0fa0992.webp',
+                icon: 'assets/2207a47bc58db849.webp',
+                awFull: 'assets/a39c7f9ed0fa0992.webp',
+                awIcon: 'assets/2207a47bc58db849.webp'
             }
         };
 
@@ -2556,8 +2562,25 @@
             return ['grass', 'dungeon', 'ruins', 'dungeon', 'ruins', 'marble'][idx] || 'grass';
         }
 
+        // 戦闘画面の単色背景を床テーマに合わせる（画像は使わず body の背景色だけ変える）
+        const THEME_BG_COLORS = {
+            grass: '#1d4028',
+            dungeon: '#33373f',
+            marble: '#6e7684',
+            ruins: '#4f4438',
+            wood: '#503722',
+            sand: '#5e93b8'
+        };
+        function applyBattleBg(theme) {
+            document.body.style.backgroundColor = THEME_BG_COLORS[theme] || '';
+        }
+        function restoreBattleBg() {
+            document.body.style.backgroundColor = '';
+        }
+
         function applyFloorTheme(theme) {
             state.floorTheme = theme;
+            applyBattleBg(theme);
             const img = FLOOR_ART[theme] || TERRAIN_ART.grass;
             document.querySelectorAll('.grid-cell').forEach(c => { c.style.backgroundImage = `url(${img})`; });
         }
@@ -3453,7 +3476,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.303';
+        const GAME_VERSION = '1.305';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4352,6 +4375,7 @@ const SE_AUDIO = {
             applyFloorTheme(state.extra && state.extra.tile ? state.extra.tile : pickFloorTheme(idx));
             const waveData = state.endlessFloor > 0 ? state.dynamicWave : (state.extra ? state.extra.waves[idx] : WAVES[idx]);
             state.spirit = null;
+            state.babySpirit = null;
             state.charmed = null;
             state.pet = null;
             state.esper = null;
@@ -4375,7 +4399,7 @@ const SE_AUDIO = {
             const foxOwner = state.allies.find(a => a.hp > 0 && a.id === 'n10');
             if (foxOwner) state.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3), summonTurn: state.turn, hp: Math.round(foxOwner.maxHp * 0.5), maxHp: Math.round(foxOwner.maxHp * 0.5) };
             const babyFoxOwner = state.allies.find(a => a.hp > 0 && a.id === 'n29');
-            if (babyFoxOwner && !state.spirit) state.spirit = { ownerId: babyFoxOwner.id, turnsLeft: 3, power: Math.round(babyFoxOwner.atk * 1.0 * 1.2), summonTurn: state.turn, hp: Math.round(babyFoxOwner.maxHp * 0.35), maxHp: Math.round(babyFoxOwner.maxHp * 0.35), babyFox: true };
+            if (babyFoxOwner) state.babySpirit = { ownerId: babyFoxOwner.id, turnsLeft: 3, power: Math.round(babyFoxOwner.atk * 1.0 * 1.2), summonTurn: state.turn, hp: Math.round(babyFoxOwner.maxHp * 0.35), maxHp: Math.round(babyFoxOwner.maxHp * 0.35), presetArt: 'babyfox', babyFox: true };
             const twinOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).twinSara);
             if (twinOwner) state.twin = { ownerId: twinOwner.id, name: 'サラ', presetArt: 'sara', power: Math.round(twinOwner.atk), hp: Math.round(twinOwner.maxHp * 0.8), maxHp: Math.round(twinOwner.maxHp * 0.8), element: 'fire' };
             const luceOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).lucePartner);
@@ -4740,7 +4764,7 @@ const SE_AUDIO = {
                         const sz = e.size || 1;
                         for (let ex = 0; ex < sz; ex++) for (let ey = 0; ey < sz; ey++) built.push({ x: e.x + ex, y: e.y + ey });
                     });
-                    [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
+                    [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
                     state.allies.forEach(a => { if (a.free && a.hp > 0 && a !== du) built.push({ x: a.x, y: a.y }); });
                     state._dragBlocks = built;
                 }
@@ -4765,7 +4789,7 @@ const SE_AUDIO = {
         }
 
         function followerAt(x, y) {
-            const list = [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])];
+            const list = [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])];
             for (const f of list) { if (f && f.x === x && f.y === y) return f; }
             return null;
         }
@@ -4773,6 +4797,7 @@ const SE_AUDIO = {
         function targetableFollowers() {
             const out = [];
             if (state.spirit && state.spirit.turnsLeft > 0 && state.spirit.hp > 0 && state.spirit.x !== undefined) out.push(state.spirit);
+            if (state.babySpirit && state.babySpirit.turnsLeft > 0 && state.babySpirit.hp > 0 && state.babySpirit.x !== undefined) out.push(state.babySpirit);
             if (state.pet && state.pet.hp > 0 && state.pet.x !== undefined) { const o = state.allies.find(a => a.id === state.pet.ownerId); if (o && o.hp > 0) out.push(state.pet); }
             if (state.golem && state.golem.hp > 0 && state.golem.x !== undefined) { const o = state.allies.find(a => a.id === state.golem.ownerId); if (o && o.hp > 0) out.push(state.golem); }
             if (state.knight && state.knight.hp > 0 && state.knight.x !== undefined) { const o = state.allies.find(a => a.id === state.knight.ownerId); if (o && o.hp > 0) out.push(state.knight); }
@@ -4787,6 +4812,7 @@ const SE_AUDIO = {
         }
         function killFollower(f) {
             if (state.spirit === f) state.spirit = null;
+            else if (state.babySpirit === f) state.babySpirit = null;
             else if (state.pet === f) state.pet = null;
             else if (state.charmed === f) state.charmed = null;
             else if (state.esper === f) state.esper = null;
@@ -4975,7 +5001,7 @@ const SE_AUDIO = {
                 const occ = getUnitAt(x, y);
                 if (occ && occ.side === 'enemy') return true;
                 if (occ && occ.side === 'ally' && occ.unit.free) return true;
-                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f.x === x && f.y === y)) return true;
+                if ([state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f.x === x && f.y === y)) return true;
                 x += dx; y += dy;
             }
             return false;
@@ -5093,7 +5119,7 @@ const SE_AUDIO = {
                 if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
                 const terr = getTerrainAt(x, y);
                 if (terr && terr.type === 'rock') return true;
-                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f.x === x && f.y === y)) return true;
+                if ([state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f.x === x && f.y === y)) return true;
                 const occ = getUnitAt(x, y);
                 if (!occ) return false;
                 return occ.unit !== selfEnemy;
@@ -5535,7 +5561,7 @@ const SE_AUDIO = {
             if (state.terrain.some(t => t.type === 'rock' && t.x === x && t.y === y)) return true;
             if (state.allies.some(a => a.hp > 0 && a.x === x && a.y === y)) return true;
             if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return true;
-            return [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f !== self && f.x === x && f.y === y);
+            return [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f !== self && f.x === x && f.y === y);
         }
         function phaseShiftAlly(ally) {
             const dirs = [[0, -1], [-1, 0], [1, 0], [0, 1]].sort(() => Math.random() - 0.5);
@@ -5556,7 +5582,7 @@ const SE_AUDIO = {
             return best;
         }
         function displaceFollowers() {
-            [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].forEach(f => {
+            [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].forEach(f => {
                 if (!f || f.x === undefined) return;
                 if (state.allies.some(a => a.hp > 0 && a.x === f.x && a.y === f.y)) { const c = freeCellNear(f.x, f.y, f); f.x = c.x; f.y = c.y; }
             });
@@ -5926,7 +5952,7 @@ const SE_AUDIO = {
                 const owner = state.allies.find(a => a.id === f.ownerId);
                 await playFollowerCutin(opts.skillKind, owner);
                 playSE('skill_blast', 1.1);
-                if (opts.skillKind === 'spirit') {
+                if (opts.skillKind === 'spirit' || opts.skillKind === 'babyfox') {
                     const tArr = [];
                     for (let ex = 0; ex < (target.size || 1); ex++) for (let ey = 0; ey < (target.size || 1); ey++) tArr.push({ x: target.x + ex, y: target.y + ey });
                     const victims = state.enemies.filter(e => {
@@ -5973,12 +5999,13 @@ const SE_AUDIO = {
                 async function playFollowerCutin(kind, owner) {
             if (state.cutinSpeedMode === 2) return;
             const aw = owner ? isAwakened(owner) : false;
-            const isSpirit = kind === 'spirit';
-            const art = isSpirit ? (aw ? FOLLOWER_ART.spiritAw : FOLLOWER_ART.spirit) : (aw ? FOLLOWER_ART.petAw : FOLLOWER_ART.pet);
+            const isBaby = kind === 'babyfox';
+            const isSpirit = kind === 'spirit' || isBaby;
+            const art = isBaby ? ((typeof PRESET_ART !== 'undefined' && PRESET_ART.babyfox) ? PRESET_ART.babyfox.full : FOLLOWER_ART.spirit) : (isSpirit ? (aw ? FOLLOWER_ART.spiritAw : FOLLOWER_ART.spirit) : (aw ? FOLLOWER_ART.petAw : FOLLOWER_ART.pet));
             const durSec = state.cutinSpeedMode === 0 ? 1.15 : 0.45;
             await showCutinCore({
                 themeKey: isSpirit ? 'holy' : 'crimson', durSec, fullscreen: aw,
-                subHtml: isSpirit ? `召喚精霊 ・ 白狐（${owner ? owner.name : ''}）` : `子竜 ・ ペット（${owner ? owner.name : ''}）`,
+                subHtml: isBaby ? `召喚精霊 ・ 子狐シロ（${owner ? owner.name : ''}）` : (isSpirit ? `召喚精霊 ・ 白狐（${owner ? owner.name : ''}）` : `子竜 ・ ペット（${owner ? owner.name : ''}）`),
                 titleText: isSpirit ? '『霊尾旋風！』' : '『紅蓮ブレス！』',
                 titleColor: isSpirit ? '#fcd34d' : '#fdba74',
                 artHtml: aw ? `<img src="${art}" alt="" style="width:100%; height:auto; max-height:62vh; object-fit:contain;">` : `<img src="${art}" alt="">`,
@@ -5995,6 +6022,20 @@ const SE_AUDIO = {
             if (sp.turnsLeft <= 0) {
                 state.spirit = null;
                 showFloatingText((sp.x !== undefined ? sp.x : 0) + 0.5, sp.y !== undefined ? sp.y : 0, '精霊は去っていった…', '#94a3b8', '11px');
+                renderUnits();
+            }
+            renderPartyBar();
+        }
+
+        async function babySpiritAttack() {
+            const sp = state.babySpirit;
+            if (!sp || sp.turnsLeft <= 0) return;
+            const hit = await followerStrike(sp, { range: 2, steps: 3, effect: 'holy', fxColor: '#fcd34d', label: '子狐', skillKind: 'babyfox' });
+            if (!hit) return;
+            sp.turnsLeft--;
+            if (sp.turnsLeft <= 0) {
+                state.babySpirit = null;
+                showFloatingText((sp.x !== undefined ? sp.x : 0) + 0.5, sp.y !== undefined ? sp.y : 0, '子狐は去っていった…', '#94a3b8', '11px');
                 renderUnits();
             }
             renderPartyBar();
@@ -6789,10 +6830,15 @@ const SE_AUDIO = {
                     } else if (skillInfo.type === 'summon') {
                         playSE('heal');
                         const power = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * boost);
-                        const _foxFrac = ally.id === 'n29' ? 0.35 : 0.5;
-                        state.spirit = { ownerId: ally.id, turnsLeft: 3, power, summonTurn: state.turn, hp: Math.round(ally.maxHp * _foxFrac), maxHp: Math.round(ally.maxHp * _foxFrac), babyFox: ally.id === 'n29' };
-                        { const sc = freeCellNear(ally.x, ally.y, state.spirit); state.spirit.x = sc.x; state.spirit.y = sc.y; }
-                        showFloatingText(ally.x + 0.5, ally.y - 0.2, ' 精霊召喚！ 3ターン自動攻撃', '#fcd34d', '14px');
+                        if (ally.id === 'n29') {
+                            state.babySpirit = { ownerId: ally.id, turnsLeft: 3, power, summonTurn: state.turn, hp: Math.round(ally.maxHp * 0.35), maxHp: Math.round(ally.maxHp * 0.35), presetArt: 'babyfox', babyFox: true };
+                            { const sc = freeCellNear(ally.x, ally.y, state.babySpirit); state.babySpirit.x = sc.x; state.babySpirit.y = sc.y; }
+                            showFloatingText(ally.x + 0.5, ally.y - 0.2, ' 子狐シロ召喚！ 3ターン自動攻撃', '#fcd34d', '14px');
+                        } else {
+                            state.spirit = { ownerId: ally.id, turnsLeft: 3, power, summonTurn: state.turn, hp: Math.round(ally.maxHp * 0.5), maxHp: Math.round(ally.maxHp * 0.5) };
+                            { const sc = freeCellNear(ally.x, ally.y, state.spirit); state.spirit.x = sc.x; state.spirit.y = sc.y; }
+                            showFloatingText(ally.x + 0.5, ally.y - 0.2, ' 精霊召喚！ 3ターン自動攻撃', '#fcd34d', '14px');
+                        }
                         renderUnits();
                         renderPartyBar();
                         await sleepFx(320);
@@ -7290,6 +7336,7 @@ const SE_AUDIO = {
             await freeUnitsAct().catch(() => {});
             await esperAttack().catch(() => {});
             await spiritAttack().catch(() => {});
+            await babySpiritAttack().catch(() => {});
             await petAttack().catch(() => {});
             await knightAttack().catch(() => {});
             await golemAttack().catch(() => {});
@@ -8911,6 +8958,7 @@ const SE_AUDIO = {
             openFormation();
         }
         function openFormation() {
+            restoreBattleBg();
             if (state.splashEnabled) state.pendingWave = state.waveIndex;
             if (!state.rosterFocusId || !state.partyConfig.some(c => c.id === state.rosterFocusId)) {
                 state.rosterFocusId = (state.partyConfig.find(c => c.id === 's1') || state.partyConfig[0]).id;
@@ -9954,6 +10002,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             // 随行ユニット描画（精霊・子竜・懐柔した敵：盤面に出るが挟撃・チェーンには参加しない）
             const followerList = [];
             if (state.spirit && state.spirit.turnsLeft > 0) followerList.push({ f: state.spirit, kind: 'spirit' });
+            if (state.babySpirit && state.babySpirit.turnsLeft > 0) followerList.push({ f: state.babySpirit, kind: 'babyfox' });
             if (state.pet) { const po = state.allies.find(a => a.id === state.pet.ownerId); if (po && po.hp > 0) followerList.push({ f: state.pet, kind: 'pet' }); }
             if (state.knight) { const ko = state.allies.find(a => a.id === state.knight.ownerId); if (ko && ko.hp > 0) followerList.push({ f: state.knight, kind: 'knight' }); }
             if (state.golem) { const go = state.allies.find(a => a.id === state.golem.ownerId); if (go && go.hp > 0) followerList.push({ f: state.golem, kind: 'golem' }); }
@@ -9982,6 +10031,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 el.style.zIndex = 14;
                 let imgSrc = '', chipText = '', ring = '#fcd34d', objPos = '';
                 if (kind === 'spirit') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.spiritAw : FOLLOWER_ART.spirit; chipText = `精霊 あと${f.turnsLeft}`; }
+                else if (kind === 'babyfox') { const p = PRESET_ART['babyfox']; imgSrc = p ? p.icon : ''; chipText = `子狐シロ あと${f.turnsLeft}`; ring = '#fcd34d'; }
                 else if (kind === 'pet') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.petAw : FOLLOWER_ART.pet; chipText = '子竜'; }
                 else if (kind === 'knight') { imgSrc = FOLLOWER_ART.knight; chipText = '首なし騎士'; ring = '#a78bfa'; }
                 else if (kind === 'golem') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.golemAw : FOLLOWER_ART.golem; chipText = 'ゴーレム'; ring = '#d8b36a'; objPos = 'object-position:50% 8%;'; }
@@ -10051,7 +10101,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                         <div class="h-full ${hpPct < 30 ? 'bg-red-500' : 'bg-emerald-400'}" style="width:${hpPct}%"></div>
                     </div>
                     <div class="flex justify-between text-[9px] font-mono text-slate-400 mt-0.5">
-                        <span>${elem.icon}${job.name} ${WEAPONS[getWeaponOf(ally)].icon} 発動${getSkillRate(ally)}%${ally.buffAtk > 1 ? ' 強化中' : ''}${state.spirit && state.spirit.ownerId === ally.id ? ` 精霊${state.spirit.turnsLeft}` : ''}${ally.job === 'orator' && state.charmed ? ` ${state.charmed.name}` : ''}${state.pet && state.pet.ownerId === ally.id ? ' 子竜' : ''}${state.golem && state.golem.ownerId === ally.id ? ' ゴーレム' : ''}${(ally.bunshin || 0) > 0 ? ` 分身×${ally.bunshin}` : ''}</span>
+                        <span>${elem.icon}${job.name} ${WEAPONS[getWeaponOf(ally)].icon} 発動${getSkillRate(ally)}%${ally.buffAtk > 1 ? ' 強化中' : ''}${state.spirit && state.spirit.ownerId === ally.id ? ` 精霊${state.spirit.turnsLeft}` : ''}${state.babySpirit && state.babySpirit.ownerId === ally.id ? ` 子狐${state.babySpirit.turnsLeft}` : ''}${ally.job === 'orator' && state.charmed ? ` ${state.charmed.name}` : ''}${state.pet && state.pet.ownerId === ally.id ? ' 子竜' : ''}${state.golem && state.golem.ownerId === ally.id ? ' ゴーレム' : ''}${(ally.bunshin || 0) > 0 ? ` 分身×${ally.bunshin}` : ''}</span>
                         <span>${ally.hp}/${ally.maxHp}</span>
                     </div>
                 `;
@@ -10162,6 +10212,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.buffAtk > 1) status.push(`攻撃強化中（×${ally.buffAtk}・あと${ally.buffTurns}ターン）`);
             if ((ally.bunshin || 0) > 0) status.push(`分身×${ally.bunshin}（攻撃を完全回避）`);
             if (state.spirit && state.spirit.ownerId === ally.id) status.push(`精霊が随行中（あと${state.spirit.turnsLeft}ターン）`);
+            if (state.babySpirit && state.babySpirit.ownerId === ally.id) status.push(`子狐シロが随行中（あと${state.babySpirit.turnsLeft}ターン）`);
             if (state.pet && state.pet.ownerId === ally.id) status.push('子竜が随行中');
             if (state.golem && state.golem.ownerId === ally.id) status.push('ゴーレムが随行中');
             if ((ally.job === 'orator' || ally.job === 'demonmage') && state.charmed) status.push(`懐柔中：${state.charmed.name}`);
