@@ -3283,7 +3283,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.290';
+        const GAME_VERSION = '1.291';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7525,9 +7525,9 @@ const SE_AUDIO = {
                 state.phase = 'MODAL';
                 const modalX = document.getElementById('overlay-modal');
                 document.getElementById('modal-title').textContent = ' DEFEATED...';
-                document.getElementById('modal-desc').textContent = `「${state.extra.catName} ― ${state.extra.title}」で力尽きました…`;
+                document.getElementById('modal-desc').textContent = `「${state.extra.catName} ― ${state.extra.title}」で力尽きました… 敗北するとカテゴリの最初（STAGE 1）からやり直しです。`;
                 document.getElementById('modal-choices').innerHTML = `
-                    <button onclick="retryExtraBattle()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold rounded-lg">再挑戦する</button>
+                    <button onclick="retryExtraCategory()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold rounded-lg">STAGE 1 からやり直す</button>
                     <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
                 `;
                 modalX.classList.remove('hidden');
