@@ -3297,7 +3297,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.294';
+        const GAME_VERSION = '1.295';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3789,10 +3789,11 @@ const SE_AUDIO = {
             const o = document.getElementById('extra-select');
             o.classList.add('hidden'); o.classList.remove('flex');
         }
+        const EXTRA_ACCS = [['#f59e0b', '#fcd34d'], ['#3b82f6', '#93c5fd'], ['#a855f7', '#d8b4fe'], ['#f97316', '#fdba74'], ['#ef4444', '#fca5a5']];
         function renderExtraCats() {
             const body = document.getElementById('extra-select-body');
             body.innerHTML = `<div class="flex flex-col gap-2">
-                ${EXTRA_CATS.map((cat, ci) => `<button onclick="enterExtraFormation(${ci}, 0)" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">${cat.name}</button>`).join('')}
+                ${EXTRA_CATS.map((cat, ci) => { const acc = EXTRA_ACCS[ci % EXTRA_ACCS.length]; return `<button onclick="enterExtraFormation(${ci}, 0)" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">${cat.name}</button>`; }).join('')}
                 <button onclick="closeExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
             </div>`;
         }
