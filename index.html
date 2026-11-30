@@ -922,7 +922,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ランサーの挟撃は背後の敵まで<span class="text-amber-300 font-bold">貫通</span>する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>新ジョブ：<span class="text-amber-300 font-bold">時魔道士</span>（遅延＋市松範囲）・<span class="text-amber-300 font-bold">モンク</span>（背水）・<span class="text-amber-300 font-bold">聖騎士</span>（守護＋攻撃回復の十字）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">竜騎士</span>（桂馬跳び範囲＋飛空移動：敵・岩・トゲを飛び越える。ただし敵や岩の上には着地できない）・<span class="text-amber-300 font-bold">召喚士</span>（白狐の精霊を召喚：盤面に出て自分で移動し、3ターン攻撃する随行ユニット。専用スキル「霊尾旋風」（対象とその周囲を攻撃・カットイン付き）を持ち、ミコトが覚醒すると精霊も覚醒形態になる。挟撃には参加しない）・<span class="text-amber-300 font-bold">ドワーフ工兵</span>（整地スキルで岩とトゲを除去）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">風水師</span>（泉生成）・<span class="text-amber-300 font-bold">からくり師</span>（地雷）・<span class="text-amber-300 font-bold">空間魔道士</span>（集合転送）・<span class="text-amber-300 font-bold">ネクロマンサー</span>（呪縛）・<span class="text-amber-300 font-bold">錬金術師</span>（時限ボム）も参戦</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">風水師</span>（泉生成）・<span class="text-amber-300 font-bold">からくり師</span>（地雷）・<span class="text-amber-300 font-bold">空間魔道士</span>（集合転送）・<span class="text-amber-300 font-bold">ネクロマンサー</span>（死霊蘇生）・<span class="text-amber-300 font-bold">錬金術師</span>（時限ボム）も参戦</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>暗黒騎士は吸収、レンジャーは地形特効を習得する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーン時は仲間の枠が光り、連携が大きいと大気が震える威圧のオーラに包まれる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>話術士：<span class="text-amber-300 font-bold">懐柔</span>スキルでボス以外の敵を味方にできる（その敵が盤面に残ったまま、味方として自分で移動・攻撃する。そのステージ限りで、挟撃には参加しない）。成功率は敵が強いほど下がる</span></div>
@@ -1027,7 +1027,7 @@
             geomancer: { name: '風水師', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.0, badge: '風水師', desc: '地脈を読み、戦場に魔力泉を生み出す地形の魔術師。' },
             karakuri: { name: 'からくり師', moveTime: 5.0, directMult: 0.9, skillPowerMult: 1.0, badge: 'からくり師', desc: '地雷を仕掛ける罠の専門家。敵の足元に死を置く。' },
             warper: { name: '空間魔道士', moveTime: 6.0, directMult: 0.35, skillPowerMult: 1.0, badge: '空間魔道士', desc: '仲間全員を自分の周囲へ転送する、次元を操る魔道士。' },
-            necromancer: { name: 'ネクロマンサー', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.35, badge: 'ネクロマンサー', desc: '倒した敵の地に呪縛を残す死霊術師。死がさらなる死を呼ぶ。' },
+            necromancer: { name: 'ネクロマンサー', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.35, badge: 'ネクロマンサー', desc: '倒した敵を死霊として蘇らせる死霊術師。死がさらなる死を呼ぶ。' },
             alchemist: { name: '錬金術師', moveTime: 5.0, directMult: 0.4, skillPowerMult: 1.0, badge: '錬金術師', desc: '敵に時限ボムを仕掛ける爆弾魔。次の攻撃開始とともに大爆発。' },
             orator: { name: '話術士', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.0, badge: '話術士', desc: '言葉で敵を懐柔する調停者。味方になった敵はそのステージの間、共に戦う。' },
             whitemage: { name: '白魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.5, badge: '白魔道士', desc: '野ばらの紋章を掲げる攻撃型の白魔道士。広範囲の攻撃白魔法ホーリーノヴァを放つ。合言葉を知る者だけが仲間にできる。' },
@@ -1269,12 +1269,14 @@
         function toughMult(ally) { if (ally._toughMult === undefined) buildTraitIndex(); return ally._toughMult !== undefined ? ally._toughMult : 1; }
         function terrainMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (!t.terrain || !enemy) return 1; return getTerrainAt(enemy.x, enemy.y) ? 1.3 : 1; }
         function drainHeal(ally, dmg) { const t = JOB_TRAITS[ally.job] || {}; if (!t.drain || dmg <= 0 || ally.hp <= 0) return; const h = Math.max(1, Math.round(dmg * t.drain)); ally.hp = Math.min(ally.maxHp, ally.hp + h); showFloatingText(ally.x + 0.5, ally.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
-        function placeCurse(ally, enemy) {
+        function raiseSpirit(ally, enemy) {
             if (!(JOB_TRAITS[ally.job] || {}).necro || !enemy || enemy.hp > 0) return;
-            if (!state.curses) state.curses = [];
-            if (state.curses.some(c => c.x === enemy.x && c.y === enemy.y)) return;
-            state.curses.push({ x: enemy.x, y: enemy.y, turns: 2 });
-            renderFieldMarks();
+            if (isBossEnemy(enemy) || enemy.splitInto) return;
+            if (!state.spirits) state.spirits = [];
+            if (state.spirits.length >= 3) return;
+            state.spirits.push({ name: '死霊', presetArt: enemy.presetArt, power: Math.ceil((enemy.atk || 0) / 2), hp: Math.ceil((enemy.maxHp || 1) / 2), maxHp: Math.ceil((enemy.maxHp || 1) / 2), element: enemy.element, pattern: enemy.pattern || 'cross', x: enemy.x, y: enemy.y });
+            showFloatingText(enemy.x + 0.5, enemy.y, '死霊として蘇った!', '#93c5fd', '13px');
+            renderUnits();
         }
         function rollCrit(unit) { return Math.random() * 100 < getCritRate(unit); }
         function isBossEnemy(e) { return (e.size || 1) > 1 || e.presetArt === 'en_bahamut' || !!e.isBoss; }
@@ -2921,7 +2923,7 @@
             bestEndless: 0,
             seenEnemies: [],
             mines: [],
-            curses: [],
+            spirits: [],
             bombs: []
         };
 
@@ -3363,7 +3365,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.298';
+        const GAME_VERSION = '1.299';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4216,6 +4218,7 @@ const SE_AUDIO = {
             state.luce = null;
             state.decoy = null;
             state.train = [];
+            state.spirits = [];
             state._esperUsed = false;
             state.allies.forEach(a => { if (a.id === 'f5') a._yuugiriCharmed = false; });
             const petOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).dragonpet);
@@ -4230,7 +4233,7 @@ const SE_AUDIO = {
             if (twinOwner) state.twin = { ownerId: twinOwner.id, name: 'サラ', presetArt: 'sara', power: Math.round(twinOwner.atk), hp: Math.round(twinOwner.maxHp * 0.8), maxHp: Math.round(twinOwner.maxHp * 0.8), element: 'fire' };
             const luceOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).lucePartner);
             if (luceOwner) state.luce = { ownerId: luceOwner.id, name: 'ルーチェ', presetArt: 'luce', power: Math.round(luceOwner.atk), hp: Math.round(luceOwner.maxHp * 0.6), maxHp: Math.round(luceOwner.maxHp * 0.6), element: 'light' };
-            state.mines = []; state.curses = []; state.bombs = [];
+            state.mines = []; state.bombs = [];
             state.enemies = JSON.parse(JSON.stringify(waveData.enemies));
             state.enemies.forEach(e => {
                 if (e.statusResist === undefined) {
@@ -4577,7 +4580,7 @@ const SE_AUDIO = {
                         const sz = e.size || 1;
                         for (let ex = 0; ex < sz; ex++) for (let ey = 0; ey < sz; ey++) built.push({ x: e.x + ex, y: e.y + ey });
                     });
-                    [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
+                    [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
                     state.allies.forEach(a => { if (a.free && a.hp > 0 && a !== du) built.push({ x: a.x, y: a.y }); });
                     state._dragBlocks = built;
                 }
@@ -4602,7 +4605,7 @@ const SE_AUDIO = {
         }
 
         function followerAt(x, y) {
-            const list = [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])];
+            const list = [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])];
             for (const f of list) { if (f && f.x === x && f.y === y) return f; }
             return null;
         }
@@ -4634,6 +4637,7 @@ const SE_AUDIO = {
             else if (state.luce === f) state.luce = null;
             else if (state.decoy === f) { state.decoy = null; onDecoyDestroyed(f); }
             else if ((state.train || []).includes(f)) { state.train = state.train.filter(t => t !== f); }
+            else if ((state.spirits || []).includes(f)) { state.spirits = state.spirits.filter(s => s !== f); }
         }
         function applySpikeStep(unit) {
             if (!unit || unit.hp <= 0) return;
@@ -4811,7 +4815,7 @@ const SE_AUDIO = {
                 const occ = getUnitAt(x, y);
                 if (occ && occ.side === 'enemy') return true;
                 if (occ && occ.side === 'ally' && occ.unit.free) return true;
-                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].some(f => f && f.x === x && f.y === y)) return true;
+                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f.x === x && f.y === y)) return true;
                 x += dx; y += dy;
             }
             return false;
@@ -4929,7 +4933,7 @@ const SE_AUDIO = {
                 if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
                 const terr = getTerrainAt(x, y);
                 if (terr && terr.type === 'rock') return true;
-                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].some(f => f && f.x === x && f.y === y)) return true;
+                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f.x === x && f.y === y)) return true;
                 const occ = getUnitAt(x, y);
                 if (!occ) return false;
                 return occ.unit !== selfEnemy;
@@ -5371,7 +5375,7 @@ const SE_AUDIO = {
             if (state.terrain.some(t => t.type === 'rock' && t.x === x && t.y === y)) return true;
             if (state.allies.some(a => a.hp > 0 && a.x === x && a.y === y)) return true;
             if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return true;
-            return [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].some(f => f && f !== self && f.x === x && f.y === y);
+            return [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f !== self && f.x === x && f.y === y);
         }
         function phaseShiftAlly(ally) {
             const dirs = [[0, -1], [-1, 0], [1, 0], [0, 1]].sort(() => Math.random() - 0.5);
@@ -5392,7 +5396,7 @@ const SE_AUDIO = {
             return best;
         }
         function displaceFollowers() {
-            [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].forEach(f => {
+            [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].forEach(f => {
                 if (!f || f.x === undefined) return;
                 if (state.allies.some(a => a.hp > 0 && a.x === f.x && a.y === f.y)) { const c = freeCellNear(f.x, f.y, f); f.x = c.x; f.y = c.y; }
             });
@@ -6026,6 +6030,73 @@ const SE_AUDIO = {
             }
             renderUnits();
         }
+        async function spiritsAct() {
+            const list = [...(state.spirits || [])];
+            for (const sp of list) {
+                if (!(state.spirits || []).includes(sp)) continue;
+                const targets = state.enemies.filter(e => e.hp > 0);
+                if (targets.length) {
+                    const hitsFrom = (cx, cy) => {
+                        const cells = getEnemyAttackCells({ x: cx, y: cy, pattern: sp.pattern, size: 1 });
+                        return state.enemies.filter(e => e.hp > 0 && cells.some(c => c.x >= e.x && c.x < e.x + (e.size || 1) && c.y >= e.y && c.y < e.y + (e.size || 1)));
+                    };
+                    // 最大2歩で到達できるマスを列挙し、自パターンで敵を捉えられるマスを探す
+                    const reach = new Map([[sp.x + ',' + sp.y, { x: sp.x, y: sp.y, path: [] }]]);
+                    let frontier = [{ x: sp.x, y: sp.y, path: [] }];
+                    for (let d = 0; d < 2; d++) {
+                        const next = [];
+                        for (const c of frontier) {
+                            for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1]]) {
+                                const nx = c.x + dx, ny = c.y + dy, k = nx + ',' + ny;
+                                if (reach.has(k) || followerBlocked(nx, ny, sp)) continue;
+                                const node = { x: nx, y: ny, path: [...c.path, { x: nx, y: ny }] };
+                                reach.set(k, node); next.push(node);
+                            }
+                        }
+                        frontier = next;
+                    }
+                    let best = null;
+                    for (const node of reach.values()) {
+                        const victims = hitsFrom(node.x, node.y);
+                        if (!victims.length) continue;
+                        const nearest = Math.min(...victims.map(v => followerDist(node, v)));
+                        if (!best || nearest < best.nearest || (nearest === best.nearest && node.path.length < best.node.path.length)) best = { node, nearest };
+                    }
+                    if (best) {
+                        for (const p of best.node.path) { sp.x = p.x; sp.y = p.y; renderUnits(); await sleep(120); }
+                        const cells = getEnemyAttackCells({ x: sp.x, y: sp.y, pattern: sp.pattern, size: 1 });
+                        const victims = hitsFrom(sp.x, sp.y);
+                        if (victims.length) {
+                            playSkillEffect(cells, 'dark', '#93c5fd');
+                            playSE('skill_blast', 0.9);
+                            victims.forEach(v => {
+                                const dmg = Math.round(sp.power * ((v.defDownT || 0) > 0 ? 1.25 : 1));
+                                const wasAlive = v.hp > 0;
+                                v.hp = Math.max(0, v.hp - dmg);
+                                queueHitReaction(v, 'magic', '#93c5fd');
+                                if (wasAlive && v.hp <= 0) addCombo(1);
+                                showFloatingText(v.x + (v.size || 1) / 2, v.y + 0.1, `死霊 -${dmg}`, '#93c5fd', '14px');
+                            });
+                            renderUnits(); renderPartyBar();
+                            await sleep(300);
+                        }
+                    } else {
+                        // 届かなければ最も近い敵へ最大2歩近づく（移動のみで消滅）
+                        const target = targets.reduce((m, e) => followerDist(sp, e) < followerDist(sp, m) ? e : m, targets[0]);
+                        let steps = 2;
+                        while (steps-- > 0 && followerDist(sp, target) > 1) {
+                            const step = bfsFirstStep(sp, target, 1);
+                            if (!step) break;
+                            sp.x = step.x; sp.y = step.y; renderUnits(); await sleep(120);
+                        }
+                    }
+                }
+                state.spirits = (state.spirits || []).filter(s => s !== sp);
+                showFloatingText(sp.x + 0.5, sp.y, '死霊は消えていった…', '#94a3b8', '11px');
+                renderUnits();
+            }
+        }
+
         async function twinAttack() {
             const tw = state.twin;
             if (!tw || tw.hp <= 0) return;
@@ -6292,7 +6363,7 @@ const SE_AUDIO = {
                         enemy.hp = Math.max(0, enemy.hp - dmg);
                         queueHitReaction(enemy, hitKindOf(ally, false), (ELEMENTS[ally.element] || {}).color);
                         drainHeal(ally, dmg);
-                        placeCurse(ally, enemy);
+                        if (wasAliveD && enemy.hp <= 0) raiseSpirit(ally, enemy);
                         if (wasAliveD && enemy.hp <= 0) addCombo(1);
                         playSE(hitSeOf(ally, false), 1.2);
                         const cx = enemy.x + (enemy.size || 1) / 2;
@@ -6572,7 +6643,7 @@ const SE_AUDIO = {
                             dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
+                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
                             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : '#38bdf8', '19px');
                             showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
                             if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
@@ -6602,7 +6673,7 @@ const SE_AUDIO = {
                                 const dmg = Math.round(ally.atk * mult * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
                                 const wasAliveS = enemy.hp > 0;
                                 enemy.hp = Math.max(0, enemy.hp - dmg);
-                                if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
+                                if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
                                 showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : color, '19px');
                                 showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
                                 if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
@@ -6680,7 +6751,7 @@ const SE_AUDIO = {
                             dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
+                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
                             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : '#38bdf8', '19px');
                             showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
                             if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
@@ -6860,7 +6931,7 @@ const SE_AUDIO = {
                             const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemSum * weapM * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1));
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
+                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
                             queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[ally.element] || {}).color);
                             const cx = enemy.x + (enemy.size || 1) / 2;
                             const cy = enemy.y + (enemy.size || 1) / 2;
@@ -6901,7 +6972,7 @@ const SE_AUDIO = {
 
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
+                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
                             queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[ally.element] || {}).color);
                             const label = critS ? `CRITICAL! -${dmg}` : (elemMult > 1 ? `WEAK! -${dmg}` : `-${dmg}`);
                             showFloatingText(cx, cy - 0.2 - h * 0.35, label, critS ? '#fbbf24' : (elemMult > 1 ? '#fbbf24' : '#38bdf8'), '21px');
@@ -7040,6 +7111,7 @@ const SE_AUDIO = {
             await twinAttack().catch(() => {});
             await luceAct().catch(() => {});
             await trainAttack().catch(() => {});
+            await spiritsAct().catch(() => {});
             if (state.charmed) await charmedAttack().catch(() => {});
             processEnemySplits();
             if (state.enemies.filter(e => e.hp > 0).length === 0) {
@@ -7346,24 +7418,6 @@ const SE_AUDIO = {
                 }
                 state.mines = remainM;
                 if (boom) { playSE('skill_blast', 1.0); renderFieldMarks(); renderUnits(); await sleep(380); }
-                processEnemySplits(); if (state.enemies.filter(e => e.hp > 0).length === 0) { await handleWaveClear(); return; }
-            }
-            // 呪縛：ゾーン上の敵に継続ダメージ
-            if (state.curses && state.curses.length) {
-                let cursedHit = false;
-                state.curses.forEach(c => {
-                    const victim = state.enemies.find(e => e.hp > 0 && c.x >= e.x && c.x < e.x + (e.size || 1) && c.y >= e.y && c.y < e.y + (e.size || 1));
-                    if (victim) {
-                        cursedHit = true;
-                        const d = Math.max(10, Math.round(victim.maxHp * 0.10));
-                        victim.hp = Math.max(0, victim.hp - d);
-                        showFloatingText(c.x + 0.5, c.y + 0.4, `呪縛 -${d}`, '#c084fc', '13px');
-                    }
-                    c.turns--;
-                });
-                state.curses = state.curses.filter(c => c.turns > 0);
-                renderFieldMarks();
-                if (cursedHit) { playSE('skill_blast', 0.5); renderUnits(); await sleep(380); }
                 processEnemySplits(); if (state.enemies.filter(e => e.hp > 0).length === 0) { await handleWaveClear(); return; }
             }
 
@@ -8353,7 +8407,7 @@ const SE_AUDIO = {
             if (t.create) traits.push('スキルで魔力泉を生成できる');
             if (t.trap) traits.push('スキルで地雷を設置できる');
             if (t.warp) traits.push('スキルで仲間全員を自分の周囲へ転送できる');
-            if (t.necro) traits.push('敵を倒すと呪縛ゾーン（継続ダメージ）を残す');
+            if (t.necro) traits.push('敵を倒すと死霊として蘇り、1回だけ行動して消える');
             if (t.bombSet) traits.push('スキルで時限ボムを設置できる');
             if (t.persuade) traits.push('スキルでボス以外の敵を懐柔できる（強い敵ほど成功率低下・そのステージ限り味方になる）');
             if (t.deathblow) traits.push('即死：攻撃命中時に15%の確率で敵を即死させる（ボスには無効）');
@@ -9524,7 +9578,6 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             };
             (state.mines || []).forEach(m => mk(m.x, m.y, '<span style="font-size:15px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.85));"></span>', ''));
             (state.bombs || []).forEach(b => mk(b.x, b.y, '<span style="font-size:17px; filter: drop-shadow(0 0 6px rgba(239,68,68,0.95));"></span>', 'background: radial-gradient(circle, rgba(239,68,68,0.32), transparent 70%);'));
-            (state.curses || []).forEach(c => mk(c.x, c.y, '<span style="font-size:15px; color:#e9d5ff; text-shadow:0 0 8px #a855f7;">呪</span>', 'background: radial-gradient(circle, rgba(168,85,247,0.35), rgba(88,28,135,0.12) 75%); box-shadow: inset 0 0 10px rgba(168,85,247,0.55);'));
         }
 
         function renderDangerZones() {
@@ -9711,6 +9764,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (state.luce) { const lo = state.allies.find(a => a.id === state.luce.ownerId); if (lo && lo.hp > 0) followerList.push({ f: state.luce, kind: 'luce' }); }
             if (state.decoy) { const dco = state.allies.find(a => a.id === state.decoy.ownerId); if (dco && dco.hp > 0) followerList.push({ f: state.decoy, kind: 'decoy' }); }
             (state.train || []).forEach((f, i) => followerList.push({ f, kind: 'train' + i }));
+            (state.spirits || []).forEach((f, i) => followerList.push({ f, kind: 'wraith' + i }));
             followerList.forEach(({ f, kind }) => {
                 if (f.x === undefined) {
                     const o = state.allies.find(a => a.id === f.ownerId);
@@ -9736,6 +9790,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 else if (kind === 'luce') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['luce']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = 'ルーチェ'; ring = '#fcd34d'; }
                 else if (kind === 'decoy') { imgSrc = DECOY_ART; chipText = '人形'; ring = '#e879f9'; }
                 else if (kind === 'esper') { imgSrc = (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || ''; chipText = `${(ESPER_INFO[f.esperKind] || {}).name || ''}`; ring = '#fcd34d'; }
+                else if (kind.startsWith('wraith')) { const p = PRESET_ART[f.presetArt]; imgSrc = p ? p.icon : ''; chipText = '死霊'; ring = '#93c5fd'; objPos = 'opacity:0.55; filter:brightness(1.7) saturate(0.2);'; }
                 else { const p = PRESET_ART[f.presetArt]; imgSrc = p ? p.icon : ''; chipText = `♥ ${f.name}`; ring = '#f472b6'; }
                 const hpBarF = f.maxHp ? `<div class="unit-hp"><div class="bg-gradient-to-r from-teal-500/90 to-emerald-300/90 transition-all" style="width:${Math.max(0, Math.round((f.hp || 0) / f.maxHp * 100))}%"></div></div>` : '';
                 el.innerHTML = `<div class="unit-inner"><img src="${imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="${objPos}border-radius:10px; outline:2px solid ${ring}; outline-offset:-2px;"><div class="unit-chip">${chipText}</div>${hpBarF}</div>`;
@@ -9839,7 +9894,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (t.create) traits.push('スキルで魔力泉を生成できる');
             if (t.trap) traits.push('スキルで地雷を設置できる');
             if (t.warp) traits.push('スキルで仲間全員を自分の周囲へ転送できる');
-            if (t.necro) traits.push('敵を倒すと呪縛ゾーン（継続ダメージ）を残す');
+            if (t.necro) traits.push('敵を倒すと死霊として蘇り、1回だけ行動して消える');
             if (t.bombSet) traits.push('スキルで時限ボムを設置できる');
             if (t.persuade) traits.push('スキルでボス以外の敵を懐柔できる（強い敵ほど成功率低下・そのステージ限り味方になる）');
             if (t.deathblow) traits.push('即死：攻撃命中時に15%の確率で敵を即死させる（ボスには無効）');
