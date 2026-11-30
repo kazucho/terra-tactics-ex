@@ -256,14 +256,18 @@
         .chain-glow-cell { position: absolute; border: 3px solid #fbbf24; border-radius: 10px; box-shadow: 0 0 14px 3px rgba(251,191,36,0.85), inset 0 0 12px rgba(251,191,36,0.5); pointer-events: none; animation: chainGlowPulse 0.45s ease-in-out infinite alternate; z-index: 5; }
         .chain-glow-cell.chain { border-color: #38bdf8; box-shadow: 0 0 14px 3px rgba(56,189,248,0.85), inset 0 0 12px rgba(56,189,248,0.5); }
         @keyframes chainGlowPulse { from { transform: scale(0.96); opacity: 0.75; } to { transform: scale(1.04); opacity: 1; } }
-        .chain-beam-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+        .chain-beam-layer { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+        /* v319: 操作タイマーの先端（導火線の燃え際のように光る縦線）。バー本体・タイミングは従来どおり */
+        #timer-bar { position: relative; }
+        #timer-edge { position: absolute; top: -1px; bottom: -1px; right: -1px; width: 3px; border-radius: 9999px; background: linear-gradient(to bottom, #ffffff, #fff3a0 40%, #ffd400 75%, #f5b800); box-shadow: 0 0 6px 2px rgba(255, 230, 120, 0.95), 0 0 14px 5px rgba(255, 205, 40, 0.6), 0 0 26px 10px rgba(255, 170, 0, 0.32); animation: timerEdgeFlicker 0.32s ease-in-out infinite alternate; pointer-events: none; }
+        @keyframes timerEdgeFlicker { from { opacity: 0.82; } to { opacity: 1; } }
         .chain-beam-layer svg { width: 100%; height: 100%; display: block; overflow: visible; }
         .chain-banner-anim { animation: chainBannerIn 0.28s ease-out; }
         @keyframes chainBannerIn { 0% { opacity: 0; transform: translateY(-50%) translateX(-30px); } 100% { opacity: 1; transform: translateY(-50%) translateX(0); } }
         .chain-band { stroke-linecap: round; vector-effect: non-scaling-stroke; animation: bandPulseK 1.1s ease-in-out infinite alternate; }
-        @keyframes bandPulseK { from { opacity: 0.26; } to { opacity: 0.42; } }
+        @keyframes bandPulseK { from { opacity: 0.55; } to { opacity: 0.78; } }
         .chain-core { stroke-linecap: round; vector-effect: non-scaling-stroke; animation: corePulseK 1.1s ease-in-out infinite alternate; }
-        @keyframes corePulseK { from { opacity: 0.4; } to { opacity: 0.62; } }
+        @keyframes corePulseK { from { opacity: 0.85; } to { opacity: 1; } }
         .chain-sparkle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
         .chain-spark { position: absolute; background: radial-gradient(circle, #ffffff 0%, rgba(165,243,252,0.9) 35%, rgba(165,243,252,0) 72%); clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); opacity: 0; animation: chainTwinkleK 1.15s ease-in-out infinite; }
         .extra-spark { position: absolute; background: radial-gradient(circle, #fffbe8 0%, rgba(252,211,77,0.95) 35%, rgba(252,211,77,0) 72%); clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); opacity: 0; animation: chainTwinkleK 1.6s ease-in-out infinite; }
@@ -580,7 +584,7 @@
         <div class="flex items-center gap-2">
             <img id="drag-unit-icon" class="w-6 h-6 rounded object-cover border border-amber-300/70 shadow shrink-0 invisible" alt="">
             <div class="flex-1 h-2 bg-black/60 rounded-full overflow-hidden border border-[#6b5523]/60">
-                <div id="timer-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-200 w-full transition-all duration-75"></div>
+                <div id="timer-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-200 w-full transition-all duration-75"><div id="timer-edge"></div></div>
             </div>
             <span id="timer-text" class="font-mono font-bold text-[10px] text-slate-300 shrink-0">操作時間: キャラ別</span>
         </div>
@@ -952,7 +956,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その7：巫女の幼い姿を呼ぶ合言葉も、「ロリ」と、その名を合わせたもの……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは2ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは3ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
                         </div>
@@ -2521,7 +2525,7 @@
 
         // 初期ロスター（13体）＆初期パーティは先頭6体
         const STAGE_BG_ART = {
-            stagebg_knights1: 'assets/e90c7d9c1b6bc604.webp',
+            stagebg_knights1: 'assets/9c459132a27b37b0.webp',
             stagebg_knights2: 'assets/426ffa6a7216f97d.webp',
             stagebg_knights3: 'assets/d1645df6ccd56713.webp',
             stagebg_hero1: 'assets/0b3cb1fa628599c3.webp',
@@ -3532,7 +3536,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.318';
+        const GAME_VERSION = '2.1.1';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4001,6 +4005,16 @@ const SE_AUDIO = {
                         { c: 'k23', m: 5, p: 'row', cd: 2, x: 5, y: 2 },
                         { c: 'k25', m: 5, p: 'cross', cd: 2, x: 3, y: 2 }
                     ] }
+                ] },
+                { title: '平和主義の試験官', bg: 'stagebg_assoc3', tile: 'marble', pool: ['k24', 'k20', 'k21', 'k22', 'k23', 'k25'], waves: [
+                    { title: '平和主義の試験官', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
+                        { c: 'k24', m: 6, p: 'boss_nova', cd: 3, x: 3, y: 1, boss: true },
+                        { c: 'k20', m: 5.5, p: 'cross', cd: 2, x: 0, y: 1, shadow: true },
+                        { c: 'k21', m: 5.5, p: 'around', cd: 3, x: 5, y: 1, shadow: true },
+                        { c: 'k22', m: 5.5, p: 'col', cd: 3, x: 1, y: 2, shadow: true },
+                        { c: 'k23', m: 5.5, p: 'row', cd: 2, x: 4, y: 2, shadow: true },
+                        { c: 'k25', m: 5.5, p: 'cross', cd: 2, x: 2, y: 2, shadow: true }
+                    ] }
                 ] }
             ] },
             { name: 'サマーバケーション', stages: [
@@ -4018,6 +4032,15 @@ const SE_AUDIO = {
                         { c: 'f10', m: 6.5, p: 'around', cd: 2, x: 2, y: 2 },
                         { c: 'f12', m: 6.5, p: 'cross', cd: 2, x: 4, y: 1 },
                         { c: 'f13', m: 6.5, p: 'around', cd: 2, x: 5, y: 2 }
+                    ] }
+                ] },
+                { title: '夏休みへの乱入者', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.35, pool: ['p14', 'n23', 'n28', 'n29', 'k11'], waves: [
+                    { title: '夏休みへの乱入者', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
+                        { c: 'k11', m: 7, p: 'boss_nova', cd: 3, x: 3, y: 1, boss: true, aura: true },
+                        { c: 'p14', m: 6.5, p: 'cross', cd: 2, x: 0, y: 1, shadow: true },
+                        { c: 'n23', m: 6.5, p: 'cross', cd: 2, x: 5, y: 1, shadow: true },
+                        { c: 'n28', m: 6.5, p: 'cross', cd: 2, x: 1, y: 2, shadow: true },
+                        { c: 'n29', m: 6.5, p: 'cross', cd: 2, x: 4, y: 2, shadow: true }
                     ] }
                 ] }
             ] }
@@ -4043,6 +4066,8 @@ const SE_AUDIO = {
             k22: { cd: 2, atkM: 1.15 },
             k23: { atkM: 1.2 },
             k25: { resist: 0.25, atkM: 1.1 },
+            k24: { p: 'boss_nova', atkM: 1.25, resist: 0.3 },
+            k11: { p: 'boss_nova', atkM: 1.2, resist: 0.3 },
             p14: { p: 'flurry10', atkM: 1.1 },
             n23: { effect: 'slip' },
             n28: { effect: 'slip', splitInto: 'en_skeleton' },
@@ -4053,7 +4078,7 @@ const SE_AUDIO = {
             f13: { p: 'around', cd: 2, summoner: 'en_skeleton' }
         };
         function buildExtraEnemy(spec, idx, stageIdx, stageAtkM) {
-            const atkMult = stageAtkM || [0.9, 1.0, 1.1][stageIdx || 0];
+            const atkMult = stageAtkM || [0.9, 1.0, 1.1, 1.2][stageIdx || 0];
             if (spec.mob) {
                 const base = X_MOBS[spec.mob].mob;
                 const mHp = Math.round(base.maxHp * (1 + 0.15 * (stageIdx || 0)));
@@ -4070,6 +4095,9 @@ const SE_AUDIO = {
             if (spec.healer) e.healer = true;
             if (spec.boss) e.isBoss = true;
             if (spec.tint) e.tint = spec.tint;
+            // v319: 影（シャドウ）— 本人の絵を暗紫のシルエットとして見せ、名前は「（影）」付き。ドロップはステージの pool（本体ID）で扱う
+            if (spec.shadow) { e.shadow = true; e.srcId = spec.c; e.name = c.name + '（影）'; e.tint = 'brightness(0.32) saturate(0.55) hue-rotate(235deg) contrast(1.15)'; }
+            if (spec.aura) { e.auraSource = true; e.srcId = spec.c; }
             const fx = EXTRA_FOE_FX[spec.c];
             if (fx) {
                 if (fx.p) e.pattern = fx.p;
@@ -4083,6 +4111,14 @@ const SE_AUDIO = {
                 if (fx.summoner) e.summoner = fx.summoner;
             }
             return e;
+        }
+        // v319: 夏S3のシャントット（敵・auraSource）が生きている間、影の敵は攻撃+30%。
+        // 敵ATKの参照は enemyAtkOf 経由に統一し、個別パッチは置かない
+        function foeAuraActive(e) {
+            return !!(e && e.shadow && state.enemies && state.enemies.some(x => x.hp > 0 && x.auraSource));
+        }
+        function enemyAtkOf(e) {
+            return foeAuraActive(e) ? Math.round(e.atk * 1.3) : e.atk;
         }
         function buildExtraRun(catIdx, stageIdx) {
             const cat = EXTRA_CATS[catIdx];
@@ -5324,6 +5360,7 @@ const SE_AUDIO = {
         function stopMagicFx() {
             if (mfx && mfx.raf) cancelAnimationFrame(mfx.raf);
             const curFx = mfx;
+            if (curFx && curFx.watchdog) clearTimeout(curFx.watchdog);
             mfx = null;
             if (curFx && curFx._resolve) curFx._resolve();
             const ov = document.getElementById('magic-fx');
@@ -5336,14 +5373,14 @@ const SE_AUDIO = {
             if (bc) bc.classList.remove('fx-shake');
         }
         let mfxQueue = [];
-        function playMagicFx(mode, allowNecro, reverse) {
+        function playMagicFx(mode, allowNecro, reverse, totalOverride) {
             if (state.cutinSpeedMode === 2) return Promise.resolve();
             return trackPresentation(new Promise(resolve => {
-                const item = { mode, allowNecro: !!allowNecro, reverse: !!reverse, resolve };
+                const item = { mode, allowNecro: !!allowNecro, reverse: !!reverse, total: totalOverride || 0, resolve };
                 if (mfx) {
-                    // 再生中は打ち切らずキューで直列化（最大2件・溢れたら古い順に破棄し、待機側は即解放する）
+                    // 再生中はキューで直列化する。破棄は絶対にしない（落とした詠唱は二度と表示されず、
+                    // 「次のターンでエフェクトが出ない」事故になる。v319で破棄ポリシーを撤廃）
                     mfxQueue.push(item);
-                    while (mfxQueue.length > 2) { const dropped = mfxQueue.shift(); dropped.resolve(); }
                     return;
                 }
                 startMagicFx(item);
@@ -5353,27 +5390,37 @@ const SE_AUDIO = {
             const mode = item.mode, allowNecro = item.allowNecro, reverse = item.reverse;
             const ov = document.getElementById('magic-fx');
             const cv = document.getElementById('magic-fx-canvas');
-            if (!ov || !cv) return;
+            if (!ov || !cv) { item.resolve(); return; }
             const dpr = Math.min(2, window.devicePixelRatio || 1);
             cv.width = Math.floor(innerWidth * dpr); cv.height = Math.floor(innerHeight * dpr);
             const ctx = cv.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ov.classList.remove('hidden');
-            const total = mode === 'all' ? (state.cutinSpeedMode === 0 ? 3850 : 1820) : (state.cutinSpeedMode === 0 ? 1000 : 520); // 'all'（シャントット連続魔）は7属性×550ms（高速260ms）で順に全て見せる
-            mfx = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, rev: !!reverse, raf: 0, _resolve: item.resolve };
+            const total = item.total || (mode === 'all' ? (state.cutinSpeedMode === 0 ? 3850 : 1820) : (state.cutinSpeedMode === 0 ? 1000 : 520)); // 連続魔は属性ごとのセット再生（1属性=550ms／高速260msを item.total で指定）
+            const s = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, rev: !!reverse, raf: 0, _resolve: item.resolve, watchdog: 0 };
+            mfx = s;
+            const finishAndNext = () => {
+                const next = mfxQueue.shift();
+                stopMagicFx();
+                if (next) startMagicFx(next);
+            };
             const step = (now) => {
-                if (!mfx) return;
-                const p = (now - mfx.start) / mfx.total;
-                if (p >= 1) {
-                    const next = mfxQueue.shift();
-                    stopMagicFx();
-                    if (next) startMagicFx(next);
+                if (mfx !== s) return; // 終了・差し替え済みの古いチェーンは静かに止まる
+                const p = (now - s.start) / s.total;
+                if (p >= 1) { finishAndNext(); return; }
+                try {
+                    drawMagicFx(s, magicFxElement(s, p), p, now);
+                } catch (e) {
+                    // 描画例外でrAFチェーンが死ぬと mfx が残り続け、以降の全エフェクトが二度と出なくなる。
+                    // この回は打ち切ってでも必ず終了処理と次への受け渡しを行う（v319・実機報告の根本対策）
+                    finishAndNext();
                     return;
                 }
-                drawMagicFx(mfx, magicFxElement(mfx, p), p, now);
-                mfx.raf = requestAnimationFrame(step);
+                s.raf = requestAnimationFrame(step);
             };
-            mfx.raf = requestAnimationFrame(step);
+            s.raf = requestAnimationFrame(step);
+            // ウォッチドッグ：rAFが止まる等でチェーンが進まなくなっても、制限時間で必ず終了させて次を出す
+            s.watchdog = setTimeout(() => { if (mfx === s) finishAndNext(); }, total + 2500);
         }
         function magicFxElement(s, p) {
             if (s.mode !== 'all') return s.mode;
@@ -5394,11 +5441,12 @@ const SE_AUDIO = {
                     if (s.artFor !== el) {
                         s.artFor = el;
                         artEl.src = MFX_ART[el];
-                        const sz = Math.round(Math.min(W, H) * (el === 'clock' ? 0.65 : 0.92));
+                        // v319: 魔法陣（'none'）は画面全体を覆うサイズで静止表示（回転させない。実機で「回っていてよく見えない」指摘）。時計は従来どおり
+                        const sz = el === 'clock' ? Math.round(Math.min(W, H) * 0.65) : Math.ceil(Math.max(W, H));
                         artEl.style.width = sz + 'px';
                         artEl.style.height = sz + 'px';
                     }
-                    const rot = el === 'clock' ? (s.rev ? -1 : 1) * p * 30 : p * 144;
+                    const rot = el === 'clock' ? (s.rev ? -1 : 1) * p * 30 : 0;
                     artEl.style.opacity = env.toFixed(3);
                     artEl.style.transform = `translate(-50%, -50%) rotate(${rot.toFixed(1)}deg)`;
                 } else if (s.artFor) {
@@ -5754,7 +5802,7 @@ const SE_AUDIO = {
             let lines = '';
             const seg = (a, b) => {
                 lines += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#38bdf8" stroke-width="24" class="chain-band"/>`;
-                lines += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#bae6fd" stroke-width="7" class="chain-core"/>`;
+                lines += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#bae6fd" stroke-width="9" class="chain-core"/>`;
             };
             const pincers = participants.filter(a => p.pincerAllyIds.has(a.id));
             const chains = participants.filter(a => !p.pincerAllyIds.has(a.id));
@@ -6988,8 +7036,8 @@ const SE_AUDIO = {
                     let preSlotRoll = null;
                     if (skillInfo.type === 'gamble') { preSlotRoll = 1 + Math.floor(Math.random() * 6); try { await showSlotRoll(preSlotRoll); } catch (e) {} }
                     await applyDirectHit(ally);
-                    // 全画面魔法エフェクトは、消え切ってからスキルを解決する（シャントットの連続魔だけは属性セグメント同期のため従来どおり並行）
-                    try { const _mel = magicElementFor(ally, skillInfo); if (_mel) { if (skillInfo.type === 'omni') playMagicFx(_mel, ally.job === 'necromancer'); else await playMagicFx(_mel, ally.job === 'necromancer'); } } catch (e) {}
+                    // 全画面魔法エフェクトは、消え切ってからスキルを解決する（シャントットの連続魔は omni 側で属性ごとのセットとして再生するので、ここでは発火しない）
+                    try { const _mel = magicElementFor(ally, skillInfo); if (_mel && skillInfo.type !== 'omni') await playMagicFx(_mel, ally.job === 'necromancer'); } catch (e) {}
                     // ノクス特性『時戻し』：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHP50%で蘇生する
                     if (ally.id === 'n14') { try { await tryNoxRewind(ally); } catch (e) {} }
 
@@ -7413,18 +7461,23 @@ const SE_AUDIO = {
                         boardEl.classList.add('board-shake');
                         setTimeout(() => boardEl.classList.remove('board-shake'), 300);
                         zoomSkillUser(ally);
-                        // 連続魔の見せ方：全画面エフェクトの属性セグメント（550ms／高速260ms）に合わせ、盤上エフェクトも7属性を順番に撃つ。ダメージ計算は従来どおり一括で不変
+                        // 連続魔の見せ方（v319で再構成）：属性ごとに「全画面FX＋盤上FX」を1セットとして再生し、
+                        // 両方が完全に終わるまで次の属性へ進まない（AND条件。片方だけ終わっても進まない）。
+                        // ダメージ計算は従来どおり一括で不変
                         const OMNI_SEQ = [['fire', 'fire'], ['thunder', 'thunder'], ['ice', 'ice'], ['wind', 'wind'], ['earth', 'earth'], ['dark', 'dark'], ['light', 'holy']];
                         if (state.cutinSpeedMode === 2) {
                             OMNI_SEQ.forEach(([el, kind]) => playSkillEffect(targetCells, kind, (ELEMENTS[el] || {}).color));
                         } else {
                             const segMs = state.cutinSpeedMode === 0 ? 550 : 260;
-                            OMNI_SEQ.forEach(([el, kind], i) => {
-                                const col = (ELEMENTS[el] || {}).color;
-                                if (i === 0) playSkillEffect(targetCells, kind, col);
-                                else setTimeout(() => playSkillEffect(targetCells, kind, col), segMs * i);
-                            });
-                            trackBoardFx(segMs * (OMNI_SEQ.length - 1) + 410 * fxScale());
+                            const omniSeq = (async () => {
+                                for (const [el, kind] of OMNI_SEQ) {
+                                    const fullP = playMagicFx(el, ally.job === 'necromancer', false, segMs);
+                                    playSkillEffect(targetCells, kind, (ELEMENTS[el] || {}).color);
+                                    await Promise.all([fullP, waitBoardFx()]);
+                                }
+                            })();
+                            state._omniSeq = omniSeq;
+                            trackPresentation(omniSeq);
                         }
                         const hitEnemyMap = new Map();
                         targetCells.forEach(cell => {
@@ -8195,7 +8248,7 @@ const SE_AUDIO = {
                             const guardMult = walled ? 0.6 : (guarded ? 0.75 : 1.0);
                             const elemMult = getElementMultiplier(enemy.element, ally.element);
                             const weapMult = getWeaponMultiplier(enemy, ally);
-                            let dmg = Math.round(enemy.atk * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1) * ((ally.buffDefT || 0) > 0 ? 0.8 : 1));
+                            let dmg = Math.round(enemyAtkOf(enemy) * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1) * ((ally.buffDefT || 0) > 0 ? 0.8 : 1));
                             if (ally.id === 'n22' && Math.random() < 0.35) {
                                 dmg = Math.max(1, Math.ceil(dmg / 2));
                                 if ((enemy.size || 1) === 1) {
@@ -8283,7 +8336,7 @@ const SE_AUDIO = {
                             hitAny = true;
                             const fe = fol === state.esper ? (ESPER_INFO[fol.esperKind] || {}).element : (fol === state.charmed ? fol.element : null);
                             const fm = fe ? getElementMultiplier(enemy.element, fe) : 1;
-                            const fdmg = Math.max(1, Math.round(enemy.atk * fm * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1)));
+                            const fdmg = Math.max(1, Math.round(enemyAtkOf(enemy) * fm * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1)));
                             fol.hp = Math.max(0, fol.hp - fdmg);
                             showFloatingText(cell.x + 0.5, cell.y + 0.3, `-${fdmg}`, '#f87171', '16px');
                             if (fol.hp <= 0) {
@@ -8320,7 +8373,7 @@ const SE_AUDIO = {
                                     showFloatingText(nx + 0.5, ny + 0.85, `トゲ! -${sd}`, '#f87171', '12px');
                                 }
                             } else {
-                                const crash = Math.round(enemy.atk * 0.4);
+                                const crash = Math.round(enemyAtkOf(enemy) * 0.4);
                                 ally.hp = Math.max(0, ally.hp - crash);
                                 showFloatingText(ally.x + 0.5, ally.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
                             }
@@ -8441,14 +8494,14 @@ const SE_AUDIO = {
                 for (const a of allies) {
                     if (cells.some(cl => cl.x === a.x && cl.y === a.y)) {
                         hits++;
-                        dmg += enemy.atk * getElementMultiplier(enemy.element, a.element);
+                        dmg += enemyAtkOf(enemy) * getElementMultiplier(enemy.element, a.element);
                     }
                 }
                 for (const f of targetableFollowers()) {
                     if (cells.some(cl => cl.x === f.x && cl.y === f.y)) {
                         hits++;
                         const fe = f === state.esper ? (ESPER_INFO[f.esperKind] || {}).element : (f === state.charmed ? f.element : null);
-                        dmg += enemy.atk * (fe ? getElementMultiplier(enemy.element, fe) : 1);
+                        dmg += enemyAtkOf(enemy) * (fe ? getElementMultiplier(enemy.element, fe) : 1);
                     }
                 }
                 let score = dmg * 2 + Math.random() * 6;
@@ -9919,6 +9972,18 @@ const SE_AUDIO = {
                 grantHiddenChar('f9');
                 return;
             }
+            if (field === 'name' && ch && ch.id === 'n15' && String(value).trim() === '水着リリム') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f12');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 'n10' && String(value).trim() === '水着ミコト') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f13');
+                return;
+            }
             if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'のばら') {
                 renderPartyEditor();
                 closePartyEditor();
@@ -9959,6 +10024,18 @@ const SE_AUDIO = {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('f10');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着リリム') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f12');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着ミコト') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f13');
                 return;
             }
                         if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ルディ') {
@@ -10406,6 +10483,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 el.style.top = `${(enemy.y / ROWS) * 100}%`;
 
                 const cdClass = enemy.cd === 1 ? 'bg-red-600 text-white animate-pulse border-red-300' : 'bg-slate-950 text-amber-300 border-amber-500/50';
+                enemy._auraOn = foeAuraActive(enemy);
                 const statusBadges = [
                     (enemy.slipT || 0) > 0 ? 'スリップ' : '',
                     (enemy.stunT || 0) > 0 ? (enemy.stunKind === 'shock' ? '感電' : '凍結') : '',
@@ -10414,7 +10492,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                     (enemy.blindT || 0) > 0 ? '目潰し' : '',
                     (enemy.charmedStopT || 0) > 0 ? '♥魅了' : '',
                     (enemy.rootT || 0) > 0 ? '足止め' : '',
-                    enemy.deathMark ? '刻' : ''
+                    enemy.deathMark ? '刻' : '',
+                    enemy._auraOn ? 'ATK+30%' : ''
                 ].filter(Boolean).map(s => `<span class="bg-black/70 text-purple-200 px-1 rounded mr-0.5">${s}</span>`).join('');
                 const ePreset = PRESET_ART[enemy.presetArt];
                 const tintStyle = enemy.tint ? ` style="filter:${enemy.tint}"` : '';
@@ -10755,7 +10834,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                     const m = text.match(/terra-tactics-ex-v(\d+)/);
                     if (!m) { clearTimeout(showTimer); hideUpdateOverlay(); return; }
                     const serverVer = parseInt(m[1], 10);
-                    const localVer = parseInt(GAME_VERSION.split('.')[1], 10);
+                    const localVer = parseInt(GAME_VERSION.split('.').pop(), 10);
                     if (!serverVer || serverVer <= localVer) { clearTimeout(showTimer); hideUpdateOverlay(); return; }
                     const KEY = 'tt_update_tried_v';
                     if (sessionStorage.getItem(KEY) === String(serverVer)) { clearTimeout(showTimer); hideUpdateOverlay(); return; } // リロードループ防止
@@ -10773,7 +10852,9 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
         })();
     </script>
     <style>
-        @keyframes summonBookPulse { 0% { transform: scale(0.92); filter: drop-shadow(0 0 12px rgba(167,139,250,0.5)); } 55% { transform: scale(1.06); filter: drop-shadow(0 0 44px rgba(251,191,36,0.95)); } 100% { transform: scale(1.0); filter: drop-shadow(0 0 26px rgba(167,139,250,0.8)); } }
+        @keyframes summonBookPulse { 0% { transform: scale(0.92); } 55% { transform: scale(1.06); } 100% { transform: scale(1.0); } }
+        /* v319: 本のグローは静的に付け、拡大縮小は transform のみで連続アニメーションさせる（filterを毎フレーム変化させると実機で再描画が間に合わずサイズが段階状に見えた） */
+        #summon-overlay .summon-book { filter: drop-shadow(0 0 26px rgba(167,139,250,0.8)); }
         @keyframes summonBurstAnim { 0% { transform: scale(0.15); opacity: 0; } 35% { opacity: 0.95; } 100% { transform: scale(1.7); opacity: 0; } }
         @keyframes summonRevealAnim { 0% { opacity: 0; transform: scale(0.82) translateY(14px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
         @keyframes summonBannerAnim { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: translateY(0); } }
