@@ -931,7 +931,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その5：異世界の観光客が愛する、砂漠の観光都市の名が合言葉……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」の3カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全3ステージを戦い抜く。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で10%の確率で、そのステージの相手のうち未所持の1人が仲間に加入する</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」の3カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全3ステージを戦い抜く。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
                         </div>
@@ -3297,7 +3297,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.295';
+        const GAME_VERSION = '1.296';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3835,18 +3835,28 @@ const SE_AUDIO = {
             }
             let dropped = null;
             const unowned = ex.pool.filter(id => !state.ownedIds.includes(id));
-            if (unowned.length && Math.random() < 0.10) dropped = unowned[Math.floor(Math.random() * unowned.length)];
+            if (Math.random() < 0.25) {
+                const cand = unowned.length ? unowned : ex.pool;
+                dropped = cand[Math.floor(Math.random() * cand.length)];
+            }
             if (dropped) {
                 const c = state.partyConfig.find(x => x.id === dropped);
-                state.ownedIds.push(dropped);
-                if (!state.newIds.includes(dropped)) state.newIds.push(dropped);
-                savePartyToStorage();
-                await playSummonSequence(c, { type: 'new' });
+                if (!state.ownedIds.includes(dropped)) {
+                    state.ownedIds.push(dropped);
+                    if (!state.newIds.includes(dropped)) state.newIds.push(dropped);
+                    savePartyToStorage();
+                    await playSummonSequence(c, { type: 'new' });
+                } else {
+                    const before = getLevel(dropped);
+                    state.levels[dropped] = before + 1;
+                    savePartyToStorage();
+                    await playSummonSequence(c, { type: 'levelup', before, after: before + 1 });
+                }
             }
             state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.4)); });
             startBGM('victory');
             const modal = document.getElementById('overlay-modal');
-            const dropNote = dropped ? '' : (unowned.length ? ' 今回はドロップしませんでした（確率10%）。' : ' このステージの相手は全員仲間になっています。');
+            const dropNote = dropped ? '' : ' 今回はドロップしませんでした（確率25%）。';
             if (ex.stageIdx < EXTRA_CATS[ex.catIdx].stages.length - 1) {
                 const nextStage = EXTRA_CATS[ex.catIdx].stages[ex.stageIdx + 1];
                 document.getElementById('modal-title').textContent = `STAGE ${ex.stageIdx + 1} CLEAR!`;
