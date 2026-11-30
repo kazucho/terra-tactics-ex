@@ -922,7 +922,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ランサーの挟撃は背後の敵まで<span class="text-amber-300 font-bold">貫通</span>する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>新ジョブ：<span class="text-amber-300 font-bold">時魔道士</span>（遅延＋市松範囲）・<span class="text-amber-300 font-bold">モンク</span>（背水）・<span class="text-amber-300 font-bold">聖騎士</span>（守護＋攻撃回復の十字）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">竜騎士</span>（桂馬跳び範囲＋飛空移動：敵・岩・トゲを飛び越える。ただし敵や岩の上には着地できない）・<span class="text-amber-300 font-bold">召喚士</span>（白狐の精霊を召喚：盤面に出て自分で移動し、3ターン攻撃する随行ユニット。専用スキル「霊尾旋風」（対象とその周囲を攻撃・カットイン付き）を持ち、ミコトが覚醒すると精霊も覚醒形態になる。挟撃には参加しない）・<span class="text-amber-300 font-bold">ドワーフ工兵</span>（整地スキルで岩とトゲを除去）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">風水師</span>（泉生成）・<span class="text-amber-300 font-bold">からくり師</span>（地雷）・<span class="text-amber-300 font-bold">空間魔道士</span>（集合転送）・<span class="text-amber-300 font-bold">ネクロマンサー</span>（死霊蘇生）・<span class="text-amber-300 font-bold">錬金術師</span>（時限ボム）も参戦</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">風水師</span>（泉生成）・<span class="text-amber-300 font-bold">からくり師</span>（地雷）・<span class="text-amber-300 font-bold">空間魔道士</span>（集合転送）・<span class="text-amber-300 font-bold">ネクロマンサー</span>（死霊の刻印）・<span class="text-amber-300 font-bold">錬金術師</span>（時限ボム）も参戦</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>暗黒騎士は吸収、レンジャーは地形特効を習得する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーン時は仲間の枠が光り、連携が大きいと大気が震える威圧のオーラに包まれる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>話術士：<span class="text-amber-300 font-bold">懐柔</span>スキルでボス以外の敵を味方にできる（その敵が盤面に残ったまま、味方として自分で移動・攻撃する。そのステージ限りで、挟撃には参加しない）。成功率は敵が強いほど下がる</span></div>
@@ -1027,7 +1027,7 @@
             geomancer: { name: '風水師', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.0, badge: '風水師', desc: '地脈を読み、戦場に魔力泉を生み出す地形の魔術師。' },
             karakuri: { name: 'からくり師', moveTime: 5.0, directMult: 0.9, skillPowerMult: 1.0, badge: 'からくり師', desc: '地雷を仕掛ける罠の専門家。敵の足元に死を置く。' },
             warper: { name: '空間魔道士', moveTime: 6.0, directMult: 0.35, skillPowerMult: 1.0, badge: '空間魔道士', desc: '仲間全員を自分の周囲へ転送する、次元を操る魔道士。' },
-            necromancer: { name: 'ネクロマンサー', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.35, badge: 'ネクロマンサー', desc: '倒した敵を死霊として蘇らせる死霊術師。死がさらなる死を呼ぶ。' },
+            necromancer: { name: 'ネクロマンサー', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.35, badge: 'ネクロマンサー', desc: '攻撃で死霊の刻印を刻む死霊術師。刻印の敵は誰に倒されても死霊として蘇る。' },
             alchemist: { name: '錬金術師', moveTime: 5.0, directMult: 0.4, skillPowerMult: 1.0, badge: '錬金術師', desc: '敵に時限ボムを仕掛ける爆弾魔。次の攻撃開始とともに大爆発。' },
             orator: { name: '話術士', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.0, badge: '話術士', desc: '言葉で敵を懐柔する調停者。味方になった敵はそのステージの間、共に戦う。' },
             whitemage: { name: '白魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.5, badge: '白魔道士', desc: '野ばらの紋章を掲げる攻撃型の白魔道士。広範囲の攻撃白魔法ホーリーノヴァを放つ。合言葉を知る者だけが仲間にできる。' },
@@ -1269,14 +1269,29 @@
         function toughMult(ally) { if (ally._toughMult === undefined) buildTraitIndex(); return ally._toughMult !== undefined ? ally._toughMult : 1; }
         function terrainMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (!t.terrain || !enemy) return 1; return getTerrainAt(enemy.x, enemy.y) ? 1.3 : 1; }
         function drainHeal(ally, dmg) { const t = JOB_TRAITS[ally.job] || {}; if (!t.drain || dmg <= 0 || ally.hp <= 0) return; const h = Math.max(1, Math.round(dmg * t.drain)); ally.hp = Math.min(ally.maxHp, ally.hp + h); showFloatingText(ally.x + 0.5, ally.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
-        function raiseSpirit(ally, enemy) {
-            if (!(JOB_TRAITS[ally.job] || {}).necro || !enemy || enemy.hp > 0) return;
+        function applyDeathMark(ally, enemy) {
+            if (!enemy || enemy.hp <= 0) return;
+            if (!(JOB_TRAITS[ally.job] || {}).necro) return;
+            if (enemy.deathMark) return;
+            enemy.deathMark = true;
+            showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.15, '死霊の刻印!', '#a78bfa', '12px');
+        }
+        function raiseSpirit(enemy) {
+            if (!enemy || enemy.hp > 0 || enemy._markRaised) return;
+            if (enemy.charmedGone) return;
             if (isBossEnemy(enemy) || enemy.splitInto) return;
             if (!state.spirits) state.spirits = [];
             if (state.spirits.length >= 3) return;
+            enemy._markRaised = true;
             state.spirits.push({ name: '死霊', presetArt: enemy.presetArt, power: Math.ceil((enemy.atk || 0) / 2), hp: Math.ceil((enemy.maxHp || 1) / 2), maxHp: Math.ceil((enemy.maxHp || 1) / 2), element: enemy.element, pattern: enemy.pattern || 'cross', x: enemy.x, y: enemy.y });
             showFloatingText(enemy.x + 0.5, enemy.y, '死霊として蘇った!', '#93c5fd', '13px');
             renderUnits();
+        }
+        function sweepDeathMarks() {
+            if (!state.enemies) return;
+            for (const e of state.enemies) {
+                if (e.hp <= 0 && e.deathMark && !e.charmedGone && !e._markRaised) raiseSpirit(e);
+            }
         }
         function rollCrit(unit) { return Math.random() * 100 < getCritRate(unit); }
         function isBossEnemy(e) { return (e.size || 1) > 1 || e.presetArt === 'en_bahamut' || !!e.isBoss; }
@@ -3365,7 +3380,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.299';
+        const GAME_VERSION = '1.300';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -6360,10 +6375,10 @@ const SE_AUDIO = {
                         let dmg = Math.round(c.contrib * chainMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * plan.comboMult);
                         dmg = applyPairBoost(ally, enemy, dmg);
                         const wasAliveD = enemy.hp > 0;
+                        applyDeathMark(ally, enemy);
                         enemy.hp = Math.max(0, enemy.hp - dmg);
                         queueHitReaction(enemy, hitKindOf(ally, false), (ELEMENTS[ally.element] || {}).color);
                         drainHeal(ally, dmg);
-                        if (wasAliveD && enemy.hp <= 0) raiseSpirit(ally, enemy);
                         if (wasAliveD && enemy.hp <= 0) addCombo(1);
                         playSE(hitSeOf(ally, false), 1.2);
                         const cx = enemy.x + (enemy.size || 1) / 2;
@@ -6642,8 +6657,9 @@ const SE_AUDIO = {
                             let dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
                             dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
+                            applyDeathMark(ally, enemy);
                             enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
+                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : '#38bdf8', '19px');
                             showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
                             if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
@@ -6672,8 +6688,9 @@ const SE_AUDIO = {
                                 const critS = rollCrit(ally);
                                 const dmg = Math.round(ally.atk * mult * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
                                 const wasAliveS = enemy.hp > 0;
+                                applyDeathMark(ally, enemy);
                                 enemy.hp = Math.max(0, enemy.hp - dmg);
-                                if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
+                                if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                                 showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : color, '19px');
                                 showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
                                 if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
@@ -6750,8 +6767,9 @@ const SE_AUDIO = {
                             let dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
                             dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
+                            applyDeathMark(ally, enemy);
                             enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
+                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : '#38bdf8', '19px');
                             showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
                             if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
@@ -6930,8 +6948,9 @@ const SE_AUDIO = {
                             const critS = rollCrit(ally);
                             const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemSum * weapM * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1));
                             const wasAliveS = enemy.hp > 0;
+                            applyDeathMark(ally, enemy);
                             enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
+                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                             queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[ally.element] || {}).color);
                             const cx = enemy.x + (enemy.size || 1) / 2;
                             const cy = enemy.y + (enemy.size || 1) / 2;
@@ -6971,8 +6990,9 @@ const SE_AUDIO = {
                             dmg = applyPairBoost(ally, enemy, dmg);
 
                             const wasAliveS = enemy.hp > 0;
+                            applyDeathMark(ally, enemy);
                             enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); raiseSpirit(ally, enemy); }
+                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                             queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[ally.element] || {}).color);
                             const label = critS ? `CRITICAL! -${dmg}` : (elemMult > 1 ? `WEAK! -${dmg}` : `-${dmg}`);
                             showFloatingText(cx, cy - 0.2 - h * 0.35, label, critS ? '#fbbf24' : (elemMult > 1 ? '#fbbf24' : '#38bdf8'), '21px');
@@ -7095,6 +7115,7 @@ const SE_AUDIO = {
             }
 
             processEnemySplits();
+            sweepDeathMarks();
             if (state.enemies.filter(e => e.hp > 0).length === 0) {
                 await handleWaveClear();
                 return;
@@ -7111,9 +7132,12 @@ const SE_AUDIO = {
             await twinAttack().catch(() => {});
             await luceAct().catch(() => {});
             await trainAttack().catch(() => {});
+            sweepDeathMarks();
             await spiritsAct().catch(() => {});
             if (state.charmed) await charmedAttack().catch(() => {});
             processEnemySplits();
+            for (let _spChain = 0; _spChain < 3; _spChain++) { sweepDeathMarks(); if (!(state.spirits || []).length) break; await spiritsAct().catch(() => {}); }
+            if ((state.spirits || []).length) state.spirits = [];
             if (state.enemies.filter(e => e.hp > 0).length === 0) {
                 await handleWaveClear();
                 return;
@@ -8407,7 +8431,7 @@ const SE_AUDIO = {
             if (t.create) traits.push('スキルで魔力泉を生成できる');
             if (t.trap) traits.push('スキルで地雷を設置できる');
             if (t.warp) traits.push('スキルで仲間全員を自分の周囲へ転送できる');
-            if (t.necro) traits.push('敵を倒すと死霊として蘇り、1回だけ行動して消える');
+            if (t.necro) traits.push('攻撃で死霊の刻印を刻み、刻印の敵は誰が倒しても死霊として蘇る（1回行動で消滅）');
             if (t.bombSet) traits.push('スキルで時限ボムを設置できる');
             if (t.persuade) traits.push('スキルでボス以外の敵を懐柔できる（強い敵ほど成功率低下・そのステージ限り味方になる）');
             if (t.deathblow) traits.push('即死：攻撃命中時に15%の確率で敵を即死させる（ボスには無効）');
@@ -9727,7 +9751,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                     (enemy.defDownT || 0) > 0 ? '防' : '',
                     (enemy.blindT || 0) > 0 ? '目潰し' : '',
                     (enemy.charmedStopT || 0) > 0 ? '♥魅了' : '',
-                    (enemy.rootT || 0) > 0 ? '足止め' : ''
+                    (enemy.rootT || 0) > 0 ? '足止め' : '',
+                    enemy.deathMark ? '刻' : ''
                 ].filter(Boolean).map(s => `<span class="bg-black/70 text-purple-200 px-1 rounded mr-0.5">${s}</span>`).join('');
                 const ePreset = PRESET_ART[enemy.presetArt];
                 const tintStyle = enemy.tint ? ` style="filter:${enemy.tint}"` : '';
@@ -9894,7 +9919,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (t.create) traits.push('スキルで魔力泉を生成できる');
             if (t.trap) traits.push('スキルで地雷を設置できる');
             if (t.warp) traits.push('スキルで仲間全員を自分の周囲へ転送できる');
-            if (t.necro) traits.push('敵を倒すと死霊として蘇り、1回だけ行動して消える');
+            if (t.necro) traits.push('攻撃で死霊の刻印を刻み、刻印の敵は誰が倒しても死霊として蘇る（1回行動で消滅）');
             if (t.bombSet) traits.push('スキルで時限ボムを設置できる');
             if (t.persuade) traits.push('スキルでボス以外の敵を懐柔できる（強い敵ほど成功率低下・そのステージ限り味方になる）');
             if (t.deathblow) traits.push('即死：攻撃命中時に15%の確率で敵を即死させる（ボスには無効）');
