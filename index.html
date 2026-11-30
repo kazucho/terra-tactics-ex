@@ -701,7 +701,7 @@
         <div class="title-ui-fade relative z-10 min-h-full flex flex-col items-center justify-center px-4 py-3">
         <img src="assets/ed326ec61e40da0d.webp" alt="TERRA TACTICS EX+" class="w-[23rem] max-w-[94vw] h-auto" style="filter: drop-shadow(0 3px 22px rgba(8,6,24,0.65));">
                 <p class="mt-3 font-cinzel font-bold text-amber-100 [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] text-[11px] sm:text-xs tracking-[0.35em]">— TACTICAL PINCER PUZZLE RPG —</p>
-        <div class="mt-6 flex flex-col gap-2 w-[17rem] max-w-[86vw] rounded-3xl bg-[#050410]/30 backdrop-blur-[2px] px-3 py-2">
+        <div class="mt-6 flex flex-col gap-2 w-[17rem] max-w-[86vw] bg-[#050410]/30 backdrop-blur-[2px] px-3 py-2">
             <button onclick="enterFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">story</button>
             <button onclick="enterEndlessFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7; color:#d8b4fe;">endless</button>
             <button id="endless-resume-btn" onclick="resumeEndless()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98] hidden" style="--acc:#a855f7; color:#e9d5ff;">再開</button>
@@ -720,16 +720,11 @@
     <!-- ==========================================
          EXTRA BATTLE ステージ選択
          ========================================== -->
-    <div id="extra-select" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[90] hidden items-center justify-center p-2 sm:p-4">
-        <div class="bg-[#161923] border border-rose-500/50 rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-4 py-3 bg-[#10121a] border-b border-slate-700 flex items-start justify-between shrink-0">
-                <div>
-                    <h2 class="text-base sm:text-lg font-black text-rose-300">EXTRA BATTLE</h2>
-                    <p class="text-[11px] text-slate-400">伝説の強敵たちに挑む特別戦。勝利すると10%の確率で、そのステージの相手のうち、まだ仲間でない1人が加入します。</p>
-                </div>
-                <button onclick="closeExtraSelect()" class="ml-3 shrink-0 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">✕</button>
-            </div>
-            <div id="extra-select-body" class="p-3 overflow-y-auto space-y-4"></div>
+    <div id="extra-select" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[90] hidden items-center justify-center p-4">
+        <div class="w-[19rem] max-w-[88vw]">
+            <div class="text-center font-cinzel font-black text-rose-300 tracking-[0.3em] text-lg mb-1">EXTRA BATTLE</div>
+            <p class="text-center text-[11px] text-slate-300 mb-4">勝利すると10%の確率で、そのステージの相手のうち、まだ仲間でない1人が加入します</p>
+            <div id="extra-select-body"></div>
         </div>
     </div>
 
@@ -3288,7 +3283,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.288';
+        const GAME_VERSION = '1.289';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3764,7 +3759,7 @@ const SE_AUDIO = {
             };
         }
         function openExtraSelect() {
-            renderExtraSelect();
+            renderExtraCats();
             const o = document.getElementById('extra-select');
             o.classList.remove('hidden'); o.classList.add('flex');
         }
@@ -3772,21 +3767,28 @@ const SE_AUDIO = {
             const o = document.getElementById('extra-select');
             o.classList.add('hidden'); o.classList.remove('flex');
         }
-        function renderExtraSelect() {
+        function renderExtraCats() {
             const body = document.getElementById('extra-select-body');
-            body.innerHTML = EXTRA_CATS.map((cat, ci) => `
-                <div>
-                    <div class="font-black text-rose-200 mb-1.5">${cat.name}</div>
-                    <div class="space-y-1.5">
-                    ${cat.stages.map((st, si) => {
-                        const names = st.pool.map(id => { const c = state.partyConfig.find(p => p.id === id); return c ? c.name : id; }).join('・');
-                        return `<button onclick="enterExtraFormation(${ci}, ${si})" class="w-full text-left px-3 py-2.5 bg-slate-800/80 hover:bg-slate-700 rounded-lg border border-slate-600">
-                            <span class="font-bold text-slate-100">STAGE ${si + 1}：${st.title}</span>
-                            <span class="block text-[11px] text-slate-400 mt-0.5">対戦相手：${names}${st.waves.length > 1 ? ' ほか' : ''}</span>
-                        </button>`;
-                    }).join('')}
-                    </div>
-                </div>`).join('');
+            body.innerHTML = `<div class="flex flex-col gap-2">
+                ${EXTRA_CATS.map((cat, ci) => `<button onclick="renderExtraStages(${ci})" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f43f5e; color:#fda4af;">${cat.name}</button>`).join('')}
+                <button onclick="closeExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
+            </div>`;
+        }
+        function renderExtraStages(ci) {
+            const cat = EXTRA_CATS[ci];
+            const body = document.getElementById('extra-select-body');
+            body.innerHTML = `
+                <div class="text-center font-black text-rose-200 tracking-[0.2em] mb-3">${cat.name}</div>
+                <div class="flex flex-col gap-2">
+                ${cat.stages.map((st, si) => {
+                    const names = st.pool.map(id => { const c = state.partyConfig.find(p => p.id === id); return c ? c.name : id; }).join('・');
+                    return `<button onclick="enterExtraFormation(${ci}, ${si})" class="title-btn fancy-border w-full py-2.5 px-9 transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f43f5e; color:#fda4af;">
+                        <span class="font-cinzel font-bold tracking-[0.12em]">STAGE ${si + 1}：${st.title}</span>
+                        <span class="block text-[11px] text-slate-300 mt-0.5">対戦相手：${names}${st.waves.length > 1 ? ' ほか' : ''}</span>
+                    </button>`;
+                }).join('')}
+                <button onclick="renderExtraCats()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
+                </div>`;
         }
         function enterExtraFormation(catIdx, stageIdx) {
             initAudio();
