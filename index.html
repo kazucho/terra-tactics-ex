@@ -3141,7 +3141,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.277';
+        const GAME_VERSION = '1.278';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4211,6 +4211,7 @@ const SE_AUDIO = {
                     showFloatingText(du.x + 0.5, du.y - 0.3, 'ここには着地できない！', '#fda4af', '12px');
                 }
             }
+            state.lastMovedId = state.draggingUnit ? state.draggingUnit.id : null;
             state.draggingUnit = null;
             state.phase = 'BATTLE_RESOLVING';
 
@@ -5427,6 +5428,17 @@ const SE_AUDIO = {
             state._directHitPairs = new Set();
             state._physSkillUsed = new Set();
             const pincers = detectPincers();
+            // 動かしたキャラ優先：そのキャラを含むグループを先に処理し、グループ内でも動かしたキャラを先頭にする
+            if (state.lastMovedId) {
+                const mi = pincers.findIndex(p => p.allParticipants.has(state.lastMovedId));
+                if (mi > 0) { const g = pincers.splice(mi, 1)[0]; pincers.unshift(g); }
+                pincers.forEach(p => {
+                    if (p.allParticipants.has(state.lastMovedId)) {
+                        const rest = [...p.allParticipants].filter(id => id !== state.lastMovedId);
+                        p.allParticipants = new Set([state.lastMovedId, ...rest]);
+                    }
+                });
+            }
 
             for (let i = 0; i < pincers.length; i++) {
                 const p = pincers[i];
