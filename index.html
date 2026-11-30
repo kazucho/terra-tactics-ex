@@ -3297,7 +3297,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.296';
+        const GAME_VERSION = '1.297';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3740,6 +3740,28 @@ const SE_AUDIO = {
                 ] }
             ] }
         ];
+        // EXTRA敵版の強化表（ヴァルハルト式：スキル凶悪化・効果追加はユーザー許可済み）
+        const EXTRA_FOE_FX = {
+            k1: { enrage: true, effect: 'knockback', resist: 0.3, atkM: 1.15 },
+            k2: { atkM: 1.25, resist: 0.2 },
+            k3: { p: 'around', atkM: 1.1 },
+            k4: { p: 'around', atkM: 1.15, resist: 0.2 },
+            k5: { leap: true, atkM: 1.15 },
+            k6: { enrage: true, atkM: 1.1 },
+            k7: { p: 'row', atkM: 1.1 },
+            k12: { p: 'boss_nova', atkM: 1.1, resist: 0.2 },
+            k13: { atkM: 1.2 },
+            k14: { p: 'around', enrage: true, atkM: 1.1 },
+            k16: { enrage: true, atkM: 1.2, resist: 0.2 },
+            k17: { p: 'around', atkM: 1.05 },
+            k18: { p: 'around', effect: 'knockback', resist: 0.3, atkM: 1.1 },
+            k19: { p: 'boss_nova', enrage: true, effect: 'knockback', resist: 0.3, atkM: 1.15 },
+            k20: { atkM: 1.2, resist: 0.2 },
+            k21: { effect: 'knockback', atkM: 1.15, resist: 0.2 },
+            k22: { cd: 2, atkM: 1.15 },
+            k23: { atkM: 1.2 },
+            k25: { resist: 0.25, atkM: 1.1 }
+        };
         function buildExtraEnemy(spec, idx, stageIdx) {
             const atkMult = [0.9, 1.0, 1.1][stageIdx || 0];
             if (spec.mob) {
@@ -3758,6 +3780,16 @@ const SE_AUDIO = {
             if (spec.healer) e.healer = true;
             if (spec.boss) e.isBoss = true;
             if (spec.tint) e.tint = spec.tint;
+            const fx = EXTRA_FOE_FX[spec.c];
+            if (fx) {
+                if (fx.p) e.pattern = fx.p;
+                if (fx.cd) { e.cdMax = fx.cd; e.cd = fx.cd; }
+                if (fx.effect) e.effect = fx.effect;
+                if (fx.enrage) e.enrage = true;
+                if (fx.leap) e.leap = true;
+                if (fx.resist) e.statusResist = fx.resist;
+                if (fx.atkM) e.atk = Math.round(e.atk * fx.atkM);
+            }
             return e;
         }
         function buildExtraRun(catIdx, stageIdx) {
