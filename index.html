@@ -946,7 +946,6 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その5：異世界の観光客が愛する、砂漠の観光都市の名が合言葉……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その6：死霊術師の幼い姿を呼ぶ合言葉は、「ロリ」と、その名を合わせたもの……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その7：巫女の幼い姿を呼ぶ合言葉も、「ロリ」と、その名を合わせたもの……？</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その8：死霊術師と巫女、それぞれに異なる矢印の舞（キー入力）を名に刻むと、真夏の姿が現れる……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは2ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
@@ -3454,7 +3453,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.301';
+        const GAME_VERSION = '1.302';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -9411,28 +9410,16 @@ const SE_AUDIO = {
 
         function updateCharField(field, value) {
             const ch = state.partyConfig[state.editingIndex];
-            if (field === 'name' && ch && ch.id === 'n16' && (String(value).trim() === '↑↑↓↓LRLRBA' || String(value).trim() === '花火プリム')) {
+            if (field === 'name' && ch && ch.id === 'n16' && String(value).trim() === '花火プリム') {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('f10');
                 return;
             }
-            if (field === 'name' && ch && ch.id === 'p1' && (String(value).trim() === '↑↑↓↓←→←→BA' || String(value).trim() === '水着バルガス')) {
+            if (field === 'name' && ch && ch.id === 'p1' && String(value).trim() === '水着バルガス') {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('f9');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'n15' && String(value).trim() === '↑↑↓↓←→←→AB') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f12');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'n10' && String(value).trim() === '↓↓↑↑→←→←BA') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f13');
                 return;
             }
             if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'のばら') {
