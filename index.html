@@ -903,6 +903,9 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素：初期パーティーの誰かの名前を、古の呪文に変えると……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その2：反乱軍の合言葉は、野に咲く花の名前……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その3：連邦の黒い悪魔、その名が合言葉……？</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その4：眼鏡のサラリーマンの肩書き（職業）が、そのまま合言葉……？</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その5：異世界の観光客が愛する、砂漠の観光都市の名が合言葉……？</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
@@ -3141,7 +3144,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.278';
+        const GAME_VERSION = '1.279';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -8273,6 +8276,18 @@ const SE_AUDIO = {
                 renderPartyEditor();
                 closePartyEditor();
                 grantHiddenChar('k8');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ストラテジスト') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('k8');
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ドバイ') {
+                renderPartyEditor();
+                closePartyEditor();
+                grantHiddenChar('f4');
                 return;
             }
             if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着バルガス') {
