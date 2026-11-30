@@ -256,7 +256,7 @@
         .chain-glow-cell { position: absolute; border: 3px solid #fbbf24; border-radius: 10px; box-shadow: 0 0 14px 3px rgba(251,191,36,0.85), inset 0 0 12px rgba(251,191,36,0.5); pointer-events: none; animation: chainGlowPulse 0.45s ease-in-out infinite alternate; z-index: 5; }
         .chain-glow-cell.chain { border-color: #38bdf8; box-shadow: 0 0 14px 3px rgba(56,189,248,0.85), inset 0 0 12px rgba(56,189,248,0.5); }
         @keyframes chainGlowPulse { from { transform: scale(0.96); opacity: 0.75; } to { transform: scale(1.04); opacity: 1; } }
-        .chain-beam-layer { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+        .chain-beam-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
         /* v319: 操作タイマーの先端（導火線の燃え際のように光る縦線）。バー本体・タイミングは従来どおり */
         #timer-bar { position: relative; }
         #timer-edge { position: absolute; top: -1px; bottom: -1px; right: -1px; width: 3px; border-radius: 9999px; background: linear-gradient(to bottom, #ffffff, #fff3a0 40%, #ffd400 75%, #f5b800); box-shadow: 0 0 6px 2px rgba(255, 230, 120, 0.95), 0 0 14px 5px rgba(255, 205, 40, 0.6), 0 0 26px 10px rgba(255, 170, 0, 0.32); animation: timerEdgeFlicker 0.32s ease-in-out infinite alternate; pointer-events: none; }
@@ -265,9 +265,9 @@
         .chain-banner-anim { animation: chainBannerIn 0.28s ease-out; }
         @keyframes chainBannerIn { 0% { opacity: 0; transform: translateY(-50%) translateX(-30px); } 100% { opacity: 1; transform: translateY(-50%) translateX(0); } }
         .chain-band { stroke-linecap: round; vector-effect: non-scaling-stroke; animation: bandPulseK 1.1s ease-in-out infinite alternate; }
-        @keyframes bandPulseK { from { opacity: 0.55; } to { opacity: 0.78; } }
+        @keyframes bandPulseK { from { opacity: 0.26; } to { opacity: 0.42; } }
         .chain-core { stroke-linecap: round; vector-effect: non-scaling-stroke; animation: corePulseK 1.1s ease-in-out infinite alternate; }
-        @keyframes corePulseK { from { opacity: 0.85; } to { opacity: 1; } }
+        @keyframes corePulseK { from { opacity: 0.4; } to { opacity: 0.62; } }
         .chain-sparkle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
         .chain-spark { position: absolute; background: radial-gradient(circle, #ffffff 0%, rgba(165,243,252,0.9) 35%, rgba(165,243,252,0) 72%); clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); opacity: 0; animation: chainTwinkleK 1.15s ease-in-out infinite; }
         .extra-spark { position: absolute; background: radial-gradient(circle, #fffbe8 0%, rgba(252,211,77,0.95) 35%, rgba(252,211,77,0) 72%); clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); opacity: 0; animation: chainTwinkleK 1.6s ease-in-out infinite; }
@@ -3536,7 +3536,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.1.1';
+        const GAME_VERSION = '2.1.2';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4217,11 +4217,10 @@ const SE_AUDIO = {
             state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.4)); });
             startBGM('victory');
             const modal = document.getElementById('overlay-modal');
-            const dropNote = dropped ? '' : ' 今回はドロップしませんでした（確率25%）。';
             if (ex.stageIdx < EXTRA_CATS[ex.catIdx].stages.length - 1) {
                 const nextStage = EXTRA_CATS[ex.catIdx].stages[ex.stageIdx + 1];
                 document.getElementById('modal-title').textContent = `STAGE ${ex.stageIdx + 1} CLEAR!`;
-                document.getElementById('modal-desc').textContent = `「${ex.title}」突破！${dropNote} HPが40%回復しました。次は STAGE ${ex.stageIdx + 2}「${nextStage.title}」です。`;
+                document.getElementById('modal-desc').textContent = `「${ex.title}」突破！ HPが40%回復しました。次は STAGE ${ex.stageIdx + 2}「${nextStage.title}」です。`;
                 document.getElementById('modal-choices').innerHTML = `
                     <button onclick="advanceExtraStage(false)" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">STAGE ${ex.stageIdx + 2} へ進む &rarr;</button>
                     <button onclick="advanceExtraStage(true)" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold rounded-lg border border-rose-500/50">編成を変えて進む</button>
@@ -4229,7 +4228,7 @@ const SE_AUDIO = {
                 `;
             } else {
                 document.getElementById('modal-title').textContent = 'EXTRA CLEAR!';
-                document.getElementById('modal-desc').textContent = `「${ex.catName}」全ステージ制覇！${dropNote}`;
+                document.getElementById('modal-desc').textContent = `「${ex.catName}」全ステージ制覇！`;
                 document.getElementById('modal-choices').innerHTML = `
                     <button onclick="retryExtraCategory()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">STAGE 1 からもう一度挑戦</button>
                     <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
@@ -5796,29 +5795,68 @@ const SE_AUDIO = {
             const layer = document.getElementById('effect-layer');
             if (!layer) return;
             clearChainFxLayers();
-            const ctr = (u) => ({ x: (u.x + (u.size || 1) / 2) / COLS * 100, y: (u.y + (u.size || 1) / 2) / ROWS * 100 });
-            // チェーンに関わる「人と人」を、半透明の青い太帯で結ぶ（敵へ線は向けない。本家の見た目に合わせる）
-            const centers = new Map(participants.map(a => [a.id, ctr(a)]));
+            // 線は参加者のアイコンの端から端へ、空マス（味方・敵・随行・岩などの通過不可
+            // オブジェクトが無いマス）の中だけを描く。どのユニットのアイコンの上にも線は引かない。
+            const cellBlocked = (cx, cy) => {
+                if (state.terrain && state.terrain.some(t => t.type === 'rock' && t.x === cx && t.y === cy)) return true;
+                const covers = (u) => u && u.hp > 0 && cx >= u.x && cx < u.x + (u.size || 1) && cy >= u.y && cy < u.y + (u.size || 1);
+                if (participants.some(covers)) return true;
+                if (state.allies && state.allies.some(covers)) return true;
+                if (state.enemies && state.enemies.some(covers)) return true;
+                const fl = [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])];
+                return fl.some(f => f && f.x === cx && f.y === cy);
+            };
+            const cu = (u) => ({ x: u.x + (u.size || 1) / 2, y: u.y + (u.size || 1) / 2 }); // マス単位の中心
+            const toPct = (vx, vy) => ({ x: vx / COLS * 100, y: vy / ROWS * 100 });
             let lines = '';
-            const seg = (a, b) => {
-                lines += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#38bdf8" stroke-width="24" class="chain-band"/>`;
-                lines += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#bae6fd" stroke-width="9" class="chain-core"/>`;
+            const segPct = (pa, pb) => {
+                lines += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#38bdf8" stroke-width="24" class="chain-band"/>`;
+                lines += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#bae6fd" stroke-width="7" class="chain-core"/>`;
+            };
+            // a→b（縦横のみ。斜めの組は b の列で折れるL字に進む）を通るマスのうち、空マスの区間だけを線にする
+            const segCells = (pa, pb) => {
+                const corner = { x: pb.x, y: pa.y };
+                for (const [p1, p2] of [[pa, corner], [corner, pb]]) {
+                    if (p1.x === p2.x && p1.y === p2.y) continue;
+                    const horiz = p1.y === p2.y;
+                    const fixed = horiz ? p1.y : p1.x;
+                    const from = horiz ? p1.x : p1.y, to = horiz ? p2.x : p2.y;
+                    const lo = Math.min(from, to), hi = Math.max(from, to);
+                    const fixedCell = Math.floor(fixed);
+                    let runStart = null, runEnd = null;
+                    const flush = () => {
+                        if (runStart === null) return;
+                        if (horiz) segPct(toPct(runStart, fixed), toPct(runEnd, fixed));
+                        else segPct(toPct(fixed, runStart), toPct(fixed, runEnd));
+                        runStart = null; runEnd = null;
+                    };
+                    for (let c = Math.floor(lo); c <= Math.ceil(hi) - 1; c++) {
+                        const s = Math.max(lo, c), e = Math.min(hi, c + 1);
+                        if (e - s < 0.001) continue;
+                        const blocked = horiz ? cellBlocked(c, fixedCell) : cellBlocked(fixedCell, c);
+                        if (blocked) { flush(); continue; }
+                        if (runStart === null) { runStart = s; runEnd = e; }
+                        else if (Math.abs(s - runEnd) < 0.001) { runEnd = e; }
+                        else { flush(); runStart = s; runEnd = e; }
+                    }
+                    flush();
+                }
             };
             const pincers = participants.filter(a => p.pincerAllyIds.has(a.id));
             const chains = participants.filter(a => !p.pincerAllyIds.has(a.id));
-            if (pincers.length >= 2) seg(centers.get(pincers[0].id), centers.get(pincers[1].id));
+            if (pincers.length >= 2) segCells(cu(pincers[0]), cu(pincers[1]));
             chains.forEach(a => {
-                const ca = centers.get(a.id);
+                const ca = cu(a);
                 let best = null, bestD = Infinity;
-                participants.forEach(b => {
-                    if (b.id === a.id) return;
-                    const cb = centers.get(b.id);
+                participants.forEach(b2 => {
+                    if (b2.id === a.id) return;
+                    const cb = cu(b2);
                     // チェーンの線は同じ行・同じ列に並んだ相手とだけ結ぶ（斜め線を描かない）
                     if (Math.abs(ca.x - cb.x) > 0.01 && Math.abs(ca.y - cb.y) > 0.01) return;
                     const d = (ca.x - cb.x) * (ca.x - cb.x) + (ca.y - cb.y) * (ca.y - cb.y);
                     if (d < bestD) { bestD = d; best = cb; }
                 });
-                if (best) seg(ca, best);
+                if (best) segCells(ca, best);
             });
             const beam = document.createElement('div');
             beam.className = 'chain-beam-layer';
@@ -6383,7 +6421,7 @@ const SE_AUDIO = {
                 const windows = ov ? ov.querySelectorAll('.slot-window') : [];
                 const strips = ov ? ov.querySelectorAll('.slot-strip') : [];
                 if (!ov || !machine || !label || strips.length !== 3) { resolve(); return; }
-                const names = { 6: '大当たり!', 5: '幸運!', 4: '札回し!', 3: '守り!', 2: 'スカ…', 1: 'ピン!' };
+                const names = { 6: '『満月の裁き』', 5: '『角杯の祝福』', 4: '『千札の嵐』', 3: '『聖盾の結界』', 2: '『運試しの一擲』', 1: '『聖杯の奇跡』' };
                 const colors = { 6: '#fbbf24', 5: '#4ade80', 4: '#38bdf8', 3: '#93c5fd', 2: '#94a3b8', 1: '#fbbf24' };
                 const targetKey = SLOT_KEYS[result - 1];
                 if (crest) crest.src = SLOT_ART.moon;
@@ -7231,11 +7269,11 @@ const SE_AUDIO = {
                         };
                         if (roll === 6) {
                             playSE('skill_blast', 1.0);
-                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲6 大当たり!', '#fbbf24', '17px');
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲6 満月の裁き', '#fbbf24', '17px');
                             dmgTo(cross, 3.2, '#fbbf24');
                         } else if (roll === 5) {
                             playSE('heal');
-                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲5 幸運!', '#4ade80', '16px');
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲5 角杯の祝福', '#4ade80', '16px');
                             targetCells.forEach(cell => {
                                 const occ = getUnitAt(cell.x, cell.y);
                                 if (occ && occ.side === 'ally' && occ.unit.hp > 0) {
@@ -7246,11 +7284,11 @@ const SE_AUDIO = {
                             });
                         } else if (roll === 4) {
                             playSE('skill_blast', 0.9);
-                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲4 札回し!', '#38bdf8', '16px');
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲4 千札の嵐', '#38bdf8', '16px');
                             dmgTo(targetCells, 0.8, '#38bdf8');
                         } else if (roll === 3) {
                             playSE('heal');
-                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲3 守り!', '#93c5fd', '16px');
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲3 聖盾の結界', '#93c5fd', '16px');
                             selfCross.forEach(cell => {
                                 const occ = getUnitAt(cell.x, cell.y);
                                 if (occ && occ.side === 'ally' && occ.unit.hp > 0) {
@@ -7260,12 +7298,12 @@ const SE_AUDIO = {
                             });
                         } else if (roll === 2) {
                             playSE('skill_slash', 0.8);
-                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲2 スカ…', '#94a3b8', '15px');
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲2 運試しの一擲', '#94a3b8', '15px');
                             dmgTo(cross, 0.3, '#94a3b8');
                         } else {
                             playSE('heal');
                             const healVal = Math.round(ally.atk * 2.0 * skillInfo.mult * jobInfo.skillPowerMult * boost);
-                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲1 ピン! 大回復!', '#fbbf24', '16px');
+                            showFloatingText(ally.x + 0.5, ally.y - 0.3, '🎲1 聖杯の奇跡', '#fbbf24', '16px');
                             targetCells.forEach(cell => {
                                 const occ = getUnitAt(cell.x, cell.y);
                                 if (occ && occ.side === 'ally' && occ.unit.hp > 0) {
