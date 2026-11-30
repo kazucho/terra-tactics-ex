@@ -3288,7 +3288,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.286';
+        const GAME_VERSION = '1.287';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5132,6 +5132,8 @@ const SE_AUDIO = {
                 participants.forEach(b => {
                     if (b.id === a.id) return;
                     const cb = centers.get(b.id);
+                    // チェーンの線は同じ行・同じ列に並んだ相手とだけ結ぶ（斜め線を描かない）
+                    if (Math.abs(ca.x - cb.x) > 0.01 && Math.abs(ca.y - cb.y) > 0.01) return;
                     const d = (ca.x - cb.x) * (ca.x - cb.x) + (ca.y - cb.y) * (ca.y - cb.y);
                     if (d < bestD) { bestD = d; best = cb; }
                 });
