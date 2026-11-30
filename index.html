@@ -3531,7 +3531,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.316';
+        const GAME_VERSION = '1.317';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4423,6 +4423,75 @@ const SE_AUDIO = {
             }
         }
 
+        // ==========================================
+        // WAVE先読み（v317）: WAVE開始時に、そのWAVEへ参加する味方・敵の画像と
+        // エフェクト・効果音だけを永続キャッシュ（terra-assets-v1）へ先読みする。
+        // 起動時の一括先読みはしない（使うWAVEが決まった時点で必要な分だけ）。
+        // ==========================================
+        let WAVE_PREFETCH_TIMEOUT_MS = 15000;
+        function collectWaveAssetValues() {
+            const vals = new Set();
+            const addVal = (v) => { if (typeof v === 'string' && v) vals.add(v); };
+            const addPreset = (key) => {
+                if (!key || typeof PRESET_ART === 'undefined') return;
+                const a = PRESET_ART[key];
+                if (a) { addVal(a.icon); addVal(a.full); addVal(a.awIcon); addVal(a.awFull); }
+                if (typeof CUTIN_ART !== 'undefined') addVal(CUTIN_ART[key]);
+            };
+            (state.allies || []).forEach(a => {
+                addPreset(a.presetArt);
+                addVal(a.customIconData); addVal(a.customFullArtData); addVal(a.customCutinData);
+            });
+            (state.enemies || []).forEach(e => addPreset(e.presetArt));
+            if (typeof FOLLOWER_ART !== 'undefined') {
+                if (state.pet) { addVal(FOLLOWER_ART.pet); addVal(FOLLOWER_ART.petAw); }
+                if (state.knight) addVal(FOLLOWER_ART.knight);
+                if (state.golem) { addVal(FOLLOWER_ART.golem); addVal(FOLLOWER_ART.golemAw); }
+                if (state.spirit) { addVal(FOLLOWER_ART.spirit); addVal(FOLLOWER_ART.spiritAw); }
+            }
+            if (state.babySpirit) addPreset('babyfox');
+            if (state.twin) addPreset('sara');
+            if (state.luce) addPreset('luce');
+            const allyAlive = (id) => (state.allies || []).some(a => a.id === id && a.hp > 0);
+            if (allyAlive('f1')) {
+                if (typeof ESPER_ART !== 'undefined') Object.values(ESPER_ART).forEach(addVal);
+                if (typeof ESPER_ICON !== 'undefined') Object.values(ESPER_ICON).forEach(addVal);
+            }
+            if (allyAlive('n26') && typeof DECOY_ART !== 'undefined') addVal(DECOY_ART);
+            if (allyAlive('n15') || allyAlive('n28')) addPreset('en_skeleton');
+            try { if (typeof FX_ART !== 'undefined') Object.values(FX_ART).forEach(addVal); } catch (e) {}
+            if (typeof SFX_AUDIO !== 'undefined') Object.values(SFX_AUDIO).forEach(addVal);
+            return [...vals];
+        }
+        function collectWaveAssetUrls() {
+            // マスター形式では全て data URI（＝埋め込み済み）なので対象は無い。
+            // 公開ビルドで assets/ パスになったものだけを先読み対象にする
+            return collectWaveAssetValues().filter(v => !v.startsWith('data:'));
+        }
+        async function prefetchWaveAssets() {
+            try {
+                if (typeof caches === 'undefined' || typeof fetch !== 'function') return;
+                const urls = collectWaveAssetUrls();
+                if (!urls.length) return;
+                const base = (typeof location !== 'undefined' && location.href) ? location.href.replace(/[^/]*$/, '') : '';
+                const cache = await caches.open('terra-assets-v1');
+                const missing = [];
+                for (const u of urls) {
+                    const abs = /^https?:\/\//.test(u) ? u : base + u;
+                    if (!(await cache.match(abs))) missing.push(abs);
+                }
+                const BATCH = 4;
+                for (let i = 0; i < missing.length; i += BATCH) {
+                    await Promise.all(missing.slice(i, i + BATCH).map(async (abs) => {
+                        try {
+                            const res = await fetch(abs);
+                            if (res && res.ok) await cache.put(abs, res);
+                        } catch (e) { /* 個別の失敗は無視して続行する */ }
+                    }));
+                }
+            } catch (e) { /* 先読みはベストエフォート（失敗分は使用時にキャッシュされる） */ }
+        }
+
         function loadWave(idx) {
             if (state.endlessFloor === 0) { const b = state.extra ? state.extra.waves[idx].board : (WAVES[idx] && WAVES[idx].board); setBoardSize(b ? b[0] : 6, b ? b[1] : 8); }
             state.waveIndex = idx;
@@ -4541,6 +4610,8 @@ const SE_AUDIO = {
             setPlayerReady(true);
             startBGM(state.extra ? extraBGMKey() : state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (idx >= WAVES.length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5)));
             if (state.splashEnabled) showWaveSplash(idx);
+            // WAVE先読み: このWAVEで使う画像・効果音のキャッシュを裏で開始（完了はコイントスの前に待つ）
+            state._wavePrefetch = prefetchWaveAssets();
             runBattleStartSequence(idx);
         }
 
@@ -4573,6 +4644,13 @@ const SE_AUDIO = {
             }
             if (countStandingAllies() <= 1 && state.enemies.some(e => e.hp > 0)) { showGameOver(true); return; }
             if (state._sakeAnnounce) { const sa = state._sakeAnnounce; state._sakeAnnounce = null; showFloatingText(sa.x, sa.y, sa.text, sa.color, '15px'); await sleep(650); }
+            // WAVE先読みが終わってからコイントスを開始する（EXTRAイントロ／スプラッシュの裏で進行。
+            // 最大15秒で打ち切り、残りは使用時キャッシュに任せる）
+            if (state._wavePrefetch) {
+                const wavePrefetch = state._wavePrefetch;
+                state._wavePrefetch = null;
+                await Promise.race([wavePrefetch, sleep(WAVE_PREFETCH_TIMEOUT_MS)]);
+            }
             const playerFirst = await playCoinToss();
             if (playerFirst) { setPlayerReady(); }
             else {
