@@ -853,6 +853,9 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>間に敵が居る味方は繋がらない</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーンで繋がった人数が多いほど火力倍率が上がる（3人で×1.15、4人で×1.30、5人で×1.45、6人で×1.60）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>精霊・子竜・懐柔した敵などの<span class="text-amber-300 font-bold">随行ユニット</span>は盤面に出て自律的に戦うが、挟撃・チェーンには参加しない。随行ユニットにもHPがあり（本体の最大HP連動）、敵に攻撃されて倒されることがある。倒れたらそのWAVE中は消滅する</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">魂案内人</span>のスキルは敵を騙して列（トレイン）に加える。騙された敵は味方として戦い、近くの敵を連鎖で騙していくが、本人が倒れると騙しは全て解けて敵に戻る</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">双子魔道士</span>の妹サラと<span class="text-amber-300 font-bold">恋人魔道士</span>の天使ルーチェは、分身体として付き従う随行ユニット。本体と2人で敵を挟んだ一撃は大爆発する（双子＝『相反爆発』／恋人＝『阻む者を滅する』）。ルーチェは攻撃せず、本体を回復する</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">人形師</span>の身代わり人形は敵の攻撃を引き付けるデコイ。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発を撒く</span></div>
                         </div>
                     </div>
                 <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
@@ -1085,7 +1088,11 @@
             blackmage: { name: '黒魔道士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.6, badge: '黒魔道士(4.5s)', desc: '攻撃した敵の攻撃と防御を下げる弱体特化の魔道士。広範囲の暗黒爆発も放つ' },
             archer: { name: 'アーチャー', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.25, badge: 'アーチャー(5.5s)', desc: '遠距離狙撃の名手。チェーン時も威力が落ちず、クリティカル率が非常に高い' },
             trainee: { name: '見習い騎士', moveTime: 5.0, directMult: 1.0, skillPowerMult: 1.0, badge: '見習い騎士(5.0s)', desc: '重騎士の見習い。まだ力は弱いが、木剣の連続斬りで手数を稼ぐ。' },
-            apprenticemage: { name: '見習い魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '見習い魔道士(5.0s)', desc: '黒魔道士の見習い。小さな魔力弾を連射する。親に隠れて特訓中。' }
+            apprenticemage: { name: '見習い魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '見習い魔道士(5.0s)', desc: '黒魔道士の見習い。小さな魔力弾を連射する。親に隠れて特訓中。' },
+            soulguide: { name: '魂案内人', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.0, badge: '魂案内人', desc: '極上の人魂を餌に敵を騙し、列をなして連れ歩く元魔族の執事。騙された敵は味方の敵を攻撃し、近くの敵を次々と誘い込む。ただし本人が倒れると騙しは全て解けてしまう。' },
+            twinmage: { name: '双子魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '双子魔道士', desc: '水の兄ニクスと火の妹サラの双子魔道士。妹サラが分身体として付き従い、2人で敵を挟むと水と火が衝突する『相反爆発』が起きる。' },
+            dollmaker: { name: '人形師', moveTime: 4.5, directMult: 0.9, skillPowerMult: 1.2, badge: '人形師', desc: '呪いのツギハギ人形を操る人形師。スキル命中時に身代わり人形を置き、敵の攻撃を引き付ける。壊れると針の爆発で周囲を巻き込む。' },
+            lovers: { name: '恋人魔道士', moveTime: 4.8, directMult: 1.0, skillPowerMult: 1.2, badge: '恋人魔道士', desc: '魔族ダンテと天使ルーチェの駆け落ちカップル。ルーチェは攻撃せず寄り添ってダンテを癒し、2人で敵を挟んだ一撃は『阻む者を滅する』として爆発する。' }
         };
 
         // 属性定義
@@ -1113,11 +1120,13 @@
             bow: { name: '弓', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M7%202C15%207%2015%2017%207%2022%22%20fill%3D%22none%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%202v20%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M3%2012h15%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M18.5%2012%2015.5%2010.4v3.2z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: 'sword' },
             staff: { name: '杖', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Crect%20x%3D%2211%22%20y%3D%228%22%20width%3D%222%22%20height%3D%2214%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225%22%20r%3D%223.4%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
             fan: { name: '扇', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M12%2020.5%203.5%208.5a10.5%2010.5%200%200%201%2017%200Z%22%2F%3E%3Cpath%20d%3D%22M12%2020.5%2012%209.5M12%2020.5%206.8%2011M12%2020.5l5.2-9.5%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2220.3%22%20r%3D%221.5%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
-            card: { name: 'オラクルカード', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%226%22%20y%3D%223%22%20width%3D%2212%22%20height%3D%2218%22%20rx%3D%221.5%22%20fill%3D%22none%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M14.8%208.2a3.4%203.4%200%201%200%201.2%205.8%204.2%204.2%200%201%201-1.2-5.8Z%22%20fill%3D%22%23d9e2ec%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null }
+            card: { name: 'オラクルカード', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%226%22%20y%3D%223%22%20width%3D%2212%22%20height%3D%2218%22%20rx%3D%221.5%22%20fill%3D%22none%22%20stroke%3D%22%23d9e2ec%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M14.8%208.2a3.4%203.4%200%201%200%201.2%205.8%204.2%204.2%200%201%201-1.2-5.8Z%22%20fill%3D%22%23d9e2ec%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
+            soul: { name: '人魂', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M12%202.5c2.8%202.8%204.3%205%204.3%207.7a4.3%204.3%200%201%201-8.6%200C7.7%207.5%209.2%205.3%2012%202.5Z%22%2F%3E%3Cpath%20d%3D%22M9.5%2019.5c1.2-1%201.8.6%203%200s1.8.6%202.5%201.2c-.4-1.6-.2-2.6.5-3.7-1.3.8-2%20.4-3.5.4s-2.2.4-3.5-.4c.7%201.1.9%202.1.5%203.7Z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
+            needle: { name: '針', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M19.5%203.5%2010%2013l-1.2-1.2z%22%2F%3E%3Crect%20x%3D%228.6%22%20y%3D%2212.4%22%20width%3D%223.4%22%20height%3D%221.8%22%20transform%3D%22rotate(45%2010.3%2013.3)%22%2F%3E%3Cpath%20d%3D%22M8.8%2014.2%203%2020l1-2.8%202.8-1z%22%2F%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%225.2%22%20r%3D%221.1%22%20fill%3D%22%230b0d14%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null }
         };
-        const JOB_WEAPONS = { cutmage: 'staff', courtmage: 'staff', mindmage: 'staff', feathermage: 'staff', hairmage: 'staff', clonemage: 'staff', gambler: 'card', brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', mage_earth: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff' };
+        const JOB_WEAPONS = { cutmage: 'staff', courtmage: 'staff', mindmage: 'staff', feathermage: 'staff', hairmage: 'staff', clonemage: 'staff', gambler: 'card', brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', mage_earth: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff', soulguide: 'soul', twinmage: 'staff', dollmaker: 'needle', lovers: 'sword' };
         // ジョブ別スキル基礎発動率（本家仕様：発動・不発でスキルブーストSBが上昇）
-        const JOB_SKILL_RATE = { cutmage: 70, courtmage: 65, mindmage: 70, feathermage: 70, hairmage: 65, clonemage: 65, gambler: 65, brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, mage_earth: 60, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75 };
+        const JOB_SKILL_RATE = { cutmage: 70, courtmage: 65, mindmage: 70, feathermage: 70, hairmage: 65, clonemage: 65, gambler: 65, brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, mage_earth: 60, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75, soulguide: 65, twinmage: 70, dollmaker: 70, lovers: 70 };
 
         function getWeaponOf(unit) {
             if (unit.weapon && WEAPONS[unit.weapon]) return unit.weapon;
@@ -1206,7 +1215,11 @@
             darkknight: { crit: 10, slip: 0.08, drain: 0.2 },
             archmage: { crit: 10 },
             blackmage:  { crit: 5, debuff: true },
-            dancer:     { crit: 10 }
+            dancer:     { crit: 10 },
+            soulguide: { crit: 10, soulTrain: true },
+            twinmage: { crit: 10, twinSara: true },
+            dollmaker: { crit: 15, decoyDoll: true },
+            lovers: { crit: 10, lucePartner: true }
         };
         function getCritRate(unit) { return (JOB_TRAITS[unit.job] || {}).crit ?? 5; }
         function desperateMult(ally) { const t = JOB_TRAITS[ally.job] || {}; if (t.bibiri && ally.hp > 0) { const r = ally.hp / ally.maxHp; if (r <= 0.25) return 1.6; if (r <= 0.5) return 1.3; return 1; } if (ally.id === 's1' && ally.hp > 0 && ally.hp <= ally.maxHp * 0.3) return 1.3; return (t.desperate && ally.hp > 0 && ally.hp <= ally.maxHp * 0.5) ? 1.3 : 1; }
@@ -1926,6 +1939,42 @@
                 icon: 'assets/95428a223e0417a0.webp',
                 awFull: 'assets/502ed35806516490.webp',
                 awIcon: 'assets/15eb2870aa1a7fb8.webp'
+            },
+            soulguide: {
+                full: 'assets/914e481405d9a5aa.webp',
+                icon: 'assets/327f4da4a46c1541.webp',
+                awFull: 'assets/5d490612c2d96641.webp',
+                awIcon: 'assets/0133de7a2221d466.webp'
+            },
+            twinmage: {
+                full: 'assets/84635365f3f8112c.webp',
+                icon: 'assets/b4cb459eb21805d6.webp',
+                awFull: 'assets/25a77939c1114ca2.webp',
+                awIcon: 'assets/2ac31c4fe235ac74.webp'
+            },
+            dollmaker: {
+                full: 'assets/899bf8dc4f147b9e.webp',
+                icon: 'assets/b185c0bde1cd29ba.webp',
+                awFull: 'assets/3dcabf57c01f68d5.webp',
+                awIcon: 'assets/3731c1c530751a8b.webp'
+            },
+            lovers: {
+                full: 'assets/143d48846f5499a1.webp',
+                icon: 'assets/bf0fce2460f860b3.webp',
+                awFull: 'assets/15f8951a4d330aa4.webp',
+                awIcon: 'assets/5c2c8aad70688073.webp'
+            },
+            sara: {
+                full: 'assets/bfbde8501dc14e1d.webp',
+                icon: 'assets/22141e7d13d41c6f.webp',
+                awFull: 'assets/b292638b07cab426.webp',
+                awIcon: 'assets/a7610b72ed5f0eb5.webp'
+            },
+            luce: {
+                full: 'assets/14c1bddc23123e36.webp',
+                icon: 'assets/47b1cf26786322f8.webp',
+                awFull: 'assets/e7f0e508c38c5250.webp',
+                awIcon: 'assets/7676f3c7a35d2782.webp'
             }
         };
 
@@ -2128,6 +2177,10 @@
                 desc: '十字2マスを攻撃し、WAVEに1回だけHP半分の分身を召喚する。分身は自動で敵を攻撃する',
                 getCells: (ux, uy) => { const cells = [[0, 0]]; for (let d = 1; d <= 2; d++) { cells.push([d, 0], [-d, 0], [0, d], [0, -d]); } return cells.map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); }
             },
+            soul_offer: { name: '極上の魂をどうぞ', type: 'soul_offer', mult: 1.0, desc: '十字2マスの敵1体を極上の人魂で騙す（成功率55%・ボス無効）。騙された敵はトレインになって従い、ヴェルの敵を攻撃する', getCells: (ux, uy) => { const cells = [[0, 0]]; for (let d = 1; d <= 2; d++) { cells.push([d, 0], [-d, 0], [0, d], [0, -d]); } return cells.map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            twin_magic: { name: 'きょうだい魔法', type: 'damage', mult: 1.25, desc: '十字2マスに水と火の魔法を叩き込む', getCells: (ux, uy) => { const cells = [[0, 0]]; for (let d = 1; d <= 2; d++) { cells.push([d, 0], [-d, 0], [0, d], [0, -d]); } return cells.map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            needle_sting: { name: '針の一刺し', type: 'damage', mult: 1.5, desc: '十字1マスに呪いの針を突き刺す。命中すると身代わり人形を置く', getCells: (ux, uy) => [{x: ux, y: uy - 1}, {x: ux, y: uy + 1}, {x: ux - 1, y: uy}, {x: ux + 1, y: uy}].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            dark_wing: { name: '黒翼の突撃', type: 'damage', mult: 1.3, desc: '十字2マスに黒翼の突撃', getCells: (ux, uy) => { const cells = [[0, 0]]; for (let d = 1; d <= 2; d++) { cells.push([d, 0], [-d, 0], [0, d], [0, -d]); } return cells.map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             earth_bind: {
                 name: '周囲2マス・大地の足枷',
                 type: 'damage',
@@ -2621,6 +2674,10 @@
             { id: 'n20', name: 'ジークフリート', title: '竜殺しの英雄', job: 'dragonslayer', element: 'light', weapon: 'spear', maxHp: 560, atk: 120, skillName: '竜穿ち', skillPattern: 'dragon_thrust', cutinTheme: 'holy', iconEmoji: '', presetArt: 'dragonslayer' },
             { id: 'n21', name: 'ルアナ', title: '巡りの薬師', job: 'pharmacist', element: 'earth', weapon: 'staff', maxHp: 430, atk: 95, skillName: '再生薬の霧', skillPattern: 'regen_ring', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'pharmacist' },
             { id: 'n22', name: 'ノア', title: '重力の魔女', job: 'gravitymage', element: 'dark', weapon: 'staff', maxHp: 400, atk: 125, skillName: '重力収束', skillPattern: 'gravity_pull', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'gravitymage' },
+            { id: 'n24', name: 'ヴェル', title: '魂の執事', job: 'soulguide', element: 'dark', weapon: 'soul', maxHp: 440, atk: 116, skillName: '極上の魂をどうぞ', skillPattern: 'soul_offer', cutinTheme: 'frost', iconEmoji: '', presetArt: 'soulguide' },
+            { id: 'n25', name: 'ニクス／サラ', title: '双子の魔道士', job: 'twinmage', element: 'ice', weapon: 'staff', maxHp: 400, atk: 106, skillName: 'きょうだい魔法', skillPattern: 'twin_magic', cutinTheme: 'frost', iconEmoji: '', presetArt: 'twinmage' },
+            { id: 'n26', name: 'ノワール', title: '呪いの人形師', job: 'dollmaker', element: 'dark', weapon: 'needle', maxHp: 390, atk: 124, skillName: '針の一刺し', skillPattern: 'needle_sting', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'dollmaker' },
+            { id: 'n27', name: 'ダンテ／ルーチェ', title: '駆け落ちの恋人', job: 'lovers', element: 'dark', weapon: 'sword', maxHp: 460, atk: 112, skillName: '黒翼の突撃', skillPattern: 'dark_wing', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'lovers' },
             { id: 'k1', name: 'ルディ', title: '鉄壁の騎士', job: 'wallknight', element: 'light', weapon: 'sword', maxHp: 760, atk: 135, skillName: '絶対守護', skillPattern: 'iron_wall', cutinTheme: 'holy', iconEmoji: '', presetArt: 'rudy' },
             { id: 'k2', name: 'クリス', title: '死を運ぶ剣士', job: 'deathbringer', element: 'dark', weapon: 'sword', maxHp: 500, atk: 140, skillName: '死の宣告', skillPattern: 'shadow_fang', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'kris' },
             { id: 'k3', name: 'デロンズ', title: '魂刈りの暗黒騎士', job: 'reaper', element: 'dark', weapon: 'scythe', maxHp: 560, atk: 150, skillName: '深淵の支配者', skillPattern: 'fan_dance', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'dellons' },
@@ -2648,7 +2705,7 @@
         // 編成・図鑑の表示順：初期メンバー → 物理 → 魔道士 → 特殊 → レアドロップ → 隠し・レア → 伝説
         const ROSTER_ORDER = ['s1', 's2', 's3', 's4',
             'p1', 'p14', 'p2', 'p6', 'p7', 'p8', 'p11', 'p13', 'n2', 'n3', 'n5', 'n7', 'n8', 'n9', 'n11', 'n18', 'n19', 'n20',
-            'p3', 'p4', 'p5', 'p9', 'p10', 'p15', 'n4', 'n23', 'n6', 'n10', 'n12', 'n14', 'n15', 'n16', 'n22',
+            'p3', 'p4', 'p5', 'p9', 'p10', 'p15', 'n4', 'n23', 'n6', 'n10', 'n12', 'n14', 'n15', 'n16', 'n22', 'n24', 'n25', 'n26', 'n27',
             'p12', 'n1', 'n13', 'n17', 'n21', 'f1', 'f2', 'f3', 'f5', 'f6', 'f7', 'f8',
             'k8', 'f4',
             'k9', 'k10', 'p16', 'f9', 'f10', 'f11',
@@ -2701,6 +2758,10 @@
             n20: '竜殺しの伝説を受け継ぐ英雄。巨大な竜槍は、竜の鱗をも貫くために鍛えられた。',
             n21: '各地を巡り薬草を集める薬師。彼女の再生薬は、傷を時間をかけて確実に癒す。',
             n22: '重力を操る魔女。星々の引力を指先で束ね、敵の布陣を静かに崩す。',
+            n24: '元魔族の執事。極上の人魂を差し出して敵を騙し、列をなして連れ歩く。仕える相手への忠誠は本物で、主の敵は決して逃がさない。',
+            n25: '水の兄ニクスと火の妹サラの双子魔道士。大きな魔法帽とぶかぶかのローブがトレードマーク。2人の魔法がぶつかる時、相反爆発が戦場を蒸気で包む。',
+            n26: '呪いの人形師。ツギハギだらけのクマの人形を「家族」と呼んで溺愛している。その針は縫うためではなく、呪いを刺し込むためにある。',
+            n27: '魔族のダンテと天使のルーチェ。天界と魔界の両軍から追われる駆け落ちカップル。寄り添う2人を隔てる者は、容赦なく滅ぼされる。',
             n18: '「オヤビン」の異名で知られる戦闘特化のシーフ。短剣二本で前線に立つ実戦派で、不意打ちと騙し討ちの合わせ技が決め手。',
             k11: '小柄ながら並ぶ者のない魔力を持つ極悪の大魔道士。【古代魔法の連続魔】で7属性の魔法を一気に解き放つ。口癖は「オーッホッホッホ！」。',
             k12: '千年以上を生きるエルフの大魔道士。魔王討伐の後も魔法収集の旅を続けている。倒した魔族の数は誰よりも多い、「葬送のフリーレン」。',
@@ -2912,6 +2973,7 @@ const SE_AUDIO = {
         };
         const FANFARE_AUDIO = 'assets/5a2c64551f33fb89.mp3';
         const FOLLOWER_ART = { golem: 'assets/1a45c28a46554953.webp', golemAw: 'assets/20371d6fa2080e3e.webp', spirit: 'assets/019f01ebe6b48f4b.webp', pet: 'assets/5fbaee45621ce6cc.webp', spiritAw: 'assets/4bbf08d37e92aee5.webp', petAw: 'assets/04af56134e5cfb66.webp' , knight: 'assets/7ddc9b3faba51455.webp' };
+        const DECOY_ART = 'assets/ea96bd0f449072db.webp';
         const AWAKEN_FX_ART = 'assets/95a81e994f1cfb3c.webp';
         const ESPER_ART = {
             fire: 'assets/b20ca7367166ba18.webp',
@@ -3006,7 +3068,11 @@ const SE_AUDIO = {
             methode: 'assets/2a932f34db04bebf.webp',
             genau: 'assets/7219059a502246a9.webp',
             sense: 'assets/4504fdd8e23d9654.webp',
-            luntz: 'assets/4dc17a0e2e756012.webp'
+            luntz: 'assets/4dc17a0e2e756012.webp',
+            soulguide: 'assets/6dd88f45e2a5218d.webp',
+            twinmage: 'assets/9c6ac28d8752956c.webp',
+            dollmaker: 'assets/d3c9b4e1cbf9db4b.webp',
+            lovers: 'assets/ce03a7dc470e10f7.webp'
         };
 
         const sePool = [];
@@ -3297,7 +3363,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '1.297';
+        const GAME_VERSION = '1.298';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4146,6 +4212,10 @@ const SE_AUDIO = {
             state.golem = null;
             state.clone = null;
             state._cloneUsed = false;
+            state.twin = null;
+            state.luce = null;
+            state.decoy = null;
+            state.train = [];
             state._esperUsed = false;
             state.allies.forEach(a => { if (a.id === 'f5') a._yuugiriCharmed = false; });
             const petOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).dragonpet);
@@ -4156,6 +4226,10 @@ const SE_AUDIO = {
             if (golemOwner) state.golem = { ownerId: golemOwner.id, power: Math.round(golemOwner.atk * (JOB_TRAITS[golemOwner.job].golem || 1.3)), hp: Math.round(golemOwner.maxHp * 1.5), maxHp: Math.round(golemOwner.maxHp * 1.5) };
             const foxOwner = state.allies.find(a => a.hp > 0 && a.id === 'n10');
             if (foxOwner) state.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3), summonTurn: state.turn, hp: Math.round(foxOwner.maxHp * 0.5), maxHp: Math.round(foxOwner.maxHp * 0.5) };
+            const twinOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).twinSara);
+            if (twinOwner) state.twin = { ownerId: twinOwner.id, name: 'サラ', presetArt: 'sara', power: Math.round(twinOwner.atk), hp: Math.round(twinOwner.maxHp * 0.8), maxHp: Math.round(twinOwner.maxHp * 0.8), element: 'fire' };
+            const luceOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).lucePartner);
+            if (luceOwner) state.luce = { ownerId: luceOwner.id, name: 'ルーチェ', presetArt: 'luce', power: Math.round(luceOwner.atk), hp: Math.round(luceOwner.maxHp * 0.6), maxHp: Math.round(luceOwner.maxHp * 0.6), element: 'light' };
             state.mines = []; state.curses = []; state.bombs = [];
             state.enemies = JSON.parse(JSON.stringify(waveData.enemies));
             state.enemies.forEach(e => {
@@ -4503,7 +4577,7 @@ const SE_AUDIO = {
                         const sz = e.size || 1;
                         for (let ex = 0; ex < sz; ex++) for (let ey = 0; ey < sz; ey++) built.push({ x: e.x + ex, y: e.y + ey });
                     });
-                    [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone].forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
+                    [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
                     state.allies.forEach(a => { if (a.free && a.hp > 0 && a !== du) built.push({ x: a.x, y: a.y }); });
                     state._dragBlocks = built;
                 }
@@ -4528,7 +4602,7 @@ const SE_AUDIO = {
         }
 
         function followerAt(x, y) {
-            const list = [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone];
+            const list = [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])];
             for (const f of list) { if (f && f.x === x && f.y === y) return f; }
             return null;
         }
@@ -4542,6 +4616,10 @@ const SE_AUDIO = {
             if (state.clone && state.clone.hp > 0 && state.clone.x !== undefined) { const o = state.allies.find(a => a.id === state.clone.ownerId); if (o && o.hp > 0) out.push(state.clone); }
             if (state.charmed && state.charmed.hp > 0 && state.charmed.x !== undefined) out.push(state.charmed);
             if (state.esper && state.esper.hp > 0 && state.esper.x !== undefined) out.push(state.esper);
+            if (state.twin && state.twin.hp > 0 && state.twin.x !== undefined) { const o = state.allies.find(a => a.id === state.twin.ownerId); if (o && o.hp > 0) out.push(state.twin); }
+            if (state.luce && state.luce.hp > 0 && state.luce.x !== undefined) { const o = state.allies.find(a => a.id === state.luce.ownerId); if (o && o.hp > 0) out.push(state.luce); }
+            if (state.decoy && state.decoy.hp > 0 && state.decoy.x !== undefined) { const o = state.allies.find(a => a.id === state.decoy.ownerId); if (o && o.hp > 0) out.push(state.decoy); }
+            (state.train || []).forEach(f => { if (f.hp > 0 && f.x !== undefined) out.push(f); });
             return out;
         }
         function killFollower(f) {
@@ -4552,6 +4630,10 @@ const SE_AUDIO = {
             else if (state.knight === f) state.knight = null;
             else if (state.golem === f) state.golem = null;
             else if (state.clone === f) state.clone = null;
+            else if (state.twin === f) state.twin = null;
+            else if (state.luce === f) state.luce = null;
+            else if (state.decoy === f) { state.decoy = null; onDecoyDestroyed(f); }
+            else if ((state.train || []).includes(f)) { state.train = state.train.filter(t => t !== f); }
         }
         function applySpikeStep(unit) {
             if (!unit || unit.hp <= 0) return;
@@ -4729,7 +4811,7 @@ const SE_AUDIO = {
                 const occ = getUnitAt(x, y);
                 if (occ && occ.side === 'enemy') return true;
                 if (occ && occ.side === 'ally' && occ.unit.free) return true;
-                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone].some(f => f && f.x === x && f.y === y)) return true;
+                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].some(f => f && f.x === x && f.y === y)) return true;
                 x += dx; y += dy;
             }
             return false;
@@ -4847,7 +4929,7 @@ const SE_AUDIO = {
                 if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
                 const terr = getTerrainAt(x, y);
                 if (terr && terr.type === 'rock') return true;
-                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone].some(f => f && f.x === x && f.y === y)) return true;
+                if ([state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].some(f => f && f.x === x && f.y === y)) return true;
                 const occ = getUnitAt(x, y);
                 if (!occ) return false;
                 return occ.unit !== selfEnemy;
@@ -4901,7 +4983,7 @@ const SE_AUDIO = {
         }
 
         // ===== 全画面魔法エフェクト（魔道士系ジョブの魔法スキルのみ・約1秒） =====
-        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage'];
+        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage'];
         function magicElementFor(unit, skillInfo) {
             if (!unit || !skillInfo || !MAGIC_JOBS.includes(unit.job)) return null;
             if (unit.id === 'k11') return 'all';
@@ -5289,7 +5371,7 @@ const SE_AUDIO = {
             if (state.terrain.some(t => t.type === 'rock' && t.x === x && t.y === y)) return true;
             if (state.allies.some(a => a.hp > 0 && a.x === x && a.y === y)) return true;
             if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return true;
-            return [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone].some(f => f && f !== self && f.x === x && f.y === y);
+            return [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].some(f => f && f !== self && f.x === x && f.y === y);
         }
         function phaseShiftAlly(ally) {
             const dirs = [[0, -1], [-1, 0], [1, 0], [0, 1]].sort(() => Math.random() - 0.5);
@@ -5310,7 +5392,7 @@ const SE_AUDIO = {
             return best;
         }
         function displaceFollowers() {
-            [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone].forEach(f => {
+            [state.spirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || [])].forEach(f => {
                 if (!f || f.x === undefined) return;
                 if (state.allies.some(a => a.hp > 0 && a.x === f.x && a.y === f.y)) { const c = freeCellNear(f.x, f.y, f); f.x = c.x; f.y = c.y; }
             });
@@ -5827,8 +5909,230 @@ const SE_AUDIO = {
             await followerStrike(g, { range: 1, steps: 2, effect: 'blunt', fxColor: '#d8b36a', label: 'ゴーレム', rootBonus: true });
         }
 
+
+        // ===== v298 新キャラ随行（サラ／ルーチェ／デコイ／トレイン） =====
+        function pairSandwichEnemy(owner, follower) {
+            if (!owner || !follower || follower.x === undefined || follower.hp <= 0) return null;
+            for (const e of state.enemies) {
+                if (e.hp <= 0) continue;
+                const sz = e.size || 1;
+                for (let ex = 0; ex < sz; ex++) for (let ey = 0; ey < sz; ey++) {
+                    const cx = e.x + ex, cy = e.y + ey;
+                    const dx = owner.x - cx, dy = owner.y - cy;
+                    if (Math.abs(dx) + Math.abs(dy) !== 1) continue;
+                    if (follower.x === cx - dx && follower.y === cy - dy) return e;
+                }
+            }
+            return null;
+        }
+        function pairSplash(owner, target, mult, label, color) {
+            const hit = new Set();
+            for (let ex = 0; ex < (target.size || 1); ex++) for (let ey = 0; ey < (target.size || 1); ey++) {
+                for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+                    const occ = getUnitAt(target.x + ex + dx, target.y + ey + dy);
+                    if (occ && occ.side === 'enemy' && occ.unit !== target && occ.unit.hp > 0) hit.add(occ.unit);
+                }
+            }
+            hit.forEach(e => {
+                const dmg = Math.round(owner.atk * mult * ((e.defDownT || 0) > 0 ? 1.25 : 1));
+                const wasAlive = e.hp > 0;
+                e.hp = Math.max(0, e.hp - dmg);
+                if (wasAlive && e.hp <= 0) addCombo(1);
+                queueHitReaction(e, 'magic', color);
+                showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.1, `${label} -${dmg}`, color, '14px');
+            });
+            if (hit.size) renderUnits();
+        }
+        function applyPairBoost(ally, enemy, dmg) {
+            let fol = null, label = null, color = '#f472b6';
+            if (ally.id === 'n25') { fol = state.twin; label = '相反爆発'; color = '#f472b6'; }
+            else if (ally.id === 'n27') { fol = state.luce; label = '阻む者を滅する'; color = '#fcd34d'; }
+            if (!fol || fol.hp <= 0 || fol.x === undefined) return dmg;
+            if (pairSandwichEnemy(ally, fol) !== enemy) return dmg;
+            showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.6, `${label}!`, color, '16px');
+            if (!state._pairSplashDone) state._pairSplashDone = new Set();
+            if (!state._pairSplashDone.has(enemy.id)) { state._pairSplashDone.add(enemy.id); pairSplash(ally, enemy, 1.0, label, color); }
+            return Math.round(dmg * 2.2);
+        }
+        function onDecoyDestroyed(f) {
+            const owner = state.allies.find(a => a.id === f.ownerId);
+            const power = owner ? owner.atk : 124;
+            try { playSkillEffect([{ x: f.x, y: f.y }], 'dark', '#e879f9'); } catch (e) {}
+            showFloatingText(f.x + 0.5, f.y - 0.2, '人形爆発!', '#e879f9', '15px');
+            const hit = new Set();
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+                if (dx === 0 && dy === 0) continue;
+                const occ = getUnitAt(f.x + dx, f.y + dy);
+                if (occ && occ.side === 'enemy' && occ.unit.hp > 0) hit.add(occ.unit);
+            }
+            hit.forEach(e => {
+                const dmg = Math.round(power * 1.3 * ((e.defDownT || 0) > 0 ? 1.25 : 1));
+                const wasAlive = e.hp > 0;
+                e.hp = Math.max(0, e.hp - dmg);
+                if (wasAlive && e.hp <= 0) addCombo(1);
+                e.slipT = 2; e.slipPct = 0.1;
+                queueHitReaction(e, 'magic', '#e879f9');
+                showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.1, `針爆発 -${dmg}`, '#e879f9', '14px');
+            });
+            renderUnits(); renderPartyBar();
+        }
+        function deceiveEnemy(enemy) {
+            if ((state.train || []).length >= 4) return false;
+            const snap = JSON.parse(JSON.stringify(enemy));
+            enemy.hp = 0; enemy.charmedGone = true;
+            state.train.push({ name: enemy.name, presetArt: enemy.presetArt, power: Math.round(enemy.atk * 0.8), hp: snap.hp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y, _snap: snap });
+            showFloatingText(enemy.x + 0.5, enemy.y, `騙された! ${enemy.name}が列に加わった`, '#c4b5fd', '13px');
+            return true;
+        }
+        function releaseTrain() {
+            const train = state.train || [];
+            state.train = [];
+            for (const m of train) {
+                const snap = m._snap;
+                if (!snap) continue;
+                const e = JSON.parse(JSON.stringify(snap));
+                e.hp = Math.max(1, Math.min(m.hp, e.maxHp));
+                let px = m.x, py = m.y;
+                if (px === undefined || getUnitAt(px, py) || followerAt(px, py)) {
+                    const c = freeCellNear(px !== undefined ? px : 3, py !== undefined ? py : 3, null);
+                    px = c.x; py = c.y;
+                }
+                e.x = px; e.y = py;
+                state.enemies.push(e);
+                showFloatingText(px + 0.5, py, '騙しが解けた!', '#fca5a5', '13px');
+            }
+            if (train.length) renderUnits();
+        }
+        function checkTrainRelease() {
+            if ((state.train || []).length) {
+                const vel = state.allies.find(a => a.id === 'n24');
+                if (!vel || vel.hp <= 0) releaseTrain();
+            }
+        }
+        async function trainAttack() {
+            checkTrainRelease();
+            for (const m of [...(state.train || [])]) {
+                if (!(state.train || []).includes(m) || m.hp <= 0) continue;
+                await followerStrike(m, { range: 1, steps: 3, effect: 'dark', fxColor: '#c4b5fd', label: m.name });
+            }
+            checkTrainRelease();
+            for (const m of [...(state.train || [])]) {
+                if ((state.train || []).length >= 4) break;
+                const adj = state.enemies.filter(e => e.hp > 0 && (e.size || 1) <= 1 && !isBossEnemy(e) && followerDist(m, e) <= 1);
+                for (const e of adj) {
+                    if ((state.train || []).length >= 4) break;
+                    if (Math.random() < 0.3) deceiveEnemy(e);
+                }
+            }
+            renderUnits();
+        }
+        async function twinAttack() {
+            const tw = state.twin;
+            if (!tw || tw.hp <= 0) return;
+            const owner = state.allies.find(a => a.id === tw.ownerId);
+            if (!owner || owner.hp <= 0) return;
+            if (tw.x === undefined) { const c = freeCellNear(owner.x, owner.y, tw); tw.x = c.x; tw.y = c.y; }
+            let dest = null, destEnemy = null;
+            for (const e of state.enemies) {
+                if (e.hp <= 0 || dest) continue;
+                const sz = e.size || 1;
+                for (let ex = 0; ex < sz && !dest; ex++) for (let ey = 0; ey < sz && !dest; ey++) {
+                    const cx = e.x + ex, cy = e.y + ey;
+                    const dx = owner.x - cx, dy = owner.y - cy;
+                    if (Math.abs(dx) + Math.abs(dy) !== 1) continue;
+                    const tx = cx - dx, ty = cy - dy;
+                    if (tx === tw.x && ty === tw.y) { dest = { x: tx, y: ty }; destEnemy = e; break; }
+                    if (followerBlocked(tx, ty, tw)) continue;
+                    const probe = { x: tw.x, y: tw.y };
+                    let s = 3;
+                    while (s-- > 0 && (probe.x !== tx || probe.y !== ty)) {
+                        const st = bfsFirstStep(probe, { x: tx, y: ty, size: 1 }, 0);
+                        if (!st) break;
+                        probe.x = st.x; probe.y = st.y;
+                    }
+                    if (probe.x === tx && probe.y === ty) { dest = { x: tx, y: ty }; destEnemy = e; }
+                }
+            }
+            if (dest) {
+                let s = 3;
+                while (s-- > 0 && (tw.x !== dest.x || tw.y !== dest.y)) {
+                    const st = bfsFirstStep(tw, { x: dest.x, y: dest.y, size: 1 }, 0);
+                    if (!st) break;
+                    tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(120);
+                }
+                const sand = pairSandwichEnemy(owner, tw);
+                if (sand && sand.hp > 0) {
+                    const dmg = Math.round(tw.power * 2.2 * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
+                    const wasAlive = sand.hp > 0;
+                    sand.hp = Math.max(0, sand.hp - dmg);
+                    if (wasAlive && sand.hp <= 0) addCombo(1);
+                    try { playSkillEffect([{ x: sand.x, y: sand.y }], 'fire', '#f472b6'); } catch (e) {}
+                    showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `相反爆発! -${dmg}`, '#f472b6', '17px');
+                    pairSplash(owner, sand, 1.0, '相反爆発', '#f472b6');
+                    renderUnits(); renderPartyBar();
+                    await sleep(300);
+                }
+                return;
+            }
+            await followerStrike(tw, { range: 1, steps: 3, effect: 'fire', fxColor: '#fb923c', label: 'サラ' });
+        }
+        async function luceAct() {
+            const lu = state.luce;
+            if (!lu || lu.hp <= 0) return;
+            const owner = state.allies.find(a => a.id === lu.ownerId);
+            if (!owner || owner.hp <= 0) return;
+            if (lu.x === undefined) { const c = freeCellNear(owner.x, owner.y, lu); lu.x = c.x; lu.y = c.y; }
+            const distO = Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y);
+            if (distO > 1) {
+                let dest = null;
+                for (const e of state.enemies) {
+                    if (e.hp <= 0 || dest) continue;
+                    const sz = e.size || 1;
+                    for (let ex = 0; ex < sz && !dest; ex++) for (let ey = 0; ey < sz && !dest; ey++) {
+                        const cx = e.x + ex, cy = e.y + ey;
+                        const dx = owner.x - cx, dy = owner.y - cy;
+                        if (Math.abs(dx) + Math.abs(dy) !== 1) continue;
+                        const tx = cx - dx, ty = cy - dy;
+                        if (tx === lu.x && ty === lu.y) { dest = { x: tx, y: ty }; break; }
+                        if (followerBlocked(tx, ty, lu)) continue;
+                        const probe = { x: lu.x, y: lu.y };
+                        let s = 4;
+                        while (s-- > 0 && (probe.x !== tx || probe.y !== ty)) {
+                            const st = bfsFirstStep(probe, { x: tx, y: ty, size: 1 }, 0);
+                            if (!st) break;
+                            probe.x = st.x; probe.y = st.y;
+                        }
+                        if (probe.x === tx && probe.y === ty) dest = { x: tx, y: ty };
+                    }
+                }
+                let steps = 4;
+                if (dest) {
+                    while (steps-- > 0 && (lu.x !== dest.x || lu.y !== dest.y)) {
+                        const st = bfsFirstStep(lu, { x: dest.x, y: dest.y, size: 1 }, 0);
+                        if (!st) break;
+                        lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
+                    }
+                } else {
+                    while (steps-- > 0 && (Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y)) > 1) {
+                        const st = bfsFirstStep(lu, owner, 1);
+                        if (!st) break;
+                        lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
+                    }
+                }
+            }
+            if (owner.hp > 0 && owner.hp < owner.maxHp) {
+                const heal = Math.round(lu.power * 0.8);
+                owner.hp = Math.min(owner.maxHp, owner.hp + heal);
+                showFloatingText(owner.x + 0.5, owner.y - 0.2, `愛の加護 +${heal}`, '#fcd34d', '13px');
+                renderUnits(); renderPartyBar();
+                await sleep(200);
+            }
+        }
+
         async function resolvePincerAttacks() {
             state.combo = 0;
+            state._pairSplashDone = new Set();
+            checkTrainRelease();
             displaceFollowers();
             if (state.bombs && state.bombs.length) {
                 const bombs = state.bombs; state.bombs = [];
@@ -5982,7 +6286,8 @@ const SE_AUDIO = {
                         for (let ex = 0; ex < (enemy.size || 1); ex++) for (let ey = 0; ey < (enemy.size || 1); ey++) eCellsD.push({ x: enemy.x + ex, y: enemy.y + ey });
                         playSkillEffect(eCellsD, boardFxKindFor(ally, false), (ELEMENTS[ally.element] || {}).color);
                         if (plan.comboMult == null) plan.comboMult = addCombo(1);
-                        const dmg = Math.round(c.contrib * chainMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * plan.comboMult);
+                        let dmg = Math.round(c.contrib * chainMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * plan.comboMult);
+                        dmg = applyPairBoost(ally, enemy, dmg);
                         const wasAliveD = enemy.hp > 0;
                         enemy.hp = Math.max(0, enemy.hp - dmg);
                         queueHitReaction(enemy, hitKindOf(ally, false), (ELEMENTS[ally.element] || {}).color);
@@ -6060,7 +6365,7 @@ const SE_AUDIO = {
                     const enemyTargetable = targetCells.some(cell => state.enemies.some(e => e.hp > 0 && cell.x >= e.x && cell.x < e.x + (e.size || 1) && cell.y >= e.y && cell.y < e.y + (e.size || 1)));
                     let skillUseful = true;
                     switch (skillInfo.type) {
-                        case 'damage': case 'omni': case 'pull': case 'debug_death': case 'bomb': case 'persuade':
+                        case 'damage': case 'omni': case 'pull': case 'debug_death': case 'bomb': case 'persuade': case 'soul_offer':
                             skillUseful = enemyTargetable; break;
                         case 'terrain':
                             skillUseful = enemyTargetable || targetCells.some(cell => { const t = getTerrainAt(cell.x, cell.y); return t && (t.type === 'rock' || t.type === 'spike'); }); break;
@@ -6263,7 +6568,8 @@ const SE_AUDIO = {
                             const multiTileBonus = 1 + (hitTiles - 1) * 0.25;
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
+                            let dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
+                            dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
                             if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
@@ -6370,7 +6676,8 @@ const SE_AUDIO = {
                             const elemMult = getElementMultiplier(ally.element, enemy.element) * getWeaponMultiplier(ally, enemy);
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
+                            let dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
+                            dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
                             if (wasAliveS && enemy.hp <= 0) { addCombo(1); placeCurse(ally, enemy); }
@@ -6426,6 +6733,30 @@ const SE_AUDIO = {
                         });
                         renderUnits();
                         await sleepFx(380);
+                    } else if (skillInfo.type === 'soul_offer') {
+                        playSE('heal', 0.9);
+                        const seenS = new Set();
+                        let offered = false;
+                        for (const cell of targetCells) {
+                            if (offered) break;
+                            const occ = getUnitAt(cell.x, cell.y);
+                            if (!occ || occ.side !== 'enemy' || occ.unit.hp <= 0 || seenS.has(occ.unit.id)) continue;
+                            seenS.add(occ.unit.id);
+                            const enemy = occ.unit;
+                            if (isBossEnemy(enemy) || (enemy.size || 1) > 1) { showFloatingText(enemy.x + 0.5, enemy.y, 'ボスには効かない！', '#f87171', '13px'); continue; }
+                            if ((state.train || []).length >= 4) { showFloatingText(ally.x + 0.5, ally.y, 'トレインは満員だ', '#94a3b8', '12px'); break; }
+                            offered = true;
+                            const resist = statusResistOf(enemy, 'charm');
+                            if (Math.random() < 0.55 * (1 - resist)) {
+                                addResBonus(enemy, 'charm');
+                                deceiveEnemy(enemy);
+                            } else {
+                                showFloatingText(enemy.x + 0.5, enemy.y, '騙せなかった…', '#94a3b8', '12px');
+                            }
+                        }
+                        renderUnits();
+                        renderPartyBar();
+                        await sleepFx(320);
                     } else if (skillInfo.type === 'persuade') {
                         playSE('heal', 0.9);
                         const seenP = new Set();
@@ -6565,7 +6896,8 @@ const SE_AUDIO = {
                             if (enemy.hp <= 0) break;
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
+                            let dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * terrainMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy));
+                            dmg = applyPairBoost(ally, enemy, dmg);
 
                             const wasAliveS = enemy.hp > 0;
                             enemy.hp = Math.max(0, enemy.hp - dmg);
@@ -6654,6 +6986,14 @@ const SE_AUDIO = {
                             }
                         });
 
+                        if (ally.id === 'n26' && !state.decoy && hitEnemyMap.size > 0) {
+                            const spot = [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]].map(([dx, dy]) => ({ x: ally.x + dx, y: ally.y + dy })).find(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS && !followerBlocked(c.x, c.y, null));
+                            if (spot) {
+                                state.decoy = { ownerId: ally.id, name: 'ツギハギベア', presetArt: null, power: 0, hp: Math.round(ally.maxHp * 0.6), maxHp: Math.round(ally.maxHp * 0.6), x: spot.x, y: spot.y };
+                                showFloatingText(spot.x + 0.5, spot.y - 0.2, '身代わり人形!', '#e879f9', '13px');
+                                renderUnits();
+                            }
+                        }
                         if (skillInfo && skillInfo.summonClone && !state._cloneUsed && !state.clone) {
                             state._cloneUsed = true;
                             state.clone = { ownerId: ally.id, power: Math.round(ally.atk), hp: Math.round(ally.maxHp * 0.5), maxHp: Math.round(ally.maxHp * 0.5) };
@@ -6697,6 +7037,9 @@ const SE_AUDIO = {
             await knightAttack().catch(() => {});
             await golemAttack().catch(() => {});
             await cloneAttack().catch(() => {});
+            await twinAttack().catch(() => {});
+            await luceAct().catch(() => {});
+            await trainAttack().catch(() => {});
             if (state.charmed) await charmedAttack().catch(() => {});
             processEnemySplits();
             if (state.enemies.filter(e => e.hp > 0).length === 0) {
@@ -6718,6 +7061,7 @@ const SE_AUDIO = {
             if (skillInfo.type === 'debug_death') return 'dark';
             if (skillInfo.type === 'revive') return 'holy';
             if (skillInfo.type === 'persuade') return 'buff';
+            if (skillInfo.type === 'soul_offer') return 'dark';
             if (skillInfo.type === 'terrain') return 'earth';
             if (skillInfo.type === 'summon') return 'holy';
             if (skillInfo.type === 'hybrid') return 'holy';
@@ -7381,6 +7725,7 @@ const SE_AUDIO = {
                 }
                 let score = dmg * 2 + Math.random() * 6;
                 if (tauntFoe && cells.some(cl => cl.x === tauntFoe.x && cl.y === tauntFoe.y)) score += 500;
+                if (state.decoy && state.decoy.hp > 0 && state.decoy.x !== undefined && (Math.abs(state.decoy.x - c.x) + Math.abs(state.decoy.y - c.y)) <= 3 && cells.some(cl => cl.x === state.decoy.x && cl.y === state.decoy.y)) score += 500;
                 if (!hits) {
                     let minD = 99;
                     for (const a of allies) minD = Math.min(minD, Math.max(Math.abs(a.x - c.x), Math.abs(a.y - c.y)));
@@ -7401,6 +7746,7 @@ const SE_AUDIO = {
                 enemy.x = kx; enemy.y = ky;
                 const tauntFoe = state.allies.find(a => a.hp > 0 && (a.wallTauntT || 0) > 0);
                 if (tauntFoe && (Math.abs(tauntFoe.x - kx) + Math.abs(tauntFoe.y - ky)) <= 6) return cells.some(c => c.x === tauntFoe.x && c.y === tauntFoe.y);
+                if (state.decoy && state.decoy.hp > 0 && state.decoy.x !== undefined && (Math.abs(state.decoy.x - kx) + Math.abs(state.decoy.y - ky)) <= 3) return cells.some(c => c.x === state.decoy.x && c.y === state.decoy.y);
                 return state.allies.some(a => a.hp > 0 && cells.some(c => c.x === a.x && c.y === a.y)) || targetableFollowers().some(f => cells.some(c => c.x === f.x && c.y === f.y));
             };
             if (canHitFrom(enemy.x, enemy.y)) { const bx0 = enemy.x, by0 = enemy.y; tryStepEnemySmartly(enemy); if (enemy.x !== bx0 || enemy.y !== by0) { renderUnits(); await sleepFx(130); } return; }
@@ -8045,6 +8391,10 @@ const SE_AUDIO = {
             if (c.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
             if (c.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
             if (c.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
+            if (c.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
+            if (c.id === 'n25') traits.push('きょうだい挟撃：妹サラが分身体として付き従う。2人で同じ敵を挟むと『相反爆発』（一撃×2.2＋周囲に爆発ダメージ）');
+            if (c.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
+            if (c.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟んだ一撃は『阻む者を滅する』（×2.2＋周囲に爆発ダメージ）');
             if (c.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
             if (c.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
             if (c.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
@@ -9357,6 +9707,10 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (state.clone) { const co = state.allies.find(a => a.id === state.clone.ownerId); if (co && co.hp > 0) followerList.push({ f: state.clone, kind: 'clone' }); }
             if (state.charmed) followerList.push({ f: state.charmed, kind: 'charmed' });
             if (state.esper) followerList.push({ f: state.esper, kind: 'esper' });
+            if (state.twin) { const to = state.allies.find(a => a.id === state.twin.ownerId); if (to && to.hp > 0) followerList.push({ f: state.twin, kind: 'twin' }); }
+            if (state.luce) { const lo = state.allies.find(a => a.id === state.luce.ownerId); if (lo && lo.hp > 0) followerList.push({ f: state.luce, kind: 'luce' }); }
+            if (state.decoy) { const dco = state.allies.find(a => a.id === state.decoy.ownerId); if (dco && dco.hp > 0) followerList.push({ f: state.decoy, kind: 'decoy' }); }
+            (state.train || []).forEach((f, i) => followerList.push({ f, kind: 'train' + i }));
             followerList.forEach(({ f, kind }) => {
                 if (f.x === undefined) {
                     const o = state.allies.find(a => a.id === f.ownerId);
@@ -9378,6 +9732,9 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 else if (kind === 'knight') { imgSrc = FOLLOWER_ART.knight; chipText = '首なし騎士'; ring = '#a78bfa'; }
                 else if (kind === 'golem') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.golemAw : FOLLOWER_ART.golem; chipText = 'ゴーレム'; ring = '#d8b36a'; objPos = 'object-position:50% 8%;'; }
                 else if (kind === 'clone') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['luntz']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = '分身'; ring = '#d8b36a'; }
+                else if (kind === 'twin') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['sara']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = 'サラ'; ring = '#fb923c'; }
+                else if (kind === 'luce') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['luce']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = 'ルーチェ'; ring = '#fcd34d'; }
+                else if (kind === 'decoy') { imgSrc = DECOY_ART; chipText = '人形'; ring = '#e879f9'; }
                 else if (kind === 'esper') { imgSrc = (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || ''; chipText = `${(ESPER_INFO[f.esperKind] || {}).name || ''}`; ring = '#fcd34d'; }
                 else { const p = PRESET_ART[f.presetArt]; imgSrc = p ? p.icon : ''; chipText = `♥ ${f.name}`; ring = '#f472b6'; }
                 const hpBarF = f.maxHp ? `<div class="unit-hp"><div class="bg-gradient-to-r from-teal-500/90 to-emerald-300/90 transition-all" style="width:${Math.max(0, Math.round((f.hp || 0) / f.maxHp * 100))}%"></div></div>` : '';
@@ -9520,6 +9877,10 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (ally.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
             if (ally.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
             if (ally.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
+            if (ally.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
+            if (ally.id === 'n25') traits.push('きょうだい挟撃：妹サラが分身体として付き従う。2人で同じ敵を挟むと『相反爆発』（一撃×2.2＋周囲に爆発ダメージ）');
+            if (ally.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
+            if (ally.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟んだ一撃は『阻む者を滅する』（×2.2＋周囲に爆発ダメージ）');
             if (ally.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
             if (ally.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
             if (ally.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
