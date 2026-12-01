@@ -265,9 +265,9 @@
         .chain-banner-anim { animation: chainBannerIn 0.28s ease-out; }
         @keyframes chainBannerIn { 0% { opacity: 0; transform: translateY(-50%) translateX(-30px); } 100% { opacity: 1; transform: translateY(-50%) translateX(0); } }
         .chain-band { stroke-linecap: round; vector-effect: non-scaling-stroke; animation: bandPulseK 1.1s ease-in-out infinite alternate; }
-        @keyframes bandPulseK { from { opacity: 0.26; } to { opacity: 0.42; } }
+        @keyframes bandPulseK { from { opacity: 0.16; } to { opacity: 0.28; } }
         .chain-core { stroke-linecap: round; vector-effect: non-scaling-stroke; animation: corePulseK 1.1s ease-in-out infinite alternate; }
-        @keyframes corePulseK { from { opacity: 0.4; } to { opacity: 0.62; } }
+        @keyframes corePulseK { from { opacity: 0.28; } to { opacity: 0.45; } }
         .chain-sparkle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
         .chain-spark { position: absolute; background: radial-gradient(circle, #ffffff 0%, rgba(165,243,252,0.9) 35%, rgba(165,243,252,0) 72%); clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); opacity: 0; animation: chainTwinkleK 1.15s ease-in-out infinite; }
         .extra-spark { position: absolute; background: radial-gradient(circle, #fffbe8 0%, rgba(252,211,77,0.95) 35%, rgba(252,211,77,0) 72%); clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); opacity: 0; animation: chainTwinkleK 1.6s ease-in-out infinite; }
@@ -3460,32 +3460,6 @@ const SE_AUDIO = {
             bgmTone(t, rootMidi, dur, 'triangle', 0.08, 420, dur * 0.15);
             bgmTone(t, rootMidi + 7, dur, 'sine', 0.07, 300, dur * 0.15);
         }
-        function scheduleBGMStep(step, t, tr, stepDur) {
-            const bar = Math.floor(step / 16);
-            const s = step % 16;
-            const barData = tr.prog[bar];
-            if (tr.kick[bar][s] === 'x') bgmKick(t);
-            if (tr.taiko[bar][s] === 'x') bgmTaiko(t);
-            if (tr.hat[bar][s] === 'x') bgmNoise(t, 0.035, 'highpass', 7200, 0.05);
-            if (tr.crash[bar][s] === 'x') bgmNoise(t, 0.9, 'highpass', 4800, 0.18);
-            if (s === 0 && tr.crash[bar][0] === 'x') bgmCymbalSwell(t);
-            if (tr.timp[bar][s] === 'x') bgmTimpani(t, barData.root);
-            if (BASS_STEPS[s] === 'x') {
-                const bn = (s === 14) ? barData.root + 7 : barData.root;
-                bgmTone(t, bn, stepDur * 2.2, 'triangle', 0.30, 520, 0.008);
-                bgmTone(t, bn, stepDur * 2.2, 'sine', 0.16, 300, 0.008);
-                if (s % 4 === 0) bgmTone(t, bn, stepDur * 3.4, 'sawtooth', 0.05, 420, 0.03);
-            }
-            bgmStringNote(t, barData.chord[OST_IDX[s]], stepDur * 0.92, (s % 4 === 0) ? 0.09 : 0.068);
-            if (tr.pulse && s % 2 === 0) bgmStringNote(t, barData.root + 12, stepDur * 0.9, tr.pulseGain || 0.04);
-            if (s === 0) {
-                bgmDrone(t, barData.root, stepDur * 16);
-                bgmChoirChord(t, [...barData.chord, barData.root + 12], stepDur * 16);
-                if (tr.gong && tr.gong.includes(bar)) bgmGong(t);
-            }
-            const mel = tr.melodyMap[step];
-            if (mel) bgmBrassNote(t, mel[0], mel[1] * stepDur * 0.95);
-        }
         function pickEndlessBGM() {
             const pool = ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'extra_knights', 'extra_hero', 'extra_assoc', 'extra_summer'];
             let pick = pool[Math.floor(Math.random() * pool.length)];
@@ -3536,7 +3510,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.5.174110';
+        const GAME_VERSION = '2.6.189030';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4823,16 +4797,6 @@ const SE_AUDIO = {
             return null;
         }
 
-        function isCellBlockedForAlly(x, y, unit) {
-            if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
-            if (unit && (JOB_TRAITS[unit.job] || {}).flying) return false;
-            const terr = getTerrainAt(x, y);
-            if (terr && terr.type === 'rock') return true;
-            const occ = getUnitAt(x, y);
-            if (occ && occ.side === 'enemy') return true;
-            if (occ && occ.side === 'ally' && occ.unit.free && occ.unit !== unit) return true;
-            return false;
-        }
 
         // ==========================================
         // ドラッグ操作＆押し出し（スワップ）＆トゲ床処理
@@ -4936,7 +4900,7 @@ const SE_AUDIO = {
                         const sz = e.size || 1;
                         for (let ex = 0; ex < sz; ex++) for (let ey = 0; ey < sz; ey++) built.push({ x: e.x + ex, y: e.y + ey });
                     });
-                    [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
+                    followerSlots().forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
                     state.allies.forEach(a => { if (a.free && a.hp > 0 && a !== du) built.push({ x: a.x, y: a.y }); });
                     state._dragBlocks = built;
                 }
@@ -4960,9 +4924,12 @@ const SE_AUDIO = {
             el.style.top = `${cy - cellH / 2}px`;
         }
 
+        // 随行スロットの列挙はこの1か所だけ（followerAt／followerBlocked／ドラッグ・随行処理はすべてここ経由）
+        function followerSlots() {
+            return [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])];
+        }
         function followerAt(x, y) {
-            const list = [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])];
-            for (const f of list) { if (f && f.x === x && f.y === y) return f; }
+            for (const f of followerSlots()) { if (f && f.x === x && f.y === y) return f; }
             return null;
         }
         // セルの占有判定（共通）：岩・生存ユニット（味方／敵）・随行ユニットのいずれかがあれば占有。
@@ -5054,7 +5021,6 @@ const SE_AUDIO = {
         function executeSwapOrMove(activeUnit, nextX, nextY) {
             const occupant = getUnitAt(nextX, nextY);
             const destTerr = getTerrainAt(nextX, nextY);
-            const destBlockedRest = (destTerr && destTerr.type === 'rock') || (occupant && occupant.side === 'enemy');
             const seNow = performance.now();
             const seOk = !state._lastStepSeAt || seNow - state._lastStepSeAt > 90;
             const flying = !!(JOB_TRAITS[activeUnit.job] || {}).flying;
@@ -5189,21 +5155,6 @@ const SE_AUDIO = {
         }
 
         // 直線上の2点間に敵が居たらチェーンは繋がらない
-        function enemyBlocksLine(x1, y1, x2, y2) {
-            // 縦・横・45度斜めの直線上でない2点は判定対象外（非45度斜めは終点に到達できず無限ループになるため）
-            if (x1 !== x2 && y1 !== y2 && Math.abs(x2 - x1) !== Math.abs(y2 - y1)) return true;
-            const dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1);
-            let x = x1 + dx, y = y1 + dy;
-            let guard = 0;
-            while (x !== x2 || y !== y2) {
-                if (++guard > 64) return true;
-                const occ = getUnitAt(x, y);
-                if (occ && occ.side === 'enemy') return true;
-                x += dx; y += dy;
-            }
-            return false;
-        }
-
         function detectPincers() {
             const pincerGroups = [];
 
@@ -5810,8 +5761,8 @@ const SE_AUDIO = {
             const toPct = (vx, vy) => ({ x: vx / COLS * 100, y: vy / ROWS * 100 });
             let lines = '';
             const segPct = (pa, pb) => {
-                lines += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#38bdf8" stroke-width="24" class="chain-band"/>`;
-                lines += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#bae6fd" stroke-width="7" class="chain-core"/>`;
+                lines += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#38bdf8" stroke-width="32" class="chain-band"/>`;
+                lines += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#bae6fd" stroke-width="11" class="chain-core"/>`;
             };
             // 中心座標 lo→hi（マス単位）の直線区間のうち、空マスの連続区間だけを線にする
             const paintSpan = (fixed, a, b, horiz) => {
@@ -5912,7 +5863,7 @@ const SE_AUDIO = {
             if (state.terrain.some(t => t.type === 'rock' && t.x === x && t.y === y)) return true;
             if (state.allies.some(a => a.hp > 0 && a.x === x && a.y === y)) return true;
             if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return true;
-            return [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f !== self && f.x === x && f.y === y);
+            return followerSlots().some(f => f && f !== self && f.x === x && f.y === y);
         }
         function phaseShiftAlly(ally) {
             const dirs = [[0, -1], [-1, 0], [1, 0], [0, 1]].sort(() => Math.random() - 0.5);
@@ -5933,7 +5884,7 @@ const SE_AUDIO = {
             return best;
         }
         function displaceFollowers() {
-            [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].forEach(f => {
+            followerSlots().forEach(f => {
                 if (!f || f.x === undefined) return;
                 if (state.allies.some(a => a.hp > 0 && a.x === f.x && a.y === f.y)) { const c = freeCellNear(f.x, f.y, f); f.x = c.x; f.y = c.y; }
             });
@@ -9095,6 +9046,93 @@ const SE_AUDIO = {
             const s = document.getElementById('collection-screen');
             if (s) { s.classList.remove('hidden'); s.classList.add('flex'); }
         }
+        // 特性テキスト生成（図鑑・戦闘詳細で共用。旧・2ビルダーの二重持ちを一本化）
+        function buildTraitTexts(ch) {
+            const t = JOB_TRAITS[ch.job] || {};
+            const traits = [];
+            if (t.crit) traits.push(`クリティカル率${t.crit}%（ダメージ1.6倍）`);
+            if (t.slip) traits.push(`攻撃命中でスリップ付与（最大HPの${Math.round(t.slip * 100)}%／ターン・2ターン）`);
+            if (t.debuff) traits.push('攻撃命中で攻防ダウン付与（2ターン）');
+            if (t.pierce) traits.push('挟み撃ちが背後の敵まで貫通（80%）');
+            if (t.delay) traits.push('命中した敵の攻撃カウントを+1遅延');
+            if (t.desperate) traits.push('背水：HP50%以下で与ダメージ1.3倍');
+            if (t.guard) traits.push('守護：隣接する味方の被ダメージ-25%');
+            if (t.drain) traits.push('吸収：与ダメージの20%を回復');
+            if (t.terrain) traits.push('地形特効：地形マス上の敵への攻撃+30%');
+            if (t.summon) traits.push('スキルで精霊を召喚（3ターン自動攻撃）');
+            if (t.terraform) traits.push('スキルで岩・トゲのマスを整地できる');
+            if (t.flying) traits.push('飛空移動：敵・岩・トゲを飛び越えて移動できる（トゲ無効）');
+            if (t.create) traits.push('スキルで魔力泉を生成できる');
+            if (t.trap) traits.push('スキルで地雷を設置できる');
+            if (t.warp) traits.push('スキルで仲間全員を自分の周囲へ転送できる');
+            if (t.necro) traits.push('攻撃で死霊の刻印を刻み、刻印の敵は誰が倒しても死霊として蘇る（1回行動で消滅）');
+            if (t.bombSet) traits.push('スキルで時限ボムを設置できる');
+            if (t.persuade) traits.push('スキルでボス以外の敵を懐柔できる（強い敵ほど成功率低下・そのステージ限り味方になる）');
+            if (t.deathblow) traits.push('即死：攻撃命中時に15%の確率で敵を即死させる（ボスには無効）');
+            if (t.freeze) traits.push('凍結：命中時に25%の確率で敵を凍結させ、次の攻撃を封じる（ボスには無効）');
+            if (t.shock) traits.push('感電：命中時に25%の確率で敵を感電させ、次の攻撃を封じる（ボスには無効）');
+            if (t.dragonpet) traits.push('竜ペット：子竜が毎ターン自動で敵を攻撃する');
+            if (t.obedience) traits.push('服従の魔法：スキルで倒しきれなかった敵を確率で操り人形にする（ボス無効・残HPが低いほど成功率アップ）');
+            if (t.headlessKnight) traits.push('首なし騎士：WAVE開始時、首なし騎士1体が随行して自動で敵を攻撃する');
+            if (t.severRoot) traits.push('斬撃魔法：スキル命中時、25%の確率で敵を足止めする（1ターン移動不可）');
+            if (t.stormPush) traits.push('嵐の風：スキルが命中した敵を吹き飛ばす');
+            if (t.mindBind) traits.push('心縛り：スキル命中時、50%の確率で足止め。失敗した場合は敵の攻撃力を下げる');
+            if (t.featherVolley) traits.push('黒金の羽根：スキルは十字3マスに5連射');
+            if (t.hairRoot) traits.push('髪の檻：スキル命中時、40%の確率で敵を足止めする');
+            if (t.cloneSummon) traits.push('分身：スキル発動時、WAVEに1回だけHP半分の分身を召喚する。分身は自動で敵を攻撃する');
+            if (t.phoenix) traits.push('不死鳥：戦闘中一度だけ、倒れてもHP50%で復活する。復活時に周囲3×3へ爆炎（攻撃力×1.0の火ダメージ）');
+            if (t.counter) traits.push(`カウンター：攻撃を受けると攻撃力${Math.round(t.counter * 100)}%で即反撃する`);
+            if (t.dragonbane) traits.push('竜殺し：竜系の敵への全ダメージ1.6倍');
+            if (t.funeral) traits.push('葬送：戦場が進むほど魔力が満ち、全ダメージが最大1.5倍まで上昇する');
+            if (t.manaRestraint) traits.push('魔力制限：通常攻撃は控えめだが、スキル威力が大きい');
+            if (t.masterLink) traits.push('師弟：フリーレンと同時編成でスキル威力1.15倍');
+            if (t.bibiri) traits.push('ビビり：HPが減るほど火力が上がる（50%以下で1.3倍、25%以下で1.6倍）');
+            if (t.starkLink) traits.push('師弟：アイゼンと同時編成で全ダメージ1.1倍');
+            if (t.eisenLink) traits.push('師弟：シュタルクと同時編成で全ダメージ1.1倍');
+            if (t.tough) traits.push(`頑丈：受けるダメージを${Math.round(t.tough * 100)}%軽減する`);
+            if (t.holybane) traits.push('聖なる特攻：アンデッド・悪魔系の敵への全ダメージ1.4倍');
+            if (t.bossbane) traits.push('勇者の剣：ボスへの全ダメージ1.5倍');
+            if (t.heroAura) traits.push('皆の希望：ヒンメルが編成にいる間、味方全員のダメージ1.1倍');
+            if (t.gamble) traits.push('破戒僧：回復量が0.8〜2.0倍の間でランダムに変動する');
+            if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
+            if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
+            if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
+            if (ch.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンと次のターンは、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
+            if (ch.id === 'n7') traits.push('鍛えた肉体：受けるダメージを25%カットする');
+            if (ch.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
+            if (ch.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
+            if (ch.id === 'n14') traits.push('時戻し：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHPの50%で蘇生する');
+            if (ch.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
+            if (ch.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
+            if (ch.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
+            if (ch.id === 'n25') traits.push('きょうだい挟撃：妹サラが分身体として付き従う。2人で同じ敵を挟むと『相反爆発』（一撃×2.2＋周囲に爆発ダメージ）');
+            if (ch.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
+            if (ch.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟んだ一撃は『阻む者を滅する』（×2.2＋周囲に爆発ダメージ）');
+            if (ch.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
+            if (ch.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
+            if (ch.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
+            if (ch.id === 'p2') traits.push('風読み：攻撃を受けた時40%で回避する');
+            if (ch.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
+            if (ch.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
+            if (ch.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
+            if (ch.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
+            if (ch.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフィエットから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
+            if (ch.id === 'p15') traits.push('アースバインド：自分中心5×5の大地を隆起させる土魔法。命中した敵は次のターン移動できなくなる（足止め・レジスト判定あり。攻撃やスキルは可能）');
+            if (ch.id === 'p15') traits.push('相棒ゴーレム：ウェーブ開始時に粘土ゴーレムが随行する（HPはペトラの最大HP×1.5、拳はペトラの攻撃力×1.3、移動は2マスとゆっくり）。足止め中の敵を殴るとダメージ×1.5。ペトラが覚醒するとゴーレムはミスリル化する');
+            if (ch.id === 'p16') traits.push('運命のスロット：スキル発動時にスロットを回し、揃った絵柄で効果が変わる。6=隣接の敵に超火力×3.2、5=周囲5×5の味方の攻撃+30%（2ターン）、4=周囲5×5の敵に×0.8、3=自分と隣接の味方にシールド（最大HPの20%）、2=隣接の敵に×0.3、1=周囲5×5の味方を超回復×2.0');
+            if (ch.id === 'p3') traits.push('武闘派魔道士：炎魔導士だが、武杖で殴る直接攻撃が戦士並みに重い');
+            if (ch.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
+            if (ch.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
+            if (ch.id === 'n8') traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
+            if (ch.id === 'p12') traits.push('運命の歌：発動ごとに力の歌（味方ATK+30%）／守りの歌（味方の被ダメ-20%）／弱体の歌（敵ATK低下）／鎧砕きの歌（敵防御低下）からランダムで1つを歌う');
+            if (ch.id === 'p1') traits.push('見切り：敵の攻撃を25%で回避して無効化し、攻撃力分の反撃を行う（回避しなかった攻撃はシールドバッシュで反射）');
+            if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
+            if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
+            if (t.bunshin) traits.push('分身：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する');
+            if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
+            return traits;
+        }
+
         function codexSetArt(aw) { codexShowAw = aw; renderCollection(); }
         function closeCollection() {
             codexShowAw = null;
@@ -9158,85 +9196,7 @@ const SE_AUDIO = {
             const job = JOB_CLASSES[c.job] || JOB_CLASSES.warrior;
             const pat = SKILL_PATTERNS[c.skillPattern] || SKILL_PATTERNS.cross_slash;
             const elem = ELEMENTS[c.element] || ELEMENTS.fire;
-            const t = JOB_TRAITS[c.job] || {};
-            const traits = [];
-            if (t.crit) traits.push(`クリティカル率${t.crit}%（ダメージ1.6倍）`);
-            if (t.slip) traits.push(`攻撃命中でスリップ付与（最大HPの${Math.round(t.slip * 100)}%／ターン・2ターン）`);
-            if (t.debuff) traits.push('攻撃命中で攻防ダウン付与（2ターン）');
-            if (t.pierce) traits.push('挟み撃ちが背後の敵まで貫通（80%）');
-            if (t.delay) traits.push('命中した敵の攻撃カウントを+1遅延');
-            if (t.desperate) traits.push('背水：HP50%以下で与ダメージ1.3倍');
-            if (t.guard) traits.push('守護：隣接する味方の被ダメージ-25%');
-            if (t.drain) traits.push('吸収：与ダメージの20%を回復');
-            if (t.terrain) traits.push('地形特効：地形マス上の敵への攻撃+30%');
-            if (t.summon) traits.push('スキルで精霊を召喚（3ターン自動攻撃）');
-            if (t.terraform) traits.push('スキルで岩・トゲのマスを整地できる');
-            if (t.flying) traits.push('飛空移動：敵・岩・トゲを飛び越えて移動できる（トゲ無効）');
-            if (t.create) traits.push('スキルで魔力泉を生成できる');
-            if (t.trap) traits.push('スキルで地雷を設置できる');
-            if (t.warp) traits.push('スキルで仲間全員を自分の周囲へ転送できる');
-            if (t.necro) traits.push('攻撃で死霊の刻印を刻み、刻印の敵は誰が倒しても死霊として蘇る（1回行動で消滅）');
-            if (t.bombSet) traits.push('スキルで時限ボムを設置できる');
-            if (t.persuade) traits.push('スキルでボス以外の敵を懐柔できる（強い敵ほど成功率低下・そのステージ限り味方になる）');
-            if (t.deathblow) traits.push('即死：攻撃命中時に15%の確率で敵を即死させる（ボスには無効）');
-            if (t.freeze) traits.push('凍結：命中時に25%の確率で敵を凍結させ、次の攻撃を封じる（ボスには無効）');
-            if (t.shock) traits.push('感電：命中時に25%の確率で敵を感電させ、次の攻撃を封じる（ボスには無効）');
-            if (t.dragonpet) traits.push('竜ペット：子竜が毎ターン自動で敵を攻撃する');
-            if (t.obedience) traits.push('服従の魔法：スキルで倒しきれなかった敵を確率で操り人形にする（ボス無効・残HPが低いほど成功率アップ）');
-            if (t.headlessKnight) traits.push('首なし騎士：WAVE開始時、首なし騎士1体が随行して自動で敵を攻撃する');
-            if (t.severRoot) traits.push('斬撃魔法：スキル命中時、25%の確率で敵を足止めする（1ターン移動不可）');
-            if (t.stormPush) traits.push('嵐の風：スキルが命中した敵を吹き飛ばす');
-            if (t.mindBind) traits.push('心縛り：スキル命中時、50%の確率で足止め。失敗した場合は敵の攻撃力を下げる');
-            if (t.featherVolley) traits.push('黒金の羽根：スキルは十字3マスに5連射');
-            if (t.hairRoot) traits.push('髪の檻：スキル命中時、40%の確率で敵を足止めする');
-            if (t.cloneSummon) traits.push('分身：スキル発動時、WAVEに1回だけHP半分の分身を召喚する。分身は自動で敵を攻撃する');
-            if (t.phoenix) traits.push('不死鳥：戦闘中一度だけ、倒れてもHP50%で復活する。復活時に周囲3×3へ爆炎（攻撃力×1.0の火ダメージ）');
-            if (t.counter) traits.push(`カウンター：攻撃を受けると攻撃力${Math.round(t.counter * 100)}%で即反撃する`);
-            if (t.dragonbane) traits.push('竜殺し：竜系の敵への全ダメージ1.6倍');
-            if (t.funeral) traits.push('葬送：戦場が進むほど魔力が満ち、全ダメージが最大1.5倍まで上昇する');
-            if (t.manaRestraint) traits.push('魔力制限：通常攻撃は控えめだが、スキル威力が大きい');
-            if (t.masterLink) traits.push('師弟：フリーレンと同時編成でスキル威力1.15倍');
-            if (t.bibiri) traits.push('ビビり：HPが減るほど火力が上がる（50%以下で1.3倍、25%以下で1.6倍）');
-            if (t.starkLink) traits.push('師弟：アイゼンと同時編成で全ダメージ1.1倍');
-            if (t.eisenLink) traits.push('師弟：シュタルクと同時編成で全ダメージ1.1倍');
-            if (t.tough) traits.push(`頑丈：受けるダメージを${Math.round(t.tough * 100)}%軽減する`);
-            if (t.holybane) traits.push('聖なる特攻：アンデッド・悪魔系の敵への全ダメージ1.4倍');
-            if (t.bossbane) traits.push('勇者の剣：ボスへの全ダメージ1.5倍');
-            if (t.heroAura) traits.push('皆の希望：ヒンメルが編成にいる間、味方全員のダメージ1.1倍');
-            if (t.gamble) traits.push('破戒僧：回復量が0.8〜2.0倍の間でランダムに変動する');
-            if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
-            if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
-            if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
-            if (c.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンと次のターンは、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
-            if (c.id === 'n7') traits.push('鍛えた肉体：受けるダメージを25%カットする');
-            if (c.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
-            if (c.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
-            if (c.id === 'n14') traits.push('時戻し：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHPの50%で蘇生する');
-            if (c.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
-            if (c.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
-            if (c.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
-            if (c.id === 'n25') traits.push('きょうだい挟撃：妹サラが分身体として付き従う。2人で同じ敵を挟むと『相反爆発』（一撃×2.2＋周囲に爆発ダメージ）');
-            if (c.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
-            if (c.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟んだ一撃は『阻む者を滅する』（×2.2＋周囲に爆発ダメージ）');
-            if (c.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
-            if (c.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
-            if (c.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
-            if (c.id === 'p2') traits.push('風読み：攻撃を受けた時40%で回避する');
-            if (c.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
-            if (c.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
-            if (c.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
-            if (c.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
-            if (c.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフィエットから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
-            if (c.id === 'p15') traits.push('アースバインド：自分中心5×5の大地を隆起させる土魔法。命中した敵は次のターン移動できなくなる（足止め・レジスト判定あり。攻撃やスキルは可能）');
-            if (c.id === 'p15') traits.push('相棒ゴーレム：ウェーブ開始時に粘土ゴーレムが随行する（HPはペトラの最大HP×1.5、拳はペトラの攻撃力×1.3、移動は2マスとゆっくり）。足止め中の敵を殴るとダメージ×1.5。ペトラが覚醒するとゴーレムはミスリル化する');
-            if (c.id === 'p16') traits.push('運命のスロット：スキル発動時にスロットを回し、揃った絵柄で効果が変わる。6=隣接の敵に超火力×3.2、5=周囲5×5の味方の攻撃+30%（2ターン）、4=周囲5×5の敵に×0.8、3=自分と隣接の味方にシールド（最大HPの20%）、2=隣接の敵に×0.3、1=周囲5×5の味方を超回復×2.0');
-            if (c.id === 'p3') traits.push('武闘派魔道士：炎魔導士だが、武杖で殴る直接攻撃が戦士並みに重い');
-            if (c.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
-            if (c.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
-            if (c.id === 'n8') traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
-            if (c.id === 'p12') traits.push('運命の歌：発動ごとに力の歌（味方ATK+30%）／守りの歌（味方の被ダメ-20%）／弱体の歌（敵ATK低下）／鎧砕きの歌（敵防御低下）からランダムで1つを歌う');
-            if (c.id === 'p1') traits.push('見切り：敵の攻撃を25%で回避して無効化し、攻撃力分の反撃を行う（回避しなかった攻撃はシールドバッシュで反射）');
-            if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
+            const traits = buildTraitTexts(c);
             detail.innerHTML = `
                 <div class="flex gap-3">
                     <div class="w-24 sm:w-32 shrink-0 flex flex-col items-center cursor-pointer" onclick="showCharArtFullscreen('${c.id}')"><div class="bg-black rounded-md p-1.5 w-full flex items-center justify-center">${detailArtHtml}</div><div class="text-[9px] text-slate-500 mt-1">タップで拡大</div>${awToggleHtml}</div>
@@ -9638,10 +9598,6 @@ const SE_AUDIO = {
             } else {
                 startBtn.textContent = '戦闘開始 ▶';
             }
-        }
-        function openPartyEditorFromFormation() {
-            closeFormation();
-            openPartyEditor();
         }
         function startBattleFromFormation() {
             if (!state.partyIds.length) return;
@@ -10685,88 +10641,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             const job = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
             const pat = SKILL_PATTERNS[ally.skillPattern] || SKILL_PATTERNS.cross_slash;
             const elem = ELEMENTS[ally.element] || ELEMENTS.fire;
-            const t = JOB_TRAITS[ally.job] || {};
-            const traits = [];
-            if (t.crit) traits.push(`クリティカル率${t.crit}%（ダメージ1.6倍）`);
-            if (t.slip) traits.push(`攻撃命中でスリップ付与（最大HPの${Math.round(t.slip * 100)}%／ターン・2ターン）`);
-            if (t.debuff) traits.push('攻撃命中で攻防ダウン付与（2ターン）');
-            if (t.pierce) traits.push('挟み撃ちが背後の敵まで貫通（80%）');
-            if (t.delay) traits.push('命中した敵の攻撃カウントを+1遅延');
-            if (t.desperate) traits.push('背水：HP50%以下で与ダメージ1.3倍');
-            if (t.guard) traits.push('守護：隣接する味方の被ダメージ-25%');
-            if (t.drain) traits.push('吸収：与ダメージの20%を回復');
-            if (t.terrain) traits.push('地形特効：地形マス上の敵への攻撃+30%');
-            if (t.summon) traits.push('スキルで精霊を召喚（3ターン自動攻撃）');
-            if (t.terraform) traits.push('スキルで岩・トゲのマスを整地できる');
-            if (t.flying) traits.push('飛空移動：敵・岩・トゲを飛び越えて移動できる（トゲ無効）');
-            if (t.create) traits.push('スキルで魔力泉を生成できる');
-            if (t.trap) traits.push('スキルで地雷を設置できる');
-            if (t.warp) traits.push('スキルで仲間全員を自分の周囲へ転送できる');
-            if (t.necro) traits.push('攻撃で死霊の刻印を刻み、刻印の敵は誰が倒しても死霊として蘇る（1回行動で消滅）');
-            if (t.bombSet) traits.push('スキルで時限ボムを設置できる');
-            if (t.persuade) traits.push('スキルでボス以外の敵を懐柔できる（強い敵ほど成功率低下・そのステージ限り味方になる）');
-            if (t.deathblow) traits.push('即死：攻撃命中時に15%の確率で敵を即死させる（ボスには無効）');
-            if (t.freeze) traits.push('凍結：命中時に25%の確率で敵を凍結させ、次の攻撃を封じる（ボスには無効）');
-            if (t.shock) traits.push('感電：命中時に25%の確率で敵を感電させ、次の攻撃を封じる（ボスには無効）');
-            if (t.dragonpet) traits.push('竜ペット：子竜が毎ターン自動で敵を攻撃する');
-            if (t.obedience) traits.push('服従の魔法：スキルで倒しきれなかった敵を確率で操り人形にする（ボス無効・残HPが低いほど成功率アップ）');
-            if (t.headlessKnight) traits.push('首なし騎士：WAVE開始時、首なし騎士1体が随行して自動で敵を攻撃する');
-            if (t.severRoot) traits.push('斬撃魔法：スキル命中時、25%の確率で敵を足止めする（1ターン移動不可）');
-            if (t.stormPush) traits.push('嵐の風：スキルが命中した敵を吹き飛ばす');
-            if (t.mindBind) traits.push('心縛り：スキル命中時、50%の確率で足止め。失敗した場合は敵の攻撃力を下げる');
-            if (t.featherVolley) traits.push('黒金の羽根：スキルは十字3マスに5連射');
-            if (t.hairRoot) traits.push('髪の檻：スキル命中時、40%の確率で敵を足止めする');
-            if (t.cloneSummon) traits.push('分身：スキル発動時、WAVEに1回だけHP半分の分身を召喚する。分身は自動で敵を攻撃する');
-            if (t.phoenix) traits.push('不死鳥：戦闘中一度だけ、倒れてもHP50%で復活する。復活時に周囲3×3へ爆炎（攻撃力×1.0の火ダメージ）');
-            if (t.counter) traits.push(`カウンター：攻撃を受けると攻撃力${Math.round(t.counter * 100)}%で即反撃する`);
-            if (t.dragonbane) traits.push('竜殺し：竜系の敵への全ダメージ1.6倍');
-            if (t.funeral) traits.push('葬送：戦場が進むほど魔力が満ち、全ダメージが最大1.5倍まで上昇する');
-            if (t.manaRestraint) traits.push('魔力制限：通常攻撃は控えめだが、スキル威力が大きい');
-            if (t.masterLink) traits.push('師弟：フリーレンと同時編成でスキル威力1.15倍');
-            if (t.bibiri) traits.push('ビビり：HPが減るほど火力が上がる（50%以下で1.3倍、25%以下で1.6倍）');
-            if (t.starkLink) traits.push('師弟：アイゼンと同時編成で全ダメージ1.1倍');
-            if (t.eisenLink) traits.push('師弟：シュタルクと同時編成で全ダメージ1.1倍');
-            if (t.tough) traits.push(`頑丈：受けるダメージを${Math.round(t.tough * 100)}%軽減する`);
-            if (t.holybane) traits.push('聖なる特攻：アンデッド・悪魔系の敵への全ダメージ1.4倍');
-            if (t.bossbane) traits.push('勇者の剣：ボスへの全ダメージ1.5倍');
-            if (t.heroAura) traits.push('皆の希望：ヒンメルが編成にいる間、味方全員のダメージ1.1倍');
-            if (t.gamble) traits.push('破戒僧：回復量が0.8〜2.0倍の間でランダムに変動する');
-            if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
-            if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
-            if (t.guard2) traits.push('鉄壁：隣接する味方の被ダメージを50%軽減する');
-            if (ally.id === 'n10') traits.push('白狐の身代わり：白狐を召喚したターンと次のターンは、ミコトへの攻撃は無効になる（白狐はウェーブ開始時に自動で召喚される）');
-            if (ally.id === 'n7') traits.push('鍛えた肉体：受けるダメージを25%カットする');
-            if (ally.id === 'n12') traits.push('地脈の守り：泉などの地形マスの上にいる間、攻撃が無効になる');
-            if (ally.id === 'n14') traits.push('位相ずらし：攻撃を受けた時30%で隣の空きマスへ瞬間移動し、ダメージを無効化する');
-            if (ally.id === 'n14') traits.push('時戻し：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHPの50%で蘇生する');
-            if (ally.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
-            if (ally.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
-            if (ally.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
-            if (ally.id === 'n25') traits.push('きょうだい挟撃：妹サラが分身体として付き従う。2人で同じ敵を挟むと『相反爆発』（一撃×2.2＋周囲に爆発ダメージ）');
-            if (ally.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
-            if (ally.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟んだ一撃は『阻む者を滅する』（×2.2＋周囲に爆発ダメージ）');
-            if (ally.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
-            if (ally.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
-            if (ally.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
-            if (ally.id === 'p2') traits.push('風読み：攻撃を受けた時40%で回避する');
-            if (ally.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
-            if (ally.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
-            if (ally.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
-            if (ally.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
-            if (ally.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフィエットから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
-            if (ally.id === 'p15') traits.push('アースバインド：自分中心5×5の大地を隆起させる土魔法。命中した敵は次のターン移動できなくなる（足止め・レジスト判定あり。攻撃やスキルは可能）');
-            if (ally.id === 'p15') traits.push('相棒ゴーレム：ウェーブ開始時に粘土ゴーレムが随行する（HPはペトラの最大HP×1.5、拳はペトラの攻撃力×1.3、移動は2マスとゆっくり）。足止め中の敵を殴るとダメージ×1.5。ペトラが覚醒するとゴーレムはミスリル化する');
-            if (ally.id === 'p16') traits.push('運命のスロット：スキル発動時にスロットを回し、揃った絵柄で効果が変わる。6=隣接の敵に超火力×3.2、5=周囲5×5の味方の攻撃+30%（2ターン）、4=周囲5×5の敵に×0.8、3=自分と隣接の味方にシールド（最大HPの20%）、2=隣接の敵に×0.3、1=周囲5×5の味方を超回復×2.0');
-            if (ally.id === 'p3') traits.push('武闘派魔道士：炎魔導士だが、武杖で殴る直接攻撃が戦士並みに重い');
-            if (ally.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
-            if (ally.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
-            if (ally.id === 'n8') traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
-            if (ally.id === 'p12') traits.push('運命の歌：発動ごとに力の歌（味方ATK+30%）／守りの歌（味方の被ダメ-20%）／弱体の歌（敵ATK低下）／鎧砕きの歌（敵防御低下）からランダムで1つを歌う');
-            if (ally.id === 'p1') traits.push('見切り：敵の攻撃を25%で回避して無効化し、攻撃力分の反撃を行う（回避しなかった攻撃はシールドバッシュで反射）');
-            if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
-            if (t.steal) traits.push('ぶんどる：攻撃命中時に敵の攻撃力を奪う');
-            if (t.bunshin) traits.push('分身：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する');
-            if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死');
+            const traits = buildTraitTexts(ally);
             const status = [];
             if (ally.buffAtk > 1) status.push(`攻撃強化中（×${ally.buffAtk}・あと${ally.buffTurns}ターン）`);
             if ((ally.bunshin || 0) > 0) status.push(`分身×${ally.bunshin}（攻撃を完全回避）`);
