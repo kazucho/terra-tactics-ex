@@ -3518,7 +3518,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.16.238518';
+        const GAME_VERSION = '2.17.141017';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5398,7 +5398,7 @@ const SE_AUDIO = {
         const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage', 'apprenticenecro', 'apprenticeshrine'];
         function magicElementFor(unit, skillInfo) {
             if (!unit || !skillInfo) return null;
-            if (unit.id === 'n14') return 'clock'; // ノクス専用エフェクト：時計（属性・相性は闇のまま）
+            if (unit.id === 'n14' || unit.id === 'n6') return 'clock'; // ノクスとティア（時魔道士）の時魔法エフェクト：時計（属性・相性はそれぞれ闇／光のまま）
             if (!MAGIC_JOBS.includes(unit.job)) return null;
             if (unit.id === 'k11') return 'all';
             if (skillInfo.type === 'heal') return 'light';
