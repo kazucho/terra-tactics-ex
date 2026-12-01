@@ -740,7 +740,7 @@
             <button onclick="openHelp()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#3b82f6; color:#93c5fd;">guide</button>
             <button id="reset-data-btn" onclick="resetAllData()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">reset</button>
         </div>
-        <p class="mt-4 font-cinzel text-[10px] tracking-[0.2em] text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">6 STAGES · PARTY OF 6 · ORIGINAL SOUNDTRACK</p>
+        <p class="mt-4 font-cinzel text-[10px] tracking-[0.2em] text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">7 STAGES + EXTRA · PARTY UP TO 6 · ORIGINAL SOUNDTRACK</p>
         </div>
         <p id="version-label" class="absolute z-10 top-3 right-4 font-mono text-[10px] tracking-[0.2em] text-slate-400"></p>
     </div>
@@ -948,13 +948,6 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーン時は仲間の枠が光り、連携が大きいと大気が震える威圧のオーラに包まれる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>話術士：<span class="text-amber-300 font-bold">懐柔</span>スキルでボス以外の敵を味方にできる（その敵が盤面に残ったまま、味方として自分で移動・攻撃する。そのステージ限りで、挟撃には参加しない）。成功率は敵が強いほど下がる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ジョニー：<span class="text-violet-300 font-bold">エンドレスダンジョンの階層クリア時に1%の確率</span>でドロップする完全レア</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素：初期パーティーの誰かの名前を、古の呪文に変えると……？</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その2：反乱軍の合言葉は、野に咲く花の名前……？</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その3：連邦の黒い悪魔、その名が合言葉……？</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その4：眼鏡のサラリーマンの肩書き（職業）が、そのまま合言葉……？</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その5：異世界の観光客が愛する、砂漠の観光都市の名が合言葉……？</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その6：死霊術師の幼い姿を呼ぶ合言葉は、「ロリ」と、その名を合わせたもの……？</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>隠し要素その7：巫女の幼い姿を呼ぶ合言葉も、「ロリ」と、その名を合わせたもの……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは3ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
@@ -983,8 +976,8 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ミミル：毎ターン、仲間の攻撃スキルをランダムで真似て放つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クロ：半分の確率で昼寝し、それ以外は3連続引っ掻き。敵の攻撃を40%でかわす</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ホーク：最もHPの高い敵（ボス優先）を射程2から狙撃。ボスにはダメージ1.5倍</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>水着バルガス：目隠しで気ままに歩き回り、隣の敵を木剣で叩く（目隠しゆえ3割ほど空振り）。声援の誘導で、ターンごとに敵へ寄っていく確率が上がる。古の遊具の有名コマンドで出現する特別な放浪者</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>花火プリム：25%の確率で敵へ近づき、それ以外は花火に夢中でふらふら歩く。届く範囲の敵に花火を打ち込む（爆風は周りの敵にも広がる）。古の遊具の有名コマンド（III）で出現する特別な放浪者</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>水着バルガス：目隠しで気ままに歩き回り、隣の敵を木剣で叩く（目隠しゆえ3割ほど空振り）。声援の誘導で、ターンごとに敵へ寄っていく確率が上がる。特別な放浪者</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>花火プリム：25%の確率で敵へ近づき、それ以外は花火に夢中でふらふら歩く。届く範囲の敵に花火を打ち込む（爆風は周りの敵にも広がる）。特別な放浪者</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ヴァルハルト：最も手強い敵（ボス優先）へ最大4マス跳躍し、天覇ダイブで急襲。着地の衝撃は周りの敵にも届く。STAGE 5の中ボスで、倒すと仲間になる放浪者</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>最後の1人が放浪者だけになっても敗北にはならず、放浪者は戦い続ける</span></div>
                         </div>
@@ -3511,7 +3504,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.7.205341';
+        const GAME_VERSION = '2.8.119446';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -9455,7 +9448,7 @@ const SE_AUDIO = {
             if (!c) return;
             const aFs = PRESET_ART[c.presetArt] || {};
             const src = (codexShowAw === false ? (c.customFullArtData || aFs.full || '') : (codexShowAw === true ? (c.customAwFullArtData || aFs.awFull || '') : '')) || fullSrcOf(c);
-            showArtLightbox(src, null);
+            showArtLightbox(src, state.ownedIds.includes(c.id) ? null : 'brightness(0) contrast(1.3)');
         }
         function showEnemyArtFullscreen(key) {
             const e = getEnemyCodex().find(x => x.key === key);
@@ -9485,7 +9478,9 @@ const SE_AUDIO = {
         function openFormation() {
             restoreBattleBg();
             if (state.splashEnabled) state.pendingWave = state.waveIndex;
-            if (!state.rosterFocusId || !state.partyConfig.some(c => c.id === state.rosterFocusId)) {
+            if (state.partyIds && state.partyIds.length && state.partyConfig.some(c => c.id === state.partyIds[0])) {
+                state.rosterFocusId = state.partyIds[0];
+            } else if (!state.rosterFocusId || !state.partyConfig.some(c => c.id === state.rosterFocusId)) {
                 state.rosterFocusId = (state.partyConfig.find(c => c.id === 's1') || state.partyConfig[0]).id;
             }
             renderFormation();
@@ -9560,7 +9555,7 @@ const SE_AUDIO = {
                 const focus = state.rosterFocusId === c.id;
                 const div = document.createElement('div');
                 div.className = `relative rounded-xl p-2 text-center cursor-pointer border transition ${selIdx >= 0 ? 'bg-amber-500/15 border-amber-400' : 'bg-slate-900 border-slate-700 hover:border-slate-500'} ${focus ? 'ring-2 ring-sky-400' : ''}`;
-                div.innerHTML = `<div class="h-24 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${charArtHtml(c, 'h-24 w-auto object-contain')}</div><div class="text-[11px] font-bold text-slate-100 truncate">${c.name}</div><div class="text-[9px] text-slate-400">${(JOB_CLASSES[c.job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>${selIdx >= 0 ? `<span class="absolute top-0.5 right-1 bg-amber-400 text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">${selIdx + 1}</span>` : ''}${(() => { const st = battleStatOf(c.id); if (!st) return ''; if (st.down) return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + st.pct + '%</span>'; })()}`;
+                div.innerHTML = `<div class="h-16 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${iconSrcOf(c) ? `<img src="${iconSrcOf(c)}" class="h-16 w-16 object-cover rounded-lg">` : charArtHtml(c, 'h-16 w-auto object-contain')}</div><div class="text-[11px] font-bold text-slate-100 truncate">${c.name}</div><div class="text-[9px] text-slate-400">${(JOB_CLASSES[c.job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>${selIdx >= 0 ? `<span class="absolute top-0.5 right-1 bg-amber-400 text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">${selIdx + 1}</span>` : ''}${(() => { const st = battleStatOf(c.id); if (!st) return ''; if (st.down) return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + st.pct + '%</span>'; })()}`;
                 div.onclick = () => togglePartyMember(c.id);
                 rosterEl.appendChild(div);
                 if (!state.ownedIds.includes(c.id)) {
@@ -9595,7 +9590,7 @@ const SE_AUDIO = {
             const inParty = state.partyIds.includes(c.id);
             document.getElementById('formation-detail').innerHTML = `
                 <div class="flex gap-3">
-                    <div class="w-20 shrink-0 flex items-start justify-center"><div class="bg-black rounded-md p-1.5 flex items-center justify-center">${charArtHtml(c, 'max-h-36 w-auto object-contain')}</div></div>
+                    <div class="w-20 shrink-0 flex flex-col items-center cursor-pointer" onclick="showCharArtFullscreen('${c.id}')"><div class="bg-black rounded-md p-1.5 w-full flex items-center justify-center">${charArtHtml(c, 'max-h-36 w-auto object-contain')}</div><div class="text-[9px] text-slate-500 mt-1">タップで拡大</div></div>
                     <div class="flex-1 min-w-0 text-xs">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-sm font-black text-white">${c.name}</span>
@@ -9610,11 +9605,15 @@ const SE_AUDIO = {
                     </div>
                 </div>`;
             if (!state.ownedIds.includes(c.id)) {
+                const silFull = fullSrcOf(c);
+                const silDetailArt = silFull ? `<img src="${silFull}" class="max-h-36 w-auto object-contain" style="filter:brightness(0) contrast(1.3)">` : (iconSrcOf(c) ? `<img src="${iconSrcOf(c)}" class="h-16 w-16 object-cover rounded-lg" style="filter:brightness(0) contrast(1.3)">` : '<span class="text-3xl text-slate-700">？</span>');
                 document.getElementById('formation-detail').innerHTML = `
-                    <div class="text-center py-3">
-                        <div class="text-3xl mb-1"></div>
-                        <div class="text-xs font-bold text-slate-300">まだ召喚されていない仲間</div>
-                        <div class="text-[11px] text-slate-500 mt-1">ステージをクリアすると、魔導書からランダムで1体が召喚されます</div>
+                    <div class="flex gap-3">
+                        <div class="w-20 shrink-0 flex flex-col items-center cursor-pointer" onclick="showCharArtFullscreen('${c.id}')"><div class="bg-black rounded-md p-1.5 w-full flex items-center justify-center">${silDetailArt}</div><div class="text-[9px] text-slate-500 mt-1">タップで拡大</div></div>
+                        <div class="flex-1 min-w-0 text-xs flex flex-col justify-center">
+                            <div class="text-xs font-bold text-slate-300">まだ召喚されていない仲間</div>
+                            <div class="text-[11px] text-slate-500 mt-1">ステージをクリアすると、魔導書からランダムで1体が召喚されます</div>
+                        </div>
                     </div>`;
             }
             const startBtn = document.getElementById('formation-start-btn');
@@ -10234,6 +10233,16 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 closePartyEditor();
                 openPuzzle();
                 return;
+            }
+            if (field === 'name' && ch && ch.id === 's1') {
+                // 全キャラ共通：カイトの名前を実在キャラの正式名に変えると、そのキャラが出現する（名前被り防止を兼ねる）
+                const nameTarget = DEFAULT_PARTY.find(c => c.id !== 's1' && c.name === String(value).trim());
+                if (nameTarget) {
+                    renderPartyEditor();
+                    closePartyEditor();
+                    grantHiddenChar(nameTarget.id);
+                    return;
+                }
             }
             state.partyConfig[state.editingIndex][field] = value;
             renderPartyEditor();
