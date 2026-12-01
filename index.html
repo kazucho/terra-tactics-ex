@@ -125,7 +125,7 @@
             animation: dangerPulse 1.3s infinite ease-in-out;
             z-index: 6;
         }
-        /* チュートリアルの目標マス（緑色＋枠＋配置ゴースト）。ユニットより上に描く */
+        /* チュートリアルの目標マス（緑色＋枠＋配置ゴースト）。ユニット（アイコン）より下に描く */
         .tutorial-frame {
             position: absolute;
             border: 3px solid rgba(74, 222, 128, 0.95);
@@ -135,7 +135,7 @@
             pointer-events: none;
             overflow: hidden;
             animation: tutorialFramePulse 1.1s infinite ease-in-out;
-            z-index: 30;
+            z-index: 5;
         }
         .tutorial-frame .tutorial-ghost {
             position: absolute;
@@ -3623,7 +3623,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.29.228535';
+        const GAME_VERSION = '2.30.131031';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
