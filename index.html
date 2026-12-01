@@ -3697,7 +3697,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.41.174266';
+        const GAME_VERSION = '2.43.198873';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4133,33 +4133,33 @@ const SE_AUDIO = {
         const EXTRA_CATS = [
             { name: 'セブンナイツ', introText: '七つの旗が集う試練場。伝説の騎士たちが、挑戦者を待っている。', endingText: '七騎士は認めた。挑戦者の力を。――試練は、終わった。', stages: [
                 { title: '七つの旗の下に', bg: 'stagebg_knights1', tile: 'dungeon', pool: ['k4', 'k7'], waves: [
-                    { title: '氷結と雷霆', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
-                        { c: 'k4', m: 4, p: 'around', cd: 2, x: 1, y: 1, shadow: true },
-                        { c: 'k7', m: 4, p: 'col', cd: 2, x: 4, y: 1, shadow: true }
+                    { title: '氷結と雷霆', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 5, y: 3, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
+                        { c: 'k4', m: 4, p: 'around', cd: 2, x: 2, y: 1, shadow: true },
+                        { c: 'k7', m: 4, p: 'col', cd: 2, x: 5, y: 1, shadow: true }
                     ] }
                 ] },
                 { title: '騎士たちの試練場', bg: 'stagebg_knights2', tile: 'dungeon', pool: ['k5', 'k2', 'k3'], waves: [
-                    { title: '死と竜槍', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 0, y: 5, type: 'spring' }], foes: [
-                        { c: 'k5', m: 4.5, p: 'cross', cd: 2, x: 0, y: 1, shadow: true },
-                        { c: 'k2', m: 4.5, p: 'cross', cd: 2, x: 2, y: 2, shadow: true },
-                        { c: 'k3', m: 4.5, p: 'around', cd: 2, x: 4, y: 1, shadow: true }
+                    { title: '死と竜槍', board: [8, 10], terrain: [{ x: 7, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'rock' }, { x: 5, y: 7, type: 'spring' }], foes: [
+                        { c: 'k5', m: 4.5, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'k2', m: 4.5, p: 'cross', cd: 2, x: 3, y: 2, shadow: true },
+                        { c: 'k3', m: 4.5, p: 'around', cd: 2, x: 6, y: 1, shadow: true }
                     ] }
                 ] },
                 { title: '鉄壁と死剣', bg: 'stagebg_knights3', tile: 'marble', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
-                    { title: '総力戦 ― 前哨', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'spring' }], foes: [
-                        { c: 'k4', m: 5, p: 'around', cd: 2, x: 0, y: 1, shadow: true },
-                        { c: 'k7', m: 5, p: 'col', cd: 2, x: 2, y: 1, shadow: true },
-                        { c: 'k5', m: 5, p: 'cross', cd: 2, x: 3, y: 2, shadow: true },
-                        { c: 'k6', m: 5, p: 'cross', cd: 2, x: 5, y: 1, shadow: true }
+                    { title: '総力戦 ― 前哨', board: [8, 10], terrain: [{ x: 6, y: 4, type: 'rock' }, { x: 1, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
+                        { c: 'k4', m: 5, p: 'around', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'k7', m: 5, p: 'col', cd: 2, x: 3, y: 1, shadow: true },
+                        { c: 'k5', m: 5, p: 'cross', cd: 2, x: 4, y: 2, shadow: true },
+                        { c: 'k6', m: 5, p: 'cross', cd: 2, x: 6, y: 1, shadow: true }
                     ] },
-                    { title: '総力戦 ― 本隊', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 0, y: 5, type: 'spring' }], foes: [
-                        { c: 'k2', m: 5, p: 'cross', cd: 2, x: 0, y: 2, shadow: true },
-                        { c: 'k1', m: 5, p: 'cross', cd: 3, x: 2, y: 1, boss: true, shadow: true },
-                        { c: 'k3', m: 5, p: 'around', cd: 2, x: 5, y: 2, shadow: true }
+                    { title: '総力戦 ― 本隊', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 2, y: 7, type: 'spring' }], foes: [
+                        { c: 'k2', m: 5, p: 'cross', cd: 2, x: 1, y: 2, shadow: true },
+                        { c: 'k1', m: 5, p: 'cross', cd: 3, x: 4, y: 1, boss: true, shadow: true },
+                        { c: 'k3', m: 5, p: 'around', cd: 2, x: 6, y: 2, shadow: true }
                     ] }
                 ] },
                 { title: '七騎士総力戦', bg: 'stagebg_knights3', tile: 'marble', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
-                    { title: '決戦', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '決戦', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 6, y: 4, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
                         { c: 'k2', m: 6, p: 'cross', cd: 2, x: 1, y: 1 },
                         { c: 'k1', m: 6, p: 'cross', cd: 3, x: 4, y: 1, boss: true },
                         { c: 'k3', m: 6, p: 'around', cd: 2, x: 6, y: 1 },
@@ -4172,7 +4172,7 @@ const SE_AUDIO = {
             ] },
             { name: '勇者一行', introText: 'かつての勇者たちとの邂逅。時を超えた対決が、いま始まる。', endingText: '勇者たちは静かに微笑んだ。新しい世代の力を見届けて。', stages: [
                 { title: '旅立ちの草原', bg: 'stagebg_hero1', tile: 'grass', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
-                    { title: '新勇者一行', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '新勇者一行', board: [8, 10], terrain: [{ x: 3, y: 3, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 2, y: 7, type: 'spring' }], foes: [
                         { c: 'k14', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
                         { c: 'k12', m: 5, p: 'row', cd: 2, x: 3, y: 1 },
                         { c: 'k13', m: 5, p: 'col', cd: 2, x: 5, y: 1 },
@@ -4180,7 +4180,7 @@ const SE_AUDIO = {
                     ] }
                 ] },
                 { title: 'かつての勇者たち', bg: 'stagebg_hero2', tile: 'ruins', pool: ['k12', 'k16', 'k17', 'k18'], waves: [
-                    { title: '旧勇者一行', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '旧勇者一行', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 4, y: 3, type: 'rock' }, { x: 7, y: 5, type: 'spring' }], foes: [
                         { c: 'k18', m: 4.5, p: 'around', cd: 3, x: 0, y: 2 },
                         { c: 'k16', m: 5, p: 'cross', cd: 2, x: 2, y: 1 },
                         { c: 'k12', m: 5, p: 'row', cd: 2, x: 4, y: 1, name: 'フリーレン（影）', el: 'dark', tint: 'grayscale(1) brightness(0.55) contrast(1.15)' },
@@ -4200,21 +4200,21 @@ const SE_AUDIO = {
             ] },
             { name: '大陸魔法協会', introText: '協会の試験場。大魔法使いたちが、挑戦者の実力を試す。', endingText: '試験は終わった。その実力、協会も認めざるを得ないだろう。', stages: [
                 { title: '協会の試験場', bg: 'stagebg_assoc1', tile: 'dungeon', pool: ['k20', 'k25'], waves: [
-                    { title: '切断と分身', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '切断と分身', board: [8, 10], terrain: [{ x: 5, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'rock' }, { x: 6, y: 7, type: 'spring' }], foes: [
                         { c: 'k20', m: 4, p: 'cross', cd: 2, x: 2, y: 1 },
                         { c: 'k25', m: 4, p: 'cross', cd: 2, x: 5, y: 2 },
                         { mob: 'blackmage', x: 0, y: 1 }, { mob: 'blackmage', x: 5, y: 1 }, { mob: 'priest', x: 2, y: 2 }
                     ] }
                 ] },
                 { title: '禁書の図書塔', bg: 'stagebg_assoc2', tile: 'wood', pool: ['k22', 'k23'], waves: [
-                    { title: '精神と黒金', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '精神と黒金', board: [8, 10], terrain: [{ x: 1, y: 3, type: 'rock' }, { x: 6, y: 4, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
                         { c: 'k22', m: 4.5, p: 'col', cd: 3, x: 2, y: 1 },
                         { c: 'k23', m: 4.5, p: 'row', cd: 2, x: 5, y: 1 },
                         { mob: 'golem', x: 2, y: 2 }, { mob: 'blackmage', x: 0, y: 2 }, { mob: 'stormpriest', x: 5, y: 2 }
                     ] }
                 ] },
                 { title: '大魔法の審判', bg: 'stagebg_assoc3', tile: 'marble', pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
-                    { title: '大陸魔法協会 ― 総力戦', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '大陸魔法協会 ― 総力戦', board: [8, 10], terrain: [{ x: 4, y: 4, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 1, y: 7, type: 'spring' }], foes: [
                         { c: 'k21', m: 5, p: 'around', cd: 3, x: 3, y: 1 },
                         { c: 'k22', m: 5, p: 'col', cd: 3, x: 5, y: 1 },
                         { c: 'k20', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
@@ -4223,7 +4223,7 @@ const SE_AUDIO = {
                     ] }
                 ] },
                 { title: '平和主義の試験官', bg: 'stagebg_assoc3', tile: 'marble', pool: ['k24', 'k20', 'k21', 'k22', 'k23', 'k25'], waves: [
-                    { title: '平和主義の試験官', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '平和主義の試験官', board: [8, 10], terrain: [{ x: 2, y: 3, type: 'rock' }, { x: 5, y: 5, type: 'rock' }, { x: 0, y: 6, type: 'spring' }], foes: [
                         { c: 'k24', m: 6, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true },
                         { c: 'k20', m: 5.5, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
                         { c: 'k21', m: 5.5, p: 'around', cd: 3, x: 6, y: 1, shadow: true },
@@ -4235,7 +4235,7 @@ const SE_AUDIO = {
             ] },
             { name: 'サマーバケーション', introText: '夏休み！ 海だ！ 水着だ！ チビっ子合宿に、乱入者まで現れて――？', endingText: '夏の騒ぎも、これでおしまい。良い夏休みを。', stages: [
                 { title: '夏休みチビっ子合宿', bg: 'stagebg_summer1', tile: 'grass', atkM: 1.15, pool: ['p14', 'n23', 'n28', 'n29', 'n30'], waves: [
-                    { title: '夏休みチビっ子合宿', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '夏休みチビっ子合宿', board: [8, 10], terrain: [{ x: 6, y: 3, type: 'rock' }, { x: 1, y: 5, type: 'rock' }, { x: 5, y: 7, type: 'spring' }], foes: [
                         { c: 'p14', m: 5.0, p: 'cross', cd: 2, x: 1, y: 1 },
                         { c: 'n23', m: 5.0, p: 'cross', cd: 2, x: 2, y: 2 },
                         { c: 'n28', m: 5.0, p: 'cross', cd: 2, x: 6, y: 1 },
@@ -4244,7 +4244,7 @@ const SE_AUDIO = {
                     ] }
                 ] },
                 { title: '夏だ！海だ！水着だ！', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.25, pool: ['f9', 'f10', 'f12', 'f13', 'f14'], waves: [
-                    { title: '夏だ！海だ！水着だ！', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '夏だ！海だ！水着だ！', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 7, y: 5, type: 'rock' }, { x: 1, y: 7, type: 'spring' }], foes: [
                         { c: 'f9', m: 6.0, p: 'around', cd: 2, x: 1, y: 1 },
                         { c: 'f10', m: 6.0, p: 'around', cd: 2, x: 2, y: 2 },
                         { c: 'f12', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1 },
@@ -4253,7 +4253,7 @@ const SE_AUDIO = {
                     ] }
                 ] },
                 { title: '夏休みへの乱入者', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.35, pool: ['p14', 'n23', 'n28', 'n29', 'n30', 'k11'], waves: [
-                    { title: '夏休みへの乱入者', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '夏休みへの乱入者', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 4, y: 5, type: 'rock' }, { x: 6, y: 7, type: 'spring' }], foes: [
                         { c: 'k11', m: 7, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true, aura: true },
                         { c: 'p14', m: 6.0, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
                         { c: 'n23', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1, shadow: true },
