@@ -3697,7 +3697,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.40.150347';
+        const GAME_VERSION = '2.41.174266';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4172,19 +4172,19 @@ const SE_AUDIO = {
             ] },
             { name: '勇者一行', introText: 'かつての勇者たちとの邂逅。時を超えた対決が、いま始まる。', endingText: '勇者たちは静かに微笑んだ。新しい世代の力を見届けて。', stages: [
                 { title: '旅立ちの草原', bg: 'stagebg_hero1', tile: 'grass', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
-                    { title: '新勇者一行', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
+                    { title: '新勇者一行', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
                         { c: 'k14', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
-                        { c: 'k12', m: 5, p: 'row', cd: 2, x: 2, y: 1 },
-                        { c: 'k13', m: 5, p: 'col', cd: 2, x: 4, y: 1 },
-                        { c: 'k15', m: 5, p: 'cross', cd: 3, x: 5, y: 2, healer: true }
+                        { c: 'k12', m: 5, p: 'row', cd: 2, x: 3, y: 1 },
+                        { c: 'k13', m: 5, p: 'col', cd: 2, x: 5, y: 1 },
+                        { c: 'k15', m: 5, p: 'cross', cd: 3, x: 6, y: 2, healer: true }
                     ] }
                 ] },
                 { title: 'かつての勇者たち', bg: 'stagebg_hero2', tile: 'ruins', pool: ['k12', 'k16', 'k17', 'k18'], waves: [
-                    { title: '旧勇者一行', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 1, y: 5, type: 'spring' }], foes: [
+                    { title: '旧勇者一行', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
                         { c: 'k18', m: 4.5, p: 'around', cd: 3, x: 0, y: 2 },
                         { c: 'k16', m: 5, p: 'cross', cd: 2, x: 2, y: 1 },
-                        { c: 'k12', m: 5, p: 'row', cd: 2, x: 3, y: 1, name: 'フリーレン（影）', el: 'dark', tint: 'grayscale(1) brightness(0.55) contrast(1.15)' },
-                        { c: 'k17', m: 5, p: 'cross', cd: 3, x: 5, y: 2, healer: true }
+                        { c: 'k12', m: 5, p: 'row', cd: 2, x: 4, y: 1, name: 'フリーレン（影）', el: 'dark', tint: 'grayscale(1) brightness(0.55) contrast(1.15)' },
+                        { c: 'k17', m: 5, p: 'cross', cd: 3, x: 6, y: 2, healer: true }
                     ] }
                 ] },
                 { title: '断頭台のアウラ', bg: 'stagebg_hero3', tile: 'dungeon', pool: ['k19'], waves: [
@@ -4200,36 +4200,36 @@ const SE_AUDIO = {
             ] },
             { name: '大陸魔法協会', introText: '協会の試験場。大魔法使いたちが、挑戦者の実力を試す。', endingText: '試験は終わった。その実力、協会も認めざるを得ないだろう。', stages: [
                 { title: '協会の試験場', bg: 'stagebg_assoc1', tile: 'dungeon', pool: ['k20', 'k25'], waves: [
-                    { title: '切断と分身', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
-                        { c: 'k20', m: 4, p: 'cross', cd: 2, x: 1, y: 1 },
-                        { c: 'k25', m: 4, p: 'cross', cd: 2, x: 4, y: 2 },
+                    { title: '切断と分身', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                        { c: 'k20', m: 4, p: 'cross', cd: 2, x: 2, y: 1 },
+                        { c: 'k25', m: 4, p: 'cross', cd: 2, x: 5, y: 2 },
                         { mob: 'blackmage', x: 0, y: 1 }, { mob: 'blackmage', x: 5, y: 1 }, { mob: 'priest', x: 2, y: 2 }
                     ] }
                 ] },
                 { title: '禁書の図書塔', bg: 'stagebg_assoc2', tile: 'wood', pool: ['k22', 'k23'], waves: [
-                    { title: '精神と黒金', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'spring' }], foes: [
-                        { c: 'k22', m: 4.5, p: 'col', cd: 3, x: 1, y: 1 },
-                        { c: 'k23', m: 4.5, p: 'row', cd: 2, x: 4, y: 1 },
+                    { title: '精神と黒金', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                        { c: 'k22', m: 4.5, p: 'col', cd: 3, x: 2, y: 1 },
+                        { c: 'k23', m: 4.5, p: 'row', cd: 2, x: 5, y: 1 },
                         { mob: 'golem', x: 2, y: 2 }, { mob: 'blackmage', x: 0, y: 2 }, { mob: 'stormpriest', x: 5, y: 2 }
                     ] }
                 ] },
                 { title: '大魔法の審判', bg: 'stagebg_assoc3', tile: 'marble', pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
-                    { title: '大陸魔法協会 ― 総力戦', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
-                        { c: 'k21', m: 5, p: 'around', cd: 3, x: 2, y: 1 },
-                        { c: 'k22', m: 5, p: 'col', cd: 3, x: 4, y: 1 },
-                        { c: 'k20', m: 5, p: 'cross', cd: 2, x: 0, y: 2 },
-                        { c: 'k23', m: 5, p: 'row', cd: 2, x: 5, y: 2 },
-                        { c: 'k25', m: 5, p: 'cross', cd: 2, x: 3, y: 2 }
+                    { title: '大陸魔法協会 ― 総力戦', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                        { c: 'k21', m: 5, p: 'around', cd: 3, x: 3, y: 1 },
+                        { c: 'k22', m: 5, p: 'col', cd: 3, x: 5, y: 1 },
+                        { c: 'k20', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
+                        { c: 'k23', m: 5, p: 'row', cd: 2, x: 7, y: 2 },
+                        { c: 'k25', m: 5, p: 'cross', cd: 2, x: 4, y: 2 }
                     ] }
                 ] },
                 { title: '平和主義の試験官', bg: 'stagebg_assoc3', tile: 'marble', pool: ['k24', 'k20', 'k21', 'k22', 'k23', 'k25'], waves: [
-                    { title: '平和主義の試験官', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
-                        { c: 'k24', m: 6, p: 'boss_nova', cd: 3, x: 3, y: 1, boss: true },
-                        { c: 'k20', m: 5.5, p: 'cross', cd: 2, x: 0, y: 1, shadow: true },
-                        { c: 'k21', m: 5.5, p: 'around', cd: 3, x: 5, y: 1, shadow: true },
-                        { c: 'k22', m: 5.5, p: 'col', cd: 3, x: 1, y: 2, shadow: true },
-                        { c: 'k23', m: 5.5, p: 'row', cd: 2, x: 4, y: 2, shadow: true },
-                        { c: 'k25', m: 5.5, p: 'cross', cd: 2, x: 2, y: 2, shadow: true }
+                    { title: '平和主義の試験官', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                        { c: 'k24', m: 6, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true },
+                        { c: 'k20', m: 5.5, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'k21', m: 5.5, p: 'around', cd: 3, x: 6, y: 1, shadow: true },
+                        { c: 'k22', m: 5.5, p: 'col', cd: 3, x: 2, y: 2, shadow: true },
+                        { c: 'k23', m: 5.5, p: 'row', cd: 2, x: 5, y: 2, shadow: true },
+                        { c: 'k25', m: 5.5, p: 'cross', cd: 2, x: 3, y: 2, shadow: true }
                     ] }
                 ] }
             ] },
