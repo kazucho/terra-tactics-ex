@@ -3518,7 +3518,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.14.168244';
+        const GAME_VERSION = '2.15.187200';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -9607,8 +9607,9 @@ const SE_AUDIO = {
             const lb = document.getElementById('art-lightbox');
             const img = document.getElementById('art-lightbox-img');
             img.src = src;
-            img.style.background = '#000000';
-            img.style.padding = '10px';
+            const isSilhouette = (tint === SILHOUETTE_FILTER);
+            img.style.background = isSilhouette ? 'transparent' : '#000000';
+            img.style.padding = isSilhouette ? '0px' : '10px';
             img.style.borderRadius = '10px';
             img.style.boxSizing = 'border-box';
             img.style.filter = (tint ? tint + ' ' : '') + 'drop-shadow(0 8px 24px rgba(0,0,0,0.6))';
