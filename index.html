@@ -3518,7 +3518,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.17.141017';
+        const GAME_VERSION = '2.18.155469';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7137,8 +7137,8 @@ const SE_AUDIO = {
                     await applyDirectHit(ally);
                     // 全画面魔法エフェクトは、消え切ってからスキルを解決する（シャントットの連続魔は omni 側で属性ごとのセットとして再生するので、ここでは発火しない）
                     try { const _mel = magicElementFor(ally, skillInfo); if (_mel && skillInfo.type !== 'omni') await playMagicFx(_mel, ally.job === 'necromancer'); } catch (e) {}
-                    // ノクス特性『時戻し』：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHP50%で蘇生する
-                    if (ally.id === 'n14') { try { await tryNoxRewind(ally); } catch (e) {} }
+                    // 特性『時戻し』（ノクス／ティア）：スキル発動時、50%の確率で前ターンに戦闘不能になった味方1人をHP50%で蘇生する
+                    if (hasRewind(ally)) { try { await tryRewind(ally); } catch (e) {} }
 
                     // 盤面フラッシュ演出
 
@@ -8146,7 +8146,10 @@ const SE_AUDIO = {
             return state.allies.filter(a => a.hp > 0 || ((JOB_TRAITS[a.job] || {}).phoenix && !a._phoenixUsed)).length;
         }
 
-        // ===== ノクス特性『時戻し』 =====
+        // ===== 特性『時戻し』（ノクス／ティア共通） =====
+        // 時戻しの所持者。トリガー判定はこの共通チェックに寄せる（個別の id 直書き禁止）。
+        const REWIND_IDS = new Set(['n14', 'n6']);
+        function hasRewind(unit) { return !!unit && REWIND_IDS.has(unit.id); }
         // ターン境界（敵ターン終了・ターン加算の直前）で、そのターンに新たに倒れた味方へ
         // 倒れたターン番号と位置を刻む。敵攻撃・トゲ・スリップ・反射など死因を問わず拾える。
         function stampFallenAllies() {
@@ -8185,8 +8188,8 @@ const SE_AUDIO = {
             }
             return firstSpike; // 空きマスが無ければ null（不発）
         }
-        // ノクスのスキル発動後に呼ばれる。対象がいなければ抽選自体を行わない。
-        async function tryNoxRewind(nox) {
+        // 時戻し所持者のスキル発動後に呼ばれる。対象がいなければ抽選自体を行わない。
+        async function tryRewind(user) {
             const eligible = state.allies.filter(a => a.hp <= 0 && a._fellTurn === state.turn - 1);
             if (!eligible.length) return null;
             if (Math.random() >= 0.5) return null;
