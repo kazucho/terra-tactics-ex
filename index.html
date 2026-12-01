@@ -2114,7 +2114,7 @@
             summon_spirit: { name: '精霊召喚', type: 'summon', mult: 1.3, desc: '精霊を召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
             summon_babyfox: { name: 'シロといっしょ', type: 'summon', mult: 1.0, desc: '子狐シロを召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
             zoltraak: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 1.4, desc: '上下左右3マスまでを貫く攻撃魔法。元は人を殺す魔法だった', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            zoltraak_rapid: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 0.7, hits: 3, desc: '上下左右3マスまでの敵に、高速詠唱でゾルトラークを3連射する', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            zoltraak_rapid: { name: '5×5・ゾルトラーク連射', type: 'damage', mult: 0.5, hits: 3, desc: '自分中心の5×5（周囲2マス）の敵に、高速詠唱でゾルトラークを3連射する', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
             senten: { name: '隣接・閃天撃', type: 'damage', mult: 2.4, desc: '隣接する敵への渾身の一閃。HPが減るほど威力が上がる', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             goddess_grace: { name: '周囲2マス・女神の加護', type: 'heal', mult: 1.3, desc: '自分と周囲2マスの味方のHPを大回復。回復量は女神の気まぐれ', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
             goddess_hammer: { name: '十字2マス・女神の鉄槌', type: 'hybrid', mult: 1.2, desc: '十字2マスの敵に聖なる攻撃・味方に回復', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
@@ -3517,7 +3517,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.9.136827';
+        const GAME_VERSION = '2.10.160330';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
