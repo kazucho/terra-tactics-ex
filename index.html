@@ -2085,7 +2085,7 @@
                 desc: '十字3マスに世界の綻びを叩き込む',
                 getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) { if (ux - d >= 0) arr.push({x: ux - d, y: uy}); if (ux + d < COLS) arr.push({x: ux + d, y: uy}); if (uy - d >= 0) arr.push({x: ux, y: uy - d}); if (uy + d < ROWS) arr.push({x: ux, y: uy + d}); } return arr; }
             },
-            omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.3, desc: '7属性を一気に開放する極悪魔法（各属性0.3倍×7）', getCells: (ux, uy) => { const cells = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cells.push({x: ux + dx, y: uy + dy}); return cells; } },
+            omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.2, desc: '7属性を一気に開放する極悪魔法（各属性0.2倍×7）', getCells: (ux, uy) => { const cells = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cells.push({x: ux + dx, y: uy + dy}); return cells; } },
             sata_ws: { name: '不意打ち×騙し討ち', type: 'damage', mult: 2.3, desc: '隣接する敵への特大ダメージ（ウェポンスキル）', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             intercept_cross: { name: '截拳連撃', type: 'damage', mult: 2.8, desc: '隣接4マスへ怒涛の連撃（単体級火力）', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
             dragon_thrust: { name: '竜穿ち', type: 'damage', mult: 1.4, desc: '自分の行を貫く槍撃', getCells: (ux, uy) => { const arr = []; for (let x = 0; x < COLS; x++) if (x !== ux) arr.push({ x, y: uy }); return arr; } },
@@ -3518,7 +3518,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.15.187200';
+        const GAME_VERSION = '2.16.238518';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5448,8 +5448,7 @@ const SE_AUDIO = {
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ov.classList.remove('hidden');
             let total = item.total || (mode === 'all' ? (state.cutinSpeedMode === 0 ? 3850 : 1820) : (state.cutinSpeedMode === 0 ? 1000 : 520)); // 連続魔は属性ごとのセット再生（1属性=550ms／高速260msを item.total で指定）
-            // 'none'（魔法陣）/'clock'（天文時計）のイラスト重ねは、フェードイン→完全表示→フェードアウトの包絡を最後まで見せるため長めにする（v332・ユーザー指定。完全表示は標準で約2秒、高速は速度慣例どおり約半分）
-            if (!item.total && (mode === 'none' || mode === 'clock')) total = state.cutinSpeedMode === 0 ? 2800 : 1400;
+            // 'none'（魔法陣）/'clock'（天文時計）も他の属性と同じ長さ（標準1000ms／高速520ms）に統一（v338・ユーザー指定。v332の長い表示は廃止）
             const s = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, rev: !!reverse, raf: 0, _resolve: item.resolve, watchdog: 0 };
             mfx = s;
             const finishAndNext = () => {
@@ -5484,12 +5483,11 @@ const SE_AUDIO = {
         function drawMagicFx(s, el, p, now) {
             const { ctx, W, H } = s;
             const env = Math.sin(Math.PI * Math.min(1, p * 1.12));
-            // イラスト重ね専用の包絡（v332・ユーザー指定）：フェードイン（15%）→完全表示（70%）→フェードアウト（15%）
-            const artEnv = p < 0.15 ? p / 0.15 : (p > 0.85 ? Math.max(0, (1 - p) / 0.15) : 1);
+            // v338: イラスト重ね（'none'/'clock'）の包絡も他の属性と同じ sin 包絡に統一（v332の台形包絡は廃止）。ベールも同じ包絡に追従する。
             // v333: 全画面FXの下に黒ベール（最大50%・戦闘帯の暗転と同じ濃さ）を敷き、包絡はFX側に追従させる。
             // 'all' は1セッション内で属性が切り替わるだけなので、属性間でもベールは点滅しない。
             const veilEl = document.getElementById('magic-fx-veil');
-            if (veilEl) veilEl.style.opacity = (0.5 * ((el === 'none' || el === 'clock') ? artEnv : env)).toFixed(3);
+            if (veilEl) veilEl.style.opacity = (0.5 * env).toFixed(3);
             const tint = MFX_TINT[el];
             const ov = document.getElementById('magic-fx');
             if (ov) ov.style.background = `rgba(${tint[0]}, ${tint[1]}, ${tint[2]}, ${(tint[3] * env).toFixed(3)})`;
@@ -5505,10 +5503,10 @@ const SE_AUDIO = {
                         artEl.style.width = sz + 'px';
                         artEl.style.height = sz + 'px';
                     }
-                    // 包絡（artEnv）は関数の先頭で計算済み（ベールと共用）
-                    // 魔法陣も天文時計と同じくゆっくり回転させる（全体で30°。v332・ユーザー指定で復活）
+                    // 包絡（env）は関数の先頭で計算済み（ベールと共用・v338で他の属性と統一）
+                    // 魔法陣も天文時計と同じく回転させる（全体で30°。v332で復活した回転は維持し、短い表示の中で回る）
                     const rot = el === 'clock' ? (s.rev ? -1 : 1) * p * 30 : p * 30;
-                    artEl.style.opacity = artEnv.toFixed(3);
+                    artEl.style.opacity = env.toFixed(3);
                     artEl.style.transform = `translate(-50%, -50%) rotate(${rot.toFixed(1)}deg)`;
                 } else if (s.artFor) {
                     s.artFor = null;
@@ -7746,6 +7744,9 @@ const SE_AUDIO = {
                         renderUnits();
                         await sleepFx(480);
                     }
+                    // 演出ゲート排出（v338）：連続魔（omni）のように登録だけされる演出も、完全に終わるまで次の参加者へ進まない。
+                    // 演出は進行に伴い盤面FXを登録するため、演出→盤面の順に待つ（敵ターン移行・クリア時と同じ対）。
+                    await awaitPresentations();
                     await waitBoardFx();
                 }
 
@@ -7772,6 +7773,9 @@ const SE_AUDIO = {
                 return;
             }
 
+            // フェイズ移行前に演出ゲートを空にする（v338・参加者ループ末の排出と同じ対）
+            await awaitPresentations();
+            await waitBoardFx();
             // 自律ユニットは挟撃処理の後に行動する（放浪者→召喚獣→精霊→ペット→魅了敵の順）
             await freeUnitsAct().catch(() => {});
             await esperAttack().catch(() => {});
@@ -8927,9 +8931,9 @@ const SE_AUDIO = {
         // ==========================================
         const SUMMON_BOOK_ART = 'assets/862009cbe18a36c1.webp';
         // v334: 演出の「開いた」絵と宝箱の絵（閉じた魔導書＝SUMMON_BOOK_ART と対になるセット）
-        const SUMMON_BOOK_OPEN_ART = 'assets/86d9f2a63c9ea83b.webp';
-        const CHEST_CLOSED_ART = 'assets/adb4723937d95202.webp';
-        const CHEST_OPEN_ART = 'assets/a4c7ca89cf7cf091.webp';
+        const SUMMON_BOOK_OPEN_ART = 'assets/475ee76e156a2799.webp';
+        const CHEST_CLOSED_ART = 'assets/d13e9f44fe51d28f.webp';
+        const CHEST_OPEN_ART = 'assets/5aa765395c881407.webp';
         async function grantHiddenChar(id) {
             const c = state.partyConfig.find(x => x.id === id);
             if (!c) return;
