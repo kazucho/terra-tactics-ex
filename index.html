@@ -952,6 +952,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>初めての仲間には<span class="text-rose-400 font-bold">NEW</span>バッジが付き、重複すると<span class="text-amber-300 font-bold">レベルアップ（HP・ATK +5%／Lv）</span>する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>未所持の仲間がいる間は、20%の確率で必ず未所持の仲間が選ばれる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>仲間はレベル6で「覚醒」し、全員の姿が変わる。図鑑では覚醒前／後を見比べられる</span></div>
+                                <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>初期メンバーの4人（カイト・スズ・ミリア・レン）はレベル20で「進化」し、ジョブ・ステータス・スキルが英雄のものへ変わる。図鑑では覚醒前／覚醒後／進化を見比べられる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>集めた仲間はタイトル画面の<span class="text-amber-300 font-bold">仲間図鑑</span>で立ち絵とプロフィールが見られる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ジョブ特性：斥候・忍者・侍・アーチャーは<span class="text-amber-300 font-bold">クリティカル</span>（1.6倍）が発生する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>斥候と暗黒騎士は<span class="text-purple-300 font-bold">スリップ</span>（継続ダメージ）、黒魔道士は<span class="text-sky-300 font-bold">攻防ダウン</span>を付与する</span></div>
@@ -1128,7 +1129,11 @@
             soulguide: { name: '魂案内人', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.0, badge: '魂案内人', desc: '極上の人魂を餌に敵を騙し、列をなして連れ歩く元魔族の執事。騙された敵は味方の敵を攻撃し、近くの敵を次々と誘い込む。ただし本人が倒れると騙しは全て解けてしまう。' },
             twinmage: { name: '双子魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '双子魔道士', desc: '水の兄ニクスと火の妹サラの双子魔道士。妹サラが分身体として付き従い、2人で敵を挟むと水と火が衝突する『相反爆発』が起きる。' },
             dollmaker: { name: '人形師', moveTime: 4.5, directMult: 0.9, skillPowerMult: 1.2, badge: '人形師', desc: '呪いのツギハギ人形を操る人形師。スキル命中時に身代わり人形を置き、敵の攻撃を引き付ける。壊れると針の爆発で周囲を巻き込む。' },
-            lovers: { name: '恋人魔道士', moveTime: 4.8, directMult: 1.0, skillPowerMult: 1.2, badge: '恋人魔道士', desc: '魔族ダンテと天使ルーチェの駆け落ちカップル。ルーチェは攻撃せず寄り添ってダンテを癒し、2人で敵を挟んだ一撃は『阻む者を滅する』として爆発する。' }
+            lovers: { name: '恋人魔道士', moveTime: 4.8, directMult: 1.0, skillPowerMult: 1.2, badge: '恋人魔道士', desc: '魔族ダンテと天使ルーチェの駆け落ちカップル。ルーチェは攻撃せず寄り添ってダンテを癒し、2人で敵を挟んだ一撃は『阻む者を滅する』として爆発する。' },
+            royalknight: { name: '王国騎士団長', moveTime: 3.5, directMult: 1.2, skillPowerMult: 1.05, badge: '王国騎士団長', desc: 'カイトの進化形。王国の騎士団を束ねる白銀の団長。重騎士の堅牢さに守護とシールドバッシュを備え、王剣の一閃は広範囲を薙ぎ払う。' },
+            windscout: { name: '風霊の斥候', moveTime: 7.0, directMult: 0.8, skillPowerMult: 1.0, badge: '風霊の斥候', desc: 'スズの進化形。風の精霊に愛され、直線を駆け抜ける8連の風霊連斬を放つ。' },
+            highpriestess: { name: '大神官長', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.5, badge: '大神官長', desc: 'ミリアの進化形。王国聖堂院の大神官長。大聖光は広く味方を癒し、聖なる加護の盾と一度だけの自動蘇生を授ける。' },
+            bowcaptain: { name: '弓兵団長', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.25, badge: '弓兵団長', desc: 'レンの進化形。攻撃部隊の最高指揮官。その号令は味方全員の力を高め、天破の連弓は扇状に矢を降らせる。' }
         };
 
         // 属性定義
@@ -1160,9 +1165,9 @@
             soul: { name: '人魂', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M12%202.5c2.8%202.8%204.3%205%204.3%207.7a4.3%204.3%200%201%201-8.6%200C7.7%207.5%209.2%205.3%2012%202.5Z%22%2F%3E%3Cpath%20d%3D%22M9.5%2019.5c1.2-1%201.8.6%203%200s1.8.6%202.5%201.2c-.4-1.6-.2-2.6.5-3.7-1.3.8-2%20.4-3.5.4s-2.2.4-3.5-.4c.7%201.1.9%202.1.5%203.7Z%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null },
             needle: { name: '針', icon: '<img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23d9e2ec%22%3E%3Cpath%20d%3D%22M19.5%203.5%2010%2013l-1.2-1.2z%22%2F%3E%3Crect%20x%3D%228.6%22%20y%3D%2212.4%22%20width%3D%223.4%22%20height%3D%221.8%22%20transform%3D%22rotate(45%2010.3%2013.3)%22%2F%3E%3Cpath%20d%3D%22M8.8%2014.2%203%2020l1-2.8%202.8-1z%22%2F%3E%3Ccircle%20cx%3D%2217.8%22%20cy%3D%225.2%22%20r%3D%221.1%22%20fill%3D%22%230b0d14%22%2F%3E%3C%2Fsvg%3E" class="inline-block w-[1.15em] h-[1.15em] -mt-[0.18em]" alt="">', strong: null }
         };
-        const JOB_WEAPONS = { cutmage: 'staff', courtmage: 'staff', mindmage: 'staff', feathermage: 'staff', hairmage: 'staff', clonemage: 'staff', gambler: 'card', brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', mage_earth: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff', soulguide: 'soul', twinmage: 'staff', dollmaker: 'needle', lovers: 'sword', apprenticenecro: 'staff', apprenticeshrine: 'staff', swimnecro: 'staff', swimshrine: 'staff', apprenticetimemage: 'staff', swimtia: 'staff' };
+        const JOB_WEAPONS = { cutmage: 'staff', courtmage: 'staff', mindmage: 'staff', feathermage: 'staff', hairmage: 'staff', clonemage: 'staff', gambler: 'card', brawler: 'fist', dragonslayer: 'spear', pharmacist: 'staff', gravitymage: 'staff', archmage: 'staff', thief: 'dagger', whitemage: 'staff', developer: 'staff', salaryman: 'laptop', wallknight: 'sword', deathbringer: 'sword', reaper: 'scythe', frostwarrior: 'axe', wyvernlancer: 'spear', phoenixknight: 'sword', amazoness: 'spear', orator: 'staff', geomancer: 'staff', karakuri: 'fist', warper: 'staff', necromancer: 'staff', alchemist: 'staff', dwarf: 'hammer', timemage: 'staff', monk: 'fist', paladin: 'sword', dragoon: 'spear', crimsondragoon: 'spear', summoner: 'staff', knight: 'sword', scout: 'dagger', warrior: 'sword', mage: 'staff', healer: 'staff', ninja: 'dagger', samurai: 'sword', cavalry: 'spear', ranger: 'bow', bard: 'staff', mage_fire: 'staff', mage_ice: 'staff', mage_thunder: 'staff', mage_wind: 'staff', mage_earth: 'staff', dancer: 'fan', lancer: 'spear', darkknight: 'sword', blackmage: 'staff', archer: 'bow', espercaller: 'staff', holybeast: 'fist', berserker: 'axe', tourist: 'bow', oiran: 'fan', copycat: 'staff', blackcat: 'dagger', bountyhunter: 'bow' , trainee: 'sword', apprenticemage: 'staff', soulguide: 'soul', twinmage: 'staff', dollmaker: 'needle', lovers: 'sword', apprenticenecro: 'staff', apprenticeshrine: 'staff', swimnecro: 'staff', swimshrine: 'staff', apprenticetimemage: 'staff', swimtia: 'staff', royalknight: 'sword', windscout: 'dagger', highpriestess: 'staff', bowcaptain: 'bow' };
         // ジョブ別スキル基礎発動率（本家仕様：発動・不発でスキルブーストSBが上昇）
-        const JOB_SKILL_RATE = { cutmage: 70, courtmage: 65, mindmage: 70, feathermage: 70, hairmage: 65, clonemage: 65, gambler: 65, brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, mage_earth: 60, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75, soulguide: 65, twinmage: 70, dollmaker: 70, lovers: 70, apprenticenecro: 60, apprenticeshrine: 60, swimnecro: 60, swimshrine: 60, apprenticetimemage: 65, swimtia: 60 };
+        const JOB_SKILL_RATE = { cutmage: 70, courtmage: 65, mindmage: 70, feathermage: 70, hairmage: 65, clonemage: 65, gambler: 65, brawler: 80, dragonslayer: 75, pharmacist: 70, gravitymage: 75, archmage: 70, elfmage: 80, snipemage: 90, axewarrior: 75, goddesspriest: 70, hero: 80, archpriest: 70, dwarfchampion: 70, demonmage: 70, thief: 80, whitemage: 65, developer: 80, salaryman: 100, wallknight: 85, deathbringer: 75, reaper: 70, frostwarrior: 75, wyvernlancer: 75, phoenixknight: 75, amazoness: 80, orator: 70, geomancer: 70, karakuri: 75, warper: 75, necromancer: 60, alchemist: 70, dwarf: 70, timemage: 65, monk: 75, paladin: 70, dragoon: 75, summoner: 70, knight: 70, scout: 85, warrior: 75, mage: 60, healer: 70, ninja: 85, samurai: 70, cavalry: 75, ranger: 80, bard: 80, mage_fire: 60, mage_ice: 60, mage_thunder: 60, mage_wind: 65, mage_earth: 60, dancer: 80, lancer: 75, darkknight: 70, blackmage: 60, archer: 80, espercaller: 70, holybeast: 75, berserker: 75, tourist: 100, oiran: 70, copycat: 80, blackcat: 80, bountyhunter: 80, swimknight: 75, fireworker: 80, crimsondragoon: 75, soulguide: 65, twinmage: 70, dollmaker: 70, lovers: 70, apprenticenecro: 60, apprenticeshrine: 60, swimnecro: 60, swimshrine: 60, apprenticetimemage: 65, swimtia: 60, royalknight: 72, windscout: 85, highpriestess: 70, bowcaptain: 80 };
 
         function getWeaponOf(unit) {
             if (unit.weapon && WEAPONS[unit.weapon]) return unit.weapon;
@@ -1241,7 +1246,7 @@
             dwarf:      { crit: 10, terraform: true },
             timemage:   { crit: 5, delay: true },
             monk:       { crit: 10, desperate: true, tough: 0.25 },
-            paladin:    { crit: 5, guard: true, shieldbash: 0.2 },
+            paladin:    { crit: 5, guard: true, shieldbash: 0.2, healShield: 0.15 },
             dragoon:    { crit: 15, flying: true },
             summoner:   { crit: 5, summon: true },
             apprenticeshrine: { crit: 5, summon: true },
@@ -1261,7 +1266,11 @@
             soulguide: { crit: 10, soulTrain: true },
             twinmage: { crit: 10, twinSara: true },
             dollmaker: { crit: 15, decoyDoll: true },
-            lovers: { crit: 10, lucePartner: true }
+            lovers: { crit: 10, lucePartner: true },
+            royalknight: { crit: 5, guard: 0.6, shieldbash: 0.2 },
+            windscout: { crit: 35, slip: 0.08 },
+            highpriestess: { crit: 10, healShield: 0.15, archRevive: true, holybane: true },
+            bowcaptain: { crit: 35, chainFull: true, heroAura: true, terrain: true }
         };
         function getCritRate(unit) { return (JOB_TRAITS[unit.job] || {}).crit ?? 5; }
         function desperateMult(ally) { const t = JOB_TRAITS[ally.job] || {}; if (t.bibiri && ally.hp > 0) { const r = ally.hp / ally.maxHp; if (r <= 0.25) return 1.6; if (r <= 0.5) return 1.3; return 1; } if (ally.id === 's1' && ally.hp > 0 && ally.hp <= ally.maxHp * 0.3) return 1.3; return (t.desperate && ally.hp > 0 && ally.hp <= ally.maxHp * 0.5) ? 1.3 : 1; }
@@ -1274,11 +1283,12 @@
             const allies = state.allies || [];
             const has = id => allies.some(a => a.id === id);
             const himmelIn = has('k16'), frierenIn = has('k12'), starkIn = has('k14'), eisenIn = has('k18');
+            const auraIn = himmelIn || allies.some(a => (JOB_TRAITS[a.job] || {}).heroAura);
             state._guardians = [];
             allies.forEach(ally => {
                 const t = JOB_TRAITS[ally.job] || {};
                 let c = 1;
-                if (himmelIn) c *= 1.1;
+                if (auraIn) c *= 1.1;
                 if ((ally.id === 'k14' && eisenIn) || (ally.id === 'k18' && starkIn)) c *= 1.1;
                 const hb = !!t.holybane, bb = !!t.bossbane, fn = !!t.funeral;
                 ally._legendMult = (!hb && !bb && !fn) ? (() => c) : (enemy => {
@@ -1292,7 +1302,7 @@
                 ally._toughMult = t.tough ? (1 - t.tough) : 1;
                 ally._shieldbashRate = t.shieldbash || 0;
                 ally._counterRate = t.counter || 0;
-                if (t.guard) state._guardians.push({ u: ally, mult: 0.75 });
+                if (t.guard) state._guardians.push({ u: ally, mult: typeof t.guard === 'number' ? t.guard : 0.75 });
                 if (t.guard2) state._guardians.push({ u: ally, mult: 0.5 });
             });
             state._sisterAlive = (state.enemies || []).filter(e => e.sisterGroup && e.hp > 0).length;
@@ -1308,9 +1318,12 @@
         }
         function legendMult(ally, enemy) { if (!ally._legendMult) buildTraitIndex(); return ally._legendMult ? ally._legendMult(enemy) : 1; }
         function legendSkillMult(ally, enemy) { if (!ally._legendSkillMult) buildTraitIndex(); return ally._legendSkillMult ? ally._legendSkillMult(enemy) : 1; }
+        const JOB_MITIGATION = { knight: 0.75, royalknight: 0.75 };
+        function jobMitigationOf(ally) { return JOB_MITIGATION[ally.job] || 1.0; }
         function toughMult(ally) { if (ally._toughMult === undefined) buildTraitIndex(); return ally._toughMult !== undefined ? ally._toughMult : 1; }
         function terrainMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (!t.terrain || !enemy) return 1; return getTerrainAt(enemy.x, enemy.y) ? 1.3 : 1; }
-        function drainHeal(ally, dmg) { const t = JOB_TRAITS[ally.job] || {}; if (!t.drain || dmg <= 0 || ally.hp <= 0) return; const h = Math.max(1, Math.round(dmg * t.drain)); ally.hp = Math.min(ally.maxHp, ally.hp + h); showFloatingText(ally.x + 0.5, ally.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
+        function applyHealShield(healer, unit) { const hs = (JOB_TRAITS[healer.job] || {}).healShield; if (!hs || !unit) return; unit.shieldHp = Math.max(unit.shieldHp || 0, Math.round(unit.maxHp * hs)); showFloatingText(unit.x + 0.5, unit.y + 0.55, '聖なる加護!', '#93c5fd', '11px'); }
+        function drainHeal(attacker, amount) { const t = JOB_TRAITS[ally.job] || {}; if (!t.drain || dmg <= 0 || ally.hp <= 0) return; const h = Math.max(1, Math.round(dmg * t.drain)); ally.hp = Math.min(ally.maxHp, ally.hp + h); showFloatingText(ally.x + 0.5, ally.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
         function applyDeathMark(ally, enemy) {
             if (!enemy || enemy.hp <= 0) return;
             if (!(JOB_TRAITS[ally.job] || {}).necro) return;
@@ -1715,24 +1728,32 @@
                 icon: 'assets/201dd685a4a39343.webp',
                 awFull: 'assets/eb81fd93a6fb89c1.webp',
                 awIcon: 'assets/f00fa384d115bea7.webp',
+                evoFull: 'assets/7e3d85b4d4a0ea2d.webp',
+                evoIcon: 'assets/2f8589bce3e21eba.webp',
             },
             rookie_scout: {
                 full: 'assets/ca5d8d3f6801ccba.webp',
                 icon: 'assets/16972b70612aba90.webp',
                 awFull: 'assets/e5d18083e12bb23e.webp',
                 awIcon: 'assets/43391427db1f187c.webp',
+                evoFull: 'assets/e28a105917d6dae9.webp',
+                evoIcon: 'assets/11e4f3b521164565.webp',
             },
             rookie_healer: {
                 full: 'assets/27e8e5c7eeadef07.webp',
                 icon: 'assets/5b88e14c7ca99b71.webp',
                 awFull: 'assets/a910768a62fcba54.webp',
                 awIcon: 'assets/7c59eef5a303f618.webp',
+                evoFull: 'assets/ad450689ba8abf3f.webp',
+                evoIcon: 'assets/b37e7833df3c6990.webp',
             },
             rookie_archer: {
                 full: 'assets/a354e03705e89515.webp',
                 icon: 'assets/e5b9c7a710c4b8cc.webp',
                 awFull: 'assets/a8e97d8c472871be.webp',
                 awIcon: 'assets/f75d0f573a3f37ee.webp',
+                evoFull: 'assets/d2413ba70d33d52a.webp',
+                evoIcon: 'assets/8e5d0057a089f486.webp',
             },
             en_goblin: {
                 full: 'assets/8dfb4e42b0593430.webp',
@@ -2475,6 +2496,23 @@
                     return arr;
                 }
             },
+            wind_rush: {
+                name: '直線2マス・風霊連斬',
+                type: 'damage',
+                mult: 0.28,
+                hits: 8,
+                desc: '縦横の直線2マス先まで、風の精霊の連斬を8連で走らせる',
+                getCells: (ux, uy) => {
+                    const arr = [];
+                    for (let d = 1; d <= 2; d++) {
+                        [[d, 0], [-d, 0], [0, d], [0, -d]].forEach(([dx, dy]) => {
+                            const nx = ux + dx, ny = uy + dy;
+                            if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({ x: nx, y: ny });
+                        });
+                    }
+                    return arr;
+                }
+            },
             blind_flash: {
                 name: '隣接・目潰しフラッシュ',
                 type: 'debuff',
@@ -3054,6 +3092,7 @@
             pendingWave: null,
             ownedIds: [],
             levels: {},
+            evolved: {},
             newIds: [],
             spirit: null,
             charmed: null,
@@ -3541,7 +3580,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.21.143086';
+        const GAME_VERSION = '2.22.160871';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3596,6 +3635,7 @@ const SE_AUDIO = {
                         mergeDefaultCharacters();
                         if (!state.ownedIds) state.ownedIds = PRE_UPDATE_IDS.filter(id => state.partyConfig.some(c => c.id === id));
                         state.levels = (parsed.levels && typeof parsed.levels === 'object' && !Array.isArray(parsed.levels)) ? parsed.levels : {};
+                        state.evolved = (parsed.evolved && typeof parsed.evolved === 'object' && !Array.isArray(parsed.evolved)) ? parsed.evolved : {};
                         state.bestEndless = (typeof parsed.bestEndless === 'number') ? parsed.bestEndless : 0;
                         state.seenEnemies = Array.isArray(parsed.seenEnemies) ? parsed.seenEnemies.slice() : [];
                         state.newIds = Array.isArray(parsed.newIds) ? parsed.newIds.filter(id => state.ownedIds.includes(id)) : [];
@@ -3629,7 +3669,7 @@ const SE_AUDIO = {
 
         function savePartyToStorage() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: state.partyConfig, partyIds: state.partyIds, ownedIds: state.ownedIds, levels: state.levels, newIds: state.newIds, bestEndless: state.bestEndless || 0, seenEnemies: state.seenEnemies || [] }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: state.partyConfig, partyIds: state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, seenEnemies: state.seenEnemies || [] }));
                 return true;
             } catch (e) {
                 // 容量超過時フォールバック
@@ -4413,7 +4453,7 @@ const SE_AUDIO = {
             state.splashEnabled = true;
             document.getElementById('title-screen').classList.add('hidden');
             state.allies = snap.party.map((p, idx) => {
-                const c = state.partyConfig.find(x => x.id === p.id);
+                const c = effChar(state.partyConfig.find(x => x.id === p.id));
                 if (!c) return null;
                 const maxHp = Math.round(c.maxHp * levelMult(c.id));
                 return { ...JSON.parse(JSON.stringify(c)), maxHp, atk: Math.round(c.atk * levelMult(c.id)), level: getLevel(c.id), hp: Math.max(0, Math.min(maxHp, (p.hp === undefined ? maxHp : p.hp))), sb: p.sb || 0, powerBoost: 0, buffAtk: 1, buffTurns: 0, x: idx + 1, y: 6 };
@@ -5089,10 +5129,11 @@ const SE_AUDIO = {
             else if ((state.train || []).includes(f)) { state.train = state.train.filter(t => t !== f); }
             else if ((state.spirits || []).includes(f)) { state.spirits = state.spirits.filter(s => s !== f); }
         }
+        function spikeImmune(unit) { const t = JOB_TRAITS[unit.job] || {}; return unit.job === 'ranger' || !!t.flying || !!t.terrain; }
         function applySpikeStep(unit) {
             if (!unit || unit.hp <= 0) return;
             const terr = getTerrainAt(unit.x, unit.y);
-            if (terr && terr.type === 'spike' && unit.job !== 'ranger' && !(JOB_TRAITS[unit.job] || {}).flying) {
+            if (terr && terr.type === 'spike' && !spikeImmune(unit)) {
                 const dmg = Math.max(15, Math.round(unit.maxHp * 0.12));
                 unit.hp = Math.max(0, unit.hp - dmg);
                 playSE('spike');
@@ -5421,7 +5462,7 @@ const SE_AUDIO = {
         }
 
         // ===== 全画面魔法エフェクト（魔道士系ジョブの魔法スキルのみ・約1秒） =====
-        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'timemage', 'warper', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage', 'apprenticenecro', 'apprenticeshrine', 'apprenticetimemage', 'healer', 'goddesspriest'];
+        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'timemage', 'warper', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage', 'apprenticenecro', 'apprenticeshrine', 'apprenticetimemage', 'healer', 'goddesspriest', 'highpriestess'];
         function magicElementFor(unit, skillInfo) {
             if (!unit || !skillInfo) return null;
             // 時計（天文時計）は時戻し発動時のみ（tryRewind内の逆回転専用）。ノクス／ティアの通常スキルは属性エフェクトを使う（v341・ユーザー決定）
@@ -5815,10 +5856,11 @@ const SE_AUDIO = {
             const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
             const wInfo = WEAPONS[getWeaponOf(ally)] || WEAPONS.sword;
             const kindLabel = ally._skillKind === 'C' ? 'CHAIN SKILL' : (ally._skillKind === 'P' ? 'PINCER SKILL' : '');
-            const isAwCutin = isAwakened(ally);
+            const evoCutin = isEvolved(ally) ? evoCutinSrcOf(ally) : '';
+            const isAwCutin = isAwakened(ally) || !!evoCutin;
             let artHtml;
             if (isAwCutin) {
-                const awSrc = awCutinSrcOf(ally);
+                const awSrc = evoCutin || awCutinSrcOf(ally);
                 artHtml = `<img src="${awSrc}" alt="${ally.name}" style="width:100%; height:auto; max-height:62vh; object-fit:contain;">`;
             } else {
                 const cutinSrc = fullSrcOf(ally);
@@ -6945,10 +6987,10 @@ const SE_AUDIO = {
                 }
             }
                         for (const a of state.allies) {
-                if (a.hp <= 0 && a.id !== 'k17') {
-                    const heiter = state.allies.find(x => x.id === 'k17' && x.hp > 0 && !x._archReviveUsed);
-                    if (heiter) {
-                        heiter._archReviveUsed = true;
+                if (a.hp <= 0 && !(JOB_TRAITS[a.job] || {}).archRevive) {
+                    const reviver = state.allies.find(x => x.hp > 0 && !x._archReviveUsed && (JOB_TRAITS[x.job] || {}).archRevive);
+                    if (reviver) {
+                        reviver._archReviveUsed = true;
                         a.hp = Math.round(a.maxHp * 0.5);
                         recentRevives.add(a.id);
                         showFloatingText(a.x + 0.5, a.y, '女神の加護!', '#fde68a', '14px');
@@ -7200,6 +7242,7 @@ const SE_AUDIO = {
                             if (occ && occ.side === 'ally') {
                                 occ.unit.hp = Math.min(occ.unit.maxHp, occ.unit.hp + healVal);
                                 showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, `+${healVal}`, '#4ade80', '16px');
+                                applyHealShield(ally, occ.unit);
                             }
                         });
                         renderUnits();
@@ -7312,7 +7355,7 @@ const SE_AUDIO = {
                             if (occ && occ.side === 'ally') {
                                 occ.unit.hp = Math.min(occ.unit.maxHp, occ.unit.hp + healValH);
                                 showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, `+${healValH}`, '#4ade80', '15px');
-                                if (ally.id === 'n8') { occ.unit.shieldHp = Math.max(occ.unit.shieldHp || 0, Math.round(occ.unit.maxHp * 0.15)); showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.55, '聖なる加護!', '#93c5fd', '11px'); }
+                                applyHealShield(ally, occ.unit);
                             }
                         });
                         const hitEnemyMapH = new Map();
@@ -8397,7 +8440,7 @@ const SE_AUDIO = {
                             hitAny = true;
                             const ally = occ.unit;
                             // 重騎士は被ダメージ25%軽減！
-                            const jobMitigation = ally.job === 'knight' ? 0.75 : 1.0;
+                            const jobMitigation = jobMitigationOf(ally);
                             if (!state._guardians) buildTraitIndex();
                             let guarded = false, walled = false;
                             for (const g of state._guardians) { if (g.u.id !== ally.id && g.u.hp > 0 && Math.max(Math.abs(g.u.x - ally.x), Math.abs(g.u.y - ally.y)) <= 1) { if (g.mult <= 0.6) walled = true; else guarded = true; } }
@@ -9100,7 +9143,7 @@ const SE_AUDIO = {
         }
         function getLevel(id) { return (state.levels && state.levels[id]) || 1; }
         function levelMult(id) { return 1 + 0.05 * (getLevel(id) - 1); }
-        function effectiveStats(c) { const m = levelMult(c.id); return { maxHp: Math.round(c.maxHp * m), atk: Math.round(c.atk * m) }; }
+        function effectiveStats(c) { const ec = effChar(c); const m = levelMult(c.id); return { maxHp: Math.round(ec.maxHp * m), atk: Math.round(ec.atk * m) }; }
 
         async function maybeShowSummon(force) {
             if (!force && Math.random() >= 0.75) return;
@@ -9133,7 +9176,12 @@ const SE_AUDIO = {
             };
             requestAnimationFrame(step);
         }
-        function runAwakeningFx(before, after, color, artKey, cutinSrc) {
+        function runAwakeningFx(before, after, color, artKey, cutinSrc, evo) {
+            const fxLabel = evo ? '進　化' : '覚　醒';
+            const fxLabelBg = evo ? 'linear-gradient(90deg, #b45309, #f59e0b, #b45309)' : 'linear-gradient(90deg, #a21caf, #d946ef, #a21caf)';
+            const fxLabelShadow = evo ? '0 0 22px rgba(245,158,11,.85)' : '0 0 22px rgba(217,70,239,.8)';
+            const fxKanjiA = evo ? '進' : '覚';
+            const fxKanjiB = evo ? '化' : '醒';
             const artEl = document.getElementById('summon-art');
             const ov = document.getElementById('summon-overlay');
             if (!artEl || !ov) return;
@@ -9141,7 +9189,7 @@ const SE_AUDIO = {
             artEl.innerHTML = `<div style="position:relative; display:inline-block;">
                 <img id="aw2-before" src="${before}" class="max-h-[52vh] w-auto object-contain" style="position:relative; opacity:0;">
                 <img id="aw2-after" src="${after}" class="max-h-[52vh] w-auto object-contain" style="position:absolute; inset:0; margin:auto; opacity:0;">
-                <div id="aw2-label" style="position:absolute; left:50%; bottom:5%; transform:translateX(-50%); padding:2px 18px; border-radius:9999px; background:linear-gradient(90deg, #a21caf, #d946ef, #a21caf); color:#fff; font-weight:900; letter-spacing:.5em; font-size:15px; white-space:nowrap; opacity:0; box-shadow:0 0 22px rgba(217,70,239,.8);">覚　醒</div>
+                <div id="aw2-label" style="position:absolute; left:50%; bottom:5%; transform:translateX(-50%); padding:2px 18px; border-radius:9999px; background:${fxLabelBg}; color:#fff; font-weight:900; letter-spacing:.5em; font-size:15px; white-space:nowrap; opacity:0; box-shadow:${fxLabelShadow};">${fxLabel}</div>
             </div>`;
             let flash = document.getElementById('aw2-flash');
             if (!flash) { flash = document.createElement('div'); flash.id = 'aw2-flash'; ov.appendChild(flash); }
@@ -9149,7 +9197,7 @@ const SE_AUDIO = {
             const scene = document.createElement('div');
             scene.id = 'aw3-scene';
             scene.style.cssText = 'position:absolute; inset:0; background:#000; z-index:25; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; pointer-events:none; overflow:hidden;';
-            scene.innerHTML = `<div class="aw3-kanji" style="color:${color}; text-shadow:0 0 18px ${color}, 0 0 44px ${color}59, 0 2px 0 rgba(0,0,0,.7);">覚</div><img id="aw3-img" src="${cutinSrc || (artKey && typeof CUTIN_ART !== 'undefined' && CUTIN_ART[artKey]) || AWAKEN_FX_ART}" style="width:100%; max-height:54vh; object-fit:cover; display:block;"><div class="aw3-kanji" style="color:${color}; text-shadow:0 0 18px ${color}, 0 0 44px ${color}59, 0 2px 0 rgba(0,0,0,.7);">醒</div>`;
+            scene.innerHTML = `<div class="aw3-kanji" style="color:${color}; text-shadow:0 0 18px ${color}, 0 0 44px ${color}59, 0 2px 0 rgba(0,0,0,.7);">${fxKanjiA}</div><img id="aw3-img" src="${cutinSrc || (artKey && typeof CUTIN_ART !== 'undefined' && CUTIN_ART[artKey]) || AWAKEN_FX_ART}" style="width:100%; max-height:54vh; object-fit:cover; display:block;"><div class="aw3-kanji" style="color:${color}; text-shadow:0 0 18px ${color}, 0 0 44px ${color}59, 0 2px 0 rgba(0,0,0,.7);">${fxKanjiB}</div>`;
             ov.appendChild(scene);
             const bImg = document.getElementById('aw2-before'), aImg = document.getElementById('aw2-after'), label = document.getElementById('aw2-label'), sImg = document.getElementById('aw3-img');
             setTimeout(() => awTween(600, p => { if (bImg) bImg.style.opacity = String(p); }), 100);
@@ -9196,36 +9244,46 @@ const SE_AUDIO = {
                 const awBeforeSrc = char.customFullArtData || aFx.full || '';
                 const awAfterSrc = char.customAwFullArtData || aFx.awFull || '';
                 const awakenCross = !!(result && result.type !== 'new' && fxFrom !== null && fxTo !== null && fxFrom < AWAKEN_LEVEL && fxTo >= AWAKEN_LEVEL && awBeforeSrc && awAfterSrc && awBeforeSrc !== awAfterSrc);
-                ov.classList.toggle('aw-mode', awakenCross);
-                if (awakenCross) {
+                const evoAfterSrc = aFx.evoFull || '';
+                const evoCross = !!(result && result.type !== 'new' && fxFrom !== null && fxTo !== null && fxFrom < EVOLVE_LEVEL && fxTo >= EVOLVE_LEVEL && EVOLUTIONS[char.id] && evoAfterSrc);
+                const crossFx = awakenCross || evoCross;
+                ov.classList.toggle('aw-mode', crossFx);
+                if (evoCross) {
+                    if (!state.evolved) state.evolved = {};
+                    state.evolved[char.id] = true;
+                    savePartyToStorage();
+                    runAwakeningFx(awAfterSrc || awBeforeSrc, evoAfterSrc, '#f59e0b', char.presetArt, evoCutinSrcOf(char) || awCutinSrcOf(char), true);
+                } else if (awakenCross) {
                     runAwakeningFx(awBeforeSrc, awAfterSrc, (ELEMENTS[char.element] || {}).color || '#e8402f', char.presetArt, awCutinSrcOf(char));
                 } else {
                     document.getElementById('summon-art').innerHTML = charArtHtml(char, 'max-h-[44vh] w-auto object-contain');
                 }
                 document.getElementById('summon-name').textContent = char.name;
-                const job = JOB_CLASSES[char.job] || JOB_CLASSES.warrior;
-                document.getElementById('summon-job').textContent = `${char.title || ''} ／ ${job.name}`;
+                const dispChar = evoCross ? { ...char, job: EVOLUTIONS[char.id].job, title: EVOLUTIONS[char.id].title } : effChar(char);
+                const job = JOB_CLASSES[dispChar.job] || JOB_CLASSES.warrior;
+                document.getElementById('summon-job').textContent = `${dispChar.title || ''} ／ ${job.name}`;
                 const tagEl = document.getElementById('summon-tag');
                 const subEl = document.getElementById('summon-sub');
                 if (result && result.type === 'equip') {
                     tagEl.textContent = ' TREASURE ';
                     tagEl.className = 'text-[13px] tracking-[0.45em] text-emerald-300 font-black';
-                    subEl.textContent = (result.after >= AWAKEN_LEVEL && (isAwakened(char) || (fxFrom !== null && fxFrom < AWAKEN_LEVEL && fxTo >= AWAKEN_LEVEL))) ? `宝箱から【${result.equip}】を入手！ ${char.name}が覚醒した！ 姿が変わった　Lv ${result.before} → Lv ${result.after}（タップで閉じる）` : `宝箱から【${result.equip}】を入手！ ${char.name}の装備が強化された　Lv ${result.before} → Lv ${result.after}（タップで閉じる）`;
+                    subEl.textContent = evoCross ? `宝箱から【${result.equip}】を入手！ ${char.name}が進化した！ 姿が変わった　Lv ${result.before} → Lv ${result.after}（タップで閉じる）` : ((result.after >= AWAKEN_LEVEL && (isAwakened(char) || (fxFrom !== null && fxFrom < AWAKEN_LEVEL && fxTo >= AWAKEN_LEVEL))) ? `宝箱から【${result.equip}】を入手！ ${char.name}が覚醒した！ 姿が変わった　Lv ${result.before} → Lv ${result.after}（タップで閉じる）` : `宝箱から【${result.equip}】を入手！ ${char.name}の装備が強化された　Lv ${result.before} → Lv ${result.after}（タップで閉じる）`);
                 } else if (result && result.type === 'levelup') {
                     tagEl.textContent = ' LEVEL UP ';
                     tagEl.className = 'text-[13px] tracking-[0.45em] text-sky-300 font-black';
-                    subEl.textContent = ((result.after ?? result.to) >= AWAKEN_LEVEL && isAwakened(char)) ? `Lv ${result.before ?? result.from} → Lv ${result.after ?? result.to}　覚醒した！ 姿が変わった（タップで閉じる）` : `Lv ${result.before ?? result.from} → Lv ${result.after ?? result.to}　HP・ATKが +5% アップ！（タップで閉じる）`;
+                    subEl.textContent = evoCross ? `Lv ${result.before ?? result.from} → Lv ${result.after ?? result.to}　進化した！ 姿が変わった（タップで閉じる）` : (((result.after ?? result.to) >= AWAKEN_LEVEL && isAwakened(char)) ? `Lv ${result.before ?? result.from} → Lv ${result.after ?? result.to}　覚醒した！ 姿が変わった（タップで閉じる）` : `Lv ${result.before ?? result.from} → Lv ${result.after ?? result.to}　HP・ATKが +5% アップ！（タップで閉じる）`);
                 } else {
                     tagEl.textContent = '✦ NEW ALLY ✦';
                     tagEl.className = 'text-[13px] tracking-[0.45em] text-amber-300 font-black';
                     subEl.textContent = '新たな仲間が加わった！（タップで閉じる）';
                 }
-                if (awakenCross) { tagEl.textContent = ' AWAKENING '; tagEl.className = 'text-[13px] tracking-[0.45em] text-fuchsia-300 font-black'; }
+                if (evoCross) { tagEl.textContent = ' EVOLUTION '; tagEl.className = 'text-[13px] tracking-[0.45em] text-amber-300 font-black'; }
+                else if (awakenCross) { tagEl.textContent = ' AWAKENING '; tagEl.className = 'text-[13px] tracking-[0.45em] text-fuchsia-300 font-black'; }
                 ov.classList.remove('hidden'); ov.classList.add('flex');
                 ov.classList.remove('summon-play'); void ov.offsetWidth;
                 // 魔導書・宝箱は、閉じたまま約2秒見せてから開く（開けるワクワク感）。高速・OFFでは fxScale に比例して短い。
                 // 覚醒クロスは本を開く演出ではないため待ちなし（従来どおり即時開始）。
-                const holdMs = awakenCross ? 0 : 1000 * fxScale();
+                const holdMs = crossFx ? 0 : 1000 * fxScale();
                 let startedAt = null;
                 let done = false;
                 const finish = () => {
@@ -9235,20 +9293,20 @@ const SE_AUDIO = {
                     ['summon-tag', 'summon-name', 'summon-job', 'summon-sub'].forEach(id => { const el = document.getElementById(id); if (el) el.style.opacity = ''; });
                     resolve();
                 };
-                ov.onclick = () => { if (startedAt !== null && Date.now() - startedAt > (awakenCross ? 7000 : 1400)) finish(); };
+                ov.onclick = () => { if (startedAt !== null && Date.now() - startedAt > (crossFx ? 7000 : 1400)) finish(); };
                 const beginPlay = () => {
                     if (done) return;
                     startedAt = Date.now();
                     // v334: 開く瞬間に「開いた」絵へ差し替える（宝箱＝開いた宝箱／魔導書＝開いた魔導書）。
                     // その後の出現アニメーション（アート+1.5s・バナー+2.05s）は従来どおり。
                     // 覚醒クロスは本の枠を使わない（aw-modeで非表示）ため対象外。
-                    if (!awakenCross && book) {
+                    if (!crossFx && book) {
                         const openSrc = (result && result.type === 'equip') ? CHEST_OPEN_ART : SUMMON_BOOK_OPEN_ART;
                         if (openSrc) { book.src = openSrc; book.style.display = ''; }
                     }
                     ov.classList.add('summon-play');
-                    if (!awakenCross) playFanfare();
-                    setTimeout(finish, awakenCross ? 13500 : 6500);
+                    if (!crossFx) playFanfare();
+                    setTimeout(finish, crossFx ? 13500 : 6500);
                 };
                 if (holdMs > 0) setTimeout(beginPlay, holdMs); else beginPlay();
             });
@@ -9285,8 +9343,40 @@ const SE_AUDIO = {
             setTimeout(finish, 13500);
         }
 
+        // 進化演出のリプレイ（図鑑からいつでも見直せる）
+        function replayEvolution(id) {
+            const char = state.partyConfig.find(c => c.id === id);
+            if (!char || !isEvolved(char)) return;
+            const aArt = PRESET_ART[char.presetArt] || {};
+            const before = char.customAwFullArtData || aArt.awFull || aArt.full || '';
+            const after = aArt.evoFull || '';
+            if (!before || !after || before === after) return;
+            const ov = document.getElementById('summon-overlay');
+            if (!ov) return;
+            const staleScene = document.getElementById('aw3-scene'); if (staleScene) staleScene.remove();
+            ov.classList.add('aw-mode');
+            const book = document.getElementById('summon-book');
+            if (book) book.style.display = 'none';
+            runAwakeningFx(before, after, '#f59e0b', char.presetArt, evoCutinSrcOf(char) || awCutinSrcOf(char), true);
+            document.getElementById('summon-name').textContent = char.name;
+            const ec = effChar(char);
+            const job = JOB_CLASSES[ec.job] || JOB_CLASSES.warrior;
+            document.getElementById('summon-job').textContent = `${ec.title || ''} ／ ${job.name}`;
+            const tagEl = document.getElementById('summon-tag');
+            tagEl.textContent = ' EVOLUTION ';
+            tagEl.className = 'text-[13px] tracking-[0.45em] text-amber-300 font-black';
+            document.getElementById('summon-sub').textContent = `${char.name}の進化の瞬間（リプレイ）　姿が変わった（タップで閉じる）`;
+            ov.classList.remove('hidden'); ov.classList.add('flex');
+            ov.classList.remove('summon-play'); void ov.offsetWidth; ov.classList.add('summon-play');
+            const startedAt = Date.now();
+            let done = false;
+            const finish = () => { if (done) return; done = true; ov.classList.add('hidden'); ov.classList.remove('flex'); ov.onclick = null; ['summon-tag', 'summon-name', 'summon-job', 'summon-sub'].forEach(x => { const el = document.getElementById(x); if (el) el.style.opacity = ''; }); };
+            ov.onclick = () => { if (Date.now() - startedAt > 7000) finish(); };
+            setTimeout(finish, 13500);
+        }
         let collectionFocusId = null;
         let codexShowAw = null;
+        let codexShowEvo = null;
         function openCollection() {
             startBGM('jazz');
             if (!collectionFocusId || !state.partyConfig.some(c => c.id === collectionFocusId)) {
@@ -9307,7 +9397,8 @@ const SE_AUDIO = {
             if (t.pierce) traits.push('挟み撃ちが背後の敵まで貫通（80%）');
             if (t.delay) traits.push('命中した敵の攻撃カウントを+1遅延');
             if (t.desperate) traits.push('背水：HP50%以下で与ダメージ1.3倍');
-            if (t.guard) traits.push('守護：隣接する味方の被ダメージ-25%');
+            if (t.guard) { const gm = typeof t.guard === 'number' ? t.guard : 0.75; const gApplied = gm <= 0.6 ? 0.6 : gm; traits.push(`守護：隣接する味方の被ダメージ-${Math.round((1 - gApplied) * 100)}%`); }
+            if (t.healShield) traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
             if (t.drain) traits.push('吸収：与ダメージの20%を回復');
             if (t.terrain) traits.push('地形特効：地形マス上の敵への攻撃+30%');
             if (t.summon) traits.push('スキルで精霊を召喚（3ターン自動攻撃）');
@@ -9343,7 +9434,7 @@ const SE_AUDIO = {
             if (t.tough) traits.push(`頑丈：受けるダメージを${Math.round(t.tough * 100)}%軽減する`);
             if (t.holybane) traits.push('聖なる特攻：アンデッド・悪魔系の敵への全ダメージ1.4倍');
             if (t.bossbane) traits.push('勇者の剣：ボスへの全ダメージ1.5倍');
-            if (t.heroAura) traits.push('皆の希望：ヒンメルが編成にいる間、味方全員のダメージ1.1倍');
+            if (t.heroAura) traits.push(ch.job === 'bowcaptain' ? '号令：弓兵団長が編成にいる間、味方全員のダメージ1.1倍' : '皆の希望：ヒンメルが編成にいる間、味方全員のダメージ1.1倍');
             if (t.gamble) traits.push('破戒僧：回復量が0.8〜2.0倍の間でランダムに変動する');
             if (t.archRevive) traits.push('女神の加護：戦闘中一度だけ、倒れた仲間をHP50%で蘇生する');
             if (t.sake) traits.push('酒バフ：ウェーブ開始時、ランダムで味方全体にバフ（攻撃1.25倍／HP15%回復／被ダメ半減のいずれか）');
@@ -9374,7 +9465,6 @@ const SE_AUDIO = {
             if (ch.id === 'p3') traits.push('武闘派魔道士：炎魔導士だが、武杖で殴る直接攻撃が戦士並みに重い');
             if (ch.id === 'p9') traits.push('凍結：攻撃の命中時に20%で敵を凍結させる（次のターンは移動・攻撃・スキルすべて不可。ボスと氷属性の敵には効かない）');
             if (ch.id === 'k1') traits.push('鉄壁の挑発：絶対守護を発動すると2ターンの間、近くの敵の攻撃を引き付け、最大HPの25%のシールドを得る。挑発中に受けたダメージは80%を反射する（通常のシールドバッシュ20%より優先）');
-            if (ch.id === 'n8') traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
             if (ch.id === 'p12') traits.push('運命の歌：発動ごとに力の歌（味方ATK+30%）／守りの歌（味方の被ダメ-20%）／弱体の歌（敵ATK低下）／鎧砕きの歌（敵防御低下）からランダムで1つを歌う');
             if (ch.id === 'p1') traits.push('見切り：敵の攻撃を25%で回避して無効化し、攻撃力分の反撃を行う（回避しなかった攻撃はシールドバッシュで反射）');
             if (t.shieldbash) traits.push(`シールドバッシュ：受けたダメージの${Math.round(t.shieldbash * 100)}%を攻撃してきた敵に跳ね返す`);
@@ -9384,9 +9474,11 @@ const SE_AUDIO = {
             return traits;
         }
 
-        function codexSetArt(aw) { codexShowAw = aw; renderCollection(); }
+        function codexSetArt(aw) { codexShowAw = aw; codexShowEvo = false; renderCollection(); }
+        function codexSetEvo() { codexShowEvo = true; renderCollection(); }
         function closeCollection() {
             codexShowAw = null;
+            codexShowEvo = null;
             const s = document.getElementById('collection-screen');
             if (s) { s.classList.add('hidden'); s.classList.remove('flex'); }
             startBGM('title');
@@ -9406,9 +9498,9 @@ const SE_AUDIO = {
                 div.className = `relative rounded-xl p-1.5 text-center cursor-pointer border transition ${collectionFocusId === c.id ? 'ring-2 ring-sky-400' : ''} ${isOwned ? 'bg-slate-900 border-slate-700 hover:border-slate-500' : 'bg-slate-950 border-slate-800 opacity-70'}`;
                 const silArtHtml = isOwned ? '' : silhouetteImgHtml(c, 'h-14 w-auto object-contain');
                 div.innerHTML = isOwned
-                    ? `<div class="h-14 flex items-center justify-center overflow-hidden">${iconSrcOf(c) ? `<img src="${iconSrcOf(c)}" class="h-14 w-14 object-cover rounded-lg">` : charArtHtml(c, 'h-14 w-auto object-contain')}</div><div class="text-[10px] font-bold text-slate-100 truncate">${c.name}</div><div class="text-[9px] text-slate-400 truncate">${(JOB_CLASSES[c.job] || {}).name || ''}</div>`
-                    : `<div class="h-14 flex items-center justify-center overflow-hidden">${silArtHtml}</div><div class="text-[10px] font-bold text-slate-600 truncate">？？？</div><div class="text-[9px] text-slate-400 truncate">${(JOB_CLASSES[c.job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>`;
-                div.onclick = () => { collectionFocusId = c.id; codexShowAw = null; renderCollection(); };
+                    ? `<div class="h-14 flex items-center justify-center overflow-hidden">${iconSrcOf(c) ? `<img src="${iconSrcOf(c)}" class="h-14 w-14 object-cover rounded-lg">` : charArtHtml(c, 'h-14 w-auto object-contain')}</div><div class="text-[10px] font-bold text-slate-100 truncate">${c.name}</div><div class="text-[9px] text-slate-400 truncate">${(JOB_CLASSES[effChar(c).job] || {}).name || ''}</div>`
+                    : `<div class="h-14 flex items-center justify-center overflow-hidden">${silArtHtml}</div><div class="text-[10px] font-bold text-slate-600 truncate">？？？</div><div class="text-[9px] text-slate-400 truncate">${(JOB_CLASSES[effChar(c).job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>`;
+                div.onclick = () => { collectionFocusId = c.id; codexShowAw = null; codexShowEvo = null; renderCollection(); };
                 grid.appendChild(div);
                 if (isOwned && getLevel(c.id) > 1) {
                     const lb = document.createElement('div');
@@ -9441,25 +9533,29 @@ const SE_AUDIO = {
             const awBeforeSrc = c.customFullArtData || aArt.full || '';
             const awAfterSrc = c.customAwFullArtData || aArt.awFull || '';
             const hasAwArt = !!(isAwakened(c) && awBeforeSrc && awAfterSrc && awBeforeSrc !== awAfterSrc);
+            const evoSrc = aArt.evoFull || '';
+            const hasEvoForm = !!(EVOLUTIONS[c.id] && evoSrc);
+            const showEvo = hasEvoForm && (codexShowEvo === null ? isEvolved(c) : codexShowEvo);
             const showAw = hasAwArt && (codexShowAw === null ? true : codexShowAw);
-            const detailArtHtml = hasAwArt ? `<img src="${showAw ? awAfterSrc : awBeforeSrc}" class="max-h-52 w-auto object-contain">` : charArtHtml(c, 'max-h-52 w-auto object-contain');
-            const awToggleHtml = hasAwArt ? `<div class="flex gap-1 mt-1.5"><button onclick="event.stopPropagation(); codexSetArt(false)" class="px-2 py-0.5 rounded text-[9px] font-bold border ${!showAw ? 'bg-fuchsia-500 text-white border-fuchsia-400' : 'bg-slate-800 text-slate-300 border-slate-600'}">覚醒前</button><button onclick="event.stopPropagation(); codexSetArt(true)" class="px-2 py-0.5 rounded text-[9px] font-bold border ${showAw ? 'bg-fuchsia-500 text-white border-fuchsia-400' : 'bg-slate-800 text-slate-300 border-slate-600'}">覚醒後</button></div><button onclick="event.stopPropagation(); replayAwakening('${c.id}')" class="mt-1.5 px-2.5 py-1 rounded text-[10px] font-bold border bg-fuchsia-600/30 text-fuchsia-200 border-fuchsia-500/60">覚醒演出を再生</button>` : '';
-            const job = JOB_CLASSES[c.job] || JOB_CLASSES.warrior;
-            const pat = SKILL_PATTERNS[c.skillPattern] || SKILL_PATTERNS.cross_slash;
+            const detailArtHtml = showEvo ? `<img src="${evoSrc}" class="max-h-52 w-auto object-contain"${isEvolved(c) ? '' : ` style="filter:${SILHOUETTE_FILTER}"`}>` : (hasAwArt ? `<img src="${showAw ? awAfterSrc : awBeforeSrc}" class="max-h-52 w-auto object-contain">` : charArtHtml(c, 'max-h-52 w-auto object-contain'));
+            const awToggleHtml = (hasAwArt || hasEvoForm) ? `<div class="flex gap-1 mt-1.5">${hasAwArt ? `<button onclick="event.stopPropagation(); codexSetArt(false)" class="px-2 py-0.5 rounded text-[9px] font-bold border ${!showAw && !showEvo ? 'bg-fuchsia-500 text-white border-fuchsia-400' : 'bg-slate-800 text-slate-300 border-slate-600'}">覚醒前</button><button onclick="event.stopPropagation(); codexSetArt(true)" class="px-2 py-0.5 rounded text-[9px] font-bold border ${showAw && !showEvo ? 'bg-fuchsia-500 text-white border-fuchsia-400' : 'bg-slate-800 text-slate-300 border-slate-600'}">覚醒後</button>` : ''}${hasEvoForm ? `<button onclick="event.stopPropagation(); codexSetEvo()" class="px-2 py-0.5 rounded text-[9px] font-bold border ${showEvo ? 'bg-amber-500 text-white border-amber-400' : 'bg-slate-800 text-slate-300 border-slate-600'}">進化</button>` : ''}</div>${hasAwArt ? `<button onclick="event.stopPropagation(); replayAwakening('${c.id}')" class="mt-1.5 px-2.5 py-1 rounded text-[10px] font-bold border bg-fuchsia-600/30 text-fuchsia-200 border-fuchsia-500/60">覚醒演出を再生</button>` : ''}${isEvolved(c) ? `<button onclick="event.stopPropagation(); replayEvolution('${c.id}')" class="mt-1.5 px-2.5 py-1 rounded text-[10px] font-bold border bg-amber-600/30 text-amber-200 border-amber-500/60">進化演出を再生</button>` : ''}` : '';
+            const dc = effChar(c);
+            const job = JOB_CLASSES[dc.job] || JOB_CLASSES.warrior;
+            const pat = SKILL_PATTERNS[dc.skillPattern] || SKILL_PATTERNS.cross_slash;
             const elem = ELEMENTS[c.element] || ELEMENTS.fire;
-            const traits = buildTraitTexts(c);
+            const traits = buildTraitTexts(dc);
             detail.innerHTML = `
                 <div class="flex gap-3">
                     <div class="w-24 sm:w-32 shrink-0 flex flex-col items-center cursor-pointer" onclick="showCharArtFullscreen('${c.id}')"><div class="bg-black rounded-md p-1.5 w-full flex items-center justify-center">${detailArtHtml}</div><div class="text-[9px] text-slate-500 mt-1">タップで拡大</div>${awToggleHtml}</div>
                     <div class="flex-1 min-w-0 text-xs">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-base font-black text-white">${c.name}</span>
-                            <span class="text-[10px] text-amber-300">${c.title || ''}</span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${getLevel(c.id)}</span>${isAwakened(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">覚醒</span>' : ''}
+                            <span class="text-[10px] text-amber-300">${dc.title || ''}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${getLevel(c.id)}</span>${isAwakened(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">覚醒</span>' : ''}${isEvolved(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white font-black">進化</span>' : ''}
                         </div>
                         <div class="text-slate-300 mt-1">${job.badge} / ${elem.icon}${elem.name}属性 / ${WEAPONS[getWeaponOf(c)].icon}${WEAPONS[getWeaponOf(c)].name}</div>
-                        <div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `（Lv補正 +${(getLevel(c.id) - 1) * 5}%）` : ''} ・ ${c.free ? '放浪者（自動行動）' : `操作 ${job.moveTime}s`} ・ スキル発動率 ${JOB_SKILL_RATE[c.job] || 70}%</div>
-                        <div class="mt-1"><span class="text-sky-300 font-bold">『${c.skillName}』</span> <span class="text-slate-400">${pat.name}：${pat.desc}</span></div>
+                        <div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `（Lv補正 +${(getLevel(c.id) - 1) * 5}%）` : ''} ・ ${c.free ? '放浪者（自動行動）' : `操作 ${job.moveTime}s`} ・ スキル発動率 ${JOB_SKILL_RATE[dc.job] || 70}%</div>
+                        <div class="mt-1"><span class="text-sky-300 font-bold">『${dc.skillName}』</span> <span class="text-slate-400">${pat.name}：${pat.desc}</span></div>
                         ${traits.length ? `<div class="mt-1 text-purple-300">特性：${traits.join(' ／ ')}</div>` : ''}
                         <div class="text-slate-400 mt-1.5 leading-relaxed">${CHAR_PROFILES[c.id] || ''}</div>
                         <div class="text-slate-500 mt-1">${job.desc}</div>
@@ -9649,7 +9745,7 @@ const SE_AUDIO = {
 
         function getPartyMembers() {
             const ids = (state.partyIds && state.partyIds.length) ? state.partyIds : STARTER_IDS.slice();
-            return ids.map(id => state.partyConfig.find(c => c.id === id)).filter(Boolean).slice(0, 6);
+            return ids.map(id => effChar(state.partyConfig.find(c => c.id === id))).filter(Boolean).slice(0, 6);
         }
         function showArtLightbox(src, tint) {
             if (!src) return;
@@ -9674,8 +9770,8 @@ const SE_AUDIO = {
             const c = state.partyConfig.find(x => x.id === id);
             if (!c) return;
             const aFs = PRESET_ART[c.presetArt] || {};
-            const src = (codexShowAw === false ? (c.customFullArtData || aFs.full || '') : (codexShowAw === true ? (c.customAwFullArtData || aFs.awFull || '') : '')) || fullSrcOf(c);
-            showArtLightbox(src, state.ownedIds.includes(c.id) ? null : SILHOUETTE_FILTER);
+            const src = (codexShowEvo && aFs.evoFull ? aFs.evoFull : '') || (codexShowAw === false ? (c.customFullArtData || aFs.full || '') : (codexShowAw === true ? (c.customAwFullArtData || aFs.awFull || '') : '')) || fullSrcOf(c);
+            showArtLightbox(src, (state.ownedIds.includes(c.id) && !(codexShowEvo && !isEvolved(c))) ? null : SILHOUETTE_FILTER);
         }
         function showEnemyArtFullscreen(key) {
             const e = getEnemyCodex().find(x => x.key === key);
@@ -9683,12 +9779,26 @@ const SE_AUDIO = {
             const a = PRESET_ART[e.artKey || e.key];
             showArtLightbox(a && a.full, e.tint || null);
         }
+        // ===== 進化（覚醒の上位ティア）：初期メンバー4人専用。Lv20で進化し、ジョブ・基礎ステータス・スキル・姿が英雄のものへ変わる =====
+        const EVOLVE_LEVEL = 20;
+        const EVOLUTIONS = {
+            s1: { job: 'royalknight', title: '白銀の王国騎士団長', maxHp: 720, atk: 132, skillName: '王剣グランド・クロス', skillPattern: 'grand_cross' },
+            s2: { job: 'windscout', title: '風霊に愛されし斥候', maxHp: 430, atk: 108, skillName: '風霊連斬・シルフィードラッシュ', skillPattern: 'wind_rush' },
+            s3: { job: 'highpriestess', title: '王国聖堂院の大神官長', maxHp: 440, atk: 108, skillName: '大聖光・グランドグレイス', skillPattern: 'goddess_grace' },
+            s4: { job: 'bowcaptain', title: '攻撃部隊の最高指揮官', maxHp: 460, atk: 116, skillName: '天破の連弓・スカイボレー', skillPattern: 'fan_dance' }
+        };
+        const EVO_CUTIN_ART = { s1: 'assets/1042d489a8f7f0f2.webp', s2: 'assets/fe8efc7b66d90928.webp', s3: 'assets/f9a8c32c62b6357c.webp', s4: 'assets/520e4005cca5c4f4.webp' };
         const AWAKEN_LEVEL = 6;
         function isAwakened(c) { return !!(c && c.id && c.presetArt && PRESET_ART[c.presetArt] && PRESET_ART[c.presetArt].awFull && getLevel(c.id) >= AWAKEN_LEVEL); }
-        function fullArtOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isAwakened(c) && a.awFull) || a.full || ''; }
-        function iconArtOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isAwakened(c) && a.awIcon) || a.icon || ''; }
-        function iconSrcOf(c) { return (isAwakened(c) && c.customAwIconData) || c.customIconData || iconArtOf(c) || ''; }
-        function fullSrcOf(c) { return (isAwakened(c) && c.customAwFullArtData) || c.customFullArtData || fullArtOf(c) || ''; }
+        function isEvolved(c) { return !!(c && c.id && EVOLUTIONS[c.id] && (getLevel(c.id) >= EVOLVE_LEVEL || (state.evolved && state.evolved[c.id]))); }
+        function effChar(c) { if (!c || !isEvolved(c)) return c; const e = EVOLUTIONS[c.id]; return { ...c, job: e.job, title: e.title, maxHp: e.maxHp, atk: e.atk, skillName: e.skillName, skillPattern: e.skillPattern }; }
+        function evoCutinSrcOf(c) { return (c && EVO_CUTIN_ART[c.id]) || ''; }
+        if (!state.evolved) state.evolved = {};
+        Object.keys(EVOLUTIONS).forEach(id => { if (getLevel(id) >= EVOLVE_LEVEL) state.evolved[id] = true; });
+        function fullArtOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isEvolved(c) && a.evoFull) || (isAwakened(c) && a.awFull) || a.full || ''; }
+        function iconArtOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isEvolved(c) && a.evoIcon) || (isAwakened(c) && a.awIcon) || a.icon || ''; }
+        function iconSrcOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isEvolved(c) && a.evoIcon) || (isAwakened(c) && c.customAwIconData) || c.customIconData || iconArtOf(c) || ''; }
+        function fullSrcOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isEvolved(c) && a.evoFull) || (isAwakened(c) && c.customAwFullArtData) || c.customFullArtData || fullArtOf(c) || ''; }
         const SILHOUETTE_FILTER = 'brightness(0) invert(0.3)';
         function silhouetteImgHtml(c, imgClass) {
             const fs = fullSrcOf(c);
@@ -9788,7 +9898,7 @@ const SE_AUDIO = {
                 const focus = state.rosterFocusId === c.id;
                 const div = document.createElement('div');
                 div.className = `relative rounded-xl p-2 text-center cursor-pointer border transition ${selIdx >= 0 ? 'bg-amber-500/15 border-amber-400' : 'bg-slate-900 border-slate-700 hover:border-slate-500'} ${focus ? 'ring-2 ring-sky-400' : ''}`;
-                div.innerHTML = `<div class="h-16 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${state.ownedIds.includes(c.id) ? (iconSrcOf(c) ? `<img src="${iconSrcOf(c)}" class="h-16 w-16 object-cover rounded-lg">` : charArtHtml(c, 'h-16 w-auto object-contain')) : silhouetteImgHtml(c, 'h-16 w-auto object-contain')}</div><div class="text-[11px] font-bold text-slate-100 truncate">${state.ownedIds.includes(c.id) ? c.name : '？？？'}</div><div class="text-[9px] text-slate-400">${(JOB_CLASSES[c.job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>${selIdx >= 0 ? `<span class="absolute top-0.5 right-1 bg-amber-400 text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">${selIdx + 1}</span>` : ''}${(() => { const st = battleStatOf(c.id); if (!st) return ''; if (st.down) return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + st.pct + '%</span>'; })()}`;
+                div.innerHTML = `<div class="h-16 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${state.ownedIds.includes(c.id) ? (iconSrcOf(c) ? `<img src="${iconSrcOf(c)}" class="h-16 w-16 object-cover rounded-lg">` : charArtHtml(c, 'h-16 w-auto object-contain')) : silhouetteImgHtml(c, 'h-16 w-auto object-contain')}</div><div class="text-[11px] font-bold text-slate-100 truncate">${state.ownedIds.includes(c.id) ? c.name : '？？？'}</div><div class="text-[9px] text-slate-400">${(JOB_CLASSES[effChar(c).job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>${selIdx >= 0 ? `<span class="absolute top-0.5 right-1 bg-amber-400 text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">${selIdx + 1}</span>` : ''}${(() => { const st = battleStatOf(c.id); if (!st) return ''; if (st.down) return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + st.pct + '%</span>'; })()}`;
                 div.onclick = () => togglePartyMember(c.id);
                 rosterEl.appendChild(div);
                 if (!state.ownedIds.includes(c.id)) {
@@ -9812,8 +9922,9 @@ const SE_AUDIO = {
                 }
             });
             const c = state.partyConfig.find(x => x.id === state.rosterFocusId) || state.partyConfig.find(x => x.id === 's1') || state.partyConfig[0];
-            const job = JOB_CLASSES[c.job] || JOB_CLASSES.warrior;
-            const pat = SKILL_PATTERNS[c.skillPattern] || SKILL_PATTERNS.cross_slash;
+            const dc = effChar(c);
+            const job = JOB_CLASSES[dc.job] || JOB_CLASSES.warrior;
+            const pat = SKILL_PATTERNS[dc.skillPattern] || SKILL_PATTERNS.cross_slash;
             const elem = ELEMENTS[c.element] || ELEMENTS.fire;
             const inParty = state.partyIds.includes(c.id);
             document.getElementById('formation-detail').innerHTML = `
@@ -9822,13 +9933,13 @@ const SE_AUDIO = {
                     <div class="flex-1 min-w-0 text-xs">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-sm font-black text-white">${c.name}</span>
-                            <span class="text-[10px] text-amber-300">${c.title || ''}</span>
+                            <span class="text-[10px] text-amber-300">${dc.title || ''}</span>
                             <span class="text-[9px] px-1.5 py-0.5 rounded ${inParty ? 'bg-amber-400 text-black' : 'bg-slate-700 text-slate-300'} font-bold">${inParty ? '出撃中' : '待機中'}</span>
-                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/80 text-white font-black">Lv${getLevel(c.id)}</span>${isAwakened(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">覚醒</span>' : ''}
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/80 text-white font-black">Lv${getLevel(c.id)}</span>${isAwakened(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">覚醒</span>' : ''}${isEvolved(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white font-black">進化</span>' : ''}
                         </div>
                         <div class="text-slate-300 mt-1">${job.badge} / ${elem.icon}${elem.name}属性 / ${WEAPONS[getWeaponOf(c)].icon}${WEAPONS[getWeaponOf(c)].name}</div>
-                        <div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `（Lv補正 +${(getLevel(c.id) - 1) * 5}%）` : ''} ・ ${c.free ? '放浪者（自動行動）' : `操作 ${job.moveTime}s`} ・ スキル発動率 ${JOB_SKILL_RATE[c.job] || 70}%</div>
-                        <div class="mt-1"><span class="text-sky-300 font-bold">『${c.skillName}』</span> <span class="text-slate-400">${pat.name}：${pat.desc}</span></div>
+                        <div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `（Lv補正 +${(getLevel(c.id) - 1) * 5}%）` : ''} ・ ${c.free ? '放浪者（自動行動）' : `操作 ${job.moveTime}s`} ・ スキル発動率 ${JOB_SKILL_RATE[dc.job] || 70}%</div>
+                        <div class="mt-1"><span class="text-sky-300 font-bold">『${dc.skillName}』</span> <span class="text-slate-400">${pat.name}：${pat.desc}</span></div>
                         <div class="text-slate-500 mt-0.5">${job.desc}</div>
                     </div>
                 </div>`;
@@ -10566,7 +10677,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             savePartyToStorage();
             // 現在のバトル中味方ユニットにも設定を即時反映
             state.allies.forEach((ally) => {
-                const cfg = state.partyConfig.find(c => c.id === ally.id);
+                const cfg = effChar(state.partyConfig.find(c => c.id === ally.id));
                 if (cfg) {
                     const hpRatio = ally.hp > 0 ? (ally.hp / ally.maxHp) : 0;
                     Object.assign(ally, JSON.parse(JSON.stringify(cfg)));
@@ -10944,7 +11055,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-base font-black text-white">${ally.name}</span>
                             <span class="text-[10px] text-amber-300">${ally.title || ''}</span>
-                            ${ally.level > 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${ally.level}</span>` : ''}${isAwakened(ally) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">覚醒</span>' : ''}
+                            ${ally.level > 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${ally.level}</span>` : ''}${isAwakened(ally) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">覚醒</span>' : ''}${isEvolved(ally) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white font-black">進化</span>' : ''}
                         </div>
                         <div class="text-slate-300 mt-1">${job.badge} / ${elem.icon}${elem.name}属性 / ${WEAPONS[getWeaponOf(ally)].icon}${WEAPONS[getWeaponOf(ally)].name}</div>
                         <div class="text-slate-400 mt-0.5">HP ${ally.hp}/${ally.maxHp} ・ ATK ${ally.atk} ・ 操作 ${job.moveTime}s ・ スキル発動率 ${getSkillRate(ally)}%</div>
