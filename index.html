@@ -3518,7 +3518,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.18.155469';
+        const GAME_VERSION = '2.19.169351';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5395,10 +5395,10 @@ const SE_AUDIO = {
         }
 
         // ===== 全画面魔法エフェクト（魔道士系ジョブの魔法スキルのみ・約1秒） =====
-        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage', 'apprenticenecro', 'apprenticeshrine'];
+        const MAGIC_JOBS = ['mage_fire', 'mage_ice', 'mage_thunder', 'mage_wind', 'mage_earth', 'blackmage', 'whitemage', 'geomancer', 'timemage', 'warper', 'archmage', 'elfmage', 'snipemage', 'demonmage', 'apprenticemage', 'cutmage', 'courtmage', 'mindmage', 'feathermage', 'hairmage', 'clonemage', 'twinmage', 'apprenticenecro', 'apprenticeshrine'];
         function magicElementFor(unit, skillInfo) {
             if (!unit || !skillInfo) return null;
-            if (unit.id === 'n14' || unit.id === 'n6') return 'clock'; // ノクスとティア（時魔道士）の時魔法エフェクト：時計（属性・相性はそれぞれ闇／光のまま）
+            // 時計（天文時計）は時戻し発動時のみ（tryRewind内の逆回転専用）。ノクス／ティアの通常スキルは属性エフェクトを使う（v341・ユーザー決定）
             if (!MAGIC_JOBS.includes(unit.job)) return null;
             if (unit.id === 'k11') return 'all';
             if (skillInfo.type === 'heal') return 'light';
