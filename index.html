@@ -3696,7 +3696,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.34.218137';
+        const GAME_VERSION = '2.35.240322';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7264,6 +7264,7 @@ const SE_AUDIO = {
 
                 // 2. 参加キャラ（挟撃＋チェーン）が順番に全身カットイン＆広範囲ユニークスキル発動！
                 for (const ally of participants) {
+                  try {
                     // 敵が既に全滅していれば攻撃スキルはスキップ（回復は実行）
                     const baseSkillInfo = SKILL_PATTERNS[ally.skillPattern] || SKILL_PATTERNS.cross_slash;
                     const anyEnemyAlive = state.enemies.some(e => e.hp > 0);
@@ -7967,9 +7968,10 @@ const SE_AUDIO = {
                     // 演出は進行に伴い盤面FXを登録するため、演出→盤面の順に待つ（敵ターン移行・クリア時と同じ対）。
                     await awaitPresentations();
                     await waitBoardFx();
+                  } catch (e) { console.warn('participant error', ally && ally.id, e); }
                 }
 
-                for (const a of deferredDirect) { await applyDirectHit(a); }
+                for (const a of deferredDirect) { try { await applyDirectHit(a); } catch (e) { console.warn('deferred direct error', a && a.id, e); } }
                 calculateEnemyDangerZones();
                 renderDangerZones();
                 } catch (e) { console.warn('pincer group error', e); } finally {
