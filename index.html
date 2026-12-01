@@ -3697,7 +3697,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.43.198873';
+        const GAME_VERSION = '2.44.221910';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4772,6 +4772,17 @@ const SE_AUDIO = {
             } catch (e) { /* 先読みはベストエフォート（失敗分は使用時にキャッシュされる） */ }
         }
 
+        // EXTRA／エンドレスの開始時だけ、味方の初期位置を下側3行の中でランダムに散らす（地形・敵のマスは避ける）
+        function randomizeAllySpawns() {
+            const cells = [];
+            for (let y = ROWS - 3; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+                if (state.terrain.some(t => t.x === x && t.y === y)) continue;
+                if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) continue;
+                cells.push({ x, y });
+            }
+            for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = cells[i]; cells[i] = cells[j]; cells[j] = tmp; }
+            state.allies.forEach((a, i) => { if (cells[i]) { a.x = cells[i].x; a.y = cells[i].y; } });
+        }
         function loadWave(idx) {
             if (state.endlessFloor === 0) { const b = state.extra ? state.extra.waves[idx].board : (WAVES[idx] && WAVES[idx].board); setBoardSize(b ? b[0] : 6, b ? b[1] : 8); }
             state.waveIndex = idx;
@@ -4819,6 +4830,7 @@ const SE_AUDIO = {
                 }
             });
             state.terrain = JSON.parse(JSON.stringify(waveData.terrain || []));
+            if (state._randomSpawn) { state._randomSpawn = false; randomizeAllySpawns(); }
             randomizeWaveLayout();
             state.mimicPresent = state.enemies.some(e => e.presetArt === 'en_mimic');
             if (state.endlessFloor === 0 && !state.extra && idx < WAVES.length - 1 && !state.mimicPresent && Math.random() < 0.25) {
@@ -10415,6 +10427,7 @@ const SE_AUDIO = {
                 state.pendingFloorFresh = false;
                 state.endlessFloor = 0;
                 state.extra = buildExtraRun(pe.catIdx, pe.stageIdx);
+                state._randomSpawn = true;
                 if (pe.stageIdx === 0) state._setIntroPending = extraStageSet(pe.catIdx);
                 const carryX = state._extraCarryHp; state._extraCarryHp = null;
                 state.allies = getPartyMembers().map((c, idx) => ({
@@ -10437,6 +10450,7 @@ const SE_AUDIO = {
             }
             if (state.pendingExtraWave !== null && state.pendingExtraWave !== undefined) {
                 const targetX = state.pendingExtraWave;
+                state._randomSpawn = true;
                 state.pendingExtraWave = null;
                 state.pendingWave = null;
                 const prevHpX = {}, prevSbX = {};
@@ -10461,6 +10475,7 @@ const SE_AUDIO = {
             }
             if (state.pendingFloor) {
                 const targetFloor = state.pendingFloor;
+                state._randomSpawn = true;
                 const freshRun = !!state.pendingFloorFresh;
                 if (freshRun) clearEndlessSuspend();
                 state.pendingFloor = null;
