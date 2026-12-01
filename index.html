@@ -1365,7 +1365,7 @@
         function toughMult(ally) { if (ally._toughMult === undefined) buildTraitIndex(); return ally._toughMult !== undefined ? ally._toughMult : 1; }
         function terrainMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (!t.terrain || !enemy) return 1; return getTerrainAt(enemy.x, enemy.y) ? 1.3 : 1; }
         function applyHealShield(healer, unit) { const hs = (JOB_TRAITS[healer.job] || {}).healShield; if (!hs || !unit) return; unit.shieldHp = Math.max(unit.shieldHp || 0, Math.round(unit.maxHp * hs)); showFloatingText(unit.x + 0.5, unit.y + 0.55, '聖なる加護!', '#93c5fd', '11px'); }
-        function drainHeal(attacker, amount) { const t = JOB_TRAITS[ally.job] || {}; if (!t.drain || dmg <= 0 || ally.hp <= 0) return; const h = Math.max(1, Math.round(dmg * t.drain)); ally.hp = Math.min(ally.maxHp, ally.hp + h); showFloatingText(ally.x + 0.5, ally.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
+        function drainHeal(attacker, amount) { const t = JOB_TRAITS[attacker.job] || {}; if (!t.drain || amount <= 0 || attacker.hp <= 0) return; const h = Math.max(1, Math.round(amount * t.drain)); attacker.hp = Math.min(attacker.maxHp, attacker.hp + h); showFloatingText(attacker.x + 0.5, attacker.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
         function applyDeathMark(ally, enemy) {
             if (!enemy || enemy.hp <= 0) return;
             if (!(JOB_TRAITS[ally.job] || {}).necro) return;
@@ -3696,7 +3696,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.35.240322';
+        const GAME_VERSION = '2.36.179457';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
