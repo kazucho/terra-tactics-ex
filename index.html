@@ -660,6 +660,7 @@
             </div>
         </div>
     </div>
+    <div id="battle-band-dim" class="fixed inset-0 hidden pointer-events-none" style="z-index: 144; background: #000; opacity: 0;"></div>
     <div id="turn-banner" class="fixed inset-0 hidden items-center justify-center pointer-events-none" style="z-index: 145;">
         <div id="turn-banner-band" class="w-full py-4 sm:py-5 text-center border-y-2 bg-indigo-950/75 border-amber-300/80 shadow-2xl">
             <div id="turn-banner-text" class="font-black tracking-[0.35em] text-3xl sm:text-4xl text-amber-100">味方のターン</div>
@@ -3510,7 +3511,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.6.189030';
+        const GAME_VERSION = '2.7.205341';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4663,7 +4664,9 @@ const SE_AUDIO = {
                 await Promise.race([wavePrefetch, sleep(WAVE_PREFETCH_TIMEOUT_MS)]);
             }
             const playerFirst = await playCoinToss();
-            if (playerFirst) { setPlayerReady(); }
+            // 戦闘開始の帯＋余韻を挟んでから操作開始（初ターンの帯はこの帯が兼ねるため setPlayerReady 側の帯は出さない）
+            await showBattleBand('戦闘開始');
+            if (playerFirst) { setPlayerReady(true); }
             else {
                 phaseLabel.textContent = 'ENEMY FIRST';
                 phaseLabel.className = 'font-bold text-rose-400 truncate';
@@ -8629,9 +8632,29 @@ const SE_AUDIO = {
             await playSummonSequence(c, { type: 'new' });
         }
 
+        // 戦闘開始・終了の帯：帯を表示し、余韻（標準で約1秒、高速・OFFでは fxScale に比例して短い）を置いてから次へ進む。
+        // 帯の背後には約50%黒の暗幕（ぼかしなし・盤面は薄く見える）を帯＋余韻の間だけ敷き、帯に合わせてフェードさせる。
+        async function showBattleBand(text) {
+            const dim = document.getElementById('battle-band-dim');
+            const fadeMs = 240 * fxScale();
+            if (dim) {
+                dim.style.transition = `opacity ${fadeMs}ms ease`;
+                dim.classList.remove('hidden');
+                void dim.offsetWidth;
+                dim.style.opacity = '0.5';
+            }
+            await showTurnBanner(text, false);
+            await sleep(500 * fxScale());
+            if (dim) {
+                dim.style.opacity = '0';
+                setTimeout(() => dim.classList.add('hidden'), fadeMs);
+            }
+        }
+
         async function handleWaveClear() {
             state.phase = 'MODAL';
             await sleep(380);
+            await showBattleBand('戦闘終了');
 
             if (state.endlessFloor > 0) { await handleEndlessFloorClear(); return; }
 
@@ -8987,9 +9010,11 @@ const SE_AUDIO = {
                 }
                 if (awakenCross) { tagEl.textContent = ' AWAKENING '; tagEl.className = 'text-[13px] tracking-[0.45em] text-fuchsia-300 font-black'; }
                 ov.classList.remove('hidden'); ov.classList.add('flex');
-                ov.classList.remove('summon-play'); void ov.offsetWidth; ov.classList.add('summon-play');
-                if (!awakenCross) playFanfare();
-                const startedAt = Date.now();
+                ov.classList.remove('summon-play'); void ov.offsetWidth;
+                // 魔導書・宝箱は、閉じたまま約2秒見せてから開く（開けるワクワク感）。高速・OFFでは fxScale に比例して短い。
+                // 覚醒クロスは本を開く演出ではないため待ちなし（従来どおり即時開始）。
+                const holdMs = awakenCross ? 0 : 1000 * fxScale();
+                let startedAt = null;
                 let done = false;
                 const finish = () => {
                     if (done) return; done = true;
@@ -8998,8 +9023,15 @@ const SE_AUDIO = {
                     ['summon-tag', 'summon-name', 'summon-job', 'summon-sub'].forEach(id => { const el = document.getElementById(id); if (el) el.style.opacity = ''; });
                     resolve();
                 };
-                ov.onclick = () => { if (Date.now() - startedAt > (awakenCross ? 7000 : 1400)) finish(); };
-                setTimeout(finish, awakenCross ? 13500 : 6500);
+                ov.onclick = () => { if (startedAt !== null && Date.now() - startedAt > (awakenCross ? 7000 : 1400)) finish(); };
+                const beginPlay = () => {
+                    if (done) return;
+                    startedAt = Date.now();
+                    ov.classList.add('summon-play');
+                    if (!awakenCross) playFanfare();
+                    setTimeout(finish, awakenCross ? 13500 : 6500);
+                };
+                if (holdMs > 0) setTimeout(beginPlay, holdMs); else beginPlay();
             });
         }
 
