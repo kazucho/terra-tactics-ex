@@ -3517,7 +3517,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.10.160330';
+        const GAME_VERSION = '2.11.196222';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5438,7 +5438,9 @@ const SE_AUDIO = {
             const ctx = cv.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ov.classList.remove('hidden');
-            const total = item.total || (mode === 'all' ? (state.cutinSpeedMode === 0 ? 3850 : 1820) : (state.cutinSpeedMode === 0 ? 1000 : 520)); // 連続魔は属性ごとのセット再生（1属性=550ms／高速260msを item.total で指定）
+            let total = item.total || (mode === 'all' ? (state.cutinSpeedMode === 0 ? 3850 : 1820) : (state.cutinSpeedMode === 0 ? 1000 : 520)); // 連続魔は属性ごとのセット再生（1属性=550ms／高速260msを item.total で指定）
+            // 'none'（魔法陣）/'clock'（天文時計）のイラスト重ねは、フェードイン→完全表示→フェードアウトの包絡を最後まで見せるため長めにする（v332・ユーザー指定。完全表示は標準で約2秒、高速は速度慣例どおり約半分）
+            if (!item.total && (mode === 'none' || mode === 'clock')) total = state.cutinSpeedMode === 0 ? 2800 : 1400;
             const s = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, rev: !!reverse, raf: 0, _resolve: item.resolve, watchdog: 0 };
             mfx = s;
             const finishAndNext = () => {
@@ -5483,13 +5485,17 @@ const SE_AUDIO = {
                     if (s.artFor !== el) {
                         s.artFor = el;
                         artEl.src = MFX_ART[el];
-                        // v321: 魔法陣（'none'）は縦横比を保ったまま最大化（短辺いっぱい・正方形のまま中央・回転なし）。v319の長辺基準は縦長に間延びして見えた（実機指摘）。時計は短辺×0.65で元々正方形＝歪みなしのため不変
+                        // v321: 魔法陣（'none'）は縦横比を保ったまま最大化（短辺いっぱい・正方形のまま中央）。v319の長辺基準は縦長に間延びして見えた（実機指摘）。時計は短辺×0.65で元々正方形＝歪みなしのため不変。回転はv332でゆっくり回転を復活（下記 rot）
                         const sz = el === 'clock' ? Math.round(Math.min(W, H) * 0.65) : Math.round(Math.min(W, H));
                         artEl.style.width = sz + 'px';
                         artEl.style.height = sz + 'px';
                     }
-                    const rot = el === 'clock' ? (s.rev ? -1 : 1) * p * 30 : 0;
-                    artEl.style.opacity = env.toFixed(3);
+                    // イラスト重ね専用の包絡（v332・ユーザー指定）：フェードイン（15%）→完全表示（70%）→フェードアウト（15%）。
+                    // 汎用の sin 包絡では完全表示が一瞬しかなく、見える前に消えてしまう。
+                    const artEnv = p < 0.15 ? p / 0.15 : (p > 0.85 ? Math.max(0, (1 - p) / 0.15) : 1);
+                    // 魔法陣も天文時計と同じくゆっくり回転させる（全体で30°。v332・ユーザー指定で復活）
+                    const rot = el === 'clock' ? (s.rev ? -1 : 1) * p * 30 : p * 30;
+                    artEl.style.opacity = artEnv.toFixed(3);
                     artEl.style.transform = `translate(-50%, -50%) rotate(${rot.toFixed(1)}deg)`;
                 } else if (s.artFor) {
                     s.artFor = null;
@@ -8177,6 +8183,12 @@ const SE_AUDIO = {
         }
 
         async function proceedToEnemyTurn() {
+            // フェイズ移行の前に、再生中の演出が完全に終わるまで待つ（v332）。
+            // 連続魔（omni）のように登録だけされて未awaitの演出も、演出ゲートで取りこぼさない。
+            // 盤面FXは演出の進行に伴って後からも登録されるため、演出→盤面の順に待つ。
+            // 再生中の演出が無ければ即座に通過する（待ち時間は発生しない）。
+            await awaitPresentations();
+            await waitBoardFx();
             markEnemiesSeen();
             state._twinHitSet = new Set();
             state.phase = 'ENEMY_TURN';
@@ -8770,6 +8782,9 @@ const SE_AUDIO = {
         }
 
         async function handleWaveClear() {
+            // クリア演出へ進む前に、再生中の演出の終了を待つ（敵ターン移行と同じゲート・v332）
+            await awaitPresentations();
+            await waitBoardFx();
             state.phase = 'MODAL';
             await sleep(380);
             await showBattleBand('戦闘終了');
