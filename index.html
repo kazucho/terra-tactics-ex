@@ -3697,7 +3697,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.39.230021';
+        const GAME_VERSION = '2.40.150347';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4134,28 +4134,39 @@ const SE_AUDIO = {
             { name: 'セブンナイツ', introText: '七つの旗が集う試練場。伝説の騎士たちが、挑戦者を待っている。', endingText: '七騎士は認めた。挑戦者の力を。――試練は、終わった。', stages: [
                 { title: '七つの旗の下に', bg: 'stagebg_knights1', tile: 'dungeon', pool: ['k4', 'k7'], waves: [
                     { title: '氷結と雷霆', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
-                        { c: 'k4', m: 4, p: 'around', cd: 2, x: 1, y: 1 },
-                        { c: 'k7', m: 4, p: 'col', cd: 2, x: 4, y: 1 }
+                        { c: 'k4', m: 4, p: 'around', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'k7', m: 4, p: 'col', cd: 2, x: 4, y: 1, shadow: true }
                     ] }
                 ] },
                 { title: '騎士たちの試練場', bg: 'stagebg_knights2', tile: 'dungeon', pool: ['k5', 'k2', 'k3'], waves: [
                     { title: '死と竜槍', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 0, y: 5, type: 'spring' }], foes: [
-                        { c: 'k5', m: 4.5, p: 'cross', cd: 2, x: 0, y: 1 },
-                        { c: 'k2', m: 4.5, p: 'cross', cd: 2, x: 2, y: 2 },
-                        { c: 'k3', m: 4.5, p: 'around', cd: 2, x: 4, y: 1 }
+                        { c: 'k5', m: 4.5, p: 'cross', cd: 2, x: 0, y: 1, shadow: true },
+                        { c: 'k2', m: 4.5, p: 'cross', cd: 2, x: 2, y: 2, shadow: true },
+                        { c: 'k3', m: 4.5, p: 'around', cd: 2, x: 4, y: 1, shadow: true }
                     ] }
                 ] },
                 { title: '鉄壁と死剣', bg: 'stagebg_knights3', tile: 'marble', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
                     { title: '総力戦 ― 前哨', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'spring' }], foes: [
-                        { c: 'k4', m: 5, p: 'around', cd: 2, x: 0, y: 1 },
-                        { c: 'k7', m: 5, p: 'col', cd: 2, x: 2, y: 1 },
-                        { c: 'k5', m: 5, p: 'cross', cd: 2, x: 3, y: 2 },
-                        { c: 'k6', m: 5, p: 'cross', cd: 2, x: 5, y: 1 }
+                        { c: 'k4', m: 5, p: 'around', cd: 2, x: 0, y: 1, shadow: true },
+                        { c: 'k7', m: 5, p: 'col', cd: 2, x: 2, y: 1, shadow: true },
+                        { c: 'k5', m: 5, p: 'cross', cd: 2, x: 3, y: 2, shadow: true },
+                        { c: 'k6', m: 5, p: 'cross', cd: 2, x: 5, y: 1, shadow: true }
                     ] },
                     { title: '総力戦 ― 本隊', terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 3, y: 4, type: 'rock' }, { x: 0, y: 5, type: 'spring' }], foes: [
-                        { c: 'k2', m: 5, p: 'cross', cd: 2, x: 0, y: 2 },
-                        { c: 'k1', m: 5, p: 'cross', cd: 3, x: 2, y: 1, boss: true },
-                        { c: 'k3', m: 5, p: 'around', cd: 2, x: 5, y: 2 }
+                        { c: 'k2', m: 5, p: 'cross', cd: 2, x: 0, y: 2, shadow: true },
+                        { c: 'k1', m: 5, p: 'cross', cd: 3, x: 2, y: 1, boss: true, shadow: true },
+                        { c: 'k3', m: 5, p: 'around', cd: 2, x: 5, y: 2, shadow: true }
+                    ] }
+                ] },
+                { title: '七騎士総力戦', bg: 'stagebg_knights3', tile: 'marble', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
+                    { title: '決戦', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                        { c: 'k2', m: 6, p: 'cross', cd: 2, x: 1, y: 1 },
+                        { c: 'k1', m: 6, p: 'cross', cd: 3, x: 4, y: 1, boss: true },
+                        { c: 'k3', m: 6, p: 'around', cd: 2, x: 6, y: 1 },
+                        { c: 'k6', m: 6, p: 'cross', cd: 2, x: 0, y: 2 },
+                        { c: 'k4', m: 6, p: 'around', cd: 2, x: 2, y: 2 },
+                        { c: 'k5', m: 6, p: 'cross', cd: 2, x: 5, y: 2 },
+                        { c: 'k7', m: 6, p: 'col', cd: 2, x: 7, y: 2 }
                     ] }
                 ] }
             ] },
