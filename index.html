@@ -3697,7 +3697,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.38.215023';
+        const GAME_VERSION = '2.39.230021';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4224,31 +4224,31 @@ const SE_AUDIO = {
             ] },
             { name: 'サマーバケーション', introText: '夏休み！ 海だ！ 水着だ！ チビっ子合宿に、乱入者まで現れて――？', endingText: '夏の騒ぎも、これでおしまい。良い夏休みを。', stages: [
                 { title: '夏休みチビっ子合宿', bg: 'stagebg_summer1', tile: 'grass', atkM: 1.15, pool: ['p14', 'n23', 'n28', 'n29', 'n30'], waves: [
-                    { title: '夏休みチビっ子合宿', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
-                        { c: 'p14', m: 5.0, p: 'cross', cd: 2, x: 0, y: 1 },
+                    { title: '夏休みチビっ子合宿', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                        { c: 'p14', m: 5.0, p: 'cross', cd: 2, x: 1, y: 1 },
                         { c: 'n23', m: 5.0, p: 'cross', cd: 2, x: 2, y: 2 },
-                        { c: 'n28', m: 5.0, p: 'cross', cd: 2, x: 4, y: 1 },
+                        { c: 'n28', m: 5.0, p: 'cross', cd: 2, x: 6, y: 1 },
                         { c: 'n29', m: 5.0, p: 'cross', cd: 2, x: 5, y: 2 },
-                        { c: 'n30', m: 5.0, p: 'cross', cd: 2, x: 3, y: 1 }
+                        { c: 'n30', m: 5.0, p: 'cross', cd: 2, x: 4, y: 1 }
                     ] }
                 ] },
                 { title: '夏だ！海だ！水着だ！', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.25, pool: ['f9', 'f10', 'f12', 'f13', 'f14'], waves: [
-                    { title: '夏だ！海だ！水着だ！', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
-                        { c: 'f9', m: 6.0, p: 'around', cd: 2, x: 0, y: 1 },
+                    { title: '夏だ！海だ！水着だ！', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                        { c: 'f9', m: 6.0, p: 'around', cd: 2, x: 1, y: 1 },
                         { c: 'f10', m: 6.0, p: 'around', cd: 2, x: 2, y: 2 },
-                        { c: 'f12', m: 6.0, p: 'cross', cd: 2, x: 4, y: 1 },
+                        { c: 'f12', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1 },
                         { c: 'f13', m: 6.0, p: 'around', cd: 2, x: 5, y: 2 },
-                        { c: 'f14', m: 6.0, p: 'cross', cd: 2, x: 3, y: 1 }
+                        { c: 'f14', m: 6.0, p: 'cross', cd: 2, x: 4, y: 1 }
                     ] }
                 ] },
                 { title: '夏休みへの乱入者', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.35, pool: ['p14', 'n23', 'n28', 'n29', 'n30', 'k11'], waves: [
-                    { title: '夏休みへの乱入者', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
-                        { c: 'k11', m: 7, p: 'boss_nova', cd: 3, x: 3, y: 1, boss: true, aura: true },
-                        { c: 'p14', m: 6.0, p: 'cross', cd: 2, x: 0, y: 1, shadow: true },
-                        { c: 'n23', m: 6.0, p: 'cross', cd: 2, x: 5, y: 1, shadow: true },
-                        { c: 'n28', m: 6.0, p: 'cross', cd: 2, x: 1, y: 2, shadow: true },
-                        { c: 'n29', m: 6.0, p: 'cross', cd: 2, x: 4, y: 2, shadow: true },
-                        { c: 'n30', m: 6.0, p: 'cross', cd: 2, x: 2, y: 1, shadow: true }
+                    { title: '夏休みへの乱入者', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                        { c: 'k11', m: 7, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true, aura: true },
+                        { c: 'p14', m: 6.0, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'n23', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1, shadow: true },
+                        { c: 'n28', m: 6.0, p: 'cross', cd: 2, x: 2, y: 2, shadow: true },
+                        { c: 'n29', m: 6.0, p: 'cross', cd: 2, x: 5, y: 2, shadow: true },
+                        { c: 'n30', m: 6.0, p: 'cross', cd: 2, x: 7, y: 2, shadow: true }
                     ] }
                 ] }
             ] }
