@@ -707,16 +707,30 @@
         </div>
     </div>
 
+    <!-- セット開始イントロ（ストーリー／EXTRA共通・1画面） -->
+    <div id="set-intro" class="fixed inset-0 z-[67] hidden items-center justify-center bg-black cursor-pointer" onclick="dismissSetIntro()">
+        <img id="set-intro-img" class="absolute inset-0 w-full h-full object-cover opacity-85">
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/60"></div>
+        <div class="relative text-center px-6 splash-anim max-w-lg">
+            <div id="set-intro-cat" class="text-amber-400 font-cinzel font-bold tracking-[0.5em] text-sm sm:text-base mb-2">― STORY ―</div>
+            <div id="set-intro-name" class="text-3xl sm:text-4xl font-black text-white mb-5" style="text-shadow: 0 4px 24px rgba(0,0,0,0.9);"></div>
+            <p id="set-intro-text" class="text-sm sm:text-base text-slate-100 leading-relaxed" style="text-shadow: 0 2px 10px rgba(0,0,0,0.95);"></p>
+            <div class="mt-6 text-[11px] tracking-[0.3em] text-slate-300 animate-pulse">― TAP TO START ―</div>
+        </div>
+    </div>
+
     <!-- エンディング（ストーリー全クリア） -->
     <div id="ending-splash" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black">
         <img id="ending-splash-img" class="absolute inset-0 w-full h-full object-cover opacity-70">
         <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/70"></div>
         <div class="relative text-center px-6 splash-anim max-w-lg">
             <div class="text-amber-400 font-cinzel font-bold tracking-[0.5em] text-sm sm:text-base mb-3">― ENDING ―</div>
-            <div class="text-3xl sm:text-4xl font-black text-white leading-snug" style="text-shadow: 0 4px 24px rgba(0,0,0,0.9);">終焉の竜は眠り、<br>世界に朝が戻る</div>
-            <p class="mt-6 text-sm sm:text-base text-slate-200 leading-relaxed">長き戦いは終わった。仲間たちの剣と魔法が終焉竜バハムートを退け、大地には静かな夜明けが訪れる。その冒険の記録は、魔導書の最後のページに刻まれた。</p>
+            <div id="ending-splash-title" class="text-3xl sm:text-4xl font-black text-white leading-snug" style="text-shadow: 0 4px 24px rgba(0,0,0,0.9);">終焉の竜は眠り、<br>世界に朝が戻る</div>
+            <p id="ending-splash-text" class="mt-6 text-sm sm:text-base text-slate-200 leading-relaxed">長き戦いは終わった。仲間たちの剣と魔法が終焉竜バハムートを退け、大地には静かな夜明けが訪れる。その冒険の記録は、魔導書の最後のページに刻まれた。</p>
             <div class="mt-6 text-[11px] tracking-[0.35em] text-amber-200/80">THANK YOU FOR PLAYING</div>
-            <button onclick="backToTitle()" class="mt-8 px-8 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black rounded-lg shadow-lg">タイトルへ戻る</button>
+            <div id="ending-splash-buttons" class="mt-8 flex flex-col items-center gap-3">
+                <button onclick="backToTitle()" class="px-8 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black rounded-lg shadow-lg">タイトルへ戻る</button>
+            </div>
         </div>
     </div>
 
@@ -948,7 +962,6 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーン時は仲間の枠が光り、連携が大きいと大気が震える威圧のオーラに包まれる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>話術士：<span class="text-amber-300 font-bold">懐柔</span>スキルでボス以外の敵を味方にできる（その敵が盤面に残ったまま、味方として自分で移動・攻撃する。そのステージ限りで、挟撃には参加しない）。成功率は敵が強いほど下がる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ジョニー：<span class="text-violet-300 font-bold">エンドレスダンジョンの階層クリア時に1%の確率</span>でドロップする完全レア</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>噂：七人の騎士と、葬送の旅人と勇者の一行も、この世界に現れるらしい……？</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは3ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
@@ -3504,7 +3517,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.8.119446';
+        const GAME_VERSION = '2.9.136827';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3601,6 +3614,11 @@ const SE_AUDIO = {
             }
         }
 
+        // ストーリー敗北時の「STAGE 1から再挑戦」＝セット開始としてイントロを挟む
+        function retryStoryFromStart() {
+            state._setIntroPending = STORY_SET;
+            resetGame();
+        }
         function resetGame() {
             closeConfirm();
             document.getElementById('overlay-modal').classList.add('hidden');
@@ -3666,6 +3684,41 @@ const SE_AUDIO = {
             o.classList.remove('hidden'); o.classList.add('flex');
             if (extraIntroTimer) clearTimeout(extraIntroTimer);
             extraIntroTimer = setTimeout(dismissExtraIntro, 2800);
+        }
+        // ===== セット開始イントロ（1画面・全セット共通） =====
+        // セット開始時に、ステージ1のイントロ画面より前に1画面だけ表示する。タップで進む。
+        let setIntroTimer = null;
+        function showSetIntro(set) {
+            if (!set || !set.introText) return;
+            const o = document.getElementById('set-intro');
+            if (!o) return;
+            const img = document.getElementById('set-intro-img');
+            if (img) {
+                img.onerror = () => { img.style.display = 'none'; };
+                let bg = null;
+                if (set.kind === 'extra') {
+                    const st = set.stages && set.stages[0];
+                    bg = st && st.bg && typeof STAGE_BG_ART !== 'undefined' ? STAGE_BG_ART[st.bg] : null;
+                } else {
+                    bg = STAGE_ART[0];
+                }
+                if (bg) { img.style.display = ''; img.src = bg; }
+                else { img.style.display = 'none'; img.removeAttribute('src'); }
+            }
+            const catEl = document.getElementById('set-intro-cat');
+            if (catEl) catEl.textContent = set.kind === 'extra' ? '- EXTRA BATTLE -' : '― STORY ―';
+            const nameEl = document.getElementById('set-intro-name');
+            if (nameEl) nameEl.textContent = set.name;
+            const txt = document.getElementById('set-intro-text');
+            if (txt) txt.textContent = set.introText;
+            o.classList.remove('hidden'); o.classList.add('flex');
+            if (setIntroTimer) clearTimeout(setIntroTimer);
+            setIntroTimer = setTimeout(dismissSetIntro, 6000);
+        }
+        function dismissSetIntro() {
+            if (setIntroTimer) { clearTimeout(setIntroTimer); setIntroTimer = null; }
+            const o = document.getElementById('set-intro');
+            if (o) { o.classList.add('hidden'); o.classList.remove('flex'); }
         }
         function dismissExtraIntro() {
             if (extraIntroTimer) { clearTimeout(extraIntroTimer); extraIntroTimer = null; }
@@ -3894,7 +3947,7 @@ const SE_AUDIO = {
             necromancer: xMob('en_necromancer', 'crimson', '骸骨召喚', '死霊術師モルグ', 'staff', 'dark', 600, 100, 'cross', 3, { summoner: 'en_skeleton' })
         };
         const EXTRA_CATS = [
-            { name: 'セブンナイツ', stages: [
+            { name: 'セブンナイツ', introText: '七つの旗が集う試練場。伝説の騎士たちが、挑戦者を待っている。', endingText: '七騎士は認めた。挑戦者の力を。――試練は、終わった。', stages: [
                 { title: '七つの旗の下に', bg: 'stagebg_knights1', tile: 'dungeon', pool: ['k4', 'k7'], waves: [
                     { title: '氷結と雷霆', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
                         { c: 'k4', m: 4, p: 'around', cd: 2, x: 1, y: 1 },
@@ -3922,7 +3975,7 @@ const SE_AUDIO = {
                     ] }
                 ] }
             ] },
-            { name: '勇者一行', stages: [
+            { name: '勇者一行', introText: 'かつての勇者たちとの邂逅。時を超えた対決が、いま始まる。', endingText: '勇者たちは静かに微笑んだ。新しい世代の力を見届けて。', stages: [
                 { title: '旅立ちの草原', bg: 'stagebg_hero1', tile: 'grass', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
                     { title: '新勇者一行', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 3, y: 5, type: 'spring' }], foes: [
                         { c: 'k14', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
@@ -3950,7 +4003,7 @@ const SE_AUDIO = {
                     ] }
                 ] }
             ] },
-            { name: '大陸魔法協会', stages: [
+            { name: '大陸魔法協会', introText: '協会の試験場。大魔法使いたちが、挑戦者の実力を試す。', endingText: '試験は終わった。その実力、協会も認めざるを得ないだろう。', stages: [
                 { title: '協会の試験場', bg: 'stagebg_assoc1', tile: 'dungeon', pool: ['k20', 'k25'], waves: [
                     { title: '切断と分身', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
                         { c: 'k20', m: 4, p: 'cross', cd: 2, x: 1, y: 1 },
@@ -3985,7 +4038,7 @@ const SE_AUDIO = {
                     ] }
                 ] }
             ] },
-            { name: 'サマーバケーション', stages: [
+            { name: 'サマーバケーション', introText: '夏休み！ 海だ！ 水着だ！ チビっ子合宿に、乱入者まで現れて――？', endingText: '夏の騒ぎも、これでおしまい。良い夏休みを。', stages: [
                 { title: '夏休みチビっ子合宿', bg: 'stagebg_summer1', tile: 'grass', atkM: 1.15, pool: ['p14', 'n23', 'n28', 'n29'], waves: [
                     { title: '夏休みチビっ子合宿', terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'spring' }], foes: [
                         { c: 'p14', m: 5.5, p: 'cross', cd: 2, x: 0, y: 1 },
@@ -4013,6 +4066,27 @@ const SE_AUDIO = {
                 ] }
             ] }
         ];
+        // ===== ステージセット レジストリ（ストーリー／EXTRAの正規化） =====
+        // セットの追加は、ここのデータ（と EXTRA_CATS へのカテゴリ追加）だけで完結する。
+        // 進行フロー（セット開始イントロ → 各ステージのイントロ → 戦闘 → クリア演出 →
+        // セットエンディング → 帰還）は全セット共通で、セットごとの分岐コードは足さない。
+        // stages は既存定義への参照：ストーリー＝WAVES、EXTRA＝EXTRA_CATS[i].stages。
+        // ドロップ抽選プールや難易度倍率（atkM・ATKランプ）は従来どおり各ステージ定義が持つ。
+        const STORY_SET = {
+            id: 'story', kind: 'story', name: 'ストーリー',
+            introText: '戦乱の大陸。少年カイトは、仲間とともに戦場へ立つ。一手の移動が挟撃と連携を生む、タクティカルバトル。さあ、最初の戦いが始まる。',
+            endingTitle: '終焉の竜は眠り、<br>世界に朝が戻る',
+            endingText: '長き戦いは終わった。仲間たちの剣と魔法が終焉竜バハムートを退け、大地には静かな夜明けが訪れる。その冒険の記録は、魔導書の最後のページに刻まれた。',
+            stages: WAVES
+        };
+        const STAGE_SETS = [STORY_SET].concat(EXTRA_CATS.map((cat, ci) => ({
+            id: 'extra_' + ci, kind: 'extra', catIdx: ci, name: cat.name,
+            introText: cat.introText || '', endingText: cat.endingText || '',
+            stages: cat.stages
+        })));
+        function stageSetById(id) { return STAGE_SETS.find(s => s.id === id) || null; }
+        function extraStageSet(catIdx) { return STAGE_SETS.find(s => s.kind === 'extra' && s.catIdx === catIdx) || null; }
+
         // EXTRA敵版の強化表（ヴァルハルト式：スキル凶悪化・効果追加はユーザー許可済み）
         const EXTRA_FOE_FX = {
             k1: { enrage: true, effect: 'knockback', resist: 0.3, atkM: 1.15 },
@@ -4122,7 +4196,7 @@ const SE_AUDIO = {
         function renderExtraCats() {
             const body = document.getElementById('extra-select-body');
             body.innerHTML = `<div class="flex flex-col gap-2">
-                ${EXTRA_CATS.map((cat, ci) => { const acc = EXTRA_ACCS[ci % EXTRA_ACCS.length]; return `<button onclick="enterExtraFormation(${ci}, 0)" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">${cat.name}</button>`; }).join('')}
+                ${STAGE_SETS.filter(s => s.kind === 'extra').map((cat) => { const ci = cat.catIdx; const acc = EXTRA_ACCS[ci % EXTRA_ACCS.length]; return `<button onclick="enterExtraFormation(${ci}, 0)" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">${cat.name}</button>`; }).join('')}
                 <button onclick="closeExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
             </div>`;
         }
@@ -4195,12 +4269,9 @@ const SE_AUDIO = {
                     <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
                 `;
             } else {
-                document.getElementById('modal-title').textContent = 'EXTRA CLEAR!';
-                document.getElementById('modal-desc').textContent = `「${ex.catName}」全ステージ制覇！`;
-                document.getElementById('modal-choices').innerHTML = `
-                    <button onclick="retryExtraCategory()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">STAGE 1 からもう一度挑戦</button>
-                    <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">タイトルへ戻る</button>
-                `;
+                // カテゴリ全制覇＝エンディング画面へ（ドロップ等のクリア演出はこの前に完了済み）
+                showExtraEnding();
+                return;
             }
             modal.classList.remove('hidden');
         }
@@ -4625,6 +4696,22 @@ const SE_AUDIO = {
         async function runBattleStartSequence(idx) {
             const ts = document.getElementById('title-screen');
             if (ts && !ts.classList.contains('hidden')) return;
+            // セット開始イントロ（1画面）は、そのセットのステージ1イントロ画面より前に表示し、閉じるまで待つ
+            if (state._setIntroPending) {
+                const set = state._setIntroPending;
+                state._setIntroPending = null;
+                dismissWaveSplash();
+                showSetIntro(set);
+                let setIntroWaited = 0;
+                while (setIntroWaited < 9000) {
+                    const so = document.getElementById('set-intro');
+                    if (!so || so.classList.contains('hidden')) break;
+                    await sleep(200); setIntroWaited += 200;
+                }
+                dismissSetIntro();
+                // ストーリーはステージ1のイントロ画面（スプラッシュ）を改めて表示してから通常フローへ
+                if (!state.extra && state.endlessFloor === 0) showWaveSplash(state.waveIndex);
+            }
             // EXTRAステージイントロはコイントスより前に表示し、閉じるまで待ってから次へ進む
             if (state.extra && state._extraIntroPending) {
                 state._extraIntroPending = false;
@@ -8605,14 +8692,52 @@ const SE_AUDIO = {
         // ==========================================
         // Wave進行＆リザルト
         // ==========================================
-        function showEndingSplash() {
+        function hideEndingSplash() {
+            const box = document.getElementById('ending-splash');
+            if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+        }
+        // エンディング画面（全セット共通コンポーネント）。引数なし＝ストーリー（従来どおり）。
+        // opts: { img, title, text, buttons: [{ label, onclick, primary }] }
+        function showEndingSplash(opts) {
             const box = document.getElementById('ending-splash');
             const img = document.getElementById('ending-splash-img');
             if (!box) { backToTitle(); return; }
-            const art = STAGE_ART[state.waveIndex] || STAGE_ART[0];
+            const o = opts || {};
+            const art = o.img || STAGE_ART[state.waveIndex] || STAGE_ART[0];
             if (img && art) img.src = art;
+            const titleEl = document.getElementById('ending-splash-title');
+            if (titleEl) titleEl.innerHTML = o.title || STORY_SET.endingTitle;
+            const textEl = document.getElementById('ending-splash-text');
+            if (textEl) textEl.textContent = o.text || STORY_SET.endingText;
+            const btns = document.getElementById('ending-splash-buttons');
+            if (btns) {
+                const list = o.buttons || [{ label: 'タイトルへ戻る', onclick: 'backToTitle()', primary: true }];
+                btns.innerHTML = list.map(b => b.primary
+                    ? `<button onclick="${b.onclick}" class="px-8 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black rounded-lg shadow-lg">${b.label}</button>`
+                    : `<button onclick="${b.onclick}" class="px-8 py-3 bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-500">${b.label}</button>`).join('');
+            }
             box.classList.remove('hidden');
             box.classList.add('flex');
+        }
+        // EXTRAカテゴリ全制覇のエンディング（文言はレジストリのセットデータから）
+        function showExtraEnding() {
+            const ex = state.extra;
+            const set = ex ? extraStageSet(ex.catIdx) : null;
+            if (!set) { backToTitle(); return; }
+            const bgArt = ex.bg && typeof STAGE_BG_ART !== 'undefined' ? STAGE_BG_ART[ex.bg] : null;
+            showEndingSplash({
+                img: bgArt || STAGE_ART[0],
+                title: set.endingText,
+                text: `「${ex.catName}」全ステージ制覇！`,
+                buttons: [
+                    { label: 'STAGE 1 からもう一度挑戦', onclick: 'retryExtraFromEnding()', primary: true },
+                    { label: 'タイトルへ戻る', onclick: 'quitExtraToTitle()', primary: false }
+                ]
+            });
+        }
+        function retryExtraFromEnding() {
+            hideEndingSplash();
+            retryExtraCategory();
         }
 
         async function maybeGrantValhart() {
@@ -8752,7 +8877,7 @@ const SE_AUDIO = {
             document.getElementById('modal-title').textContent = ' DEFEATED...';
             document.getElementById('modal-desc').textContent = '部隊が全滅しました。編成やジョブを見直して再挑戦しましょう！';
             document.getElementById('modal-choices').innerHTML = `
-                <button onclick="resetGame()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold rounded-lg">
+                <button onclick="retryStoryFromStart()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold rounded-lg">
                     STAGE 1から再挑戦する
                 </button>
             `;
@@ -9644,6 +9769,7 @@ const SE_AUDIO = {
                 state.pendingFloorFresh = false;
                 state.endlessFloor = 0;
                 state.extra = buildExtraRun(pe.catIdx, pe.stageIdx);
+                if (pe.stageIdx === 0) state._setIntroPending = extraStageSet(pe.catIdx);
                 const carryX = state._extraCarryHp; state._extraCarryHp = null;
                 state.allies = getPartyMembers().map((c, idx) => ({
                     ...JSON.parse(JSON.stringify(c)),
@@ -9739,6 +9865,7 @@ const SE_AUDIO = {
                 loadWave(target);
                 return;
             }
+            state._setIntroPending = STORY_SET;
             resetGame();
         }
 
