@@ -3696,7 +3696,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.33.240769';
+        const GAME_VERSION = '2.34.218137';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3745,6 +3745,7 @@ const SE_AUDIO = {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.roster) && parsed.roster.length) {
                         state.partyConfig = parsed.roster;
+                        state.partyConfig.forEach(c => { if (!c.customIconData && c.customAwIconData) c.customIconData = c.customAwIconData; if (!c.customFullArtData && c.customAwFullArtData) c.customFullArtData = c.customAwFullArtData; delete c.customAwIconData; delete c.customAwFullArtData; });
                         state.ownedIds = (Array.isArray(parsed.ownedIds) && parsed.ownedIds.length)
                             ? parsed.ownedIds.filter(id => parsed.roster.some(c => c.id === id) || DEFAULT_PARTY.some(c => c.id === id))
                             : null;
@@ -3771,6 +3772,7 @@ const SE_AUDIO = {
                             roster[idx] = { ...roster[idx], ...old, id: roster[idx].id, presetArt: old.presetArt || roster[idx].presetArt };
                         });
                         state.partyConfig = roster;
+                        state.partyConfig.forEach(c => { if (!c.customIconData && c.customAwIconData) c.customIconData = c.customAwIconData; if (!c.customFullArtData && c.customAwFullArtData) c.customFullArtData = c.customAwFullArtData; delete c.customAwIconData; delete c.customAwFullArtData; });
                         state.ownedIds = PRE_UPDATE_IDS.slice();
                         state.partyIds = roster.slice(STARTER_IDS.length, STARTER_IDS.length + 4).map(c => c.id);
                         normalizeRosterJobs();
@@ -9659,9 +9661,9 @@ const SE_AUDIO = {
                 const fxFrom = result ? (result.before ?? result.from) : null;
                 const fxTo = result ? (result.after ?? result.to) : null;
                 const awBeforeSrc = char.customFullArtData || aFx.full || '';
-                const awAfterSrc = char.customAwFullArtData || aFx.awFull || '';
+                const awAfterSrc = char.customFullArtData || char.customAwFullArtData || aFx.awFull || '';
                 const awakenCross = !!(result && result.type !== 'new' && fxFrom !== null && fxTo !== null && fxFrom < AWAKEN_LEVEL && fxTo >= AWAKEN_LEVEL && awBeforeSrc && awAfterSrc && awBeforeSrc !== awAfterSrc);
-                const evoAfterSrc = aFx.evoFull || '';
+                const evoAfterSrc = char.customFullArtData || aFx.evoFull || '';
                 const evoCross = !!(result && result.type !== 'new' && fxFrom !== null && fxTo !== null && fxFrom < EVOLVE_LEVEL && fxTo >= EVOLVE_LEVEL && EVOLUTIONS[char.id] && evoAfterSrc);
                 const crossFx = awakenCross || evoCross;
                 ov.classList.toggle('aw-mode', crossFx);
@@ -9735,7 +9737,7 @@ const SE_AUDIO = {
             if (!char) return;
             const aArt = PRESET_ART[char.presetArt] || {};
             const before = char.customFullArtData || aArt.full || '';
-            const after = char.customAwFullArtData || aArt.awFull || '';
+            const after = char.customFullArtData || char.customAwFullArtData || aArt.awFull || '';
             if (!before || !after || before === after) return;
             const ov = document.getElementById('summon-overlay');
             if (!ov) return;
@@ -9765,8 +9767,8 @@ const SE_AUDIO = {
             const char = state.partyConfig.find(c => c.id === id);
             if (!char || !isEvolved(char)) return;
             const aArt = PRESET_ART[char.presetArt] || {};
-            const before = char.customAwFullArtData || aArt.awFull || aArt.full || '';
-            const after = aArt.evoFull || '';
+            const before = char.customFullArtData || char.customAwFullArtData || aArt.awFull || aArt.full || '';
+            const after = char.customFullArtData || aArt.evoFull || '';
             if (!before || !after || before === after) return;
             const ov = document.getElementById('summon-overlay');
             if (!ov) return;
@@ -9948,7 +9950,7 @@ const SE_AUDIO = {
             }
             const aArt = PRESET_ART[c.presetArt] || {};
             const awBeforeSrc = c.customFullArtData || aArt.full || '';
-            const awAfterSrc = c.customAwFullArtData || aArt.awFull || '';
+            const awAfterSrc = c.customFullArtData || c.customAwFullArtData || aArt.awFull || '';
             const hasAwArt = !!(isAwakened(c) && awBeforeSrc && awAfterSrc && awBeforeSrc !== awAfterSrc);
             const evoSrc = aArt.evoFull || '';
             const hasEvoForm = !!(EVOLUTIONS[c.id] && evoSrc);
@@ -10187,7 +10189,7 @@ const SE_AUDIO = {
             const c = state.partyConfig.find(x => x.id === id);
             if (!c) return;
             const aFs = PRESET_ART[c.presetArt] || {};
-            const src = (codexShowEvo && aFs.evoFull ? aFs.evoFull : '') || (codexShowAw === false ? (c.customFullArtData || aFs.full || '') : (codexShowAw === true ? (c.customAwFullArtData || aFs.awFull || '') : '')) || fullSrcOf(c);
+            const src = c.customFullArtData || (codexShowEvo && aFs.evoFull ? aFs.evoFull : '') || (codexShowAw === false ? (c.customFullArtData || aFs.full || '') : (codexShowAw === true ? (c.customAwFullArtData || aFs.awFull || '') : '')) || fullSrcOf(c);
             showArtLightbox(src, (state.ownedIds.includes(c.id) && !(codexShowEvo && !isEvolved(c))) ? null : SILHOUETTE_FILTER);
         }
         function showEnemyArtFullscreen(key) {
@@ -10214,15 +10216,15 @@ const SE_AUDIO = {
         Object.keys(EVOLUTIONS).forEach(id => { if (getLevel(id) >= EVOLVE_LEVEL) state.evolved[id] = true; });
         function fullArtOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isEvolved(c) && a.evoFull) || (isAwakened(c) && a.awFull) || a.full || ''; }
         function iconArtOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isEvolved(c) && a.evoIcon) || (isAwakened(c) && a.awIcon) || a.icon || ''; }
-        function iconSrcOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isEvolved(c) && a.evoIcon) || (isAwakened(c) && c.customAwIconData) || c.customIconData || iconArtOf(c) || ''; }
-        function fullSrcOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return (isEvolved(c) && a.evoFull) || (isAwakened(c) && c.customAwFullArtData) || c.customFullArtData || fullArtOf(c) || ''; }
+        function iconSrcOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return c.customIconData || (isEvolved(c) && a.evoIcon) || (isAwakened(c) && c.customAwIconData) || iconArtOf(c) || ''; }
+        function fullSrcOf(c) { const a = (c && PRESET_ART[c.presetArt]) || {}; return c.customFullArtData || (isEvolved(c) && a.evoFull) || (isAwakened(c) && c.customAwFullArtData) || fullArtOf(c) || ''; }
         const SILHOUETTE_FILTER = 'brightness(0) invert(0.3)';
         function silhouetteImgHtml(c, imgClass) {
             const fs = fullSrcOf(c);
             if (fs) return `<img src="${fs}" class="${imgClass}" style="filter:${SILHOUETTE_FILTER}">`;
             return '<span class="text-3xl text-slate-700">？</span>';
         }
-        function usesCustomArt(c) { return !!(c && (c.customCutinData || c.customAwFullArtData || c.customFullArtData)); }
+        function usesCustomArt(c) { return !!(c && (c.customCutinData || c.customFullArtData)); }
         function awCutinSrcOf(c) { if (c && c.customCutinData) return c.customCutinData; if (usesCustomArt(c)) return AWAKEN_FX_ART; return (typeof CUTIN_ART !== 'undefined' && CUTIN_ART[c.presetArt]) || AWAKEN_FX_ART; }
         function charArtHtml(c, imgClass) {
             const fs = fullSrcOf(c);
@@ -10558,76 +10560,26 @@ const SE_AUDIO = {
 
             // 覚醒後プレビューHTML（カスタム優先、無ければ用意された覚醒絵）
             const aArtEd = PRESET_ART[c.presetArt] || {};
-            const awIconPreviewHtml = c.customAwIconData
-                ? `<img src="${c.customAwIconData}" class="w-14 h-14 rounded-xl object-cover border-2 border-fuchsia-400">`
-                : aArtEd.awIcon
-                    ? `<img src="${aArtEd.awIcon}" class="w-14 h-14 rounded-xl object-cover border-2 border-slate-600">`
-                    : `<div class="w-14 h-14 rounded-xl bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-3xl">${c.iconEmoji}</div>`;
-            const awFullPreviewHtml = c.customAwFullArtData
-                ? `<img src="${c.customAwFullArtData}" class="h-28 w-auto object-contain mx-auto">`
-                : aArtEd.awFull
-                    ? `<img src="${aArtEd.awFull}" class="h-28 w-auto object-contain mx-auto">`
-                    : `<div class="h-28 flex items-center justify-center text-slate-500 text-[10px]">覚醒絵なし</div>`;
             const cutinPreviewHtml = c.customCutinData
                 ? `<img src="${c.customCutinData}" class="w-full h-auto object-contain">`
                 : `<div class="h-16 flex items-center justify-center text-slate-500 text-[10px]">未設定（カスタム使用時は共通の割れガラス絵になります）</div>`;
-            const awUnlocked = isAwakened(c);
-            const awSectionHtml = awUnlocked ? `
-                <!-- 覚醒後の画像（Lv6から自動で切り替わり） -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="bg-slate-900/70 p-3 rounded-xl border border-fuchsia-900/60 space-y-2">
-                        <div class="font-bold text-fuchsia-300 text-xs">3. 覚醒後の盤面アイコン（Lv6〜）</div>
-                        <div class="flex items-center gap-3">
-                            ${awIconPreviewHtml}
-                            <div class="flex-1 space-y-1.5">
-                                <label class="block w-full text-center py-1.5 px-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg cursor-pointer text-xs font-bold text-sky-300">
-                                     画像をアップロード
-                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'awIcon')">
-                                </label>
-                                ${c.customAwIconData ? `<button onclick="clearCustomImage('awIcon')" class="w-full py-1 text-[10px] text-rose-400 underline">カスタム覚醒アイコンを解除</button>` : `<p class="text-[10px] text-slate-500">未設定なら用意された覚醒アイコンになります</p>`}
-                            </div>
-                        </div>
+            const awSectionHtml = `
+                <!-- カットイン絵（覚醒前・覚醒後・進化後すべて共通） -->
+                <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 space-y-2">
+                    <div class="font-bold text-amber-300 text-xs">3. カットイン絵（全状態共通）</div>
+                    <div class="w-full bg-slate-950 rounded-lg border border-slate-700 p-1 overflow-hidden">
+                        ${cutinPreviewHtml}
                     </div>
-                    <div class="bg-slate-900/70 p-3 rounded-xl border border-fuchsia-900/60 space-y-2">
-                        <div class="font-bold text-fuchsia-300 text-xs">4. 覚醒後の全身立ち絵（Lv6〜）</div>
-                        <div class="flex items-center gap-3">
-                            <div class="w-20 bg-slate-950 rounded-lg border border-slate-700 p-1 overflow-hidden">
-                                ${awFullPreviewHtml}
-                            </div>
-                            <div class="flex-1 space-y-1.5">
-                                <label class="block w-full text-center py-1.5 px-2 bg-fuchsia-600/30 hover:bg-fuchsia-600/50 border border-fuchsia-500/60 rounded-lg cursor-pointer text-xs font-bold text-fuchsia-200">
-                                     覚醒イラストを選択
-                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'awFull')">
-                                </label>
-                                <p class="text-[10px] text-slate-400">Lv6（覚醒）から自動でこの姿に切り替わります。覚醒の瞬間の演出にも使われます</p>
-                                ${c.customAwFullArtData ? `<button onclick="clearCustomImage('awFull')" class="text-[10px] text-rose-400 underline">カスタム覚醒絵を解除</button>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                
-                    <div class="bg-slate-900/70 p-3 rounded-xl border border-fuchsia-900/60 space-y-2 sm:col-span-2">
-                        <div class="font-bold text-fuchsia-300 text-xs">5. 覚醒カットイン絵（専用）</div>
-                        <div class="w-full bg-slate-950 rounded-lg border border-slate-700 p-1 overflow-hidden">
-                            ${cutinPreviewHtml}
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="block w-full text-center py-1.5 px-2 bg-fuchsia-600/30 hover:bg-fuchsia-600/50 border border-fuchsia-500/60 rounded-lg cursor-pointer text-xs font-bold text-fuchsia-200">
-                                 カットインイラストを選択（横長推奨）
-                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'cutin')">
-                            </label>
-                            <p class="text-[10px] text-slate-400">覚醒後のスキルカットインと覚醒演出で使われます。カスタム絵を使っているキャラは、未設定だと共通の割れガラス絵になります（用意されたカットイン絵は出ません）</p>
-                            ${c.customCutinData ? `<button onclick="clearCustomImage('cutin')" class="text-[10px] text-rose-400 underline">カスタムカットインを解除</button>` : ''}
-                        </div>
+                    <div class="space-y-1.5">
+                        <label class="block w-full text-center py-1.5 px-2 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/60 rounded-lg cursor-pointer text-xs font-bold text-amber-200">
+                             カットインイラストを選択（横長推奨）
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'cutin')">
+                        </label>
+                        <p class="text-[10px] text-slate-400">スキルカットインと覚醒・進化の演出で使われます。カスタム絵を使っているキャラは、未設定だと共通の割れガラス絵になります（用意されたカットイン絵は出ません）</p>
+                        ${c.customCutinData ? `<button onclick="clearCustomImage('cutin')" class="text-[10px] text-rose-400 underline">カスタムカットインを解除</button>` : ''}
                     </div>
                 </div>
-            ` : `
-                <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 flex items-center gap-3">
-                    <div class="w-14 h-14 shrink-0 rounded-xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-2xl text-slate-600 font-black">？</div>
-                    <div>
-                        <div class="font-bold text-slate-400 text-xs">覚醒後の画像（未開放）</div>
-                        <p class="text-[10px] text-slate-500 mt-0.5">Lv6で覚醒すると開放されます。それまで姿はお楽しみに</p>
-                    </div>
-                </div>`;
+            `;
 
             bodyEl.innerHTML = `
                 <!-- 基本情報 -->
@@ -10650,7 +10602,7 @@ const SE_AUDIO = {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <!-- 盤面アイコン設定 -->
                     <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 space-y-2">
-                        <div class="font-bold text-amber-300 text-xs">1. 盤面アイコン画像</div>
+                        <div class="font-bold text-amber-300 text-xs">1. 盤面アイコン画像（全状態共通）</div>
                         <div class="flex items-center gap-3">
                             ${iconPreviewHtml}
                             <div class="flex-1 space-y-1.5">
@@ -10668,7 +10620,7 @@ const SE_AUDIO = {
 
                     <!-- 全身立ち絵カットイン設定 -->
                     <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 space-y-2">
-                        <div class="font-bold text-amber-300 text-xs">2. スキル発動時の全身立ち絵</div>
+                        <div class="font-bold text-amber-300 text-xs">2. 全身立ち絵（全状態共通）</div>
                         <div class="flex items-center gap-3">
                             <div class="w-20 bg-slate-950 rounded-lg border border-slate-700 p-1 overflow-hidden">
                                 ${fullArtPreviewHtml}
@@ -11033,8 +10985,6 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
         function clearCustomImage(kind) {
             const ed = state.partyConfig[state.editingIndex];
             if (kind === 'icon') ed.customIconData = '';
-            else if (kind === 'awIcon') ed.customAwIconData = '';
-            else if (kind === 'awFull') ed.customAwFullArtData = '';
             else if (kind === 'cutin') ed.customCutinData = '';
             else ed.customFullArtData = '';
             renderPartyEditor();
@@ -11050,7 +11000,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 const img = new Image();
                 img.onload = () => {
                     const canvas = document.createElement('canvas');
-                    const maxDim = kind === 'cutin' ? 960 : ((kind === 'icon' || kind === 'awIcon') ? 140 : 520); // アイコンは140px、全身立ち絵は520pxに最適化
+                    const maxDim = kind === 'cutin' ? 960 : (kind === 'icon' ? 140 : 520); // アイコンは140px、全身立ち絵は520pxに最適化
                     let w = img.width, h = img.height;
                     if (w > maxDim || h > maxDim) {
                         if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -11065,10 +11015,6 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                     const dataUrl = canvas.toDataURL('image/webp', 0.82);
                     if (kind === 'icon') {
                         state.partyConfig[state.editingIndex].customIconData = dataUrl;
-                    } else if (kind === 'awIcon') {
-                        state.partyConfig[state.editingIndex].customAwIconData = dataUrl;
-                    } else if (kind === 'awFull') {
-                        state.partyConfig[state.editingIndex].customAwFullArtData = dataUrl;
                     } else if (kind === 'cutin') {
                         state.partyConfig[state.editingIndex].customCutinData = dataUrl;
                     } else {
