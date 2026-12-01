@@ -3518,7 +3518,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.12.177337';
+        const GAME_VERSION = '2.13.237609';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4537,9 +4537,10 @@ const SE_AUDIO = {
             }
             if (allyAlive('n26') && typeof DECOY_ART !== 'undefined') addVal(DECOY_ART);
             if (allyAlive('n15') || allyAlive('n28')) addPreset('en_skeleton');
-            // v333: 魔導書と宝箱（ミミック）の絵もウェーブ開始時に先読みする
-            try { addVal(SUMMON_BOOK_ART); } catch (e) {}
-            addPreset('en_mimic');
+            // v334: 魔導書（閉/開）と宝箱（閉/開）の絵をウェーブ開始時に先読みする。
+            // ミミックの絵は宝箱演出では使わなくなったため明示追加を外す（敵としてのミミックは
+            // state.enemies 経由で先読みされる）。
+            try { addVal(SUMMON_BOOK_ART); addVal(SUMMON_BOOK_OPEN_ART); addVal(CHEST_CLOSED_ART); addVal(CHEST_OPEN_ART); } catch (e) {}
             try { if (typeof FX_ART !== 'undefined') Object.values(FX_ART).forEach(addVal); } catch (e) {}
             try { if (typeof MFX_ART !== 'undefined') Object.values(MFX_ART).forEach(addVal); } catch (e) {}
             if (typeof SFX_AUDIO !== 'undefined') Object.values(SFX_AUDIO).forEach(addVal);
@@ -8925,6 +8926,10 @@ const SE_AUDIO = {
         // タイトル＆編成画面（FF風フロー）
         // ==========================================
         const SUMMON_BOOK_ART = 'assets/862009cbe18a36c1.webp';
+        // v334: 演出の「開いた」絵と宝箱の絵（閉じた魔導書＝SUMMON_BOOK_ART と対になるセット）
+        const SUMMON_BOOK_OPEN_ART = 'assets/86d9f2a63c9ea83b.webp';
+        const CHEST_CLOSED_ART = 'assets/adb4723937d95202.webp';
+        const CHEST_OPEN_ART = 'assets/a4c7ca89cf7cf091.webp';
         async function grantHiddenChar(id) {
             const c = state.partyConfig.find(x => x.id === id);
             if (!c) return;
@@ -9129,11 +9134,9 @@ const SE_AUDIO = {
                 const staleScene = document.getElementById('aw3-scene'); if (staleScene) staleScene.remove();
                 const book = document.getElementById('summon-book');
                 if (result && result.type === 'equip') {
-                    // v333: 宝箱演出では本の代わりに宝箱の絵を出し、ホールド中も「閉じた宝箱」が見えるようにする。
-                    // 従来は本を消すだけで、開くまでの約2秒と出現アニメーションの間は何も表示されなかった。
-                    const chestArt = PRESET_ART.en_mimic || {};
-                    const chestSrc = chestArt.full || chestArt.icon || '';
-                    if (chestSrc) { book.src = chestSrc; book.style.display = ''; }
+                    // v334: 宝箱演出では専用の「閉じた宝箱」絵を出す（v333 のミミック絵から差し替え。
+                    // エンドレスの宝箱はミミックではないため、開封前は宝箱そのものを見せる）。
+                    if (CHEST_CLOSED_ART) { book.src = CHEST_CLOSED_ART; book.style.display = ''; }
                     else book.style.display = 'none';
                 }
                 else if (SUMMON_BOOK_ART) { book.src = SUMMON_BOOK_ART; book.style.display = ''; }
@@ -9187,6 +9190,13 @@ const SE_AUDIO = {
                 const beginPlay = () => {
                     if (done) return;
                     startedAt = Date.now();
+                    // v334: 開く瞬間に「開いた」絵へ差し替える（宝箱＝開いた宝箱／魔導書＝開いた魔導書）。
+                    // その後の出現アニメーション（アート+1.5s・バナー+2.05s）は従来どおり。
+                    // 覚醒クロスは本の枠を使わない（aw-modeで非表示）ため対象外。
+                    if (!awakenCross && book) {
+                        const openSrc = (result && result.type === 'equip') ? CHEST_OPEN_ART : SUMMON_BOOK_OPEN_ART;
+                        if (openSrc) { book.src = openSrc; book.style.display = ''; }
+                    }
                     ov.classList.add('summon-play');
                     if (!awakenCross) playFanfare();
                     setTimeout(finish, awakenCross ? 13500 : 6500);
