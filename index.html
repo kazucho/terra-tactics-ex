@@ -125,19 +125,35 @@
             animation: dangerPulse 1.3s infinite ease-in-out;
             z-index: 6;
         }
-        /* チュートリアルの目標マス（緑枠） */
+        /* チュートリアルの目標マス（緑色＋枠＋配置ゴースト）。ユニットより上に描く */
         .tutorial-frame {
             position: absolute;
             border: 3px solid rgba(74, 222, 128, 0.95);
-            background: radial-gradient(circle, rgba(74, 222, 128, 0.10) 0%, rgba(34, 197, 94, 0.28) 100%);
+            background: rgba(34, 197, 94, 0.38);
+            box-shadow: inset 0 0 14px rgba(74, 222, 128, 0.55);
             border-radius: 6px;
             pointer-events: none;
+            overflow: hidden;
             animation: tutorialFramePulse 1.1s infinite ease-in-out;
-            z-index: 5;
+            z-index: 30;
+        }
+        .tutorial-frame .tutorial-ghost {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.35;
+            pointer-events: none;
         }
         @keyframes tutorialFramePulse {
-            0%, 100% { opacity: 0.65; transform: scale(0.97); }
-            50% { opacity: 1; transform: scale(1); }
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        /* チュートリアルで操作禁止の味方（グレー＋マスク） */
+        .unit.ally.tutorial-locked {
+            filter: grayscale(1) brightness(0.6);
+            cursor: not-allowed;
         }
 
         @keyframes dangerPulse {
@@ -3611,7 +3627,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.27.177959';
+        const GAME_VERSION = '2.28.203912';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4989,6 +5005,12 @@ const SE_AUDIO = {
         // ==========================================
         // ドラッグ操作＆押し出し（スワップ）＆トゲ床処理
         // ==========================================
+        // 1回のドラッグで使える操作時間（秒）。チュートリアル中は初心者向けに2倍にする（基礎データは変更しない）
+        function moveLimitFor(ally) {
+            const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
+            return jobInfo.moveTime * (state.tutorial ? 2 : 1);
+        }
+
         function setupPointerEvents() {
             const onPointerDown = (e) => {
                 if (state.phase !== 'PLAYER_IDLE') return;
@@ -4999,17 +5021,19 @@ const SE_AUDIO = {
                 const ally = state.allies.find(a => a.id === unitEl.dataset.id && a.hp > 0);
                 if (!ally) return;
                 if (ally.free) return;
+                // チュートリアル: ロック中の味方はドラッグ開始不可（グレー表示と対のゲート）
+                if (state.tutorial && !tutorialCanDrag(ally)) return;
 
                 const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
                 state.phase = 'PLAYER_DRAGGING';
                 state.draggingUnit = ally;
                 ally._lastFree = { x: ally.x, y: ally.y };
-                state.activeMoveLimit = jobInfo.moveTime;
-                state.timeLeft = jobInfo.moveTime;
+                state.activeMoveLimit = moveLimitFor(ally);
+                state.timeLeft = state.activeMoveLimit;
 
                 document.querySelectorAll('.skill-zoom').forEach(el2 => el2.classList.remove('skill-zoom'));
                 unitEl.classList.add('dragging');
-                phaseLabel.textContent = `${ally.name}【${jobInfo.name}】移動中！(${jobInfo.moveTime.toFixed(1)}秒)`;
+                phaseLabel.textContent = `${ally.name}【${jobInfo.name}】移動中！(${state.activeMoveLimit.toFixed(1)}秒)`;
                 phaseLabel.className = 'font-bold text-yellow-200 truncate animate-pulse';
                 showDragUnitIcon(ally);
 
@@ -5181,6 +5205,8 @@ const SE_AUDIO = {
             const occ = getUnitAt(x, y);
             if (occ && occ.side === 'enemy') return false;
             if (occ && occ.side === 'ally' && occ.unit.free) return false;
+            // チュートリアル: ロック中の味方のマスには入らない（配置を崩さない）。ただしSTEP1のスズは入れ替え目標なので例外
+            if (occ && occ.side === 'ally' && state.tutorial && tutorialIsLocked(occ.unit) && !(state.tutorial.step === 1 && occ.unit.id === 's2')) return false;
             if (followerAt(x, y)) return false;
             return true;
         }
@@ -9066,7 +9092,7 @@ const SE_AUDIO = {
         const TUTORIAL_STEPS = [
             { text: '緑で囲った場所に仲間を移動しよう', sub: 'カイトをスズのマスへドラッグすると、2人の場所が入れ替わるよ' },
             { text: '仲間と挟んでみよう', sub: 'ミリアと反対側から、カイトで敵を挟もう' },
-            { text: 'チェーンしてみよう', sub: 'スズとミリアを緑のマスへ運んでから、最後にカイトで挟もう' }
+            { text: 'チェーンしてみよう', sub: '緑のマスに3人を運んで、挟撃とチェーンを同時に成立させよう' }
         ];
 
         function tutorialAlly(id, x, y) {
@@ -9108,6 +9134,7 @@ const SE_AUDIO = {
             if (bar) bar.classList.add('hidden');
             const layer = document.getElementById('tutorial-layer');
             if (layer) layer.innerHTML = '';
+            document.querySelectorAll('.tutorial-locked').forEach(el => el.classList.remove('tutorial-locked'));
             document.getElementById('title-screen').classList.remove('hidden');
             refreshEndlessResumeBtn();
             resetGame();
@@ -9165,14 +9192,34 @@ const SE_AUDIO = {
         function tutorialTargets() {
             const T = state.tutorial;
             if (!T) return [];
-            if (T.step === 1) return [{ x: 2, y: 4 }];
-            if (T.step === 2) return [{ x: 3, y: 3 }];
-            const out = [];
-            const at = (id, x, y) => { const u = state.allies.find(a => a.id === id); return !!u && u.hp > 0 && u.x === x && u.y === y; };
-            if (!at('s2', 1, 3)) out.push({ x: 1, y: 3 });
-            if (!at('s3', 5, 3)) out.push({ x: 5, y: 3 });
-            if (!at('s1', 3, 3)) out.push({ x: 3, y: 3 });
-            return out;
+            if (T.step === 1) return [{ x: 2, y: 4, ghostId: 's1' }];
+            if (T.step === 2) return [{ x: 3, y: 3, ghostId: 's1' }];
+            return tutorialStep3Targets();
+        }
+
+        // STEP3の陣形マス（左挟み／右挟み／チェーン）。役割は固定ではなく、誰がどのマスに入ってもよい。
+        // pref はゴースト（配置プレースホルダー）の初期割り当て: スズ→左、カイト→右、ミリア→チェーン。
+        const TUT3_CELLS = [
+            { x: 1, y: 3, kind: 'pincer', pref: 's2' },
+            { x: 3, y: 3, kind: 'pincer', pref: 's1' },
+            { x: 5, y: 3, kind: 'chain', pref: 's3' }
+        ];
+
+        // 未配置のマスと、そこへ行くべき味方（ゴースト）の割り当てを返す。
+        // 配置済みのマスは対象から外れ、挟みマス同士は残りの味方同士で入れ替わる。
+        function tutorialStep3Targets() {
+            const placed = new Set();
+            const freeCells = [];
+            TUT3_CELLS.forEach(c => {
+                const u = state.allies.find(a => a.hp > 0 && a.x === c.x && a.y === c.y);
+                if (u) placed.add(u.id); else freeCells.push(c);
+            });
+            const unplaced = ['s2', 's1', 's3'].filter(id => !placed.has(id));
+            const assign = new Map();
+            freeCells.forEach(c => { if (unplaced.includes(c.pref)) assign.set(c, c.pref); });
+            const rest = unplaced.filter(id => ![...assign.values()].includes(id));
+            freeCells.forEach(c => { if (!assign.has(c) && rest.length) assign.set(c, rest.shift()); });
+            return freeCells.map(c => ({ x: c.x, y: c.y, ghostId: assign.get(c) || null }));
         }
 
         function renderTutorialFrames() {
@@ -9187,14 +9234,55 @@ const SE_AUDIO = {
                 el.style.height = `calc(${100 / ROWS}% - 4px)`;
                 el.style.left = `calc(${(t.x / COLS) * 100}% + 2px)`;
                 el.style.top = `calc(${(t.y / ROWS) * 100}% + 2px)`;
+                if (t.ghostId) {
+                    const gu = state.allies.find(a => a.id === t.ghostId);
+                    const src = gu ? iconSrcOf(gu) : '';
+                    if (src) {
+                        const img = document.createElement('img');
+                        img.className = 'tutorial-ghost';
+                        img.src = src;
+                        img.alt = '';
+                        el.appendChild(img);
+                    }
+                }
                 layer.appendChild(el);
             });
         }
 
-        function tutorialStep3Placed() {
-            const at = (id, x, y) => { const u = state.allies.find(a => a.id === id); return !!u && u.hp > 0 && u.x === x && u.y === y; };
-            const s2 = at('s2', 1, 3), s3 = at('s3', 5, 3), s1 = at('s1', 3, 3);
-            return { s2: s2, s3: s3, s1: s1, all: s2 && s3 && s1 };
+        // チュートリアルで「動かしてはいけない」味方かどうか（グレー表示・ドラッグ拒否・進入拒否はすべてここで判定）
+        // STEP1: カイト以外（スズは入れ替え目標、ミリアは待機）／STEP2: カイト以外（ミリアは配置済み、スズは傍観）
+        // STEP3: 陣形マスに乗った味方はそこに固定する（残りの味方は自由に動ける）
+        function tutorialIsLocked(ally) {
+            const T = state.tutorial;
+            if (!T || !ally || ally.hp <= 0) return false;
+            if (T.step === 1 || T.step === 2) return ally.id !== 's1';
+            return TUT3_CELLS.some(c => ally.x === c.x && ally.y === c.y);
+        }
+
+        function tutorialCanDrag(ally) {
+            return !tutorialIsLocked(ally);
+        }
+
+        // STEP3: ダミーに対する最良の挟撃グループ（参加者が最も多いもの）を実判定から返す
+        function tutorialStep3Group() {
+            const T = state.tutorial;
+            if (!T || !T.dummyId) return null;
+            const groups = detectPincers().filter(g => g.enemyIds.has(T.dummyId));
+            if (!groups.length) return null;
+            groups.sort((a, b) => ((b.allParticipants || b.pincerAllyIds).size) - ((a.allParticipants || a.pincerAllyIds).size));
+            return groups[0];
+        }
+
+        // STEP3: 2人挟撃だけ先に成立した場合は、残り1人のチェーンを案内する
+        function updateTutorialStep3Guidance(g) {
+            const sub = document.getElementById('tutorial-sub');
+            if (!sub) return;
+            if (g && g.pincerAllyIds && g.pincerAllyIds.size >= 2) {
+                const rest = state.allies.find(a => a.hp > 0 && !(g.allParticipants && g.allParticipants.has(a.id)));
+                sub.textContent = rest ? `挟撃は成立！あとは${rest.name}を緑のマスへ運ぶとチェーンするよ` : TUTORIAL_STEPS[2].sub;
+            } else {
+                sub.textContent = TUTORIAL_STEPS[2].sub;
+            }
         }
 
         // 移動完了時のチュートリアル判定。trueを返したら通常の挟撃解決・敵ターンへは進まない。
@@ -9214,12 +9302,15 @@ const SE_AUDIO = {
                 T.resolved = groups.some(g => g.enemyIds.has(T.dummyId));
                 return false;
             }
-            // STEP 3: 3人が目標マスに揃うまでは解決を止め、操作を返す
-            if (tutorialStep3Placed().all) {
-                const groups = detectPincers();
-                T.resolved = groups.some(g => g.enemyIds.has(T.dummyId) && g.allParticipants && g.allParticipants.size >= 3);
+            // STEP 3: スクリプト位置ではなく陣形で判定する。ダミーへの挟撃に3人以上が参加したら通常解決へ進む
+            const g3 = tutorialStep3Group();
+            if (g3 && g3.allParticipants && g3.allParticipants.size >= 3) {
+                T.resolved = true;
                 return false;
             }
+            // 未成立（2人挟撃だけ先に成立した場合を含む）: 発動させず、案内・目標・ロック表示を更新して操作を返す
+            updateTutorialStep3Guidance(g3);
+            renderAll();
             renderTutorialFrames();
             await setPlayerReady(true);
             return true;
@@ -11099,6 +11190,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 if (state.chainGlow && state.chainGlow[ally.id]) el.classList.add(state.chainGlow[ally.id] === 'pincer' ? 'pincer-active' : 'chain-active');
                 if (recentRevives.has(ally.id)) { el.classList.add('revive-descend'); recentRevives.delete(ally.id); }
                 if (ally.free) el.classList.add('free-unit');
+                if (state.tutorial && tutorialIsLocked(ally)) el.classList.add('tutorial-locked');
                 el.style.width = `${100 / COLS}%`;
                 el.style.height = `${100 / ROWS}%`;
                 el.style.left = `${(ally.x / COLS) * 100}%`;
