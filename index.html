@@ -3580,7 +3580,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.23.191049';
+        const GAME_VERSION = '2.24.203329';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -9041,6 +9041,23 @@ const SE_AUDIO = {
             }
         }
 
+        // 開発者用デバッグ（隠し）：改名欄に数字のみを入力すると、そのキャラのレベルを指定値にする（1〜75）。名前自体は変わらない。
+        // レベル適用は通常のレベルアップ経路（宝箱・重複取得と同じ state.levels 更新＋savePartyToStorage＋playSummonSequence）に合わせ、
+        // 覚醒（Lv6）・進化（Lv20）のクロッシング演出も before/after から自動で判定される。
+        // 進化フラグ state.evolved はレベル由来に同期させる（Lv20未満へ下げたら進化も解除される）。
+        async function debugSetCharLevel(ch, target) {
+            if (!ch) return;
+            const before = getLevel(ch.id);
+            state.levels[ch.id] = target;
+            if (EVOLUTIONS[ch.id]) {
+                if (!state.evolved) state.evolved = {};
+                if (target >= EVOLVE_LEVEL) state.evolved[ch.id] = true;
+                else delete state.evolved[ch.id];
+            }
+            savePartyToStorage();
+            await playSummonSequence(ch, { type: 'levelup', before, after: target });
+        }
+
         const puzzle = { tiles: [], moves: 0, seconds: 0, timer: null, solved: false };
         function openPuzzle() {
             const o = document.getElementById('puzzle-overlay');
@@ -10327,6 +10344,13 @@ const SE_AUDIO = {
 
         function updateCharField(field, value) {
             const ch = state.partyConfig[state.editingIndex];
+            if (field === 'name' && ch && /^\d+$/.test(String(value).trim())) {
+                const dbgLv = Math.max(1, Math.min(75, parseInt(String(value).trim(), 10) || 1));
+                renderPartyEditor();
+                closePartyEditor();
+                debugSetCharLevel(ch, dbgLv);
+                return;
+            }
             if (field === 'name' && ch && ch.id === 'n16' && String(value).trim() === '花火プリム') {
                 renderPartyEditor();
                 closePartyEditor();
