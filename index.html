@@ -3536,7 +3536,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.4.153817';
+        const GAME_VERSION = '2.5.174110';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4965,6 +4965,15 @@ const SE_AUDIO = {
             for (const f of list) { if (f && f.x === x && f.y === y) return f; }
             return null;
         }
+        // セルの占有判定（共通）：岩・生存ユニット（味方／敵）・随行ユニットのいずれかがあれば占有。
+        // 移動・挟撃チェーン判定・チェーン線描画はすべてこの関数に統一する
+        // （随行スロットの列挙は followerAt の1か所だけに置く）。
+        function cellOccupied(x, y) {
+            const terr = getTerrainAt(x, y);
+            if (terr && terr.type === 'rock') return true;
+            if (getUnitAt(x, y)) return true;
+            return !!followerAt(x, y);
+        }
         // 敵に狙われる随行（描画条件と一致：精霊は残ターンあり、子竜・騎士は本体が生存中）
         function targetableFollowers() {
             const out = [];
@@ -5173,7 +5182,7 @@ const SE_AUDIO = {
                 const occ = getUnitAt(x, y);
                 if (occ && occ.side === 'enemy') return true;
                 if (occ && occ.side === 'ally' && occ.unit.free) return true;
-                if ([state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f.x === x && f.y === y)) return true;
+                if (followerAt(x, y)) return true;
                 x += dx; y += dy;
             }
             return false;
@@ -5291,7 +5300,7 @@ const SE_AUDIO = {
                 if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
                 const terr = getTerrainAt(x, y);
                 if (terr && terr.type === 'rock') return true;
-                if ([state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])].some(f => f && f.x === x && f.y === y)) return true;
+                if (followerAt(x, y)) return true;
                 const occ = getUnitAt(x, y);
                 if (!occ) return false;
                 return occ.unit !== selfEnemy;
@@ -5795,17 +5804,8 @@ const SE_AUDIO = {
             const layer = document.getElementById('effect-layer');
             if (!layer) return;
             clearChainFxLayers();
-            // 線は参加者のアイコンの端から端へ、空マス（味方・敵・随行・岩などの通過不可
-            // オブジェクトが無いマス）の中だけを描く。どのユニットのアイコンの上にも線は引かない。
-            const cellBlocked = (cx, cy) => {
-                if (state.terrain && state.terrain.some(t => t.type === 'rock' && t.x === cx && t.y === cy)) return true;
-                const covers = (u) => u && u.hp > 0 && cx >= u.x && cx < u.x + (u.size || 1) && cy >= u.y && cy < u.y + (u.size || 1);
-                if (participants.some(covers)) return true;
-                if (state.allies && state.allies.some(covers)) return true;
-                if (state.enemies && state.enemies.some(covers)) return true;
-                const fl = [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])];
-                return fl.some(f => f && f.x === cx && f.y === cy);
-            };
+            // 線は参加者の並ぶ行・列ごとに、参加者の間の空マス（占有判定は共通の cellOccupied）
+            // の区間だけを描く。どのユニットのアイコンの上にも線は引かない。
             const cu = (u) => ({ x: u.x + (u.size || 1) / 2, y: u.y + (u.size || 1) / 2 }); // マス単位の中心
             const toPct = (vx, vy) => ({ x: vx / COLS * 100, y: vy / ROWS * 100 });
             let lines = '';
@@ -5813,44 +5813,29 @@ const SE_AUDIO = {
                 lines += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#38bdf8" stroke-width="24" class="chain-band"/>`;
                 lines += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#bae6fd" stroke-width="7" class="chain-core"/>`;
             };
-            // a→b（縦横のみ。斜めの組は b の列で折れるL字に進む）を通るマスのうち、空マスの区間だけを線にする
-            const segCells = (pa, pb) => {
-                const corner = { x: pb.x, y: pa.y };
-                for (const [p1, p2] of [[pa, corner], [corner, pb]]) {
-                    if (p1.x === p2.x && p1.y === p2.y) continue;
-                    const horiz = p1.y === p2.y;
-                    const fixed = horiz ? p1.y : p1.x;
-                    const from = horiz ? p1.x : p1.y, to = horiz ? p2.x : p2.y;
-                    const lo = Math.min(from, to), hi = Math.max(from, to);
-                    const fixedCell = Math.floor(fixed);
-                    let runStart = null, runEnd = null;
-                    const flush = () => {
-                        if (runStart === null) return;
-                        if (horiz) segPct(toPct(runStart, fixed), toPct(runEnd, fixed));
-                        else segPct(toPct(fixed, runStart), toPct(fixed, runEnd));
-                        runStart = null; runEnd = null;
-                    };
-                    for (let c = Math.floor(lo); c <= Math.ceil(hi) - 1; c++) {
-                        const s = Math.max(lo, c), e = Math.min(hi, c + 1);
-                        if (e - s < 0.001) continue;
-                        const blocked = horiz ? cellBlocked(c, fixedCell) : cellBlocked(fixedCell, c);
-                        if (blocked) { flush(); continue; }
-                        if (runStart === null) { runStart = s; runEnd = e; }
-                        else if (Math.abs(s - runEnd) < 0.001) { runEnd = e; }
-                        else { flush(); runStart = s; runEnd = e; }
-                    }
-                    flush();
+            // 中心座標 lo→hi（マス単位）の直線区間のうち、空マスの連続区間だけを線にする
+            const paintSpan = (fixed, a, b, horiz) => {
+                const lo = Math.min(a, b), hi = Math.max(a, b);
+                const fixedCell = Math.floor(fixed);
+                let runStart = null, runEnd = null;
+                const flush = () => {
+                    if (runStart === null) return;
+                    if (horiz) segPct(toPct(runStart, fixed), toPct(runEnd, fixed));
+                    else segPct(toPct(fixed, runStart), toPct(fixed, runEnd));
+                    runStart = null; runEnd = null;
+                };
+                for (let c = Math.floor(lo); c <= Math.ceil(hi) - 1; c++) {
+                    const s = Math.max(lo, c), e = Math.min(hi, c + 1);
+                    if (e - s < 0.001) continue;
+                    const blocked = horiz ? cellOccupied(c, fixedCell) : cellOccupied(fixedCell, c);
+                    if (blocked) { flush(); continue; }
+                    if (runStart === null) { runStart = s; runEnd = e; }
+                    else if (Math.abs(s - runEnd) < 0.001) { runEnd = e; }
+                    else { flush(); runStart = s; runEnd = e; }
                 }
+                flush();
             };
-            const pincers = participants.filter(a => p.pincerAllyIds.has(a.id));
-            // 並んだ参加者同士を順番に繋ぐ：同じ行に並べば横の線、同じ列に並べば縦の線。
-            const drawnPairs = new Set();
-            const linkPair = (a, b) => {
-                const key = [a.id, b.id].sort().join(':');
-                if (drawnPairs.has(key)) return;
-                drawnPairs.add(key);
-                segCells(cu(a), cu(b));
-            };
+            // 行ごとに：その行の参加者の両端の間を横線で結ぶ（空マス区間のみ）
             const rowsMap = new Map(), colsMap = new Map();
             participants.forEach(a => {
                 if (!rowsMap.has(a.y)) rowsMap.set(a.y, []);
@@ -5858,10 +5843,24 @@ const SE_AUDIO = {
                 if (!colsMap.has(a.x)) colsMap.set(a.x, []);
                 colsMap.get(a.x).push(a);
             });
-            rowsMap.forEach(list => { list.sort((m, n) => m.x - n.x); for (let i = 0; i + 1 < list.length; i++) linkPair(list[i], list[i + 1]); });
-            colsMap.forEach(list => { list.sort((m, n) => m.y - n.y); for (let i = 0; i + 1 < list.length; i++) linkPair(list[i], list[i + 1]); });
+            rowsMap.forEach(list => {
+                if (list.length < 2) return;
+                const cs = list.map(cu);
+                paintSpan(cs[0].y, Math.min(...cs.map(c => c.x)), Math.max(...cs.map(c => c.x)), true);
+            });
+            // 列ごとに：その列の参加者の両端の間を縦線で結ぶ（空マス区間のみ）
+            colsMap.forEach(list => {
+                if (list.length < 2) return;
+                const cs = list.map(cu);
+                paintSpan(cs[0].x, Math.min(...cs.map(c => c.y)), Math.max(...cs.map(c => c.y)), false);
+            });
             // 角のL字挟み（行も列も共有しない挟み手同士）だけはL字で繋ぐ
-            if (pincers.length >= 2 && pincers[0].x !== pincers[1].x && pincers[0].y !== pincers[1].y) linkPair(pincers[0], pincers[1]);
+            const pincers = participants.filter(a => p.pincerAllyIds.has(a.id));
+            if (pincers.length >= 2 && pincers[0].x !== pincers[1].x && pincers[0].y !== pincers[1].y) {
+                const ca = cu(pincers[0]), cb = cu(pincers[1]);
+                paintSpan(ca.y, ca.x, cb.x, true);
+                paintSpan(cb.x, ca.y, cb.y, false);
+            }
             const beam = document.createElement('div');
             beam.className = 'chain-beam-layer';
             beam.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="filter: drop-shadow(0 0 6px rgba(125,211,252,0.8));">${lines}</svg>`;
