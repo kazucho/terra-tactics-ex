@@ -489,6 +489,7 @@
         #cutin-overlay.active.aw-cutin .cutin-art-wrapper img { animation: awImgZoom var(--cutin-dur, 0.9s) cubic-bezier(0.3, 0.5, 0.4, 1) forwards; }
         @keyframes awImgZoom { from { transform: translateX(2.4%) scale(1.07); } to { transform: translateX(-2.4%) scale(1.13); } }
         #cutin-overlay.aw-cutin .cutin-text-box { left: 0; right: 0; bottom: 21%; max-width: none; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,0.55) 32%, rgba(0,0,0,0.55) 68%, transparent); padding: 20px 10px; }
+        #cutin-skill-title { white-space: nowrap; }
         #cutin-overlay.aw-cutin #cutin-skill-title { font-size: clamp(34px, 9.5vw, 58px); }
 
         /* スキル名テロップ */
@@ -3696,7 +3697,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.37.197717';
+        const GAME_VERSION = '2.38.215023';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5972,7 +5973,7 @@ const SE_AUDIO = {
             band.className = `cutin-band ${theme.bandClass}`;
             overlay.classList.toggle('aw-cutin', !!opts.fullscreen);
             if (subEl) subEl.innerHTML = opts.subHtml || '';
-            if (titleEl) { titleEl.textContent = opts.titleText || ''; titleEl.style.color = opts.titleColor || '#ffffff'; }
+            if (titleEl) { titleEl.textContent = opts.titleText || ''; titleEl.style.color = opts.titleColor || '#ffffff'; titleEl.style.fontSize = ''; const availW = titleEl.clientWidth, needW = titleEl.scrollWidth; if (availW > 0 && needW > availW) { const basePx = parseFloat(getComputedStyle(titleEl).fontSize) || 30; titleEl.style.fontSize = Math.max(13, Math.floor(basePx * (availW / needW) * 0.98)) + 'px'; } }
             artBox.innerHTML = opts.artHtml || '';
             overlay.classList.remove('active');
             void overlay.offsetWidth;
@@ -6002,7 +6003,7 @@ const SE_AUDIO = {
             await showCutinCore({
                 themeKey: ally.cutinTheme, durSec, fullscreen: isAwCutin,
                 subHtml: `${ally._subLabel || jobInfo.name} ・ ${ally.name} ${wInfo.icon}${kindLabel ? ' ・ ' + kindLabel : ''}`,
-                titleText: `『${ally.skillName}！』`,
+                titleText: `${ally.skillName}！`,
                 titleColor: (ELEMENTS[ally.element] || {}).color || '#ffffff',
                 artHtml, tailMs: 140
             });
@@ -6231,7 +6232,7 @@ const SE_AUDIO = {
             await showCutinCore({
                 themeKey: ally.cutinTheme, durSec, fullscreen: awakened,
                 subHtml: `${ally.name} ・ 放浪者`,
-                titleText: `『${title}！』`, titleColor: '#fcd34d',
+                titleText: `${title}！`, titleColor: '#fcd34d',
                 artHtml, tailMs: 120
             });
         }
@@ -6630,7 +6631,7 @@ const SE_AUDIO = {
             await showCutinCore({
                 themeKey: isSpirit ? 'holy' : 'crimson', durSec, fullscreen: aw,
                 subHtml: isBaby ? `召喚精霊 ・ 子狐シロ（${owner ? owner.name : ''}）` : (isSpirit ? `召喚精霊 ・ 白狐（${owner ? owner.name : ''}）` : `子竜 ・ ペット（${owner ? owner.name : ''}）`),
-                titleText: isSpirit ? '『霊尾旋風！』' : '『紅蓮ブレス！』',
+                titleText: isSpirit ? '霊尾旋風！' : '紅蓮ブレス！',
                 titleColor: isSpirit ? '#fcd34d' : '#fdba74',
                 artHtml: aw ? `<img src="${art}" alt="" style="width:100%; height:auto; max-height:62vh; object-fit:contain;">` : `<img src="${art}" alt="">`,
                 tailMs: 120
