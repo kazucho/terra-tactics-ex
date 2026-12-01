@@ -150,11 +150,7 @@
             0%, 100% { opacity: 0.8; }
             50% { opacity: 1; }
         }
-        /* チュートリアルで操作禁止の味方（グレー＋マスク） */
-        .unit.ally.tutorial-locked {
-            filter: grayscale(1) brightness(0.6);
-            cursor: not-allowed;
-        }
+        /* チュートリアルのロックは挙動のみ（見た目は通常表示にする） */
 
         @keyframes dangerPulse {
             0%, 100% { opacity: 0.45; transform: scale(0.96); }
@@ -3627,7 +3623,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.28.203912';
+        const GAME_VERSION = '2.29.228535';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -9134,7 +9130,6 @@ const SE_AUDIO = {
             if (bar) bar.classList.add('hidden');
             const layer = document.getElementById('tutorial-layer');
             if (layer) layer.innerHTML = '';
-            document.querySelectorAll('.tutorial-locked').forEach(el => el.classList.remove('tutorial-locked'));
             document.getElementById('title-screen').classList.remove('hidden');
             refreshEndlessResumeBtn();
             resetGame();
@@ -9192,7 +9187,7 @@ const SE_AUDIO = {
         function tutorialTargets() {
             const T = state.tutorial;
             if (!T) return [];
-            if (T.step === 1) return [{ x: 2, y: 4, ghostId: 's1' }];
+            if (T.step === 1) return [{ x: 2, y: 4, ghostId: null }];
             if (T.step === 2) return [{ x: 3, y: 3, ghostId: 's1' }];
             return tutorialStep3Targets();
         }
@@ -9249,7 +9244,7 @@ const SE_AUDIO = {
             });
         }
 
-        // チュートリアルで「動かしてはいけない」味方かどうか（グレー表示・ドラッグ拒否・進入拒否はすべてここで判定）
+        // チュートリアルで「動かしてはいけない」味方かどうか（ドラッグ拒否・進入拒否はすべてここで判定。見た目は通常表示）
         // STEP1: カイト以外（スズは入れ替え目標、ミリアは待機）／STEP2: カイト以外（ミリアは配置済み、スズは傍観）
         // STEP3: 陣形マスに乗った味方はそこに固定する（残りの味方は自由に動ける）
         function tutorialIsLocked(ally) {
@@ -11190,7 +11185,6 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 if (state.chainGlow && state.chainGlow[ally.id]) el.classList.add(state.chainGlow[ally.id] === 'pincer' ? 'pincer-active' : 'chain-active');
                 if (recentRevives.has(ally.id)) { el.classList.add('revive-descend'); recentRevives.delete(ally.id); }
                 if (ally.free) el.classList.add('free-unit');
-                if (state.tutorial && tutorialIsLocked(ally)) el.classList.add('tutorial-locked');
                 el.style.width = `${100 / COLS}%`;
                 el.style.height = `${100 / ROWS}%`;
                 el.style.left = `${(ally.x / COLS) * 100}%`;
