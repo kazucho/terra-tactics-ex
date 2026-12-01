@@ -2149,20 +2149,33 @@
             mine_ring: { name: '地雷設置', type: 'trap', mult: 2.0, desc: '周囲8マスに地雷を設置（敵が踏むと爆発）', getCells: (ux, uy) => { return [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             teleport_circle: { name: '集合転送', type: 'warp', mult: 1.0, desc: '仲間全員を自分の周囲に転送する', getCells: (ux, uy) => [{x: ux, y: uy}] },
             curse_cross: { name: '魂縛十字', type: 'damage', mult: 1.35, desc: '十字2マスを攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            swim_curse: { name: '魂縛十字', type: 'damage', mult: 1.35, desc: '気ままに1マス歩き、射程3以内の敵1体に魂縛十字を放つ。攻撃で死霊の刻印も刻む', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             curse_cross_s: { name: 'ちいさな魂縛り', type: 'damage', mult: 1.1, hits: 3, desc: '十字1マスを3連続で攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             flask_cross: { name: '爆裂フラスコ', type: 'bomb', mult: 2.2, desc: '十字2マスの敵に時限ボムを設置（次の攻撃フェイズに爆発）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            water_splash: { name: 'シロの水しぶき', type: 'bomb', mult: 2.2, desc: '気ままに2マス歩き、射程3以内の敵に水しぶきを浴びせる（飛沫は周りの敵にも広がる）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            fireworks: { name: '花火乱れ打ち', type: 'bomb', mult: 2.2, desc: '気ままに歩き回り（25%で敵に近づく）、射程3以内の敵に花火を打ち込む（周りの敵に爆風）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             persuade_cross: { name: '懐柔の弁舌', type: 'persuade', mult: 1.0, desc: '十字2マスの敵を懐柔（ボス無効・強い敵ほど低確率）し、そのステージの間味方にする', getCells: (ux, uy) => { const cells = [[0,0]]; for (let d = 1; d <= 2; d++) { cells.push([d,0],[-d,0],[0,d],[0,-d]); } return cells.filter(([dx,dy]) => { const x = ux+dx, y = uy+dy; return x >= 0 && x < 6 && y >= 0 && y < 8; }).map(([dx,dy]) => ({ x: ux+dx, y: uy+dy })); } },
+            charm_adjacent: { name: '魅惑の舞', type: 'persuade', mult: 1.0, desc: '隣り合った敵を魅了して1ターン動きを止める', getCells: (ux, uy) => { const cells = [[0,0]]; for (let d = 1; d <= 2; d++) { cells.push([d,0],[-d,0],[0,d],[0,-d]); } return cells.filter(([dx,dy]) => { const x = ux+dx, y = uy+dy; return x >= 0 && x < 6 && y >= 0 && y < 8; }).map(([dx,dy]) => ({ x: ux+dx, y: uy+dy })); } },
             auserlese: { name: '服従の魔法《アゼリューゼ》', type: 'damage', mult: 1.5, obedience: true, desc: '十字2マスに魔力の秤を傾ける一撃。生き残った敵は確率で服従し人形になる（ボス無効・残HP50%以下で65%、それ以外30%）', getCells: (ux, uy) => { const cells = [[0,0]]; for (let d = 1; d <= 2; d++) { cells.push([d,0],[-d,0],[0,d],[0,-d]); } return cells.filter(([dx,dy]) => { const x = ux+dx, y = uy+dy; return x >= 0 && x < 6 && y >= 0 && y < 8; }).map(([dx,dy]) => ({ x: ux+dx, y: uy+dy })); } },
             terraform: { name: '整地ハンマー', type: 'terrain', mult: 1.0, desc: '周囲8マスの岩・トゲを整地し、敵にダメージ', getCells: (ux, uy) => [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             checker5: { name: '市松断絶', type: 'damage', mult: 1.25, desc: '周囲5×5の市松模様マスを攻撃', getCells: (ux, uy) => { const arr = []; for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) { if ((dx + dy) % 2 === 0 && !(dx === 0 && dy === 0)) arr.push({ x: ux + dx, y: uy + dy }); } return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             checker3: { name: '小さな市松断絶', type: 'damage', mult: 0.75, hits: 2, desc: '自分中心の3×3市松模様マスを2連続で攻撃', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            swim_chrono: { name: '潮騒の時断', type: 'damage', mult: 0.75, hits: 2, desc: '気ままに2マス歩き、射程3以内の敵1体に小さな時断を放ち、時を遅らせる', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             knight_leap: { name: '竜騎士の跳躍', type: 'damage', mult: 1.5, desc: '桂馬跳びの8マスを攻撃', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            tenha_dive: { name: '天覇ダイブ', type: 'damage', mult: 1.5, desc: '最も手強い敵（ボス優先）へ最大4マス跳躍して叩き込む。着地の衝撃は周りの敵にも届く', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             holy_cross_hybrid: { name: '聖なる十字', type: 'hybrid', mult: 1.1, desc: '十字2マスの敵に攻撃・味方に回復', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             glitch_cross: {
                 name: 'グリッチストライク',
                 type: 'damage',
                 mult: 1.6,
                 desc: '十字3マスに世界の綻びを叩き込む',
+                getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) { if (ux - d >= 0) arr.push({x: ux - d, y: uy}); if (ux + d < COLS) arr.push({x: ux + d, y: uy}); if (uy - d >= 0) arr.push({x: ux, y: uy - d}); if (uy + d < ROWS) arr.push({x: ux, y: uy + d}); } return arr; }
+            },
+            copycat_skill: {
+                name: 'ものまね',
+                type: 'damage',
+                mult: 1.6,
+                desc: '仲間の誰かの攻撃スキルをランダムで真似て放つ',
                 getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) { if (ux - d >= 0) arr.push({x: ux - d, y: uy}); if (ux + d < COLS) arr.push({x: ux + d, y: uy}); if (uy - d >= 0) arr.push({x: ux, y: uy - d}); if (uy + d < ROWS) arr.push({x: ux, y: uy + d}); } return arr; }
             },
             omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.2, desc: '7属性を一気に開放する極悪魔法（各属性0.2倍×7）', getCells: (ux, uy) => { const cells = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) cells.push({x: ux + dx, y: uy + dy}); return cells; } },
@@ -2193,6 +2206,7 @@
                 getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } return arr; }
             },
             summon_spirit: { name: '精霊召喚', type: 'summon', mult: 1.3, desc: '精霊を召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
+            summon_esper: { name: '幻獣召喚', type: 'summon', mult: 1.3, desc: '幻獣を召喚（倒されるまで自動で攻撃し続ける）', getCells: (ux, uy) => [{x: ux, y: uy}] },
             summon_babyfox: { name: 'シロといっしょ', type: 'summon', mult: 1.0, desc: '子狐シロを召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
             zoltraak: { name: '十字3マス・ゾルトラーク', type: 'damage', mult: 1.4, desc: '上下左右3マスまでを貫く攻撃魔法。元は人を殺す魔法だった', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             zoltraak_rapid: { name: '5×5・ゾルトラーク連射', type: 'damage', mult: 0.5, hits: 3, desc: '自分中心の5×5（周囲2マス）の敵に、高速詠唱でゾルトラークを3連射する', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
@@ -2206,6 +2220,24 @@
                 type: 'damage',
                 mult: 1.45,
                 desc: '上下左右1マスに高威力斬撃',
+                getCells: (ux, uy) => [
+                    {x: ux, y: uy-1}, {x: ux, y: uy+1}, {x: ux-1, y: uy}, {x: ux+1, y: uy}
+                ].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS)
+            },
+            suika_wari: {
+                name: 'スイカ割り',
+                type: 'damage',
+                mult: 1.45,
+                desc: '目隠しで気ままに歩き回り、隣り合った敵を木剣で叩く（30%で空振り）。ターンごとに敵へ寄っていく確率が上がる',
+                getCells: (ux, uy) => [
+                    {x: ux, y: uy-1}, {x: ux, y: uy+1}, {x: ux-1, y: uy}, {x: ux+1, y: uy}
+                ].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS)
+            },
+            cat_scratch: {
+                name: '猫乱舞',
+                type: 'damage',
+                mult: 1.45,
+                desc: '気まぐれに歩き回り、近くの敵を3回引っ掻く',
                 getCells: (ux, uy) => [
                     {x: ux, y: uy-1}, {x: ux, y: uy+1}, {x: ux-1, y: uy}, {x: ux+1, y: uy}
                 ].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS)
@@ -2401,10 +2433,10 @@
                 }
             },
             fan_dance: {
-                name: '周囲＋十字2・扇舞',
+                name: '周囲＋十字2・扇状薙ぎ',
                 type: 'damage',
                 mult: 1.3,
-                desc: '自分の周囲8マスと上下左右2マス目までを扇の舞で薙ぎ払う（広範囲・低威力）',
+                desc: '自分の周囲8マスと上下左右2マス目までを扇状に薙ぎ払う（広範囲・低威力）',
                 getCells: (ux, uy) => {
                     const arr = [];
                     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -2438,10 +2470,25 @@
                 }
             },
             spin_ring1: {
-                name: '周囲8マス・旋風斬',
+                name: '周囲8マス・旋風薙ぎ',
                 type: 'damage',
                 mult: 1.35,
-                desc: '自分の周囲8マスすべてを旋風のように斬り払う',
+                desc: '自分の周囲8マスすべてを旋風のように薙ぎ払う',
+                getCells: (ux, uy) => {
+                    const arr = [];
+                    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                        if (dx === 0 && dy === 0) continue;
+                        const nx = ux + dx, ny = uy + dy;
+                        if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny});
+                    }
+                    return arr;
+                }
+            },
+            earth_crash: {
+                name: '大地砕き',
+                type: 'damage',
+                mult: 1.35,
+                desc: '最寄りの敵を大斧で薙ぎ払い、隣り合った敵も巻き込む',
                 getCells: (ux, uy) => {
                     const arr = [];
                     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -2457,6 +2504,16 @@
                 type: 'damage',
                 mult: 1.4,
                 desc: '斜め1マスと上下左右2マス目（菱形の8マス）を影の牙で貫く',
+                getCells: (ux, uy) => [
+                    {x: ux-1, y: uy-1}, {x: ux+1, y: uy-1}, {x: ux-1, y: uy+1}, {x: ux+1, y: uy+1},
+                    {x: ux, y: uy-2}, {x: ux, y: uy+2}, {x: ux-2, y: uy}, {x: ux+2, y: uy}
+                ].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS)
+            },
+            holy_fang: {
+                name: '聖牙',
+                type: 'damage',
+                mult: 1.4,
+                desc: '最寄りの敵へ一直線に駆け寄り、聖なる牙で噛み付く',
                 getCells: (ux, uy) => [
                     {x: ux-1, y: uy-1}, {x: ux+1, y: uy-1}, {x: ux-1, y: uy+1}, {x: ux+1, y: uy+1},
                     {x: ux, y: uy-2}, {x: ux, y: uy+2}, {x: ux-2, y: uy}, {x: ux+2, y: uy}
@@ -2511,6 +2568,22 @@
                 type: 'damage',
                 mult: 1.35,
                 desc: '斜め4方向2マス目までを精密狙撃する',
+                getCells: (ux, uy) => {
+                    const arr = [];
+                    for (let d = 1; d <= 2; d++) {
+                        [[d,d],[d,-d],[-d,d],[-d,-d]].forEach(([dx, dy]) => {
+                            const nx = ux + dx, ny = uy + dy;
+                            if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny});
+                        });
+                    }
+                    return arr;
+                }
+            },
+            boss_snipe: {
+                name: '必中の矢',
+                type: 'damage',
+                mult: 1.35,
+                desc: '最も手強い敵（ボス優先）を狙い撃つ。ボスには追加ダメージ',
                 getCells: (ux, uy) => {
                     const arr = [];
                     for (let d = 1; d <= 2; d++) {
@@ -2905,20 +2978,20 @@
             { id: 'k8', name: 'ジョニー', title: '眼鏡の中年サラリーマン', job: 'salaryman', element: 'light', weapon: 'laptop', maxHp: 10, atk: 10, skillName: 'デバッグモード', skillPattern: 'debug_all', cutinTheme: 'golden', iconEmoji: '', presetArt: 'salaryman' },
             { id: 'k9', name: 'レイ', title: '隠れ開発者', job: 'developer', element: 'light', weapon: 'staff', maxHp: 520, atk: 118, skillName: 'グリッチストライク', skillPattern: 'glitch_cross', cutinTheme: 'golden', iconEmoji: '', presetArt: 'developer' },
             { id: 'k10', name: 'ロゼッタ', title: '野ばらの白魔道士', job: 'whitemage', element: 'light', weapon: 'staff', maxHp: 380, atk: 125, skillName: 'ホーリーノヴァ', skillPattern: 'ring2_blast', cutinTheme: 'holy', iconEmoji: '', presetArt: 'whitemage' },
-            { id: 'f1', name: 'リエル', title: '幻獣と歩む少女', job: 'espercaller', element: 'wind', weapon: 'staff', maxHp: 260, atk: 85, skillName: '幻獣召喚', skillPattern: 'summon_spirit', cutinTheme: 'holy', iconEmoji: '', presetArt: 'espercaller', free: true },
-            { id: 'f2', name: 'フェンリル', title: '古の盟約の聖獣', job: 'holybeast', element: 'light', weapon: 'fist', maxHp: 520, atk: 118, skillName: '聖牙・天駆け', skillPattern: 'shadow_fang', cutinTheme: 'golden', iconEmoji: '', presetArt: 'holybeast', free: true },
-            { id: 'f3', name: 'ガルフ', title: '笑う狂戦士', job: 'berserker', element: 'earth', weapon: 'axe', maxHp: 640, atk: 128, skillName: '大地砕き', skillPattern: 'spin_ring1', cutinTheme: 'golden', iconEmoji: '', presetArt: 'berserker', free: true },
+            { id: 'f1', name: 'リエル', title: '幻獣と歩む少女', job: 'espercaller', element: 'wind', weapon: 'staff', maxHp: 260, atk: 85, skillName: '幻獣召喚', skillPattern: 'summon_esper', cutinTheme: 'holy', iconEmoji: '', presetArt: 'espercaller', free: true },
+            { id: 'f2', name: 'フェンリル', title: '古の盟約の聖獣', job: 'holybeast', element: 'light', weapon: 'fist', maxHp: 520, atk: 118, skillName: '聖牙・天駆け', skillPattern: 'holy_fang', cutinTheme: 'golden', iconEmoji: '', presetArt: 'holybeast', free: true },
+            { id: 'f3', name: 'ガルフ', title: '笑う狂戦士', job: 'berserker', element: 'earth', weapon: 'axe', maxHp: 640, atk: 128, skillName: '大地砕き', skillPattern: 'earth_crash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'berserker', free: true },
             { id: 'f4', name: 'タナカ', title: '異世界の観光客', job: 'tourist', element: 'light', weapon: 'bow', maxHp: 300, atk: 5, skillName: '絶景フラッシュ', skillPattern: 'blind_flash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'tourist', free: true },
-            { id: 'f5', name: 'ユウギリ', title: '夢幻の花魁', job: 'oiran', element: 'dark', weapon: 'fan', maxHp: 300, atk: 70, skillName: '魅惑の舞', skillPattern: 'persuade_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'oiran', free: true },
-            { id: 'f6', name: 'ミミル', title: '千の仮面のものまね師', job: 'copycat', element: 'dark', weapon: 'staff', maxHp: 380, atk: 95, skillName: 'ものまね', skillPattern: 'glitch_cross', cutinTheme: 'holy', iconEmoji: '', presetArt: 'copycat', free: true },
-            { id: 'f7', name: 'クロ', title: '気まぐれな黒猫', job: 'blackcat', element: 'dark', weapon: 'dagger', maxHp: 240, atk: 100, skillName: '猫乱舞', skillPattern: 'cross_slash', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'blackcat', free: true },
-            { id: 'f8', name: 'ホーク', title: '必中の賞金稼ぎ', job: 'bountyhunter', element: 'wind', weapon: 'bow', maxHp: 420, atk: 115, skillName: '必中の矢', skillPattern: 'hawk_diag2', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'bountyhunter', free: true },
-            { id: 'f9', name: '水着バルガス', title: '真夏の重騎士', job: 'swimknight', element: 'ice', weapon: 'sword', maxHp: 620, atk: 115, skillName: 'スイカ割り', skillPattern: 'cross_slash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimknight', free: true },
-            { id: 'f10', name: '花火プリム', title: '真夏の花火師', job: 'fireworker', element: 'ice', weapon: 'staff', maxHp: 370, atk: 108, skillName: '花火乱れ打ち', skillPattern: 'flask_cross', cutinTheme: 'frost', iconEmoji: '', presetArt: 'fireworker', free: true },
-            { id: 'f12', name: '水着リリム', title: '浜辺の死霊術師', job: 'swimnecro', element: 'ice', weapon: 'staff', maxHp: 330, atk: 122, skillName: '魂縛十字', skillPattern: 'curse_cross', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimnecro', free: true },
-            { id: 'f13', name: '水着ミコト', title: '浜辺の巫女', job: 'swimshrine', element: 'ice', weapon: 'staff', maxHp: 350, atk: 125, skillName: 'シロの水しぶき', skillPattern: 'flask_cross', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimshrine', free: true },
-            { id: 'f14', name: '水着ティア', title: '浜辺の時魔道士', job: 'swimtia', element: 'ice', weapon: 'staff', maxHp: 350, atk: 118, skillName: '潮騒の時断', skillPattern: 'checker3', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimtia', free: true },
-            { id: 'f11', name: 'ヴァルハルト', title: '緋の竜騎士', job: 'crimsondragoon', element: 'fire', weapon: 'spear', maxHp: 560, atk: 125, skillName: '天覇ダイブ', skillPattern: 'knight_leap', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'valhart', free: true },
+            { id: 'f5', name: 'ユウギリ', title: '夢幻の花魁', job: 'oiran', element: 'dark', weapon: 'fan', maxHp: 300, atk: 70, skillName: '魅惑の舞', skillPattern: 'charm_adjacent', cutinTheme: 'holy', iconEmoji: '', presetArt: 'oiran', free: true },
+            { id: 'f6', name: 'ミミル', title: '千の仮面のものまね師', job: 'copycat', element: 'dark', weapon: 'staff', maxHp: 380, atk: 95, skillName: 'ものまね', skillPattern: 'copycat_skill', cutinTheme: 'holy', iconEmoji: '', presetArt: 'copycat', free: true },
+            { id: 'f7', name: 'クロ', title: '気まぐれな黒猫', job: 'blackcat', element: 'dark', weapon: 'dagger', maxHp: 240, atk: 100, skillName: '猫乱舞', skillPattern: 'cat_scratch', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'blackcat', free: true },
+            { id: 'f8', name: 'ホーク', title: '必中の賞金稼ぎ', job: 'bountyhunter', element: 'wind', weapon: 'bow', maxHp: 420, atk: 115, skillName: '必中の矢', skillPattern: 'boss_snipe', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'bountyhunter', free: true },
+            { id: 'f9', name: '水着バルガス', title: '真夏の重騎士', job: 'swimknight', element: 'ice', weapon: 'sword', maxHp: 620, atk: 115, skillName: 'スイカ割り', skillPattern: 'suika_wari', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimknight', free: true },
+            { id: 'f10', name: '花火プリム', title: '真夏の花火師', job: 'fireworker', element: 'ice', weapon: 'staff', maxHp: 370, atk: 108, skillName: '花火乱れ打ち', skillPattern: 'fireworks', cutinTheme: 'frost', iconEmoji: '', presetArt: 'fireworker', free: true },
+            { id: 'f12', name: '水着リリム', title: '浜辺の死霊術師', job: 'swimnecro', element: 'ice', weapon: 'staff', maxHp: 330, atk: 122, skillName: '魂縛十字', skillPattern: 'swim_curse', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimnecro', free: true },
+            { id: 'f13', name: '水着ミコト', title: '浜辺の巫女', job: 'swimshrine', element: 'ice', weapon: 'staff', maxHp: 350, atk: 125, skillName: 'シロの水しぶき', skillPattern: 'water_splash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimshrine', free: true },
+            { id: 'f14', name: '水着ティア', title: '浜辺の時魔道士', job: 'swimtia', element: 'ice', weapon: 'staff', maxHp: 350, atk: 118, skillName: '潮騒の時断', skillPattern: 'swim_chrono', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimtia', free: true },
+            { id: 'f11', name: 'ヴァルハルト', title: '緋の竜騎士', job: 'crimsondragoon', element: 'fire', weapon: 'spear', maxHp: 560, atk: 125, skillName: '天覇ダイブ', skillPattern: 'tenha_dive', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'valhart', free: true },
         ];
 
         const STARTER_IDS = ['s1', 's2', 's3', 's4'];
@@ -2973,7 +3046,7 @@
             n12: '地脈と水脈を読む風水師。羅盤が指す先に泉を湧かせ、戦場そのものを味方につける穏やかな策士。',
             n13: '機械人形と地雷を愛するからくり師。ニヤリと笑った時、敵の足元ではすでに何かがカチッと音を立てている。',
             n14: '次元の狭間を渡る空間魔道士。口数は少ないが、その転送で何人もの仲間の命を拾ってきた。',
-            n15: '死霊と契約したネクロマンサー。倒れた敵の魂を縛り、戦場に呪いの花を咲かせ続ける物憂げな美少女。',
+            n15: '死霊と契約したネクロマンサー。攻撃した敵に死霊の刻印を刻み、倒れた敵を死霊として蘇らせる物憂げな美少女。',
             n28: '死霊と契約したリリムの幼少期。小さな骨のお友達を連れて、物憂げに戦場をさまよう。',
             n16: '爆発こそ正義と信じる錬金術師。フラスコを投げた後のカウントダウンが、彼女の一番好きな音楽。',
             n17: '戦場に平和を売り込む調停者。その銀舌は剣より強く、敵の心すら陥落させる。ただし竜には通じない。',
@@ -3009,7 +3082,7 @@
             k1: '城塞の紋章を背負う若き騎士。その大盾は王国の城壁そのものと讃えられ、仲間の盾となることに誇りを持つ。',
             k2: 'フードの下に死の呪いを宿す剣士。その一閃は稀に、敵の命をその場で刈り取るという。',
             k3: '大鎌で魂を刈る暗黒騎士。倒した敵の生命を吸い取り、戦い続ける死神のごとき存在。',
-            k4: '氷の戦斧を振るう銀髪の戦士。斧の一撃は戦場を凍てつかせ、敵の動きを封じる。',
+            k4: '氷の戦斧を振るう黒髪の戦士。斧の一撃は戦場を凍てつかせ、敵の動きを封じる。',
             k5: '肩に子竜を乗せた快活な槍騎士。相棒の子竜は戦場でも息吹を吐いて共に戦う。',
             k6: '不死鳥の加護を受けし女騎士。倒れても炎とともに蘇り、仲間を死の淵から引き戻す。',
             k7: '雷をまとうアマゾネスの女戦士。その槍は稲妻のごとく、触れた敵を感電で痺れさせる。',
@@ -3623,7 +3696,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.31.146768';
+        const GAME_VERSION = '2.33.240769';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7057,6 +7130,7 @@ const SE_AUDIO = {
             }
             state._directHitPairs = new Set();
             state._physSkillUsed = new Set();
+            clearChainFxLayers();
             const pincers = detectPincers();
             // 動かしたキャラ優先：そのキャラを含むグループを先に処理し、グループ内でも動かしたキャラを先頭にする
             if (state.lastMovedId) {
@@ -7894,13 +7968,15 @@ const SE_AUDIO = {
                 }
 
                 for (const a of deferredDirect) { await applyDirectHit(a); }
+                calculateEnemyDangerZones();
+                renderDangerZones();
+                } catch (e) { console.warn('pincer group error', e); } finally {
+                // 線・光の後片付けは finally で必ず行う（途中で例外が出ても盤面に残さない）
                 document.querySelectorAll('.unit').forEach(el => el.classList.remove('pincer-active', 'chain-active'));
                 state.chainGlow = {};
                 clearChainFxLayers();
                 fxSvg.innerHTML = '';
-                calculateEnemyDangerZones();
-                renderDangerZones();
-                } catch (e) {}
+                }
             }
 
             if (state.combo >= 5) {
