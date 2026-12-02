@@ -3732,7 +3732,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.66.168120';
+        const GAME_VERSION = '2.67.207980';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7118,13 +7118,9 @@ const SE_AUDIO = {
             }
         }
 
-        async function twinAttack() {
-            const tw = state.twin;
-            if (!tw || tw.hp <= 0) return;
-            const owner = state.allies.find(a => a.id === tw.ownerId);
-            if (!owner || owner.hp <= 0) return;
-            if (tw.x === undefined) { const c = freeCellNear(owner.x, owner.y, tw); tw.x = c.x; tw.y = c.y; }
-            let dest = null, destEnemy = null;
+        function findPairDest(owner, follower, maxSteps) {
+            // ペアの挟み位置探索（単体形→既に挟めている→敵の列の向こう側、の順。サラ／ルーチェ共通）
+            let dest = null;
             for (const e of state.enemies) {
                 if (e.hp <= 0 || dest) continue;
                 const sz = e.size || 1;
@@ -7133,33 +7129,63 @@ const SE_AUDIO = {
                     const dx = owner.x - cx, dy = owner.y - cy;
                     if (Math.abs(dx) + Math.abs(dy) !== 1) continue;
                     const tx = cx - dx, ty = cy - dy;
-                    if (tx === tw.x && ty === tw.y) { dest = { x: tx, y: ty }; destEnemy = e; break; }
-                    if (followerBlocked(tx, ty, tw)) continue;
-                    const probe = { x: tw.x, y: tw.y };
-                    let s = 3;
+                    if (tx === follower.x && ty === follower.y) { dest = { x: tx, y: ty }; break; }
+                    if (followerBlocked(tx, ty, follower)) continue;
+                    const probe = { x: follower.x, y: follower.y };
+                    let s = maxSteps;
                     while (s-- > 0 && (probe.x !== tx || probe.y !== ty)) {
                         const st = bfsFirstStep(probe, { x: tx, y: ty, size: 1 }, 0);
                         if (!st) break;
                         probe.x = st.x; probe.y = st.y;
                     }
-                    if (probe.x === tx && probe.y === ty) { dest = { x: tx, y: ty }; destEnemy = e; }
+                    if (probe.x === tx && probe.y === ty) dest = { x: tx, y: ty };
                 }
             }
-            if (!dest && pairSandwichedEnemies(owner, tw).length) dest = { x: tw.x, y: tw.y };
+            if (!dest && pairSandwichedEnemies(owner, follower).length) dest = { x: follower.x, y: follower.y };
             if (!dest) {
                 // 直線状に並んだ敵の列の向こう側も目的地にする（複数体を挟む形）
                 for (const [ddx, ddy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
                     let cx = owner.x + ddx, cy = owner.y + ddy, line = 0;
                     while (true) { const occ = getUnitAt(cx, cy); if (occ && occ.side === 'enemy' && occ.unit.hp > 0) { line++; cx += ddx; cy += ddy; } else break; }
                     if (!line) continue;
-                    if (cx === tw.x && cy === tw.y) { dest = { x: cx, y: cy }; break; }
-                    if (followerBlocked(cx, cy, tw)) continue;
-                    const probe = { x: tw.x, y: tw.y };
-                    let s = 3;
+                    if (cx === follower.x && cy === follower.y) { dest = { x: cx, y: cy }; break; }
+                    if (followerBlocked(cx, cy, follower)) continue;
+                    const probe = { x: follower.x, y: follower.y };
+                    let s = maxSteps;
                     while (s-- > 0 && (probe.x !== cx || probe.y !== cy)) { const st = bfsFirstStep(probe, { x: cx, y: cy, size: 1 }, 0); if (!st) break; probe.x = st.x; probe.y = st.y; }
                     if (probe.x === cx && probe.y === cy) { dest = { x: cx, y: cy }; break; }
                 }
             }
+            return dest;
+        }
+        async function pairStrikeResolve(owner, follower, kind, label, color, effectKind) {
+            // ペア一撃の解決（サラ／ルーチェ共通）：挟んだ敵全員に power×2.2＋周囲爆発。演出はターン1回だけ
+            const sands = pairSandwichedEnemies(owner, follower).filter(e => e.hp > 0);
+            if (!sands.length) return [];
+            if (!state._pairPresentDone) state._pairPresentDone = new Set();
+            if (!state._pairPresentDone.has(owner.id)) {
+                state._pairPresentDone.add(owner.id);
+                try { await playPairPresentation(owner, kind, label); } catch (e) {}
+            }
+            for (const sand of sands) {
+                const dmg = Math.round(follower.power * 2.2 * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
+                const wasAlive = sand.hp > 0;
+                sand.hp = Math.max(0, sand.hp - dmg);
+                if (wasAlive && sand.hp <= 0) addCombo(1);
+                try { playSkillEffect([{ x: sand.x, y: sand.y }], effectKind, color); } catch (e) {}
+                showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `${label}! -${dmg}`, color, '17px');
+            }
+            pairSplash(owner, sands[0], 1.0, label, color, effectKind);
+            renderUnits();
+            return sands;
+        }
+        async function twinAttack() {
+            const tw = state.twin;
+            if (!tw || tw.hp <= 0) return;
+            const owner = state.allies.find(a => a.id === tw.ownerId);
+            if (!owner || owner.hp <= 0) return;
+            if (tw.x === undefined) { const c = freeCellNear(owner.x, owner.y, tw); tw.x = c.x; tw.y = c.y; }
+            const dest = findPairDest(owner, tw, 3);
             if (dest) {
                 let s = 3;
                 while (s-- > 0 && (tw.x !== dest.x || tw.y !== dest.y)) {
@@ -7167,95 +7193,67 @@ const SE_AUDIO = {
                     if (!st) break;
                     tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(120);
                 }
-                const sands = pairSandwichedEnemies(owner, tw).filter(e => e.hp > 0);
+                const sands = await pairStrikeResolve(owner, tw, 'twin', '相反爆発', '#f472b6', 'fire');
                 if (sands.length) {
-                    if (!state._pairPresentDone) state._pairPresentDone = new Set();
-                    if (!state._pairPresentDone.has(owner.id)) {
-                        state._pairPresentDone.add(owner.id);
-                        try { await playPairPresentation(owner, 'twin', '相反爆発'); } catch (e) {}
-                    }
-                    for (const sand of sands) {
-                        const dmg = Math.round(tw.power * 2.2 * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
-                        const wasAlive = sand.hp > 0;
-                        sand.hp = Math.max(0, sand.hp - dmg);
-                        if (wasAlive && sand.hp <= 0) addCombo(1);
-                        try { playSkillEffect([{ x: sand.x, y: sand.y }], 'fire', '#f472b6'); } catch (e) {}
-                        showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `相反爆発! -${dmg}`, '#f472b6', '17px');
-                    }
-                    pairSplash(owner, sands[0], 1.0, '相反爆発', '#f472b6', 'fire');
-                    renderUnits(); renderPartyBar();
+                    renderPartyBar();
                     await sleep(300);
                     await waitBoardFx();
+                    // 倒したことで挟みが崩れたら、間を詰めてもう一撃（連続発動。ルーチェと同じ）
+                    if (sands.some(e => e.hp <= 0) && !pairSandwichedEnemies(owner, tw).length) {
+                        const dest2 = findPairDest(owner, tw, 3);
+                        if (dest2 && (dest2.x !== tw.x || dest2.y !== tw.y)) {
+                            let s2 = 3;
+                            while (s2-- > 0 && (tw.x !== dest2.x || tw.y !== dest2.y)) {
+                                const st = bfsFirstStep(tw, { x: dest2.x, y: dest2.y, size: 1 }, 0);
+                                if (!st) break;
+                                tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(120);
+                            }
+                            const sands2 = await pairStrikeResolve(owner, tw, 'twin', '相反爆発', '#f472b6', 'fire');
+                            if (sands2.length) { renderPartyBar(); await sleep(300); await waitBoardFx(); }
+                        }
+                    }
                 }
                 return;
             }
             await followerStrike(tw, { range: 1, steps: 3, effect: 'fire', fxColor: '#fb923c', label: 'サラ' });
         }
+
         async function luceAct() {
             const lu = state.luce;
             if (!lu || lu.hp <= 0) return;
             const owner = state.allies.find(a => a.id === lu.ownerId);
             if (!owner || owner.hp <= 0) return;
             if (lu.x === undefined) { const c = freeCellNear(owner.x, owner.y, lu); lu.x = c.x; lu.y = c.y; }
-            const distO = Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y);
-            // 既に挟めている時は動かない。それ以外は隣接していても挟み位置を取りに行く
-            if (!pairSandwichedEnemies(owner, lu).length) {
-                let dest = null;
-                for (const e of state.enemies) {
-                    if (e.hp <= 0 || dest) continue;
-                    const sz = e.size || 1;
-                    for (let ex = 0; ex < sz && !dest; ex++) for (let ey = 0; ey < sz && !dest; ey++) {
-                        const cx = e.x + ex, cy = e.y + ey;
-                        const dx = owner.x - cx, dy = owner.y - cy;
-                        if (Math.abs(dx) + Math.abs(dy) !== 1) continue;
-                        const tx = cx - dx, ty = cy - dy;
-                        if (tx === lu.x && ty === lu.y) { dest = { x: tx, y: ty }; break; }
-                        if (followerBlocked(tx, ty, lu)) continue;
-                        const probe = { x: lu.x, y: lu.y };
-                        let s = 4;
-                        while (s-- > 0 && (probe.x !== tx || probe.y !== ty)) {
-                            const st = bfsFirstStep(probe, { x: tx, y: ty, size: 1 }, 0);
+            // 移動→一撃を最大2巡：1巡目の一撃で倒して挟みが崩れたら、間を詰めてもう一撃（連続発動）
+            for (let cycle = 0; cycle < 2; cycle++) {
+                // 既に挟めている時は動かない。それ以外は隣接していても挟み位置を取りに行く（敵の列の向こう側も対象。サラと共通の探索）
+                if (!pairSandwichedEnemies(owner, lu).length) {
+                    const dest = findPairDest(owner, lu, 4);
+                    let steps = 4;
+                    if (dest) {
+                        while (steps-- > 0 && (lu.x !== dest.x || lu.y !== dest.y)) {
+                            const st = bfsFirstStep(lu, { x: dest.x, y: dest.y, size: 1 }, 0);
                             if (!st) break;
-                            probe.x = st.x; probe.y = st.y;
+                            lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
                         }
-                        if (probe.x === tx && probe.y === ty) dest = { x: tx, y: ty };
+                    } else if (cycle === 0) {
+                        const distO = Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y);
+                        if (distO > 1) {
+                            while (steps-- > 0 && (Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y)) > 1) {
+                                const st = bfsFirstStep(lu, owner, 1);
+                                if (!st) break;
+                                lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
+                            }
+                        }
                     }
                 }
-                let steps = 4;
-                if (dest) {
-                    while (steps-- > 0 && (lu.x !== dest.x || lu.y !== dest.y)) {
-                        const st = bfsFirstStep(lu, { x: dest.x, y: dest.y, size: 1 }, 0);
-                        if (!st) break;
-                        lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
-                    }
-                } else if (distO > 1) {
-                    while (steps-- > 0 && (Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y)) > 1) {
-                        const st = bfsFirstStep(lu, owner, 1);
-                        if (!st) break;
-                        lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
-                    }
-                }
-            }
-            // 挟みが成立していたら、ダンテの一撃『阻む者を滅する』が発動する（サラの一撃と同じ随行フェイズ発動。
-            // ルーチェが向こう側に居る限りダンテ自身の挟撃判定には乗らないため、ここで解決する）
-            const sands = pairSandwichedEnemies(owner, lu).filter(e => e.hp > 0);
-            if (sands.length) {
-                if (!state._pairPresentDone) state._pairPresentDone = new Set();
-                if (!state._pairPresentDone.has(owner.id)) {
-                    state._pairPresentDone.add(owner.id);
-                    try { await playPairPresentation(owner, 'lovers', '阻む者を滅する'); } catch (e) {}
-                }
-                for (const sand of sands) {
-                    const dmg = Math.round(lu.power * 2.2 * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
-                    const wasAlive = sand.hp > 0;
-                    sand.hp = Math.max(0, sand.hp - dmg);
-                    if (wasAlive && sand.hp <= 0) addCombo(1);
-                    try { playSkillEffect([{ x: sand.x, y: sand.y }], 'holy', '#fcd34d'); } catch (e) {}
-                    showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `阻む者を滅する! -${dmg}`, '#fcd34d', '17px');
-                }
-                pairSplash(owner, sands[0], 1.0, '阻む者を滅する', '#fcd34d', 'holy');
-                renderUnits();
+                // 挟みが成立していたら、ダンテの一撃『阻む者を滅する』が発動する（サラの一撃と同じ随行フェイズ発動。
+                // ルーチェが向こう側に居る限りダンテ自身の挟撃判定には乗らないため、ここで解決する）
+                const sands = await pairStrikeResolve(owner, lu, 'lovers', '阻む者を滅する', '#fcd34d', 'holy');
+                if (!sands.length) break;
                 await sleep(200);
+                if (!sands.some(e => e.hp <= 0)) break;
+                if (pairSandwichedEnemies(owner, lu).length) break;
             }
             if (owner.hp > 0 && owner.hp < owner.maxHp) {
                 const heal = Math.round(lu.power * 0.8);
