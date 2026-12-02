@@ -3723,7 +3723,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.61.145684';
+        const GAME_VERSION = '2.62.185885';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -6875,18 +6875,18 @@ const SE_AUDIO = {
             };
             img.src = PAIR_FX_ART[item.kind];
             ov.classList.remove('hidden');
-            const total = state.cutinSpeedMode === 0 ? 1200 : 600;
+            const total = item.kind === 'twin' ? (state.cutinSpeedMode === 0 ? 950 : 500) : (state.cutinSpeedMode === 0 ? 1200 : 600);
             let begun = false;
             const begin = () => {
                 if (begun || ov._pairToken !== token) return;
                 begun = true;
                 // ツインズの相反爆発は「一気に約10倍へ膨らんで消える」爆発包絡（ユーザー指定）。恋人は従来の穏やかな包絡
                 const frames = item.kind === 'twin' ? [
-                    { opacity: 0, transform: 'translate(-50%, -50%) scale(0.25) rotate(0deg)', easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-                    { opacity: 1, transform: 'translate(-50%, -50%) scale(0.9) rotate(2deg)', offset: 0.12, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-                    { opacity: 1, transform: 'translate(-50%, -50%) scale(2.6) rotate(5deg)', offset: 0.45, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-                    { opacity: 0.5, transform: 'translate(-50%, -50%) scale(6) rotate(8deg)', offset: 0.75 },
-                    { opacity: 0, transform: 'translate(-50%, -50%) scale(10) rotate(10deg)' }
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(0.18) rotate(0deg)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(0.55) rotate(1deg)', offset: 0.08 },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(3.2) rotate(4deg)', offset: 0.5 },
+                    { opacity: 0.45, transform: 'translate(-50%, -50%) scale(6.5) rotate(7deg)', offset: 0.78 },
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(10) rotate(9deg)' }
                 ] : [
                     { opacity: 0, transform: 'translate(-50%, -50%) scale(0.9) rotate(-2deg)' },
                     { opacity: 1, transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', offset: 0.12 },
@@ -6894,7 +6894,7 @@ const SE_AUDIO = {
                     { opacity: 0, transform: 'translate(-50%, -50%) scale(1.09) rotate(2deg)' }
                 ];
                 try {
-                    const anim = img.animate(frames, { duration: total, easing: 'ease-in-out', fill: 'both' });
+                    const anim = img.animate(frames, { duration: total, easing: item.kind === 'twin' ? 'linear' : 'ease-in-out', fill: 'both' });
                     anim.onfinish = done;
                 } catch (e) { setTimeout(done, total); }
                 setTimeout(done, total + 2500);
@@ -7223,6 +7223,27 @@ const SE_AUDIO = {
                         lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
                     }
                 }
+            }
+            // 挟みが成立していたら、ダンテの一撃『阻む者を滅する』が発動する（サラの一撃と同じ随行フェイズ発動。
+            // ルーチェが向こう側に居る限りダンテ自身の挟撃判定には乗らないため、ここで解決する）
+            const sands = pairSandwichedEnemies(owner, lu).filter(e => e.hp > 0);
+            if (sands.length) {
+                if (!state._pairPresentDone) state._pairPresentDone = new Set();
+                if (!state._pairPresentDone.has(owner.id)) {
+                    state._pairPresentDone.add(owner.id);
+                    try { await playPairPresentation(owner, 'lovers', '阻む者を滅する'); } catch (e) {}
+                }
+                for (const sand of sands) {
+                    const dmg = Math.round(lu.power * 2.2 * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
+                    const wasAlive = sand.hp > 0;
+                    sand.hp = Math.max(0, sand.hp - dmg);
+                    if (wasAlive && sand.hp <= 0) addCombo(1);
+                    try { playSkillEffect([{ x: sand.x, y: sand.y }], 'dark', '#fcd34d'); } catch (e) {}
+                    showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `阻む者を滅する! -${dmg}`, '#fcd34d', '17px');
+                }
+                pairSplash(owner, sands[0], 1.0, '阻む者を滅する', '#fcd34d');
+                renderUnits();
+                await sleep(200);
             }
             if (owner.hp > 0 && owner.hp < owner.maxHp) {
                 const heal = Math.round(lu.power * 0.8);
