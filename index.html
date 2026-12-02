@@ -3289,7 +3289,8 @@ const SE_AUDIO = {
         };
         const FANFARE_AUDIO = 'assets/5a2c64551f33fb89.mp3';
         const FOLLOWER_ART = { golem: 'assets/1a45c28a46554953.webp', golemAw: 'assets/20371d6fa2080e3e.webp', spirit: 'assets/019f01ebe6b48f4b.webp', pet: 'assets/5fbaee45621ce6cc.webp', spiritAw: 'assets/4bbf08d37e92aee5.webp', petAw: 'assets/04af56134e5cfb66.webp' , knight: 'assets/7ddc9b3faba51455.webp' };
-        const DECOY_ART = 'assets/ea96bd0f449072db.webp';
+        const DECOY_ART = 'assets/091c50e8719a35d5.webp';
+        const DECOY_ART_AW = 'assets/d07027de116a5cbf.webp';
         const AWAKEN_FX_ART = 'assets/95a81e994f1cfb3c.webp';
         const ESPER_ART = {
             fire: 'assets/b20ca7367166ba18.webp',
@@ -3722,7 +3723,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.59.202985';
+        const GAME_VERSION = '2.60.234462';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4766,6 +4767,7 @@ const SE_AUDIO = {
                 if (typeof ESPER_ICON !== 'undefined') Object.values(ESPER_ICON).forEach(addVal);
             }
             if (allyAlive('n26') && typeof DECOY_ART !== 'undefined') addVal(DECOY_ART);
+            if (allyAlive('n26') && typeof DECOY_ART_AW !== 'undefined') addVal(DECOY_ART_AW);
             if (allyAlive('n15') || allyAlive('n28')) addPreset('en_skeleton');
             // v334: 魔導書（閉/開）と宝箱（閉/開）の絵をウェーブ開始時に先読みする。
             // ミミックの絵は宝箱演出では使わなくなったため明示追加を外す（敵としてのミミックは
@@ -4859,6 +4861,8 @@ const SE_AUDIO = {
             if (twinOwner) state.twin = { ownerId: twinOwner.id, name: 'サラ', presetArt: 'sara', power: Math.round(twinOwner.atk), hp: Math.round(twinOwner.maxHp * 0.8), maxHp: Math.round(twinOwner.maxHp * 0.8), element: 'fire' };
             const luceOwner = state.allies.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).lucePartner);
             if (luceOwner) state.luce = { ownerId: luceOwner.id, name: 'ルーチェ', presetArt: 'luce', power: Math.round(luceOwner.atk), hp: Math.round(luceOwner.maxHp * 0.6), maxHp: Math.round(luceOwner.maxHp * 0.6), element: 'light' };
+            if (twinOwner) preloadPairFx('twin');
+            if (luceOwner) preloadPairFx('lovers');
             state.mines = []; state.bombs = [];
             state.enemies = JSON.parse(JSON.stringify(waveData.enemies));
             state.enemies.forEach(e => {
@@ -6840,6 +6844,9 @@ const SE_AUDIO = {
                 try { await playPairFx(kind); } catch (e) {}
             })());
         }
+        function preloadPairFx(kind) {
+            try { const im = new Image(); im.src = PAIR_FX_ART[kind]; if (im.decode) im.decode().catch(() => {}); } catch (e) {}
+        }
         let pairFxBusy = false; const pairFxQueue = [];
         function playPairFx(kind) {
             if (state.cutinSpeedMode === 2) return Promise.resolve();
@@ -6868,17 +6875,25 @@ const SE_AUDIO = {
             };
             img.src = PAIR_FX_ART[item.kind];
             ov.classList.remove('hidden');
-            const total = state.cutinSpeedMode === 0 ? 1000 : 520;
-            try {
-                const anim = img.animate([
-                    { opacity: 0, transform: 'translate(-50%, -50%) scale(0.86) rotate(-2deg)' },
-                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', offset: 0.25 },
-                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1.04) rotate(1deg)', offset: 0.75 },
-                    { opacity: 0, transform: 'translate(-50%, -50%) scale(1.08) rotate(2deg)' }
-                ], { duration: total, easing: 'ease-in-out', fill: 'both' });
-                anim.onfinish = done;
-            } catch (e) { setTimeout(done, total); }
-            setTimeout(done, total + 2500);
+            const total = state.cutinSpeedMode === 0 ? 1200 : 600;
+            let begun = false;
+            const begin = () => {
+                if (begun || ov._pairToken !== token) return;
+                begun = true;
+                try {
+                    const anim = img.animate([
+                        { opacity: 0, transform: 'translate(-50%, -50%) scale(0.9) rotate(-2deg)' },
+                        { opacity: 1, transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', offset: 0.12 },
+                        { opacity: 1, transform: 'translate(-50%, -50%) scale(1.05) rotate(1deg)', offset: 0.82 },
+                        { opacity: 0, transform: 'translate(-50%, -50%) scale(1.09) rotate(2deg)' }
+                    ], { duration: total, easing: 'ease-in-out', fill: 'both' });
+                    anim.onfinish = done;
+                } catch (e) { setTimeout(done, total); }
+                setTimeout(done, total + 2500);
+            };
+            // 読み込みが終わってから表示時計を始める（初回発動で絵が間に合わず消える事故の対策）
+            if (img.complete && img.naturalWidth > 0) begin();
+            else { img.onload = begin; img.onerror = begin; setTimeout(begin, 700); }
         }
         function pairSandwichEnemy(owner, follower) {
             if (!owner || !follower || follower.x === undefined || follower.hp <= 0) return null;
@@ -11525,7 +11540,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 else if (kind === 'clone') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['luntz']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = '分身'; ring = '#d8b36a'; }
                 else if (kind === 'twin') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['sara']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = 'サラ'; ring = '#fb923c'; }
                 else if (kind === 'luce') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['luce']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = 'ルーチェ'; ring = '#fcd34d'; }
-                else if (kind === 'decoy') { imgSrc = DECOY_ART; chipText = '人形'; ring = '#e879f9'; }
+                else if (kind === 'decoy') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? DECOY_ART_AW : DECOY_ART; chipText = '人形'; ring = '#e879f9'; }
                 else if (kind === 'esper') { imgSrc = (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || ''; chipText = `${(ESPER_INFO[f.esperKind] || {}).name || ''}`; ring = '#fcd34d'; }
                 else if (kind.startsWith('wraith')) { const p = PRESET_ART[f.presetArt]; imgSrc = p ? p.icon : ''; chipText = '死霊'; ring = '#93c5fd'; objPos = 'opacity:0.55; filter:brightness(1.7) saturate(0.2);'; }
                 else { const p = PRESET_ART[f.presetArt]; imgSrc = p ? p.icon : ''; chipText = `♥ ${f.name}`; ring = '#f472b6'; }
