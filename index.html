@@ -3732,7 +3732,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.67.207980';
+        const GAME_VERSION = '2.68.231814';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7179,6 +7179,15 @@ const SE_AUDIO = {
             renderUnits();
             return sands;
         }
+        async function twinRetreat(tw, owner) {
+            // サラは安全優先で、攻撃が終わったらニクスのそばまで離脱する（詰めるルーチェとは逆のタイプ）
+            let s = 3;
+            while (s-- > 0 && (Math.abs(tw.x - owner.x) + Math.abs(tw.y - owner.y)) > 1) {
+                const st = bfsFirstStep(tw, owner, 1);
+                if (!st) break;
+                tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(120);
+            }
+        }
         async function twinAttack() {
             const tw = state.twin;
             if (!tw || tw.hp <= 0) return;
@@ -7198,24 +7207,12 @@ const SE_AUDIO = {
                     renderPartyBar();
                     await sleep(300);
                     await waitBoardFx();
-                    // 倒したことで挟みが崩れたら、間を詰めてもう一撃（連続発動。ルーチェと同じ）
-                    if (sands.some(e => e.hp <= 0) && !pairSandwichedEnemies(owner, tw).length) {
-                        const dest2 = findPairDest(owner, tw, 3);
-                        if (dest2 && (dest2.x !== tw.x || dest2.y !== tw.y)) {
-                            let s2 = 3;
-                            while (s2-- > 0 && (tw.x !== dest2.x || tw.y !== dest2.y)) {
-                                const st = bfsFirstStep(tw, { x: dest2.x, y: dest2.y, size: 1 }, 0);
-                                if (!st) break;
-                                tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(120);
-                            }
-                            const sands2 = await pairStrikeResolve(owner, tw, 'twin', '相反爆発', '#f472b6', 'fire');
-                            if (sands2.length) { renderPartyBar(); await sleep(300); await waitBoardFx(); }
-                        }
-                    }
+                    await twinRetreat(tw, owner);
                 }
                 return;
             }
-            await followerStrike(tw, { range: 1, steps: 3, effect: 'fire', fxColor: '#fb923c', label: 'サラ' });
+            const hit = await followerStrike(tw, { range: 1, steps: 3, effect: 'fire', fxColor: '#fb923c', label: 'サラ' });
+            if (hit) await twinRetreat(tw, owner);
         }
 
         async function luceAct() {
