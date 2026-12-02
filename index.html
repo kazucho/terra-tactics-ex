@@ -3732,7 +3732,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.69.130728';
+        const GAME_VERSION = '2.70.149559';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7222,6 +7222,7 @@ const SE_AUDIO = {
             if (!owner || owner.hp <= 0) return;
             if (lu.x === undefined) { const c = freeCellNear(owner.x, owner.y, lu); lu.x = c.x; lu.y = c.y; }
             // 移動→一撃を最大2巡：1巡目の一撃で倒して挟みが崩れたら、間を詰めてもう一撃（連続発動）
+            let struck = false;
             // ルーチェはダンテに寄りたい：前が空くたびに詰めて打ち直す（ケースによって連続発動するのが魅力）
             for (let cycle = 0; cycle < 8; cycle++) {
                 // 既に挟めている時は動かない。それ以外は隣接していても挟み位置を取りに行く（敵の列の向こう側も対象。サラと共通の探索）
@@ -7249,9 +7250,19 @@ const SE_AUDIO = {
                 // ルーチェが向こう側に居る限りダンテ自身の挟撃判定には乗らないため、ここで解決する）
                 const sands = await pairStrikeResolve(owner, lu, 'lovers', '阻む者を滅する', '#fcd34d', 'holy');
                 if (!sands.length) break;
+                struck = true;
                 await sleep(200);
                 if (!sands.some(e => e.hp <= 0)) break;
                 if (pairSandwichedEnemies(owner, lu).length) break;
+            }
+            // 間の敵が全滅するなどして挟みが消えたら、ダンテのそばへ戻る（ダ敵敵敵ル→全滅→ダル）
+            if (struck && lu.hp > 0 && !pairSandwichedEnemies(owner, lu).length) {
+                let s = 4;
+                while (s-- > 0 && (Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y)) > 1) {
+                    const st = bfsFirstStep(lu, owner, 1);
+                    if (!st) break;
+                    lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
+                }
             }
             if (owner.hp > 0 && owner.hp < owner.maxHp) {
                 const heal = Math.round(lu.power * 0.8);
