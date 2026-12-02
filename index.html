@@ -3699,7 +3699,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.47.177046';
+        const GAME_VERSION = '2.48.210431';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3871,6 +3871,11 @@ const SE_AUDIO = {
             if (extraIntroTimer) clearTimeout(extraIntroTimer);
             extraIntroTimer = setTimeout(dismissExtraIntro, 2800);
         }
+        // イントロ／エンディングのメッセージを文ごと（。）に改行して読みやすくする共通整形
+        function breakSentences(t) {
+            const esc = String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return esc.split('。').map((p, i, a) => (i < a.length - 1 ? p + '。<br>' : p)).join('').replace(/<br>$/, '');
+        }
         // ===== セット開始イントロ（1画面・全セット共通） =====
         // セット開始時に、ステージ1のイントロ画面より前に1画面だけ表示する。タップで進む。
         let setIntroTimer = null;
@@ -3896,7 +3901,7 @@ const SE_AUDIO = {
             const nameEl = document.getElementById('set-intro-name');
             if (nameEl) nameEl.textContent = set.name;
             const txt = document.getElementById('set-intro-text');
-            if (txt) txt.textContent = set.introText;
+            if (txt) txt.innerHTML = breakSentences(set.introText);
             o.classList.remove('hidden'); o.classList.add('flex');
             if (setIntroTimer) clearTimeout(setIntroTimer);
             setIntroTimer = setTimeout(dismissSetIntro, 6000);
@@ -8998,7 +9003,7 @@ const SE_AUDIO = {
             const titleEl = document.getElementById('ending-splash-title');
             if (titleEl) titleEl.innerHTML = o.title || STORY_SET.endingTitle;
             const textEl = document.getElementById('ending-splash-text');
-            if (textEl) textEl.textContent = o.text || STORY_SET.endingText;
+            if (textEl) textEl.innerHTML = breakSentences(o.text || STORY_SET.endingText);
             const btns = document.getElementById('ending-splash-buttons');
             if (btns) {
                 const list = o.buttons || [{ label: 'タイトルへ戻る', onclick: 'backToTitle()', primary: true }];
