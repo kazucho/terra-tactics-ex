@@ -3699,7 +3699,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.49.235600';
+        const GAME_VERSION = '2.50.169370';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -11137,8 +11137,17 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             renderPartyBar();
         }
 
+        // ヘッダーのステージ表示はモードごとにここで一元判定する（EXTRAはカテゴリ内のステージ番号＋複数WAVE時のWAVE番号）
+        function stageBadgeText() {
+            if (state.endlessFloor > 0) return `ENDLESS B${state.endlessFloor}F`;
+            if (state.extra) {
+                const total = EXTRA_CATS[state.extra.catIdx].stages.length;
+                return `EXTRA STAGE ${state.extra.stageIdx + 1} / ${total}` + (state.extra.waves.length > 1 ? ` WAVE ${state.waveIndex + 1}` : '');
+            }
+            return `STAGE ${state.waveIndex + 1} / ${WAVES.length}`;
+        }
         function updateHeaderUI() {
-            document.getElementById('wave-badge').textContent = state.endlessFloor > 0 ? `ENDLESS B${state.endlessFloor}F` : `STAGE ${state.waveIndex + 1} / ${WAVES.length}`;
+            document.getElementById('wave-badge').textContent = stageBadgeText();
             document.getElementById('turn-badge').textContent = `TURN ${state.turn}`;
             const sbBtn = document.getElementById('btn-endless-suspend');
             if (sbBtn) sbBtn.classList.toggle('hidden', !(state.endlessFloor > 0));
