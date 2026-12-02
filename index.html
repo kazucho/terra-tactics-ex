@@ -3699,7 +3699,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.45.226538';
+        const GAME_VERSION = '2.46.207657';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -9472,6 +9472,22 @@ const SE_AUDIO = {
             }
         }
 
+        // 開発者用デバッグ（隠し）：カイトの名前を「ALL」にすると、全キャラを演出なしでまとめて取得する（テストプレイ用）。
+        // 取得演出（playSummonSequence）は呼ばず、所持リストへの追加とセーブ、結果モーダルだけを行う。カイトの名前は変わらない。
+        function debugGrantAllChars() {
+            const before = state.ownedIds.length;
+            DEFAULT_PARTY.forEach(c => { if (!state.ownedIds.includes(c.id)) state.ownedIds.push(c.id); });
+            const gained = state.ownedIds.length - before;
+            savePartyToStorage();
+            const modal = document.getElementById('overlay-modal');
+            document.getElementById('modal-title').textContent = '全キャラ取得（テスト用）';
+            document.getElementById('modal-desc').textContent = gained > 0 ? `未所持だった${gained}人をまとめて取得しました。カイトの名前は変わっていません。` : '全キャラ取得済みです。';
+            document.getElementById('modal-choices').innerHTML = `
+                <button onclick="document.getElementById('overlay-modal').classList.add('hidden')" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">閉じる</button>
+            `;
+            modal.classList.remove('hidden');
+        }
+
         // 開発者用デバッグ（隠し）：改名欄に数字のみを入力すると、そのキャラのレベルを指定値にする（1〜75）。名前自体は変わらない。
         // レベル適用は通常のレベルアップ経路（宝箱・重複取得と同じ state.levels 更新＋savePartyToStorage＋playSummonSequence）に合わせ、
         // 覚醒（Lv6）・進化（Lv20）のクロッシング演出も before/after から自動で判定される。
@@ -10734,6 +10750,12 @@ const SE_AUDIO = {
                 renderPartyEditor();
                 closePartyEditor();
                 debugSetCharLevel(ch, dbgLv);
+                return;
+            }
+            if (field === 'name' && ch && ch.id === 's1' && String(value).trim().toLowerCase() === 'all') {
+                renderPartyEditor();
+                closePartyEditor();
+                debugGrantAllChars();
                 return;
             }
             if (field === 'name' && ch && ch.id === 'n16' && String(value).trim() === '花火プリム') {
