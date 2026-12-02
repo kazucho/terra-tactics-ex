@@ -18,8 +18,8 @@
             --gold: #d4af37;
             --dark-bg: #090a0f;
             --panel-bg: #13151d;
-            --tile-dark: #191c26;
-            --tile-light: #202430;
+            --tile-dark: rgba(0, 0, 0, 0.10);
+            --tile-light: rgba(255, 255, 255, 0.045);
         }
 
         body {
@@ -94,24 +94,11 @@
             pointer-events: none;
             z-index: 3;
         }
-        .terrain-tile { box-shadow: inset 0 0 10px rgba(0,0,0,0.4), inset 0 -8px 12px rgba(0,0,0,0.35); }
-        .terrain-rock {
-            background: linear-gradient(145deg, #3f3f46, #18181b);
-            border: 2px solid #52525b;
-            box-shadow: inset 0 2px 5px rgba(255,255,255,0.15), 0 3px 6px rgba(0,0,0,0.8);
-        }
-        .terrain-spike {
-            background: radial-gradient(circle, rgba(153, 27, 27, 0.35) 0%, rgba(69, 10, 10, 0.65) 100%);
-            border: 1px solid rgba(239, 68, 68, 0.45);
-        }
-        .terrain-spring {
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.35) 0%, rgba(6, 78, 59, 0.55) 100%);
-            border: 1px solid rgba(52, 211, 153, 0.5);
-            animation: springGlow 2s infinite ease-in-out;
-        }
+        /* v374: 地形オブジェクトは透過絵のため、タイル側の背景・枠・内側の影は廃止 */
+        .terrain-spring { animation: springGlow 2s infinite ease-in-out; }
         @keyframes springGlow {
-            0%, 100% { opacity: 0.75; }
-            50% { opacity: 1; box-shadow: inset 0 0 10px rgba(52, 211, 153, 0.5); }
+            0%, 100% { filter: drop-shadow(0 0 2px rgba(52, 211, 153, 0.25)); }
+            50% { filter: drop-shadow(0 0 9px rgba(52, 211, 153, 0.6)); }
         }
 
         /* 敵の危険予告エリア */
@@ -1010,6 +997,8 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは3ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>10階層ごとのボスエリアは<span class="text-cyan-300 font-bold">クリスタルの床</span>になる</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>4・14・24…階は黄金の床<span class="text-amber-300 font-bold">「黄金の宝物庫」</span>で、ミミックが必ず1体出現する（クリアで宝箱が開く）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
                         </div>
                     </div>
@@ -2727,26 +2716,35 @@
             'assets/43fd51dbc426c1cc.webp',
             'assets/0294d5f0471d018c.webp'
         ];
-        const TERRAIN_ART = {
-            grass: 'assets/fb3ed6a3e6bcc4ea.webp',
-            rock: 'assets/1575d7d40eb5e4e7.webp',
-            spring: 'assets/6d007a10c3337dfa.webp',
-            spike: 'assets/c9ce9898248514e3.webp'
+                const TERRAIN_ART = {
+            rock: ['assets/e23eafa528935773.webp', 'assets/bf694454637f32e9.webp', 'assets/b7662495607ef1f6.webp'],
+            spike: 'assets/18fbd5148a9fc886.webp',
+            spring: 'assets/8c51793d84d9ee49.webp'
         };
 
-        const FLOOR_ART = {
-            grass: 'assets/037bea646b844f5d.webp',
-            dungeon: 'assets/1b66d530c12f4133.webp',
-            marble: 'assets/0e819dd011dbe5e8.webp',
-            ruins: 'assets/411c124b8527d81e.webp',
-            wood: 'assets/fd1c15d6e27a1c8c.webp',
-            sand: 'assets/7362d0b3e6cf2d4e.webp'
+                const FLOOR_ART = {
+            grass: 'assets/2553c192bb469826.webp',
+            dungeon: 'assets/5a0e5c41df9b038c.webp',
+            marble: 'assets/9a0f82fc1bee875e.webp',
+            ruins: 'assets/794ea0b380f9fe31.webp',
+            wood: 'assets/3aa3d25d2b921663.webp',
+            sand: 'assets/758ddc744c6e553b.webp',
+            crystal: 'assets/6104a156f393dace.webp',
+            gold: 'assets/16a9158dcbc7f254.webp'
         };
+
+        // v374: エンドレスの黄金フロア（10階周期の4階目＝ボス直前）。ミミック確定1体＋宝箱
+        function isGoldFloor(floor) {
+            const f = (typeof floor === 'number') ? floor : state.endlessFloor;
+            return f > 0 && f % 10 === 4;
+        }
 
         function pickFloorTheme(idx) {
             if (state.endlessFloor > 0) {
+                if (state.endlessFloor % 10 === 0) return 'crystal';
                 if (state.endlessFloor % 5 === 0) return 'dungeon';
-                return ['grass', 'dungeon', 'wood', 'sand'][(state.endlessFloor % 5) - 1];
+                if (isGoldFloor()) return 'gold';
+                return ['grass', 'dungeon', 'wood', 'sand'][Math.floor(Math.random() * 4)];
             }
             return ['grass', 'dungeon', 'ruins', 'dungeon', 'ruins', 'marble'][idx] || 'grass';
         }
@@ -2758,7 +2756,9 @@
             marble: '#6e7684',
             ruins: '#4f4438',
             wood: '#503722',
-            sand: '#5e93b8'
+            sand: '#5e93b8',
+            crystal: '#2e2150',
+            gold: '#6d5310'
         };
         function applyBattleBg(theme) {
             document.body.style.backgroundColor = THEME_BG_COLORS[theme] || '';
@@ -2767,11 +2767,18 @@
             document.body.style.backgroundColor = '';
         }
 
+        // v374: 床は盤面全体に1枚の texture を敷く（マスごとの敷き詰めは廃止し、市松は薄い色味だけ残す）
+        function paintFloor() {
+            const img = FLOOR_ART[state.floorTheme] || FLOOR_ART.grass;
+            boardEl.style.backgroundImage = `url(${img})`;
+            boardEl.style.backgroundSize = 'cover';
+            boardEl.style.backgroundPosition = 'center';
+        }
+
         function applyFloorTheme(theme) {
             state.floorTheme = theme;
             applyBattleBg(theme);
-            const img = FLOOR_ART[theme] || TERRAIN_ART.grass;
-            document.querySelectorAll('.grid-cell').forEach(c => { c.style.backgroundImage = `url(${img})`; });
+            paintFloor();
         }
 
         const DEFAULT_PARTY = [
@@ -3710,7 +3717,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.51.195556';
+        const GAME_VERSION = '2.52.176828';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -3846,11 +3853,8 @@ const SE_AUDIO = {
                 for (let x = 0; x < COLS; x++) {
                     const cell = document.createElement('div');
                     cell.className = `grid-cell ${(x + y) % 2 === 0 ? 'even' : 'odd'}`;
-                    cell.style.backgroundImage = `url(${FLOOR_ART[state.floorTheme] || TERRAIN_ART.grass})`;
-                    cell.style.backgroundSize = 'cover';
                     cell.style.width = `${100 / COLS}%`;
                     cell.style.height = `${100 / ROWS}%`;
-                    cell.style.filter = (x + y) % 2 === 1 ? 'brightness(0.8)' : 'brightness(0.87)';
                     cell.style.left = `${(x / COLS) * 100}%`;
                     cell.style.top = `${(y / ROWS) * 100}%`;
                     gridLayer.appendChild(cell);
@@ -4112,7 +4116,7 @@ const SE_AUDIO = {
                 delete e.isBoss;
                 enemies.push(e);
             }
-            if (!isBossFloor && Math.random() < 0.25) {
+            if (!isBossFloor && (isGoldFloor(floor) || Math.random() < 0.25)) {
                 const mdef = EXTRA_ENDLESS_ENEMIES.find(d => d.presetArt === 'en_mimic');
                 const mspot = spots[count];
                 if (mdef && mspot) {
@@ -4131,7 +4135,7 @@ const SE_AUDIO = {
             for (let i = 0; i < nRock && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'rock' });
             for (let i = 0; i < nSpike && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'spike' });
             for (let i = 0; i < nSpring && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'spring' });
-            const title = isBossFloor ? enemies[0].name : ENDLESS_EPITHETS[Math.floor(Math.random() * ENDLESS_EPITHETS.length)];
+            const title = isBossFloor ? enemies[0].name : (isGoldFloor(floor) ? '黄金の宝物庫' : ENDLESS_EPITHETS[Math.floor(Math.random() * ENDLESS_EPITHETS.length)]);
             return { wave: floor, title, terrain, enemies, isBossFloor };
         }
         // ===== EXTRA BATTLE =====
@@ -4758,6 +4762,11 @@ const SE_AUDIO = {
             try { addVal(SUMMON_BOOK_ART); addVal(SUMMON_BOOK_OPEN_ART); addVal(CHEST_CLOSED_ART); addVal(CHEST_OPEN_ART); } catch (e) {}
             try { if (typeof FX_ART !== 'undefined') Object.values(FX_ART).forEach(addVal); } catch (e) {}
             try { if (typeof MFX_ART !== 'undefined') Object.values(MFX_ART).forEach(addVal); } catch (e) {}
+            // v374: 現在の床（盤面全体 texture）と地形オブジェクト絵も先読みする
+            try {
+                if (typeof FLOOR_ART !== 'undefined' && state.floorTheme) addVal(FLOOR_ART[state.floorTheme]);
+                if (typeof TERRAIN_ART !== 'undefined') Object.values(TERRAIN_ART).forEach(v => { if (Array.isArray(v)) v.forEach(addVal); else addVal(v); });
+            } catch (e) {}
             if (typeof SFX_AUDIO !== 'undefined') Object.values(SFX_AUDIO).forEach(addVal);
             return [...vals];
         }
@@ -11174,7 +11183,9 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 el.style.left = `calc(${(t.x / COLS) * 100}% + 1px)`;
                 el.style.top = `calc(${(t.y / ROWS) * 100}% + 1px)`;
 
-                if (TERRAIN_ART[t.type]) el.innerHTML = `<img src="${TERRAIN_ART[t.type]}" class="w-full h-full object-cover block" style="border-radius: 4px;">`;
+                const tArt = TERRAIN_ART[t.type];
+                const tSrc = Array.isArray(tArt) ? tArt[(t.x * 7 + t.y * 13) % tArt.length] : tArt;
+                if (tSrc) { el.style.alignItems = 'flex-end'; el.innerHTML = `<img src="${tSrc}" class="w-full h-full object-contain block" style="padding: 2px; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));">`; }
                 else if (t.type === 'rock') el.innerHTML = '<span class="text-xl sm:text-2xl drop-shadow"></span>';
                 else if (t.type === 'spike') el.innerHTML = '<span class="text-sm sm:text-base opacity-80"></span>';
                 else if (t.type === 'spring') el.innerHTML = '<span class="text-base sm:text-lg animate-pulse"></span>';
