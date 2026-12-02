@@ -3695,11 +3695,22 @@ const SE_AUDIO = {
             if (!bgm.enabled) stopBGM();
             else { initAudio(); startBGM(bgm.pending || 'title'); }
         }
+        // バックグラウンド（画面ロック・アプリ切替）ではBGMを自動で一時停止し、表に戻ったら再開する。
+        // BGM設定がオフの場合と、元々鳴っていない場合は何もしない。
+        let bgmAutoPaused = false;
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (bgm.el && bgm.playing && !bgm.el.paused) { bgmAutoPaused = true; bgm.el.pause(); }
+            } else if (bgmAutoPaused) {
+                bgmAutoPaused = false;
+                if (bgm.enabled && bgm.el) { const p = bgm.el.play(); if (p && p.catch) p.catch(() => {}); }
+            }
+        });
 
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.50.169370';
+        const GAME_VERSION = '2.51.195556';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
