@@ -933,7 +933,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>精霊・子竜・懐柔した敵などの<span class="text-amber-300 font-bold">随行ユニット</span>は盤面に出て自律的に戦うが、挟撃・チェーンには参加しない。随行ユニットにもHPがあり（本体の最大HP連動）、敵に攻撃されて倒されることがある。倒れたらそのWAVE中は消滅する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">魂案内人</span>のスキルは敵を騙して列（トレイン）に加える。騙された敵は味方として戦い、近くの敵を連鎖で騙していくが、本人が倒れると騙しは全て解けて敵に戻る</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">双子魔道士</span>の妹サラと<span class="text-amber-300 font-bold">恋人魔道士</span>の天使ルーチェは、分身体として付き従う随行ユニット。本体と2人で敵を挟んだ一撃は大爆発する（双子＝『相反爆発』／恋人＝『阻む者を滅する』）。ルーチェは攻撃せず、本体を回復する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">人形師</span>の身代わり人形は敵の攻撃を引き付けるデコイ。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発を撒く</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">人形師</span>の身代わり人形は敵の攻撃を引き付けるデコイ。複数置けるが1ターンで消える。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発を撒く</span></div>
                         </div>
                     </div>
                 <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
@@ -1174,7 +1174,7 @@
             swimtia: { name: '水着時魔道士', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.2, badge: '放浪者', desc: 'ティアの真夏の姿。浮き輪を抱えてプカプカと波間に漂う。気ままに2マス歩き、届く範囲の敵に小さな時断を放ち、時を遅らせる。挟撃・チェーンには参加しない放浪者。' },
             soulguide: { name: '魂案内人', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.0, badge: '魂案内人', desc: '極上の人魂を餌に敵を騙し、列をなして連れ歩く元魔族の執事。騙された敵は味方の敵を攻撃し、近くの敵を次々と誘い込む。ただし本人が倒れると騙しは全て解けてしまう。' },
             twinmage: { name: '双子魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.2, badge: '双子魔道士', desc: '水の兄ニクスと火の妹サラの双子魔道士。妹サラが分身体として付き従い、2人で敵を挟むと水と火が衝突する『相反爆発』が起きる。' },
-            dollmaker: { name: '人形師', moveTime: 4.5, directMult: 0.9, skillPowerMult: 1.2, badge: '人形師', desc: '呪いのツギハギ人形を操る人形師。スキル命中時に身代わり人形を置き、敵の攻撃を引き付ける。壊れると針の爆発で周囲を巻き込む。' },
+            dollmaker: { name: '人形師', moveTime: 4.5, directMult: 0.9, skillPowerMult: 1.2, badge: '人形師', desc: '呪いのツギハギ人形を操る人形師。スキル命中時に身代わり人形を置く（複数可・1ターンで消える）。敵の攻撃を引き付け、壊れると針の爆発で周囲を巻き込む。' },
             lovers: { name: '恋人魔道士', moveTime: 4.8, directMult: 1.0, skillPowerMult: 1.2, badge: '恋人魔道士', desc: '魔族ダンテと天使ルーチェの駆け落ちカップル。ルーチェは攻撃せず寄り添ってダンテを癒し、2人で敵を挟んだ一撃は『阻む者を滅する』として爆発する。' },
             royalknight: { name: '王国騎士団長', moveTime: 3.5, directMult: 1.2, skillPowerMult: 1.05, badge: '王国騎士団長', desc: 'カイトの進化形。王国の騎士団を束ねる白銀の団長。重騎士の堅牢さに守護とシールドバッシュを備え、王剣の一閃は広範囲を薙ぎ払う。' },
             windscout: { name: '風霊の斥候', moveTime: 7.0, directMult: 0.8, skillPowerMult: 1.0, badge: '風霊の斥候', desc: 'スズの進化形。風の精霊に愛され、直線を駆け抜ける8連の風霊連斬を放つ。' },
@@ -2385,7 +2385,7 @@
             },
             soul_offer: { name: '極上の魂をどうぞ', type: 'soul_offer', mult: 1.0, desc: '十字2マスの敵1体を極上の人魂で騙す（成功率55%・ボス無効）。騙された敵はトレインになって従い、ヴェルの敵を攻撃する', getCells: (ux, uy) => { const cells = [[0, 0]]; for (let d = 1; d <= 2; d++) { cells.push([d, 0], [-d, 0], [0, d], [0, -d]); } return cells.map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             twin_magic: { name: 'きょうだい魔法', type: 'damage', mult: 1.25, desc: '十字2マスに水と火の魔法を叩き込む', getCells: (ux, uy) => { const cells = [[0, 0]]; for (let d = 1; d <= 2; d++) { cells.push([d, 0], [-d, 0], [0, d], [0, -d]); } return cells.map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            needle_sting: { name: '針の一刺し', type: 'damage', mult: 1.5, desc: '十字1マスに呪いの針を突き刺す。命中すると身代わり人形を置く', getCells: (ux, uy) => [{x: ux, y: uy - 1}, {x: ux, y: uy + 1}, {x: ux - 1, y: uy}, {x: ux + 1, y: uy}].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            needle_sting: { name: '針の一刺し', type: 'damage', mult: 1.5, desc: '十字1マスに呪いの針を突き刺す。命中すると身代わり人形を置く（複数可・1ターンで消える）', getCells: (ux, uy) => [{x: ux, y: uy - 1}, {x: ux, y: uy + 1}, {x: ux - 1, y: uy}, {x: ux + 1, y: uy}].filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             dark_wing: { name: '黒翼の突撃', type: 'damage', mult: 1.3, desc: '十字2マスに黒翼の突撃', getCells: (ux, uy) => { const cells = [[0, 0]]; for (let d = 1; d <= 2; d++) { cells.push([d, 0], [-d, 0], [0, d], [0, -d]); } return cells.map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             earth_bind: {
                 name: '周囲2マス・大地の足枷',
@@ -3732,7 +3732,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.70.149559';
+        const GAME_VERSION = '2.71.208650';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4850,7 +4850,7 @@ const SE_AUDIO = {
             state._cloneUsed = false;
             state.twin = null;
             state.luce = null;
-            state.decoy = null;
+            state.decoys = [];
             state.train = [];
             state.spirits = [];
             state._esperUsed = false;
@@ -5284,7 +5284,7 @@ const SE_AUDIO = {
 
         // 随行スロットの列挙はこの1か所だけ（followerAt／followerBlocked／ドラッグ・随行処理はすべてここ経由）
         function followerSlots() {
-            return [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, state.decoy, ...(state.train || []), ...(state.spirits || [])];
+            return [state.spirit, state.babySpirit, state.pet, state.charmed, state.esper, state.knight, state.golem, state.clone, state.twin, state.luce, ...(state.decoys || []), ...(state.train || []), ...(state.spirits || [])];
         }
         function followerAt(x, y) {
             for (const f of followerSlots()) { if (f && f.x === x && f.y === y) return f; }
@@ -5312,9 +5312,13 @@ const SE_AUDIO = {
             if (state.esper && state.esper.hp > 0 && state.esper.x !== undefined) out.push(state.esper);
             if (state.twin && state.twin.hp > 0 && state.twin.x !== undefined) { const o = state.allies.find(a => a.id === state.twin.ownerId); if (o && o.hp > 0) out.push(state.twin); }
             if (state.luce && state.luce.hp > 0 && state.luce.x !== undefined) { const o = state.allies.find(a => a.id === state.luce.ownerId); if (o && o.hp > 0) out.push(state.luce); }
-            if (state.decoy && state.decoy.hp > 0 && state.decoy.x !== undefined) { const o = state.allies.find(a => a.id === state.decoy.ownerId); if (o && o.hp > 0) out.push(state.decoy); }
+            (state.decoys || []).forEach(d => { if (d.hp > 0 && d.x !== undefined) { const o = state.allies.find(a => a.id === d.ownerId); if (o && o.hp > 0) out.push(d); } });
             (state.train || []).forEach(f => { if (f.hp > 0 && f.x !== undefined) out.push(f); });
             return out;
+        }
+        // デコイは1ターンで消える（置いた次の自ターン開始時に消滅。壊れた時と違い爆発しない）
+        function expireDecoys() {
+            if ((state.decoys || []).length) { state.decoys = []; renderUnits(); }
         }
         function killFollower(f) {
             if (state.spirit === f) state.spirit = null;
@@ -5327,7 +5331,7 @@ const SE_AUDIO = {
             else if (state.clone === f) state.clone = null;
             else if (state.twin === f) state.twin = null;
             else if (state.luce === f) state.luce = null;
-            else if (state.decoy === f) { state.decoy = null; onDecoyDestroyed(f); }
+            else if ((state.decoys || []).includes(f)) { state.decoys = state.decoys.filter(d => d !== f); onDecoyDestroyed(f); }
             else if ((state.train || []).includes(f)) { state.train = state.train.filter(t => t !== f); }
             else if ((state.spirits || []).includes(f)) { state.spirits = state.spirits.filter(s => s !== f); }
         }
@@ -8173,10 +8177,10 @@ const SE_AUDIO = {
                             }
                         });
 
-                        if (ally.id === 'n26' && !state.decoy && hitEnemyMap.size > 0) {
+                        if (ally.id === 'n26' && hitEnemyMap.size > 0) {
                             const spot = [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]].map(([dx, dy]) => ({ x: ally.x + dx, y: ally.y + dy })).find(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS && !followerBlocked(c.x, c.y, null));
                             if (spot) {
-                                state.decoy = { ownerId: ally.id, name: 'ツギハギベア', presetArt: null, power: 0, hp: Math.round(ally.maxHp * 0.6), maxHp: Math.round(ally.maxHp * 0.6), x: spot.x, y: spot.y };
+                                (state.decoys = state.decoys || []).push({ ownerId: ally.id, name: 'ツギハギベア', presetArt: null, power: 0, hp: Math.round(ally.maxHp * 0.6), maxHp: Math.round(ally.maxHp * 0.6), x: spot.x, y: spot.y });
                                 showFloatingText(spot.x + 0.5, spot.y - 0.2, '身代わり人形!', '#e879f9', '13px');
                                 renderUnits();
                             }
@@ -9009,7 +9013,7 @@ const SE_AUDIO = {
                 if ((e.blindT || 0) > 0) e.blindT -= 1;
             });
             stampFallenAllies();
-            if (!state.noTurnIncrement) state.turn += 1;
+            if (!state.noTurnIncrement) { state.turn += 1; expireDecoys(); }
             state.noTurnIncrement = false;
             if (state.turn === 10 && !state.reinforced) { state.reinforced = true; spawnReinforcements(); }
             processEnemySplits();
@@ -9073,7 +9077,7 @@ const SE_AUDIO = {
                 }
                 let score = dmg * 2 + Math.random() * 6;
                 if (tauntFoe && cells.some(cl => cl.x === tauntFoe.x && cl.y === tauntFoe.y)) score += 500;
-                if (state.decoy && state.decoy.hp > 0 && state.decoy.x !== undefined && (Math.abs(state.decoy.x - c.x) + Math.abs(state.decoy.y - c.y)) <= 3 && cells.some(cl => cl.x === state.decoy.x && cl.y === state.decoy.y)) score += 500;
+                if ((state.decoys || []).some(d => d.hp > 0 && d.x !== undefined && cells.some(cl => cl.x === d.x && cl.y === d.y))) score += 5000;
                 if (!hits) {
                     let minD = 99;
                     for (const a of allies) minD = Math.min(minD, Math.max(Math.abs(a.x - c.x), Math.abs(a.y - c.y)));
@@ -9094,7 +9098,7 @@ const SE_AUDIO = {
                 enemy.x = kx; enemy.y = ky;
                 const tauntFoe = state.allies.find(a => a.hp > 0 && (a.wallTauntT || 0) > 0);
                 if (tauntFoe && (Math.abs(tauntFoe.x - kx) + Math.abs(tauntFoe.y - ky)) <= 6) return cells.some(c => c.x === tauntFoe.x && c.y === tauntFoe.y);
-                if (state.decoy && state.decoy.hp > 0 && state.decoy.x !== undefined && (Math.abs(state.decoy.x - kx) + Math.abs(state.decoy.y - ky)) <= 3) return cells.some(c => c.x === state.decoy.x && c.y === state.decoy.y);
+                if ((state.decoys || []).some(d => d.hp > 0 && d.x !== undefined && (Math.abs(d.x - kx) + Math.abs(d.y - ky)) <= 4)) return cells.some(c => (state.decoys || []).some(d => d.hp > 0 && c.x === d.x && c.y === d.y));
                 return state.allies.some(a => a.hp > 0 && cells.some(c => c.x === a.x && c.y === a.y)) || targetableFollowers().some(f => cells.some(c => c.x === f.x && c.y === f.y));
             };
             if (canHitFrom(enemy.x, enemy.y)) { const bx0 = enemy.x, by0 = enemy.y; tryStepEnemySmartly(enemy); if (enemy.x !== bx0 || enemy.y !== by0) { renderUnits(); await sleepFx(130); } return; }
@@ -9461,7 +9465,7 @@ const SE_AUDIO = {
             state.mines = []; state.bombs = [];
             state.spirit = null; state.babySpirit = null; state.charmed = null; state.pet = null;
             state.esper = null; state.knight = null; state.golem = null; state.clone = null;
-            state._cloneUsed = false; state.twin = null; state.luce = null; state.decoy = null;
+            state._cloneUsed = false; state.twin = null; state.luce = null; state.decoys = [];
             state.train = []; state.spirits = []; state._esperUsed = false;
             state.dangerCells = [];
             if (n === 1) {
@@ -10114,7 +10118,7 @@ const SE_AUDIO = {
             if (ch.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
             if (ch.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
             if (ch.id === 'n25') traits.push('きょうだい挟撃：妹サラが分身体として付き従う。2人で敵を挟むと『相反爆発』（挟まれた敵全員に×2.2＋周囲に爆発ダメージ）');
-            if (ch.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
+            if (ch.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置（複数可・1ターンで消える）。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
             if (ch.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟むと『阻む者を滅する』（挟まれた敵全員に×2.2＋周囲に爆発ダメージ）');
             if (ch.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
             if (ch.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
@@ -11562,7 +11566,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (state.esper) followerList.push({ f: state.esper, kind: 'esper' });
             if (state.twin) { const to = state.allies.find(a => a.id === state.twin.ownerId); if (to && to.hp > 0) followerList.push({ f: state.twin, kind: 'twin' }); }
             if (state.luce) { const lo = state.allies.find(a => a.id === state.luce.ownerId); if (lo && lo.hp > 0) followerList.push({ f: state.luce, kind: 'luce' }); }
-            if (state.decoy) { const dco = state.allies.find(a => a.id === state.decoy.ownerId); if (dco && dco.hp > 0) followerList.push({ f: state.decoy, kind: 'decoy' }); }
+            (state.decoys || []).forEach(d => { const dco = state.allies.find(a => a.id === d.ownerId); if (dco && dco.hp > 0) followerList.push({ f: d, kind: 'decoy' }); });
             (state.train || []).forEach((f, i) => followerList.push({ f, kind: 'train' + i }));
             (state.spirits || []).forEach((f, i) => followerList.push({ f, kind: 'wraith' + i }));
             followerList.forEach(({ f, kind }) => {
