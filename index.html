@@ -3719,7 +3719,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.74.157711';
+        const GAME_VERSION = '2.75.183748';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -11602,7 +11602,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             const partyBar = document.getElementById('party-bar');
             partyBar.innerHTML = '';
             partyBar.style.gridTemplateColumns = state.allies.length <= 4
-                ? `repeat(${Math.max(1, state.allies.length)}, 1fr)` : 'repeat(3, 1fr)';
+                ? `repeat(${Math.max(1, state.allies.length)}, minmax(0, 1fr))` : 'repeat(3, minmax(0, 1fr))';
             state.allies.forEach(ally => {
                 const elem = ELEMENTS[ally.element] || ELEMENTS.fire;
                 const job = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
