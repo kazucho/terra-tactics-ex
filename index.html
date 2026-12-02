@@ -3718,7 +3718,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.54.144488';
+        const GAME_VERSION = '2.55.166111';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4069,7 +4069,7 @@ const SE_AUDIO = {
         };
         function endlessEnemyPool() {
             const seen = new Map();
-            WAVES.forEach(w => w.enemies.forEach(e => { if (e.presetArt !== 'en_bahamut' && !seen.has(e.presetArt)) seen.set(e.presetArt, e); }));
+            WAVES.forEach(w => w.enemies.forEach(e => { if (e.presetArt !== 'en_bahamut' && !e.isBoss && !seen.has(e.presetArt)) seen.set(e.presetArt, e); }));
             return [...seen.values()].concat(EXTRA_ENDLESS_ENEMIES.filter(e => !e.splitOnly && !e.mimicOnly));
         }
         function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
