@@ -3717,7 +3717,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.52.176828';
+        const GAME_VERSION = '2.53.232286';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -10210,10 +10210,10 @@ const SE_AUDIO = {
                     <div class="flex-1 min-w-0 text-xs">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-base font-black text-white">${e.name}</span>
-                            ${isBoss ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-600 text-white font-black">FINAL BOSS</span>' : ''}${e.endless ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-violet-600 text-white font-black">ENDLESS BOSS</span>' : ''}
+                            ${isBoss ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-600 text-white font-black">FINAL BOSS</span>' : ''}${e.endless && e.boss ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-violet-600 text-white font-black">ENDLESS BOSS</span>' : ''}
                             ${e.knockback ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-500 text-black font-black">吹き飛ばし攻撃</span>' : ''}
                         </div>
-                        <div class="text-slate-300 mt-1">${elem.icon}${elem.name}属性 / ${weap.icon}${weap.name} / 登場 ${e.endless ? 'エンドレスのボスエリア' : 'STAGE ' + e.waves.join('・')}</div>
+                        <div class="text-slate-300 mt-1">${elem.icon}${elem.name}属性 / ${weap.icon}${weap.name} / 登場 ${e.endless ? (e.boss ? 'エンドレスのボスエリア' : 'エンドレス／EXTRA') : 'STAGE ' + e.waves.join('・')}</div>
                         <div class="text-slate-400 mt-0.5">HP ${e.maxHp} ・ ATK ${e.atk} ・ サイズ ${e.size}×${e.size} ・ 攻撃間隔 ${e.cdMax}ターン</div>
                         <div class="mt-1"><span class="text-rose-300 font-bold">『${e.skillName}』</span> <span class="text-slate-400">${ENEMY_PATTERN_JP[e.pattern] || e.pattern}</span></div>
                         <div class="text-slate-400 mt-1.5 leading-relaxed">${e.profile || ENEMY_PROFILES[e.key] || ''}</div>
