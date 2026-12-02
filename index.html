@@ -999,6 +999,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>10階層ごとのボスエリアは<span class="text-cyan-300 font-bold">クリスタルの床</span>になる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>4・14・24…階は黄金の床<span class="text-amber-300 font-bold">「黄金の宝物庫」</span>で、ミミックが必ず1体出現する（クリアで宝箱が開く）</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>黄金の宝物庫はまれに<span class="text-amber-300 font-bold">「モンスターハウス」</span>と化す（大ステージに敵が通常の4倍現れる代わり、1体の強さは半分。ミミックも1体潜んでいる）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
                         </div>
                     </div>
@@ -3717,7 +3718,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.53.232286';
+        const GAME_VERSION = '2.54.144488';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4102,7 +4103,8 @@ const SE_AUDIO = {
                 });
             }
             let count = isBossFloor ? 2 : Math.min(7, 3 + Math.floor((floor - 1) / 2));
-            if (state.vastFloor && !isBossFloor) count = Math.min(11, Math.ceil(count * 1.5));
+            if (state.monsterHouse && !isBossFloor) count = count * 4;
+            else if (state.vastFloor && !isBossFloor) count = Math.min(11, Math.ceil(count * 1.5));
             const spots = shuffleArr(Array.from({ length: COLS }, (_, x) => x).flatMap(x => Array.from({ length: Math.floor(ROWS / 2) }, (_, y) => ({ x, y })))).filter(s => !occupied.has(key(s.x, s.y)));
             for (let i = 0; i < count && i < spots.length; i++) {
                 const def = pool[Math.floor(Math.random() * pool.length)];
@@ -4111,7 +4113,8 @@ const SE_AUDIO = {
                 const tm = tint ? 1.1 : 1;
                 e.id = 'x' + floor + '_' + i;
                 e.x = spots[i].x; e.y = spots[i].y;
-                e.maxHp = Math.round(e.maxHp * mult * tm); e.hp = e.maxHp; e.atk = Math.round(e.atk * mult * tm);
+                const hm = state.monsterHouse ? 0.5 : 1;
+                e.maxHp = Math.round(e.maxHp * mult * tm * hm); e.hp = e.maxHp; e.atk = Math.round(e.atk * mult * tm * hm);
                 if (tint) { e.name = tint.prefix + e.name; e.tint = tint.filter; }
                 delete e.isBoss;
                 enemies.push(e);
@@ -4135,7 +4138,7 @@ const SE_AUDIO = {
             for (let i = 0; i < nRock && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'rock' });
             for (let i = 0; i < nSpike && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'spike' });
             for (let i = 0; i < nSpring && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'spring' });
-            const title = isBossFloor ? enemies[0].name : (isGoldFloor(floor) ? '黄金の宝物庫' : ENDLESS_EPITHETS[Math.floor(Math.random() * ENDLESS_EPITHETS.length)]);
+            const title = isBossFloor ? enemies[0].name : (state.monsterHouse ? 'モンスターハウス' : (isGoldFloor(floor) ? '黄金の宝物庫' : ENDLESS_EPITHETS[Math.floor(Math.random() * ENDLESS_EPITHETS.length)]));
             return { wave: floor, title, terrain, enemies, isBossFloor };
         }
         // ===== EXTRA BATTLE =====
@@ -4524,11 +4527,13 @@ const SE_AUDIO = {
 
         function loadEndlessFloor(floor) {
             state.endlessFloor = floor;
-            const vast = (floor % 5 !== 0) && Math.random() < 0.10;
+            const house = isGoldFloor(floor) && Math.random() < 0.10;
+            state.monsterHouse = house;
+            const vast = house || ((floor % 5 !== 0) && Math.random() < 0.10);
             state.vastFloor = vast;
             setBoardSize(vast ? 8 : 6, vast ? 10 : 8);
             state.dynamicWave = generateEndlessWave(floor);
-            if (vast && state.dynamicWave && state.dynamicWave.title) state.dynamicWave.title = '広大なる' + state.dynamicWave.title;
+            if (vast && !house && state.dynamicWave && state.dynamicWave.title) state.dynamicWave.title = '広大なる' + state.dynamicWave.title;
             loadWave(0);
             captureEndlessSnapshot();
         }
@@ -4560,6 +4565,7 @@ const SE_AUDIO = {
             state._endlessStartSnapshot = {
                 floor: state.endlessFloor,
                 vast: !!state.vastFloor,
+                house: !!state.monsterHouse,
                 dynamicWave: state.dynamicWave ? JSON.parse(JSON.stringify(state.dynamicWave)) : null,
                 party: state.allies.map(a => ({ id: a.id, hp: a.hp, sb: a.sb || 0 }))
             };
@@ -4616,6 +4622,7 @@ const SE_AUDIO = {
             if (snap.dynamicWave) {
                 state.endlessFloor = snap.floor;
                 state.vastFloor = !!snap.vast;
+                state.monsterHouse = !!snap.house;
                 setBoardSize(state.vastFloor ? 8 : 6, state.vastFloor ? 10 : 8);
                 state.dynamicWave = snap.dynamicWave;
                 state._endlessStartSnapshot = snap;
