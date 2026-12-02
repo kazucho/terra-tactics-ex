@@ -526,7 +526,7 @@
         @keyframes fxMistFx { 0% { transform: scale(0.6) rotate(0deg); opacity: 0; } 35% { opacity: 0.8; } 100% { transform: scale(1.3) rotate(50deg); opacity: 0; } }
         @keyframes fxNoteRise { 0% { transform: translateY(6px) rotate(-8deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-46px) rotate(10deg); opacity: 0; } }
         .fx-box { position: absolute; pointer-events: none; z-index: 20; animation: fxBoxLife 0.72s ease-out forwards; }
-        .fx-ibox { position: absolute; overflow: hidden; pointer-events: none; z-index: 20; }
+        .fx-ibox { position: absolute; overflow: hidden; pointer-events: none; }
         .fx-illust { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; pointer-events: none; animation: fxIllustFx 0.41s ease-out forwards; }
         @keyframes fxIllustFx { 0% { opacity: 0; transform: scale(0.94); } 7% { opacity: 1; } 38% { opacity: 1; transform: scale(1); } 62% { opacity: 0; transform: scale(1.01); } 100% { opacity: 0; transform: scale(1.01); } }
         .fx-p { position: absolute; border-radius: 9999px; pointer-events: none; animation: fxParticle 0.68s ease-out forwards; box-shadow: 0 0 6px currentColor; }
@@ -3732,7 +3732,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.71.208650';
+        const GAME_VERSION = '2.72.190465';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -8373,6 +8373,7 @@ const SE_AUDIO = {
                 img.style.height = '100%';
                 img.style.objectFit = 'cover';
                 img.style.mixBlendMode = 'screen';
+                img.style.zIndex = '20';
                 img.style.pointerEvents = 'none';
                 img.style.animation = 'fxIllustFx 0.41s ease-out forwards';
                 box.appendChild(img);
