@@ -3699,7 +3699,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.48.210431';
+        const GAME_VERSION = '2.49.235600';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -7811,24 +7811,11 @@ const SE_AUDIO = {
                         boardEl.classList.add('board-shake');
                         setTimeout(() => boardEl.classList.remove('board-shake'), 300);
                         zoomSkillUser(ally);
-                        // 連続魔の見せ方（v319で再構成）：属性ごとに「全画面FX＋盤上FX」を1セットとして再生し、
-                        // 両方が完全に終わるまで次の属性へ進まない（AND条件。片方だけ終わっても進まない）。
-                        // ダメージ計算は従来どおり一括で不変
+                        // 連続魔の見せ方（v371で再構成）：属性ごとに「全画面FX＋盤上FX→その属性のダメージ」を
+                        // 1セットとして順に解決する。各属性のダメージ数字がその場で出て、対象が全滅したら
+                        // 残りの属性は再生しない。武器・コンボ・クリティカル等の共通係数は従来の一括計算と
+                        // 同じものを敵ごとに1回だけ決め、属性倍率だけを属性ごとに掛ける（合計は従来とほぼ同等）。
                         const OMNI_SEQ = [['fire', 'fire'], ['thunder', 'thunder'], ['ice', 'ice'], ['wind', 'wind'], ['earth', 'earth'], ['dark', 'dark'], ['light', 'holy']];
-                        if (state.cutinSpeedMode === 2) {
-                            OMNI_SEQ.forEach(([el, kind]) => playSkillEffect(targetCells, kind, (ELEMENTS[el] || {}).color));
-                        } else {
-                            const segMs = state.cutinSpeedMode === 0 ? 550 : 260;
-                            const omniSeq = (async () => {
-                                for (const [el, kind] of OMNI_SEQ) {
-                                    const fullP = playMagicFx(el, ally.job === 'necromancer', false, segMs);
-                                    playSkillEffect(targetCells, kind, (ELEMENTS[el] || {}).color);
-                                    await Promise.all([fullP, waitBoardFx()]);
-                                }
-                            })();
-                            state._omniSeq = omniSeq;
-                            trackPresentation(omniSeq);
-                        }
                         const hitEnemyMap = new Map();
                         targetCells.forEach(cell => {
                             const occ = getUnitAt(cell.x, cell.y);
@@ -7836,28 +7823,50 @@ const SE_AUDIO = {
                                 hitEnemyMap.set(occ.unit.id, (hitEnemyMap.get(occ.unit.id) || 0) + 1);
                             }
                         });
+                        const omniCtx = new Map();
                         hitEnemyMap.forEach((hitTiles, enemyId) => {
                             const enemy = state.enemies.find(e => e.id === enemyId);
                             if (!enemy || enemy.hp <= 0) return;
-                            const weapM = getWeaponMultiplier(ally, enemy);
-                            let elemSum = 0;
-                            ['fire', 'ice', 'thunder', 'wind', 'earth', 'light', 'dark'].forEach(el => { elemSum += getElementMultiplier(el, enemy.element); });
-                            const multiTileBonus = 1 + (hitTiles - 1) * 0.25;
-                            const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            const dmg = Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * elemSum * weapM * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1));
-                            const wasAliveS = enemy.hp > 0;
+                            omniCtx.set(enemyId, {
+                                enemy, critS,
+                                base: ally.atk * skillInfo.mult * jobInfo.skillPowerMult * getWeaponMultiplier(ally, enemy) * boost * (1 + (hitTiles - 1) * 0.25) * addCombo(1) * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1)
+                            });
                             applyDeathMark(ally, enemy);
-                            enemy.hp = Math.max(0, enemy.hp - dmg);
-                            if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
-                            queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[ally.element] || {}).color);
-                            const cx = enemy.x + (enemy.size || 1) / 2;
-                            const cy = enemy.y + (enemy.size || 1) / 2;
-                            showFloatingText(cx, cy - 0.2, `古代魔法の連続魔! -${dmg}`, '#f0abfc', '21px');
-                            if (enemy.hp > 0) applyOnHitTraits(ally, enemy);
-                            drainHeal(ally, dmg);
                         });
-                        renderUnits();
+                        const omniAlive = () => { for (const c of omniCtx.values()) if (c.enemy.hp > 0) return true; return false; };
+                        const applyOmniElement = (el, stackIdx) => {
+                            omniCtx.forEach((c) => {
+                                const enemy = c.enemy;
+                                if (enemy.hp <= 0) return;
+                                const elemMult = getElementMultiplier(el, enemy.element);
+                                const dmg = Math.round(c.base * elemMult);
+                                const wasAliveS = enemy.hp > 0;
+                                enemy.hp = Math.max(0, enemy.hp - dmg);
+                                if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
+                                queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[el] || {}).color);
+                                const cx = enemy.x + (enemy.size || 1) / 2;
+                                const cy = enemy.y + (enemy.size || 1) / 2;
+                                const label = c.critS ? `CRITICAL! -${dmg}` : (elemMult > 1 ? `WEAK! -${dmg}` : `-${dmg}`);
+                                showFloatingText(cx, cy - 0.2 - (stackIdx || 0) * 0.35, label, c.critS ? '#fbbf24' : (ELEMENTS[el] || {}).color, '21px');
+                                drainHeal(ally, dmg);
+                            });
+                            renderUnits();
+                        };
+                        if (state.cutinSpeedMode === 2) {
+                            OMNI_SEQ.forEach(([el, kind]) => playSkillEffect(targetCells, kind, (ELEMENTS[el] || {}).color));
+                            OMNI_SEQ.forEach(([el], idx) => { if (omniAlive()) applyOmniElement(el, idx); });
+                        } else {
+                            const segMs = state.cutinSpeedMode === 0 ? 550 : 260;
+                            for (const [el, kind] of OMNI_SEQ) {
+                                if (!omniAlive()) break;
+                                const fullP = playMagicFx(el, ally.job === 'necromancer', false, segMs);
+                                playSkillEffect(targetCells, kind, (ELEMENTS[el] || {}).color);
+                                await Promise.all([fullP, waitBoardFx()]);
+                                applyOmniElement(el, 0);
+                            }
+                        }
+                        omniCtx.forEach((c) => { if (c.enemy.hp > 0) applyOnHitTraits(ally, c.enemy); });
                         await sleepFx(480);
                     } else {
                         playSE(hitSeOf(ally, true), 0.95);
