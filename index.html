@@ -1227,6 +1227,8 @@
             return 1.0;
         }
         function getSkillRate(ally) {
+            // チュートリアルのスキル練習（STEP6）では、レンだけ確実に発動させる。本編には影響しない
+            if (state.tutorial && ally.id === 's4') return 100;
             const base = JOB_SKILL_RATE[ally.job] || 70;
             return Math.min(100, base + (ally.sb || 0));
         }
@@ -3697,7 +3699,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.44.221910';
+        const GAME_VERSION = '2.45.226538';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5300,8 +5302,8 @@ const SE_AUDIO = {
             const occ = getUnitAt(x, y);
             if (occ && occ.side === 'enemy') return false;
             if (occ && occ.side === 'ally' && occ.unit.free) return false;
-            // チュートリアル: ロック中の味方のマスには入らない（配置を崩さない）。ただしSTEP1のスズは入れ替え目標なので例外
-            if (occ && occ.side === 'ally' && state.tutorial && tutorialIsLocked(occ.unit) && !(state.tutorial.step === 1 && occ.unit.id === 's2')) return false;
+            // チュートリアル: ロック中の味方のマスには入らない（配置を崩さない）。ただしステップ定義の swapIds（入れ替え対象）は例外
+            if (occ && occ.side === 'ally' && state.tutorial && tutorialIsLocked(occ.unit) && !((TUTORIAL_STEPS[state.tutorial.step - 1] || {}).swapIds || []).includes(occ.unit.id)) return false;
             if (followerAt(x, y)) return false;
             return true;
         }
@@ -9187,12 +9189,15 @@ const SE_AUDIO = {
         const CHEST_CLOSED_ART = 'assets/d13e9f44fe51d28f.webp';
         const CHEST_OPEN_ART = 'assets/5aa765395c881407.webp';
         // ==========================================
-        // チュートリアル（3ステップ・固定編成／セーブへの影響は初回報酬とクリアフラグのみ）
+        // チュートリアル（6ステップ・固定編成／セーブへの影響は初回報酬とクリアフラグのみ）
         // ==========================================
         const TUTORIAL_STEPS = [
-            { text: '緑で囲った場所に仲間を移動しよう', sub: 'カイトをスズのマスへドラッグすると、2人の場所が入れ替わるよ' },
-            { text: '仲間と挟んでみよう', sub: 'ミリアと反対側から、カイトで敵を挟もう' },
-            { text: 'チェーンしてみよう', sub: '緑のマスに3人を運んで、挟撃とチェーンを同時に成立させよう' }
+            { text: '緑で囲った場所に仲間を移動しよう', sub: 'カイトをスズのマスへドラッグすると、2人の場所が入れ替わるよ', mover: 's1', swapIds: ['s2'] },
+            { text: 'スズを操作して、ミリアをゴブリンの隣に移動しよう', sub: '入れ替わった仲間は、自分の直前のマスへ1マスだけ動く。回り込んでもう一度入れ替えて運ぼう', mover: 's2', swapIds: ['s3'] },
+            { text: 'カイトをゴブリンの反対側まで持っていこう', sub: 'ミリアと反対側から挟むと、挟撃が発動するよ', mover: 's1', swapIds: [] },
+            { text: 'カイトを移動して挟もう', sub: '今度はスズが下でラインに並んでいるから、3人チェーンになるよ', mover: 's1', swapIds: [] },
+            { text: '前衛ジョブのカイトとバルガスで挟んでチェーンしよう', sub: 'スズをまっすぐ下に移動して、バルガスを挟みの位置へ押し出そう', mover: 's2', swapIds: ['s3', 'p1'] },
+            { text: 'チェーンに加えて、レンのスキルで攻撃しよう', sub: '※スキルは下のキャラ詳細画面で確認できます', mover: 's4', swapIds: [] }
         ];
 
         function tutorialAlly(id, x, y) {
@@ -9258,16 +9263,28 @@ const SE_AUDIO = {
             state.train = []; state.spirits = []; state._esperUsed = false;
             state.dangerCells = [];
             if (n === 1) {
-                state.allies = [tutorialAlly('s1', 2, 6), tutorialAlly('s2', 2, 4), tutorialAlly('s3', 4, 6)];
+                state.allies = [tutorialAlly('s1', 2, 6), tutorialAlly('s2', 2, 4)];
                 state.enemies = [];
                 T.dummyId = null;
             } else if (n === 2) {
-                state.allies = [tutorialAlly('s1', 3, 6), tutorialAlly('s2', 5, 6), tutorialAlly('s3', 1, 3)];
+                state.allies = [tutorialAlly('s1', 4, 6), tutorialAlly('s2', 2, 4), tutorialAlly('s3', 2, 6)];
                 state.enemies = [tutorialDummy(2, 3)];
                 T.dummyId = 'tut_e1';
-            } else {
-                state.allies = [tutorialAlly('s1', 3, 6), tutorialAlly('s2', 1, 6), tutorialAlly('s3', 4, 6)];
+            } else if (n === 3) {
+                state.allies = [tutorialAlly('s1', 4, 6), tutorialAlly('s2', 5, 6), tutorialAlly('s3', 2, 4)];
                 state.enemies = [tutorialDummy(2, 3)];
+                T.dummyId = 'tut_e1';
+            } else if (n === 4) {
+                state.allies = [tutorialAlly('s1', 4, 6), tutorialAlly('s2', 1, 7), tutorialAlly('s3', 1, 4)];
+                state.enemies = [tutorialDummy(1, 3)];
+                T.dummyId = 'tut_e1';
+            } else if (n === 5) {
+                state.allies = [tutorialAlly('s1', 3, 2), tutorialAlly('s2', 1, 0), tutorialAlly('s3', 1, 2), tutorialAlly('p1', 1, 3)];
+                state.enemies = [tutorialDummy(2, 2)];
+                T.dummyId = 'tut_e1';
+            } else {
+                state.allies = [tutorialAlly('s1', 3, 2), tutorialAlly('s2', 1, 3), tutorialAlly('s3', 1, 1), tutorialAlly('p1', 1, 2), tutorialAlly('s4', 4, 3)];
+                state.enemies = [tutorialDummy(2, 2)];
                 T.dummyId = 'tut_e1';
             }
             buildTraitIndex();
@@ -9281,44 +9298,22 @@ const SE_AUDIO = {
             const T = state.tutorial;
             if (!T) return;
             const def = TUTORIAL_STEPS[T.step - 1];
-            document.getElementById('tutorial-step-label').textContent = `STEP ${T.step} / 3`;
+            document.getElementById('tutorial-step-label').textContent = `STEP ${T.step} / ${TUTORIAL_STEPS.length}`;
             document.getElementById('tutorial-text').textContent = def.text;
             document.getElementById('tutorial-sub').textContent = def.sub;
             document.getElementById('wave-badge').textContent = 'TUTORIAL';
-            document.getElementById('turn-badge').textContent = `STEP ${T.step} / 3`;
+            document.getElementById('turn-badge').textContent = `STEP ${T.step} / ${TUTORIAL_STEPS.length}`;
         }
 
         function tutorialTargets() {
             const T = state.tutorial;
             if (!T) return [];
             if (T.step === 1) return [{ x: 2, y: 4, ghostId: null }];
-            if (T.step === 2) return [{ x: 3, y: 3, ghostId: 's1' }];
-            return tutorialStep3Targets();
-        }
-
-        // STEP3の陣形マス（左挟み／右挟み／チェーン）。役割は固定ではなく、誰がどのマスに入ってもよい。
-        // pref はゴースト（配置プレースホルダー）の初期割り当て: スズ→左、カイト→右、ミリア→チェーン。
-        const TUT3_CELLS = [
-            { x: 1, y: 3, kind: 'pincer', pref: 's2' },
-            { x: 3, y: 3, kind: 'pincer', pref: 's1' },
-            { x: 5, y: 3, kind: 'chain', pref: 's3' }
-        ];
-
-        // 未配置のマスと、そこへ行くべき味方（ゴースト）の割り当てを返す。
-        // 配置済みのマスは対象から外れ、挟みマス同士は残りの味方同士で入れ替わる。
-        function tutorialStep3Targets() {
-            const placed = new Set();
-            const freeCells = [];
-            TUT3_CELLS.forEach(c => {
-                const u = state.allies.find(a => a.hp > 0 && a.x === c.x && a.y === c.y);
-                if (u) placed.add(u.id); else freeCells.push(c);
-            });
-            const unplaced = ['s2', 's1', 's3'].filter(id => !placed.has(id));
-            const assign = new Map();
-            freeCells.forEach(c => { if (unplaced.includes(c.pref)) assign.set(c, c.pref); });
-            const rest = unplaced.filter(id => ![...assign.values()].includes(id));
-            freeCells.forEach(c => { if (!assign.has(c) && rest.length) assign.set(c, rest.shift()); });
-            return freeCells.map(c => ({ x: c.x, y: c.y, ghostId: assign.get(c) || null }));
+            if (T.step === 2) return [{ x: 2, y: 4, ghostId: 's3' }];
+            if (T.step === 3) return [{ x: 2, y: 2, ghostId: 's1' }];
+            if (T.step === 4) return [{ x: 1, y: 2, ghostId: 's1' }];
+            if (T.step === 5) return [{ x: 1, y: 3, ghostId: 's2' }];
+            return [{ x: 4, y: 2, ghostId: 's4' }, { x: 0, y: 2, ghostId: null }];
         }
 
         function renderTutorialFrames() {
@@ -9349,21 +9344,21 @@ const SE_AUDIO = {
         }
 
         // チュートリアルで「動かしてはいけない」味方かどうか（ドラッグ拒否・進入拒否はすべてここで判定。見た目は通常表示）
-        // STEP1: カイト以外（スズは入れ替え目標、ミリアは待機）／STEP2: カイト以外（ミリアは配置済み、スズは傍観）
-        // STEP3: 陣形マスに乗った味方はそこに固定する（残りの味方は自由に動ける）
+        // 各ステップでドラッグできるのは定義の mover ただ1人。それ以外は全員ロックされる
+        // （入れ替え対象として運ばれる味方も、ドラッグ自体はできない）
         function tutorialIsLocked(ally) {
             const T = state.tutorial;
             if (!T || !ally || ally.hp <= 0) return false;
-            if (T.step === 1 || T.step === 2) return ally.id !== 's1';
-            return TUT3_CELLS.some(c => ally.x === c.x && ally.y === c.y);
+            const def = TUTORIAL_STEPS[T.step - 1];
+            return !def || ally.id !== def.mover;
         }
 
         function tutorialCanDrag(ally) {
             return !tutorialIsLocked(ally);
         }
 
-        // STEP3: ダミーに対する最良の挟撃グループ（参加者が最も多いもの）を実判定から返す
-        function tutorialStep3Group() {
+        // ダミーに対する最良の挟撃グループ（参加者が最も多いもの）を実判定から返す
+        function tutorialDummyGroup() {
             const T = state.tutorial;
             if (!T || !T.dummyId) return null;
             const groups = detectPincers().filter(g => g.enemyIds.has(T.dummyId));
@@ -9372,16 +9367,9 @@ const SE_AUDIO = {
             return groups[0];
         }
 
-        // STEP3: 2人挟撃だけ先に成立した場合は、残り1人のチェーンを案内する
-        function updateTutorialStep3Guidance(g) {
+        function setTutorialSub(text) {
             const sub = document.getElementById('tutorial-sub');
-            if (!sub) return;
-            if (g && g.pincerAllyIds && g.pincerAllyIds.size >= 2) {
-                const rest = state.allies.find(a => a.hp > 0 && !(g.allParticipants && g.allParticipants.has(a.id)));
-                sub.textContent = rest ? `挟撃は成立！あとは${rest.name}を緑のマスへ運ぶとチェーンするよ` : TUTORIAL_STEPS[2].sub;
-            } else {
-                sub.textContent = TUTORIAL_STEPS[2].sub;
-            }
+            if (sub) sub.textContent = text;
         }
 
         // 移動完了時のチュートリアル判定。trueを返したら通常の挟撃解決・敵ターンへは進まない。
@@ -9397,20 +9385,25 @@ const SE_AUDIO = {
                 return true;
             }
             if (T.step === 2) {
-                const groups = detectPincers();
-                T.resolved = groups.some(g => g.enemyIds.has(T.dummyId));
-                return false;
+                // 解決はさせない。ミリアがゴブリンの隣（2,4）に運ばれていればクリア
+                const miria = state.allies.find(a => a.id === 's3');
+                if (miria && miria.x === 2 && miria.y === 4) await tutorialStepClear(3);
+                else await setPlayerReady(true);
+                return true;
             }
-            // STEP 3: スクリプト位置ではなく陣形で判定する。ダミーへの挟撃に3人以上が参加したら通常解決へ進む
-            const g3 = tutorialStep3Group();
-            if (g3 && g3.allParticipants && g3.allParticipants.size >= 3) {
-                T.resolved = true;
-                return false;
-            }
-            // 未成立（2人挟撃だけ先に成立した場合を含む）: 発動させず、案内・目標・ロック表示を更新して操作を返す
-            updateTutorialStep3Guidance(g3);
-            renderAll();
-            renderTutorialFrames();
+            // STEP 3〜6: 実判定の陣形で判定する。狙いの陣形が成立したら通常解決へ進む
+            const g = tutorialDummyGroup();
+            const parts = g && g.allParticipants ? [...g.allParticipants] : [];
+            const pair = g && g.pincerAllyIds ? [...g.pincerAllyIds] : [];
+            let success = false;
+            if (T.step === 3) success = !!g && pair.includes('s1') && pair.includes('s3');
+            else if (T.step === 4) success = !!g && parts.includes('s1') && parts.includes('s2') && parts.includes('s3');
+            else if (T.step === 5) success = !!g && pair.includes('p1') && pair.includes('s1');
+            else if (T.step === 6) success = !!g && parts.includes('s4');
+            if (success) { T.resolved = true; return false; }
+            // 未成立: 発動させず、案内を更新して操作を返す
+            if (T.step === 5 && g) setTutorialSub('バルガスとカイトで挟む形にしよう。スズを一番下まで移動してみて');
+            else if (T.step === 6 && g) setTutorialSub('レンのスキル範囲にゴブリンが入る場所へ、レンを移動しよう');
             await setPlayerReady(true);
             return true;
         }
@@ -9421,8 +9414,18 @@ const SE_AUDIO = {
             if (!T) return;
             if (T.resolved) {
                 T.resolved = false;
-                if (T.step === 2) { await tutorialStepClear(3); return; }
-                if (T.step === 3) { await completeTutorial(); return; }
+                if (T.step === 3) { await tutorialStepClear(4); return; }
+                if (T.step === 4) { await tutorialStepClear(5); return; }
+                if (T.step === 5) { await tutorialStepClear(6); return; }
+                if (T.step === 6) {
+                    // レンのスキルが発動し、その範囲にダミーが入っていた時だけ完了にする
+                    const ren = state.allies.find(a => a.id === 's4');
+                    const dummy = state.enemies.find(e => e.id === T.dummyId);
+                    const pat = ren ? SKILL_PATTERNS[ren.skillPattern] : null;
+                    const covers = !!(ren && dummy && pat && pat.getCells(ren.x, ren.y).some(c => c.x === dummy.x && c.y === dummy.y));
+                    if (covers && state._physSkillUsed && state._physSkillUsed.has('s4')) { await completeTutorial(); return; }
+                    setTutorialSub('レンのスキル範囲にゴブリンが入る場所へ、レンを移動しよう');
+                }
             }
             await setPlayerReady(true);
         }
