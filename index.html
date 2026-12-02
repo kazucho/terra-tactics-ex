@@ -3723,7 +3723,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.60.234462';
+        const GAME_VERSION = '2.61.145684';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -6880,13 +6880,21 @@ const SE_AUDIO = {
             const begin = () => {
                 if (begun || ov._pairToken !== token) return;
                 begun = true;
+                // ツインズの相反爆発は「一気に約10倍へ膨らんで消える」爆発包絡（ユーザー指定）。恋人は従来の穏やかな包絡
+                const frames = item.kind === 'twin' ? [
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(0.25) rotate(0deg)', easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(0.9) rotate(2deg)', offset: 0.12, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(2.6) rotate(5deg)', offset: 0.45, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+                    { opacity: 0.5, transform: 'translate(-50%, -50%) scale(6) rotate(8deg)', offset: 0.75 },
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(10) rotate(10deg)' }
+                ] : [
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(0.9) rotate(-2deg)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', offset: 0.12 },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1.05) rotate(1deg)', offset: 0.82 },
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(1.09) rotate(2deg)' }
+                ];
                 try {
-                    const anim = img.animate([
-                        { opacity: 0, transform: 'translate(-50%, -50%) scale(0.9) rotate(-2deg)' },
-                        { opacity: 1, transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', offset: 0.12 },
-                        { opacity: 1, transform: 'translate(-50%, -50%) scale(1.05) rotate(1deg)', offset: 0.82 },
-                        { opacity: 0, transform: 'translate(-50%, -50%) scale(1.09) rotate(2deg)' }
-                    ], { duration: total, easing: 'ease-in-out', fill: 'both' });
+                    const anim = img.animate(frames, { duration: total, easing: 'ease-in-out', fill: 'both' });
                     anim.onfinish = done;
                 } catch (e) { setTimeout(done, total); }
                 setTimeout(done, total + 2500);
@@ -7178,7 +7186,8 @@ const SE_AUDIO = {
             if (!owner || owner.hp <= 0) return;
             if (lu.x === undefined) { const c = freeCellNear(owner.x, owner.y, lu); lu.x = c.x; lu.y = c.y; }
             const distO = Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y);
-            if (distO > 1) {
+            // 既に挟めている時は動かない。それ以外は隣接していても挟み位置を取りに行く
+            if (!pairSandwichedEnemies(owner, lu).length) {
                 let dest = null;
                 for (const e of state.enemies) {
                     if (e.hp <= 0 || dest) continue;
@@ -7207,7 +7216,7 @@ const SE_AUDIO = {
                         if (!st) break;
                         lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
                     }
-                } else {
+                } else if (distO > 1) {
                     while (steps-- > 0 && (Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y)) > 1) {
                         const st = bfsFirstStep(lu, owner, 1);
                         if (!st) break;
