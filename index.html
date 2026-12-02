@@ -72,6 +72,15 @@
             box-shadow: 0 12px 35px rgba(0,0,0,0.95), 0 0 18px rgba(212, 175, 55, 0.18), inset 0 0 0 1px rgba(0,0,0,0.7), inset 0 0 0 2px rgba(212, 175, 55, 0.28);
             overflow: hidden;
         }
+        /* 床の絵が強くて地形（岩・瓦礫）が埋もれるため、床だけを薄めるベールをユニットや地形より下に敷く */
+        #board-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 12, 18, 0.45);
+            pointer-events: none;
+            z-index: 1;
+        }
 
         .grid-cell {
             position: absolute;
@@ -917,7 +926,7 @@
                     <div class="font-bold text-amber-300">2. 挟み撃ち（ピンサー）＆チェーン魔法</div>
                         <div class="mt-1 space-y-1.5">
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>移動は上下左右のみ（斜め移動はなし）。敵・岩・放浪者・精霊・ペット・召喚獣・魅了した敵はすり抜け不可の障害物で、位置交換できるのは操作キャラ同士だけ。飛行ジョブは障害物を越えられるが、位置交換はせず、埋まったマスには着地できない</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>敵を縦または横で挟むと攻撃開始！</span></div><div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>四方を塞がれて<span class="text-amber-300 font-bold">移動できない敵</span>には、隣接した操作キャラの追込攻撃が挟撃と同じ扱いで成立する</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>敵を縦または横で挟むと攻撃開始！</span></div><div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>四方を<span class="text-amber-300 font-bold">盤外・岩・味方で塞がれた敵</span>には、隣接した操作キャラの追込攻撃が挟撃と同じ扱いで成立する（敵同士では塞いだことにならない）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>挟んだ2人と同じ行・列の直線上にいる味方は、<span class="text-sky-300 font-bold">離れていてもチェーン発動</span>し、全身カットインと共に固有範囲スキルを放つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>間に敵が居る味方は繋がらない</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーンで繋がった人数が多いほど火力倍率が上がる（3人で×1.15、4人で×1.30、5人で×1.45、6人で×1.60）</span></div>
@@ -3723,7 +3732,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.64.133378';
+        const GAME_VERSION = '2.66.168120';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -5600,7 +5609,7 @@ const SE_AUDIO = {
             });
 
             // 追込攻撃：敵が「移動できないほど周囲を塞がれている」場合、隣接する操作キャラは挟撃と同じ扱いで攻撃できる
-            // （操作キャラ以外の3方が放浪者・岩・盤外などで塞がれていても成立する）
+            // （操作キャラ以外の3方が放浪者・岩・盤外などで塞がれていても成立する。ただし敵ユニットは「塞ぎ」に数えない＝追込は味方側で囲むもの）
             const corneredPairs = new Set();
             pincerGroups.forEach(g => { g.enemyIds.forEach(eid => g.pincerAllyIds.forEach(aid => corneredPairs.add(eid + ':' + aid))); });
             const cellImpassable = (x, y, selfEnemy) => {
@@ -5610,6 +5619,7 @@ const SE_AUDIO = {
                 if (followerAt(x, y)) return true;
                 const occ = getUnitAt(x, y);
                 if (!occ) return false;
+                if (occ.side === 'enemy') return false;
                 return occ.unit !== selfEnemy;
             };
             state.enemies.forEach(e => {
