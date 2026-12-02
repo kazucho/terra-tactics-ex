@@ -3723,7 +3723,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.62.185885';
+        const GAME_VERSION = '2.63.224857';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -6841,17 +6841,17 @@ const SE_AUDIO = {
         function playPairPresentation(ally, kind, label) {
             return trackPresentation((async () => {
                 try { await playFullScreenCutin(ally, label); } catch (e) {}
-                try { await playPairFx(kind); } catch (e) {}
+                try { await playPairFx(kind, effectKindFor(ally, SKILL_PATTERNS[ally.skillPattern] || { type: 'attack' })); } catch (e) {}
             })());
         }
         function preloadPairFx(kind) {
             try { const im = new Image(); im.src = PAIR_FX_ART[kind]; if (im.decode) im.decode().catch(() => {}); } catch (e) {}
         }
         let pairFxBusy = false; const pairFxQueue = [];
-        function playPairFx(kind) {
+        function playPairFx(kind, sfx) {
             if (state.cutinSpeedMode === 2) return Promise.resolve();
             return trackPresentation(new Promise(resolve => {
-                pairFxQueue.push({ kind, resolve });
+                pairFxQueue.push({ kind, sfx, resolve });
                 pumpPairFx();
             }));
         }
@@ -6880,6 +6880,7 @@ const SE_AUDIO = {
             const begin = () => {
                 if (begun || ov._pairToken !== token) return;
                 begun = true;
+                if (item.sfx) { try { playSFX(item.sfx); } catch (e) {} }
                 // ツインズの相反爆発は「一気に約10倍へ膨らんで消える」爆発包絡（ユーザー指定）。恋人は従来の穏やかな包絡
                 const frames = item.kind === 'twin' ? [
                     { opacity: 0, transform: 'translate(-50%, -50%) scale(0.18) rotate(0deg)' },
@@ -6932,7 +6933,7 @@ const SE_AUDIO = {
             }
             return out;
         }
-        function pairSplash(owner, target, mult, label, color) {
+        function pairSplash(owner, target, mult, label, color, kind) {
             const hit = new Set();
             for (let ex = 0; ex < (target.size || 1); ex++) for (let ey = 0; ey < (target.size || 1); ey++) {
                 for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
@@ -6940,6 +6941,7 @@ const SE_AUDIO = {
                     if (occ && occ.side === 'enemy' && occ.unit !== target && occ.unit.hp > 0) hit.add(occ.unit);
                 }
             }
+            if (hit.size) { try { playSkillEffect([...hit].map(e => ({ x: e.x, y: e.y })), kind || (owner.id === 'n25' ? 'fire' : 'dark'), color); } catch (err) {} }
             hit.forEach(e => {
                 const dmg = Math.round(owner.atk * mult * ((e.defDownT || 0) > 0 ? 1.25 : 1));
                 const wasAlive = e.hp > 0;
@@ -6963,7 +6965,7 @@ const SE_AUDIO = {
             }
             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.6, `${label}!`, color, '16px');
             if (!state._pairSplashDone) state._pairSplashDone = new Set();
-            if (!state._pairSplashDone.has(enemy.id)) { state._pairSplashDone.add(enemy.id); pairSplash(ally, enemy, 1.0, label, color); }
+            if (!state._pairSplashDone.has(enemy.id)) { state._pairSplashDone.add(enemy.id); pairSplash(ally, enemy, 1.0, label, color, effectKindFor(ally, { type: 'attack' })); }
             return Math.round(dmg * 2.2);
         }
         function onDecoyDestroyed(f) {
@@ -7170,7 +7172,7 @@ const SE_AUDIO = {
                         try { playSkillEffect([{ x: sand.x, y: sand.y }], 'fire', '#f472b6'); } catch (e) {}
                         showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `相反爆発! -${dmg}`, '#f472b6', '17px');
                     }
-                    pairSplash(owner, sands[0], 1.0, '相反爆発', '#f472b6');
+                    pairSplash(owner, sands[0], 1.0, '相反爆発', '#f472b6', 'fire');
                     renderUnits(); renderPartyBar();
                     await sleep(300);
                     await waitBoardFx();
@@ -7238,10 +7240,10 @@ const SE_AUDIO = {
                     const wasAlive = sand.hp > 0;
                     sand.hp = Math.max(0, sand.hp - dmg);
                     if (wasAlive && sand.hp <= 0) addCombo(1);
-                    try { playSkillEffect([{ x: sand.x, y: sand.y }], 'dark', '#fcd34d'); } catch (e) {}
+                    try { playSkillEffect([{ x: sand.x, y: sand.y }], 'holy', '#fcd34d'); } catch (e) {}
                     showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `阻む者を滅する! -${dmg}`, '#fcd34d', '17px');
                 }
-                pairSplash(owner, sands[0], 1.0, '阻む者を滅する', '#fcd34d');
+                pairSplash(owner, sands[0], 1.0, '阻む者を滅する', '#fcd34d', 'holy');
                 renderUnits();
                 await sleep(200);
             }
