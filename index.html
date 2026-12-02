@@ -998,6 +998,7 @@
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは3ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>10階層ごとのボスエリアは<span class="text-cyan-300 font-bold">クリスタルの床</span>になる</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ボスエリアをクリアすると、<span class="text-amber-300 font-bold">魔導書が必ず開く</span>（宝箱は通常の確率）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>4・14・24…階は黄金の床<span class="text-amber-300 font-bold">「黄金の宝物庫」</span>で、ミミックが必ず1体出現する（クリアで宝箱が開く）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>黄金の宝物庫はまれに<span class="text-amber-300 font-bold">「モンスターハウス」</span>と化す（大ステージに敵が通常の4倍現れる代わり、1体の強さは半分。ミミックも1体潜んでいる）</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
@@ -2731,7 +2732,7 @@
             wood: 'assets/3aa3d25d2b921663.webp',
             sand: 'assets/758ddc744c6e553b.webp',
             crystal: 'assets/6104a156f393dace.webp',
-            gold: 'assets/16a9158dcbc7f254.webp'
+            gold: 'assets/45ec8a2096cc9010.webp'
         };
 
         // v374: エンドレスの黄金フロア（10階周期の4階目＝ボス直前）。ミミック確定1体＋宝箱
@@ -3718,7 +3719,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.56.236948';
+        const GAME_VERSION = '2.57.159040';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4682,9 +4683,9 @@ const SE_AUDIO = {
                     await playSummonSequence(tanaka, { type: 'new' });
                 }
             }
-            await maybeShowSummon();
             const isBossFloor = floor % 5 === 0;
-            if (isBossFloor || state.mimicPresent || Math.random() < 0.35) await grantTreasureChest();
+            await maybeShowSummon(isBossFloor);
+            if (state.mimicPresent || Math.random() < 0.35) await grantTreasureChest();
             startBGM('victory');
             const modal = document.getElementById('overlay-modal');
             document.getElementById('modal-title').textContent = `ENDLESS B${floor}F CLEAR!`;
