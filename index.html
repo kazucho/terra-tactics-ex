@@ -978,7 +978,7 @@
                 <div class="space-y-1">
                     <div class="font-bold text-amber-300">8. 召喚・図鑑・特性（EX+追加仕様）</div>
                         <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ステージをクリアするたびに、魔導書から<span class="text-amber-300 font-bold">46人の中からランダムで1体召喚</span>される</span></div>
+                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ステージクリア時に<span class="text-amber-300 font-bold">25%の確率</span>で、魔導書から<span class="text-amber-300 font-bold">46人の中からランダムで1体召喚</span>される</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>初めての仲間には<span class="text-rose-400 font-bold">NEW</span>バッジが付き、重複すると<span class="text-amber-300 font-bold">レベルアップ（HP・ATK +5%／Lv）</span>する</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>未所持の仲間がいる間は、20%の確率で必ず未所持の仲間が選ばれる</span></div>
                             <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>仲間はレベル6で「覚醒」し、全員の姿が変わる。図鑑では覚醒前／後を見比べられる</span></div>
@@ -3718,7 +3718,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.55.166111';
+        const GAME_VERSION = '2.56.236948';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -4119,7 +4119,7 @@ const SE_AUDIO = {
                 delete e.isBoss;
                 enemies.push(e);
             }
-            if (!isBossFloor && (isGoldFloor(floor) || Math.random() < 0.25)) {
+            if (!isBossFloor && isGoldFloor(floor)) {
                 const mdef = EXTRA_ENDLESS_ENEMIES.find(d => d.presetArt === 'en_mimic');
                 const mspot = spots[count];
                 if (mdef && mspot) {
@@ -4682,7 +4682,7 @@ const SE_AUDIO = {
                     await playSummonSequence(tanaka, { type: 'new' });
                 }
             }
-            if (state.mimicPresent) await maybeShowSummon(true);
+            await maybeShowSummon();
             const isBossFloor = floor % 5 === 0;
             if (isBossFloor || state.mimicPresent || Math.random() < 0.35) await grantTreasureChest();
             startBGM('victory');
@@ -9128,7 +9128,7 @@ const SE_AUDIO = {
             });
 
             if (state.mimicPresent) await grantTreasureChest();
-            await maybeShowSummon(state.mimicPresent);
+            await maybeShowSummon();
             startBGM('victory');
             const modal = document.getElementById('overlay-modal');
             document.getElementById('modal-title').textContent = `STAGE ${state.waveIndex + 1} CLEAR!`;
@@ -9651,7 +9651,7 @@ const SE_AUDIO = {
         function effectiveStats(c) { const ec = effChar(c); const m = levelMult(c.id); return { maxHp: Math.round(ec.maxHp * m), atk: Math.round(ec.atk * m) }; }
 
         async function maybeShowSummon(force) {
-            if (!force && Math.random() >= 0.75) return;
+            if (!force && Math.random() >= 0.25) return;
             const pool = getSummonPool();
             if (!pool.length) return;
             const unownedPool = pool.filter(c => !state.ownedIds.includes(c.id));
@@ -10089,7 +10089,7 @@ const SE_AUDIO = {
             en_sister_fire: '魔導三姉妹の長女。3人揃うと全員の攻撃が増す。',
             en_sister_ice: '魔導三姉妹の次女。姉妹が倒れるほど残りが激昂する。',
             en_sister_thunder: '魔導三姉妹の三女。姉妹が倒れるほど残りが激昂する。',
-            en_mimic: '宝箱に擬態する魔物。ボス戦以外に時々現れ、倒すと宝箱と魔導書を必ず落とす。',
+            en_mimic: '宝箱に擬態する魔物。倒すと宝箱を必ず落とす。エンドレスでは黄金の宝物庫に必ず現れる。',
             en_orc: '力自慢の重装戦士。槍で横一列を薙ぎ払う。',
             en_flameknight: '業火の剣を振るう騎士。縦の間合いに入ると危険。',
             en_thunderwolf: '紫電をまとう魔狼。その牙は素早く、2ターンごとに襲いかかる。',
