@@ -656,6 +656,9 @@
         <img id="magic-fx-art" src="" alt="" class="absolute left-1/2 top-1/2 opacity-0" style="transform: translate(-50%, -50%);">
         <canvas id="magic-fx-canvas" class="absolute inset-0 w-full h-full block"></canvas>
     </div>
+    <div id="pair-fx" class="fixed inset-0 pointer-events-none hidden" style="z-index: 150; background: rgba(0,0,0,0.5);">
+        <img id="pair-fx-img" src="" alt="" class="absolute left-1/2 top-1/2" style="transform: translate(-50%, -50%); max-width: 92vw; max-height: 82vh; object-fit: contain;">
+    </div>
 
     <div id="slot-overlay" class="fixed inset-0 hidden items-center justify-center" style="z-index: 96; pointer-events: none;">
         <div id="slot-machine">
@@ -3719,7 +3722,7 @@ const SE_AUDIO = {
         // ==========================================
         // 初期化＆パーティデータ管理
         // ==========================================
-        const GAME_VERSION = '2.57.159040';
+        const GAME_VERSION = '2.58.192566';
 
         function initGame() {
             const vEl = document.getElementById('version-label');
@@ -6041,8 +6044,8 @@ const SE_AUDIO = {
             await sleep(opts.tailMs == null ? 130 : opts.tailMs);
         }
 
-        function playFullScreenCutin(ally) { return trackPresentation(playFullScreenCutinImpl(ally)); }
-        async function playFullScreenCutinImpl(ally) {
+        function playFullScreenCutin(ally, titleOverride) { return trackPresentation(playFullScreenCutinImpl(ally, titleOverride)); }
+        async function playFullScreenCutinImpl(ally, titleOverride) {
             if (state.cutinSpeedMode === 2) return; // OFFモード
             const durSec = state.cutinSpeedMode === 0 ? 1.92 : 0.52;
             const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
@@ -6061,7 +6064,7 @@ const SE_AUDIO = {
             await showCutinCore({
                 themeKey: ally.cutinTheme, durSec, fullscreen: isAwCutin,
                 subHtml: `${ally._subLabel || jobInfo.name} ・ ${ally.name} ${wInfo.icon}${kindLabel ? ' ・ ' + kindLabel : ''}`,
-                titleText: `${ally.skillName}！`,
+                titleText: `${titleOverride || ally.skillName}！`,
                 titleColor: (ELEMENTS[ally.element] || {}).color || '#ffffff',
                 artHtml, tailMs: 140
             });
@@ -6827,6 +6830,56 @@ const SE_AUDIO = {
 
 
         // ===== v298 新キャラ随行（サラ／ルーチェ／デコイ／トレイン） =====
+        const PAIR_FX_ART = {
+            twin: 'assets/b70eaca8e74b598d.webp',
+            lovers: 'assets/4ebf5107f2341a43.webp'
+        };
+        function playPairPresentation(ally, kind, label) {
+            return trackPresentation((async () => {
+                try { await playFullScreenCutin(ally, label); } catch (e) {}
+                try { await playPairFx(kind); } catch (e) {}
+            })());
+        }
+        let pairFxBusy = false; const pairFxQueue = [];
+        function playPairFx(kind) {
+            if (state.cutinSpeedMode === 2) return Promise.resolve();
+            return trackPresentation(new Promise(resolve => {
+                pairFxQueue.push({ kind, resolve });
+                pumpPairFx();
+            }));
+        }
+        function pumpPairFx() {
+            if (pairFxBusy) return;
+            const item = pairFxQueue.shift();
+            if (!item) return;
+            const ov = document.getElementById('pair-fx');
+            const img = document.getElementById('pair-fx-img');
+            if (!ov || !img || !PAIR_FX_ART[item.kind]) { item.resolve(); return; }
+            pairFxBusy = true;
+            const token = {}; ov._pairToken = token;
+            let finished = false;
+            const done = () => {
+                if (finished || ov._pairToken !== token) return;
+                finished = true;
+                ov.classList.add('hidden');
+                pairFxBusy = false;
+                item.resolve();
+                pumpPairFx();
+            };
+            img.src = PAIR_FX_ART[item.kind];
+            ov.classList.remove('hidden');
+            const total = state.cutinSpeedMode === 0 ? 1000 : 520;
+            try {
+                const anim = img.animate([
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(0.86) rotate(-2deg)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', offset: 0.25 },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1.04) rotate(1deg)', offset: 0.75 },
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(1.08) rotate(2deg)' }
+                ], { duration: total, easing: 'ease-in-out', fill: 'both' });
+                anim.onfinish = done;
+            } catch (e) { setTimeout(done, total); }
+            setTimeout(done, total + 2500);
+        }
         function pairSandwichEnemy(owner, follower) {
             if (!owner || !follower || follower.x === undefined || follower.hp <= 0) return null;
             for (const e of state.enemies) {
@@ -6840,6 +6893,21 @@ const SE_AUDIO = {
                 }
             }
             return null;
+        }
+        function pairSandwichedEnemies(owner, follower) {
+            // ペアで直線状に挟んだ敵「全員」を返す（間に敵以外があれば成立しない）
+            if (!owner || !follower || follower.x === undefined || follower.hp <= 0) return [];
+            if (owner.x !== follower.x && owner.y !== follower.y) return [];
+            const dx = Math.sign(follower.x - owner.x), dy = Math.sign(follower.y - owner.y);
+            const out = []; const seen = new Set();
+            let cx = owner.x + dx, cy = owner.y + dy;
+            while (cx !== follower.x || cy !== follower.y) {
+                const occ = getUnitAt(cx, cy);
+                if (!occ || occ.side !== 'enemy' || occ.unit.hp <= 0) return [];
+                if (!seen.has(occ.unit.id)) { seen.add(occ.unit.id); out.push(occ.unit); }
+                cx += dx; cy += dy;
+            }
+            return out;
         }
         function pairSplash(owner, target, mult, label, color) {
             const hit = new Set();
@@ -6864,7 +6932,12 @@ const SE_AUDIO = {
             if (ally.id === 'n25') { fol = state.twin; label = '相反爆発'; color = '#f472b6'; }
             else if (ally.id === 'n27') { fol = state.luce; label = '阻む者を滅する'; color = '#fcd34d'; }
             if (!fol || fol.hp <= 0 || fol.x === undefined) return dmg;
-            if (pairSandwichEnemy(ally, fol) !== enemy) return dmg;
+            if (!pairSandwichedEnemies(ally, fol).includes(enemy)) return dmg;
+            if (!state._pairPresentDone) state._pairPresentDone = new Set();
+            if (!state._pairPresentDone.has(ally.id)) {
+                state._pairPresentDone.add(ally.id);
+                try { playPairPresentation(ally, ally.id === 'n25' ? 'twin' : 'lovers', label); } catch (e) {}
+            }
             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.6, `${label}!`, color, '16px');
             if (!state._pairSplashDone) state._pairSplashDone = new Set();
             if (!state._pairSplashDone.has(enemy.id)) { state._pairSplashDone.add(enemy.id); pairSplash(ally, enemy, 1.0, label, color); }
@@ -7037,6 +7110,21 @@ const SE_AUDIO = {
                     if (probe.x === tx && probe.y === ty) { dest = { x: tx, y: ty }; destEnemy = e; }
                 }
             }
+            if (!dest && pairSandwichedEnemies(owner, tw).length) dest = { x: tw.x, y: tw.y };
+            if (!dest) {
+                // 直線状に並んだ敵の列の向こう側も目的地にする（複数体を挟む形）
+                for (const [ddx, ddy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                    let cx = owner.x + ddx, cy = owner.y + ddy, line = 0;
+                    while (true) { const occ = getUnitAt(cx, cy); if (occ && occ.side === 'enemy' && occ.unit.hp > 0) { line++; cx += ddx; cy += ddy; } else break; }
+                    if (!line) continue;
+                    if (cx === tw.x && cy === tw.y) { dest = { x: cx, y: cy }; break; }
+                    if (followerBlocked(cx, cy, tw)) continue;
+                    const probe = { x: tw.x, y: tw.y };
+                    let s = 3;
+                    while (s-- > 0 && (probe.x !== cx || probe.y !== cy)) { const st = bfsFirstStep(probe, { x: cx, y: cy, size: 1 }, 0); if (!st) break; probe.x = st.x; probe.y = st.y; }
+                    if (probe.x === cx && probe.y === cy) { dest = { x: cx, y: cy }; break; }
+                }
+            }
             if (dest) {
                 let s = 3;
                 while (s-- > 0 && (tw.x !== dest.x || tw.y !== dest.y)) {
@@ -7044,15 +7132,22 @@ const SE_AUDIO = {
                     if (!st) break;
                     tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(120);
                 }
-                const sand = pairSandwichEnemy(owner, tw);
-                if (sand && sand.hp > 0) {
-                    const dmg = Math.round(tw.power * 2.2 * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
-                    const wasAlive = sand.hp > 0;
-                    sand.hp = Math.max(0, sand.hp - dmg);
-                    if (wasAlive && sand.hp <= 0) addCombo(1);
-                    try { playSkillEffect([{ x: sand.x, y: sand.y }], 'fire', '#f472b6'); } catch (e) {}
-                    showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `相反爆発! -${dmg}`, '#f472b6', '17px');
-                    pairSplash(owner, sand, 1.0, '相反爆発', '#f472b6');
+                const sands = pairSandwichedEnemies(owner, tw).filter(e => e.hp > 0);
+                if (sands.length) {
+                    if (!state._pairPresentDone) state._pairPresentDone = new Set();
+                    if (!state._pairPresentDone.has(owner.id)) {
+                        state._pairPresentDone.add(owner.id);
+                        try { await playPairPresentation(owner, 'twin', '相反爆発'); } catch (e) {}
+                    }
+                    for (const sand of sands) {
+                        const dmg = Math.round(tw.power * 2.2 * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
+                        const wasAlive = sand.hp > 0;
+                        sand.hp = Math.max(0, sand.hp - dmg);
+                        if (wasAlive && sand.hp <= 0) addCombo(1);
+                        try { playSkillEffect([{ x: sand.x, y: sand.y }], 'fire', '#f472b6'); } catch (e) {}
+                        showFloatingText(sand.x + (sand.size || 1) / 2, sand.y - 0.3, `相反爆発! -${dmg}`, '#f472b6', '17px');
+                    }
+                    pairSplash(owner, sands[0], 1.0, '相反爆発', '#f472b6');
                     renderUnits(); renderPartyBar();
                     await sleep(300);
                     await waitBoardFx();
@@ -7117,6 +7212,7 @@ const SE_AUDIO = {
         async function resolvePincerAttacks() {
             state.combo = 0;
             state._pairSplashDone = new Set();
+            state._pairPresentDone = new Set();
             checkTrainRelease();
             displaceFollowers();
             if (state.bombs && state.bombs.length) {
@@ -9953,9 +10049,9 @@ const SE_AUDIO = {
             if (ch.id === 'n17') traits.push('言いくるめ：攻撃を受けた時30%でダメージを無効化し、攻撃者の攻撃力を2ターン下げる');
             if (ch.id === 'n22') traits.push('重力反発：攻撃を受けた時35%でダメージを半減し、攻撃者を1マス吹き飛ばす');
             if (ch.id === 'n24') traits.push('魂のトレイン：スキルで敵を騙して列に加える（最大4体）。騙された敵は味方の敵を攻撃し、フェーズ終了時に隣接する敵を連鎖で騙す。本人が倒れると騙しは全て解ける');
-            if (ch.id === 'n25') traits.push('きょうだい挟撃：妹サラが分身体として付き従う。2人で同じ敵を挟むと『相反爆発』（一撃×2.2＋周囲に爆発ダメージ）');
+            if (ch.id === 'n25') traits.push('きょうだい挟撃：妹サラが分身体として付き従う。2人で敵を挟むと『相反爆発』（挟まれた敵全員に×2.2＋周囲に爆発ダメージ）');
             if (ch.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
-            if (ch.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟んだ一撃は『阻む者を滅する』（×2.2＋周囲に爆発ダメージ）');
+            if (ch.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟むと『阻む者を滅する』（挟まれた敵全員に×2.2＋周囲に爆発ダメージ）');
             if (ch.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が1.3倍になる');
             if (ch.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
             if (ch.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
