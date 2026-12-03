@@ -1,4 +1,4 @@
-const CACHE = 'terra-tactics-ex-v208932';
+const CACHE = 'terra-tactics-ex-v219400';
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
   './manifest.json',
@@ -49,5 +49,5 @@ self.addEventListener('fetch', (event) => {
       const idx = await caches.match('./index.html', { ignoreSearch: true });
       return idx || Response.error();
     }
-  })();
+  })());
 });
