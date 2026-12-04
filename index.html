@@ -580,7 +580,7 @@
             <div class="flex items-center gap-1.5 shrink-0">
                 <button id="btn-sound" onclick="toggleSound()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs flex items-center justify-center transition" title="効果音"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fcd34d" class="w-5 h-5 block mx-auto"><path d="M3.5 9v6h3.8L17 20.5v-17L7.3 9H3.5Z"/><path d="M19 9.2a3.6 3.6 0 0 1 0 5.6M20.8 6.8a6.4 6.4 0 0 1 0 10.4" fill="none" stroke="#fcd34d" stroke-width="1.7" stroke-linecap="round"/></svg></button>
                 <button id="btn-bgm" onclick="toggleBGM()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs flex items-center justify-center transition" title="BGM ON/OFF"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fcd34d" class="w-5 h-5 block mx-auto"><path d="M9.5 18.6a2.9 2.9 0 1 1-2-2.75V5.2L19 3v12.4a2.9 2.9 0 1 1-2-2.75V5.9l-7.5 1.9Z"/></svg></button>
-                <button onclick="openHelp()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold flex items-center justify-center transition">？</button>
+                
             </div>
         </div>
         <div class="flex gap-1.5">
@@ -799,7 +799,7 @@
             <button onclick="openExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">extra battle</button>
             <button onclick="openCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f97316; color:#fdba74;">characters</button>
             <button onclick="openEnemyCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#ef4444; color:#fca5a5;">monsters</button>
-            <button onclick="openHelp()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#3b82f6; color:#93c5fd;">guide</button>
+            <a href="homepage.html" target="_blank" rel="noopener" class="title-btn fancy-border block w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] text-center transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#3b82f6; color:#93c5fd;">homepage</a>
             <button id="reset-data-btn" onclick="resetAllData()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">reset</button>
         </div>
         <p class="mt-4 font-cinzel text-[10px] tracking-[0.2em] text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">7 STAGES + EXTRA · PARTY UP TO 6 · ORIGINAL SOUNDTRACK</p>
@@ -917,147 +917,7 @@
     </div>
 
     <!-- ルール説明モーダル -->
-    <div id="help-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[85] hidden flex items-center justify-center p-4">
-        <div class="bg-[#181b24] border border-amber-500/40 rounded-xl max-w-md w-full max-h-[88vh] overflow-y-auto p-5 shadow-2xl space-y-3 text-xs sm:text-sm">
-            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-                <h2 class="text-base font-black text-amber-300"> PINCER TACTICS 戦術ガイド</h2>
-                <button onclick="closeHelp()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
-            </div>
-            <div class="space-y-2.5 text-slate-300 leading-relaxed">
-                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
-                    <div class="font-bold text-amber-300">1. ジョブごとの操作時間と役割</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-200 font-bold">重騎士 (3.0s)</span>：高HP・高防御だが操作時間が短い重戦車</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-emerald-300 font-bold">斥候 (6.5s)</span>：火力は控えめだが操作時間が長く、味方を運ぶ司令塔</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-sky-300 font-bold">魔導士・僧侶 (4.5s)</span>：直接攻撃は弱いが、チェーンに巻き込むと超広範囲魔法や回復が発動！</span></div>
-                        </div>
-                    </div>
-                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
-                    <div class="font-bold text-amber-300">2. 挟み撃ち（ピンサー）＆チェーン魔法</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>移動は上下左右のみ（斜め移動はなし）。敵・岩・放浪者・精霊・ペット・召喚獣・魅了した敵はすり抜け不可の障害物で、位置交換できるのは操作キャラ同士だけ。飛行ジョブは障害物を越えられるが、位置交換はせず、埋まったマスには着地できない</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>敵を縦または横で挟むと攻撃開始！</span></div><div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>四方を<span class="text-amber-300 font-bold">盤外・岩・味方で塞がれた敵</span>には、隣接した操作キャラの追込攻撃が挟撃と同じ扱いで成立する（敵同士では塞いだことにならない）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>挟んだ2人と同じ行・列の直線上にいる味方は、<span class="text-sky-300 font-bold">離れていてもチェーン発動</span>し、全身カットインと共に固有範囲スキルを放つ</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>間に敵が居る味方は繋がらない</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーンで繋がった人数が多いほど火力倍率が上がる（3人で×1.15、4人で×1.30、5人で×1.45、6人で×1.60）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>精霊・子竜・懐柔した敵などの<span class="text-amber-300 font-bold">随行ユニット</span>は盤面に出て自律的に戦うが、挟撃・チェーンには参加しない。随行ユニットにもHPがあり（本体の最大HP連動）、敵に攻撃されて倒されることがある。倒れたらそのWAVE中は消滅する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">魂案内人</span>のスキルは敵を騙して列（トレイン）に加える。騙された敵は味方として戦い、近くの敵を連鎖で騙していくが、本人が倒れると騙しは全て解けて敵に戻る</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">双子魔道士</span>の妹サラと<span class="text-amber-300 font-bold">恋人魔道士</span>の天使ルーチェは、分身体として付き従う随行ユニット。本体と2人で敵を挟んだ一撃は大爆発する（双子＝『相反爆発』／恋人＝『阻む者を滅する』）。ルーチェは攻撃せず、本体を回復する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">人形師</span>の身代わり人形は敵の攻撃を引き付けるデコイ。複数置けるが1ターンで消える。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発を撒く</span></div>
-                        </div>
-                    </div>
-                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
-                    <div class="font-bold text-amber-300">3. カスタム画像＆立ち絵カットイン</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>右上の<span class="text-amber-300 font-bold">「編成・立ち絵」</span>から、お手持ちの画像ファイルをアップロードできる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>盤面アイコンや、スキル発動時の全身立ち絵に設定できる</span></div>
-                        </div>
-                    </div>
-                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
-                    <div class="font-bold text-amber-300">4. スキル発動率＆スキルブースト（EX+新仕様）</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>スキルは基礎発動率（魔導士60%〜斥候85%）で判定され、<span class="text-sky-300 font-bold">外れることもある</span></span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>発動・不発のたびにスキルブースト（SB）が溜まり、発動率は最大100%まで上昇する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>下部の発動%表示が目安</span></div>
-                        </div>
-                    </div>
-                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
-                    <div class="font-bold text-amber-300">5. 武器の五すくみ＆P/Cスキル（EX+新仕様）</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>剣は槍に強く、槍は弓に強く、弓は短剣に強く、短剣は杖に強く、杖は剣に強い（有利×1.25／不利×0.8）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>武器は編成画面で変更可能</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>挟んだ本人のスキルは<span class="text-amber-200 font-bold">Pスキル</span>（固有範囲・フル威力）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーンした味方は<span class="text-sky-300 font-bold">Cスキル</span>（固有範囲・フル威力）</span></div>
-                        </div>
-                    </div>
-                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
-                    <div class="font-bold text-amber-300">先攻コイントス＆増援＆敗北条件</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>各ステージ開始時にコイントスで先攻を決定（竜の面＝プレイヤー先行／星月の面＝エネミー先行）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>10ターン目に敵の増援が2体現れる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>味方が残り1人になると挟み撃ちができないため、その時点で敗北となる</span></div>
-                        </div>
-                    </div>
-                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
-                    <div class="font-bold text-amber-300">6. 吹き飛ばし攻撃に注意（EX+新仕様）</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-rose-300 font-bold">マーク</span>の敵（ゴーレム・テンペストホーク・嵐の神官・バハムート等）の攻撃が当たると、味方が敵から離れる方向へ<span class="text-rose-300 font-bold">1マス吹き飛ばされ</span>、布陣が崩れる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>行き止まりに激突すると追加ダメージを受ける</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>トゲ床に飛ばされるとトゲダメージも受ける</span></div>
-                        </div>
-                    </div>
-            </div>
-                <div class="space-y-1">
-                    <div class="font-bold text-amber-300">7. コンボ＆バフ＆新ジョブ（EX+追加仕様）</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>攻撃が当たるたびに<span class="text-amber-300 font-bold">コンボ</span>が増え、1ヒットごとにダメージ+2%（最大+50%）。敵を倒すと追加+1コンボ。画面右上のカウンターに表示される</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">吟遊詩人</span>の英雄歌は、発動ごとに4つの歌（力＝味方ATK+30%＆SB+10／守り＝味方の被ダメ-20%／弱体＝敵のATK低下／鎧砕き＝敵の防御低下）からランダムで1つを歌うバフ専門スキル（いずれも範囲5×5・2ターン）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">レンジャー</span>はトゲ床のダメージを受けない</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>騎兵は操作時間7.5秒で全職最長、忍者は発動率85%</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>パーティはタイトル画面／ヘッダーの<span class="text-amber-300 font-bold">編成画面</span>で最大6人まで自由に組み替えられる（全50人から選択）</span></div>
-                        </div>
-                    </div>
-                <div class="space-y-1">
-                    <div class="font-bold text-amber-300">8. 召喚・図鑑・特性（EX+追加仕様）</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ステージクリア時に<span class="text-amber-300 font-bold">25%の確率</span>で、魔導書から<span class="text-amber-300 font-bold">46人の中からランダムで1体召喚</span>される</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>初めての仲間には<span class="text-rose-400 font-bold">NEW</span>バッジが付き、重複すると<span class="text-amber-300 font-bold">レベルアップ（HP・ATK +5%／Lv）</span>する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>未所持の仲間がいる間は、20%の確率で必ず未所持の仲間が選ばれる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>仲間はレベル6で「覚醒」し、全員の姿が変わる。図鑑では覚醒前／後を見比べられる</span></div>
-                                <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>初期メンバーの4人（カイト・スズ・ミリア・レン）とバルガスはレベル20で「進化」し、ジョブ・ステータス・スキルが英雄のものへ変わる。図鑑では覚醒前／覚醒後／進化を見比べられる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>集めた仲間はタイトル画面の<span class="text-amber-300 font-bold">仲間図鑑</span>で立ち絵とプロフィールが見られる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ジョブ特性：斥候・忍者・侍・アーチャーは<span class="text-amber-300 font-bold">クリティカル</span>（1.6倍）が発生する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>斥候と暗黒騎士は<span class="text-purple-300 font-bold">スリップ</span>（継続ダメージ）、黒魔道士は<span class="text-sky-300 font-bold">攻防ダウン</span>を付与する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ランサーの挟撃は背後の敵まで<span class="text-amber-300 font-bold">貫通</span>する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>新ジョブ：<span class="text-amber-300 font-bold">時魔道士</span>（遅延＋市松範囲）・<span class="text-amber-300 font-bold">モンク</span>（背水）・<span class="text-amber-300 font-bold">聖騎士</span>（守護＋攻撃回復の十字）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">竜騎士</span>（桂馬跳び範囲＋飛空移動：敵・岩・トゲを飛び越える。ただし敵や岩の上には着地できない）・<span class="text-amber-300 font-bold">召喚士</span>（白狐の精霊を召喚：盤面に出て自分で移動し、3ターン攻撃する随行ユニット。専用スキル「霊尾旋風」（対象とその周囲を攻撃・カットイン付き）を持ち、ミコトが覚醒すると精霊も覚醒形態になる。挟撃には参加しない）・<span class="text-amber-300 font-bold">ドワーフ工兵</span>（整地スキルで岩とトゲを除去）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-amber-300 font-bold">風水師</span>（泉生成）・<span class="text-amber-300 font-bold">からくり師</span>（地雷）・<span class="text-amber-300 font-bold">空間魔道士</span>（集合転送）・<span class="text-amber-300 font-bold">ネクロマンサー</span>（死霊の刻印）・<span class="text-amber-300 font-bold">錬金術師</span>（時限ボム）も参戦</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>暗黒騎士は吸収、レンジャーは地形特効を習得する</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>チェーン時は仲間の枠が光り、連携が大きいと大気が震える威圧のオーラに包まれる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>話術士：<span class="text-amber-300 font-bold">懐柔</span>スキルでボス以外の敵を味方にできる（その敵が盤面に残ったまま、味方として自分で移動・攻撃する。そのステージ限りで、挟撃には参加しない）。成功率は敵が強いほど下がる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ジョニー：<span class="text-violet-300 font-bold">エンドレスダンジョンの階層クリア時に1%の確率</span>でドロップする完全レア</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>エンドレスダンジョン：タイトル画面から挑戦できる無限モード。階層ごとに敵とギミックがランダム生成され、敵ステータスは1階層ごとに+5%。戦闘中の「中断（セーブ）」ボタンか、階層クリア後の「セーブして中断」で進行を保存してタイトルに戻れる（再開はその階層の最初から。敗北・帰還するとセーブは消える）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>EXTRA BATTLE：タイトル画面から挑戦できる特別戦。「セブンナイツ」「勇者一行」「大陸魔法協会」「サマーバケーション」の4カテゴリがあり、カテゴリを選ぶとSTAGE 1から順に全ステージを戦い抜く（サマーバケーションは3ステージ）。伝説の仲間たちが敵として立ちはだかる。各ステージの勝利で25%の確率でドロップ抽選があり、そのステージの相手のうち未所持の1人が優先で加入する（全員所持済みの場合は、取得済みの1人がレベルアップ）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>5階層ごとにボスエリア（バハムート／ケルベロス／大悪魔のいずれか＋取り巻き）が出現し、色違いの「異色個体」（ステータス+10%）も現れる。ボスの異色個体はそれぞれ固有の名前を持つ</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>10階層ごとのボスエリアは<span class="text-cyan-300 font-bold">クリスタルの床</span>になる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ボスエリアをクリアすると、<span class="text-amber-300 font-bold">魔導書が必ず開く</span></span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ボスエリアの次の階は黄金の床<span class="text-amber-300 font-bold">「黄金の宝物庫」</span>で、ミミックが必ず1体出現する（クリアで宝箱が開く）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>黄金の宝物庫はまれに<span class="text-amber-300 font-bold">「モンスターハウス」</span>と化す（大ステージに敵が通常の4倍現れる代わり、1体の強さは半分。ミミックも1体潜んでいる）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クリアでHP40%回復、ベスト記録が保存される</span></div>
-                        </div>
-                    </div>
-                <div class="space-y-1">
-                    <div class="font-bold text-amber-300">9. 属性相性＆状態異常レジスト（EX+追加仕様）</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>属性相性：<span class="text-amber-300 font-bold">炎＞風・氷／雷＞炎／風＞雷・地／地＞雷／氷＞地／光⇔闇／無属性は有利・不利なし</span>。有利だとダメージ×1.45で「弱点！」、不利だと×0.75で「耐性」と表示される。攻撃側・防御側のどちらで判定しても同じ結果になる</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>状態異常（スリップ・攻防ダウン・遅延・凍結・感電・足止め）には敵ごとに<span class="text-amber-300 font-bold">レジスト</span>がある：出現時に0〜30%（異色個体は+20%）が割り振られ、弾くと「レジスト！」と表示される</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>氷属性の敵は凍結無効、雷属性の敵は感電無効。ボスは遅延に75%・その他の状態異常に50%の最低レジストを持ち、凍結・感電は効かない</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>同じ状態異常が成功するたび、その敵のレジストは+25%ずつ上がっていく（ハメ対策）</span></div>
-                        </div>
-                    </div>
-                <div class="space-y-1">
-                    <div class="font-bold text-amber-300">10. 放浪者（フリー枠）</div>
-                        <div class="mt-1 space-y-1.5">
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span><span class="text-fuchsia-300 font-bold">放浪者</span>はパーティー枠を使うが、ドラッグ操作はできず、<span class="text-amber-300 font-bold">挟撃・チェーンには一切参加しない</span>（盤上ではマスを占有する障害物。操作キャラはそのマスに入れない）。味方フェイズに各自が勝手に動き、敵からも狙われる。放浪者だけで編成すると操作できる仲間がいなくなるため、操作フェイズは自動で進む</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>放浪者の与えるダメージは、挟撃に参加できない代わりに<span class="text-amber-300 font-bold">2倍</span>（リエルの幻獣も含む）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>リエル：WAVEに一度、幻獣（サラマンダー／シヴァ／ラムウ／ガルーダ）を召喚。覚醒後はホーリードラゴンが出やすくなる（光40%・他15%ずつ）。幻獣はそのWAVEの間、自由に戦う（HPはリエルの最大HP×1.2。倒されたらそのWAVEは再召喚できない）。本人は非力で敵から逃げ回る</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>フェンリル：最寄りの敵へ一直線に駆け寄り聖牙で噛み付く。ガルフ：最寄りの敵とその隣の敵をまとめて薙ぐ</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>タナカ：敵に近づくとフラッシュで<span class="text-amber-300 font-bold">目潰し</span>（2ターンの間、敵の攻撃が50%で外れる）。フラッシュ後は敵から逃げ回り、効果が切れるとまた近づく。エンドレスの完全レア（1%）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ユウギリ：敵に近づいて隣の敵を<span class="text-amber-300 font-bold">魅了</span>して1ターン行動を止める。魅了中の敵がいなくなると、また次の敵に向かう。目潰し・魅了は状態異常レジストの対象（ボスには効きにくい）</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ミミル：毎ターン、仲間の攻撃スキルをランダムで真似て放つ</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>クロ：半分の確率で昼寝し、それ以外は3連続引っ掻き。敵の攻撃を40%でかわす</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ホーク：最もHPの高い敵（ボス優先）を射程2から狙撃。ボスにはダメージ1.5倍</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>水着バルガス：目隠しで気ままに歩き回り、隣の敵を木剣で叩く（目隠しゆえ70%で空振り、当たれば鬼のような威力）。勘で敵の攻撃を30%でかわす。声援の誘導で、ターンごとに敵へ寄っていく確率が上がる。特別な放浪者</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>花火プリム：25%の確率で敵へ近づき、それ以外は花火に夢中でふらふら歩く。届く範囲の敵に花火を打ち込む（爆風は周りの敵にも広がる）。特別な放浪者</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>ヴァルハルト：最も手強い敵（ボス優先）へ最大4マス跳躍し、天覇ダイブで急襲。着地の衝撃は周りの敵にも届く。STAGE 5の中ボスで、倒すと仲間になる放浪者</span></div>
-                            <div class="flex"><span class="mr-1 shrink-0 text-amber-400">・</span><span>最後の1人が放浪者だけになっても敗北にはならず、放浪者は戦い続ける</span></div>
-                        </div>
-                    </div>
-                <button onclick="closeHelp()" class="w-full py-2.5 bg-gradient-to-r from-amber-600 to-yellow-500 text-black font-black rounded-lg">
-                閉じる
-            </button>
-        </div>
-    </div>
+    
 
     <!-- Waveクリア / ゲームオーバーモーダル -->
     <div id="overlay-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -3847,7 +3707,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.103.370000';
+        const GAME_VERSION = '2.104.380000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -12024,8 +11884,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             setTimeout(() => el.remove(), 960 * fxScale());
         }
 
-        function openHelp() { document.getElementById('help-modal').classList.remove('hidden'); }
-        function closeHelp() { document.getElementById('help-modal').classList.add('hidden'); }
+        
+        
         function confirmRetry() { document.getElementById('confirm-modal').classList.remove('hidden'); }
         function closeConfirm() { document.getElementById('confirm-modal').classList.add('hidden'); }
         function backToTitle() {
