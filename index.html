@@ -3847,7 +3847,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.100.340000';
+        const GAME_VERSION = '2.101.350000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5064,8 +5064,8 @@ const SE_AUDIO = {
                     placedCells.add(spot.x + ',' + spot.y);
                 }
             });
-            // EXTRA／エンドレスの下側3行ランダム配置は、固定配置の後に実行して上書きする（先に実行すると固定配置に潰される）
-            if (state._randomSpawn) { state._randomSpawn = false; randomizeAllySpawns(); }
+            // 下側3行ランダム配置は、固定配置の後に実行して上書きする（先に実行すると固定配置に潰される）。EXTRA／エンドレスは _randomSpawn 指定時、ストーリーは常時（チュートリアルは loadWave を使わず専用配置のため対象外。念のため state.tutorial でも除外）
+            if (state._randomSpawn || (state.endlessFloor === 0 && !state.extra && !state.tutorial)) { state._randomSpawn = false; randomizeAllySpawns(); }
 
             buildTraitIndex();
             const heiterU = state.allies.find(a => a.id === 'k17' && a.hp > 0);
