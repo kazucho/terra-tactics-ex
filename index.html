@@ -805,7 +805,7 @@
             <button onclick="openExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">extra battle</button>
             <button onclick="openCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f97316; color:#fdba74;">characters</button>
             <button onclick="openEnemyCollection()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#ef4444; color:#fca5a5;">monsters</button>
-            <a href="homepage.html" target="_blank" rel="noopener" class="title-btn fancy-border block w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] text-center transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#3b82f6; color:#93c5fd;">homepage</a>
+            <a href="homepage.html" target="_blank" rel="noopener" class="title-btn fancy-border block w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] text-center transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#3b82f6; color:#93c5fd;">official site</a>
             <button id="reset-data-btn" onclick="resetAllData()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">reset</button>
         </div>
         <p class="mt-4 font-cinzel text-[10px] tracking-[0.2em] text-slate-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">7 STAGES + EXTRA · PARTY UP TO 6 · ORIGINAL SOUNDTRACK</p>
@@ -3713,7 +3713,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.105.400000';
+        const GAME_VERSION = '2.106.410000';
 
         let openingDone = false;
         function dismissOpening() {
