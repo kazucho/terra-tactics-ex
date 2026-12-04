@@ -1,4 +1,4 @@
-const CACHE = 'terra-tactics-ex-v322000';
+const CACHE = 'terra-tactics-ex-v330000';
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
   './manifest.json',
@@ -26,6 +26,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.pathname.split('/').pop() === 'sw.js') return; // always network
+  if (url.pathname.split('/').pop() === 'homepage.html') return; // official site: never SW-cached, always network
   if (url.pathname.includes('/assets/')) {
     event.respondWith((async () => {
       const cache = await caches.open(ASSET_CACHE);
