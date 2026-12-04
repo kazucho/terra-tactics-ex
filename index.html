@@ -3847,7 +3847,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.99.330000';
+        const GAME_VERSION = '2.100.340000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5015,7 +5015,6 @@ const SE_AUDIO = {
                 }
             });
             state.terrain = JSON.parse(JSON.stringify(waveData.terrain || []));
-            if (state._randomSpawn) { state._randomSpawn = false; randomizeAllySpawns(); }
             randomizeWaveLayout();
             state.mimicPresent = state.enemies.some(e => e.presetArt === 'en_mimic');
             if (state.endlessFloor === 0 && !state.extra && idx < WAVES.length - 1 && !state.mimicPresent && Math.random() < 0.25) {
@@ -5065,6 +5064,8 @@ const SE_AUDIO = {
                     placedCells.add(spot.x + ',' + spot.y);
                 }
             });
+            // EXTRA／エンドレスの下側3行ランダム配置は、固定配置の後に実行して上書きする（先に実行すると固定配置に潰される）
+            if (state._randomSpawn) { state._randomSpawn = false; randomizeAllySpawns(); }
 
             buildTraitIndex();
             const heiterU = state.allies.find(a => a.id === 'k17' && a.hp > 0);
@@ -7371,8 +7372,8 @@ const SE_AUDIO = {
             return sands;
         }
         async function twinRetreat(tw, owner) {
-            // サラは安全優先で、攻撃が終わったらニクスのそばまで離脱する（詰めるルーチェとは逆のタイプ）
-            let s = 3;
+            // サラは安全優先で、攻撃が終わったらニクスのそばまで離脱する（詰めるルーチェとは逆のタイプ）。離脱は最大8マス（ニクスが大きく動いても隣まで戻れるように）
+            let s = 8;
             while (s-- > 0 && (Math.abs(tw.x - owner.x) + Math.abs(tw.y - owner.y)) > 1) {
                 const st = bfsFirstStep(tw, owner, 1);
                 if (!st) break;
