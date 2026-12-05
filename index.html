@@ -3004,7 +3004,7 @@
             { id: 'f17', name: '水着セラ', title: '渚の聖女', job: 'swimhealer', element: 'ice', weapon: 'staff', maxHp: 460, atk: 108, skillName: '癒しの渚', skillPattern: 'healing_shore', cutinTheme: 'frost', iconEmoji: '', presetArt: 'swimhealer', free: true },
             { id: 'f11', name: 'ヴァルハルト', title: '緋の竜騎士', job: 'crimsondragoon', element: 'fire', weapon: 'spear', maxHp: 560, atk: 125, skillName: '天覇ダイブ', skillPattern: 'tenha_dive', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'valhart', free: true },
             { id: 'x1', name: 'フィン', title: '憤怒の隊長', job: 'sin_wrath', element: 'dark', weapon: 'sword', maxHp: 520, atk: 128, skillName: '黒炎の斬撃', skillPattern: 'sin_cross', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'sinwrath' },
-            { id: 'x2', name: 'ヴェイン', title: '強欲の不死者', job: 'sin_greed', element: 'wind', weapon: 'dagger', maxHp: 480, atk: 118, skillName: '奪取', skillPattern: 'sin_snatch', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'singreed' },
+            { id: 'x2', name: 'ヴェイン', title: '強欲の不死者', job: 'sin_greed', element: 'ice', weapon: 'dagger', maxHp: 480, atk: 118, skillName: '奪取', skillPattern: 'sin_snatch', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'singreed' },
             { id: 'x3', name: 'ハール', title: '怠惰の妖精王', job: 'sin_sloth', element: 'wind', weapon: 'spear', maxHp: 430, atk: 112, skillName: '霊槍・形態変化', skillPattern: 'spirit_lance', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'sinsloth' },
             { id: 'x4', name: 'ドルカ', title: '嫉妬の巨人娘', job: 'sin_envy', element: 'earth', weapon: 'hammer', maxHp: 560, atk: 126, skillName: '大地隆起', skillPattern: 'sin_quake', cutinTheme: 'golden', iconEmoji: '', presetArt: 'sinenvy' },
             { id: 'x5', name: 'ゴーシュ', title: '色欲の人形', job: 'sin_lust', element: 'light', weapon: 'bow', maxHp: 400, atk: 108, skillName: '精神侵入', skillPattern: 'sin_mind', cutinTheme: 'holy', iconEmoji: '', presetArt: 'sinlust' },
@@ -3818,7 +3818,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.132.760000';
+        const GAME_VERSION = '2.133.770000';
 
         let openingDone = false;
         function dismissOpening() {
