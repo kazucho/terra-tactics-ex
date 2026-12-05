@@ -3008,7 +3008,7 @@
             { id: 'x3', name: 'ハール', title: '怠惰の妖精王', job: 'sin_sloth', element: 'wind', weapon: 'spear', maxHp: 430, atk: 112, skillName: '霊槍・形態変化', skillPattern: 'spirit_lance', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'sinsloth' },
             { id: 'x4', name: 'ドルカ', title: '嫉妬の巨人娘', job: 'sin_envy', element: 'earth', weapon: 'hammer', maxHp: 560, atk: 126, skillName: '大地隆起', skillPattern: 'sin_quake', cutinTheme: 'golden', iconEmoji: '', presetArt: 'sinenvy' },
             { id: 'x5', name: 'ゴーシュ', title: '色欲の人形', job: 'sin_lust', element: 'light', weapon: 'bow', maxHp: 400, atk: 108, skillName: '精神侵入', skillPattern: 'sin_mind', cutinTheme: 'holy', iconEmoji: '', presetArt: 'sinlust' },
-            { id: 'x6', name: 'エルマ', title: '暴食の大魔道士', job: 'sin_glut', element: 'dark', weapon: 'staff', maxHp: 420, atk: 124, skillName: '無限の渦', skillPattern: 'sin_vortex', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'singlut' },
+            { id: 'x6', name: 'エルマ', title: '暴食の大魔道士', job: 'sin_glut', element: 'none', weapon: 'staff', maxHp: 420, atk: 124, skillName: '無限の渦', skillPattern: 'sin_vortex', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'singlut' },
             { id: 'x7', name: 'エスカル', title: '傲慢の太陽騎士', job: 'sin_pride', element: 'fire', weapon: 'axe', maxHp: 580, atk: 132, skillName: '太陽の裁き', skillPattern: 'sin_sun', cutinTheme: 'golden', iconEmoji: '', presetArt: 'sinpride' }
         ];
 
@@ -3818,7 +3818,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.133.770000';
+        const GAME_VERSION = '2.134.780000';
 
         let openingDone = false;
         function dismissOpening() {
