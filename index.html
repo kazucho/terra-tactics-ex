@@ -49,7 +49,7 @@
             background-position: left 1px top 1px, right 1px top 1px, left 1px bottom 1px, right 1px bottom 1px, 0 0;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(212, 175, 55, 0.22), inset 0 0 14px rgba(212, 175, 55, 0.05);
         }
-        .title-ui-fade { opacity: 0; animation: titleUiFade 1.1s ease-out 1s forwards; }
+        .title-ui-fade { opacity: 0; } .title-ui-fade.show { animation: titleUiFade 1.8s ease-out 0.55s forwards; }
         @keyframes titleUiFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         .title-btn { position: relative; background-color: rgba(7, 8, 14, 0.84); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.6); }
         .title-btn::before, .title-btn::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; transform: translateY(-50%); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0) 42%), var(--acc, #d4af37); border: 1px solid rgba(212, 175, 55, 0.85); box-shadow: 0 0 9px var(--acc, #d4af37), inset 0 0 3px rgba(0, 0, 0, 0.45); pointer-events: none; }
@@ -799,7 +799,7 @@
     <div id="title-screen" class="fixed inset-0 z-[80] overflow-y-auto overflow-x-hidden bg-[#0b0d14]">
         <img src="assets/b6f9174851e275e8.jpg" alt="" class="fixed inset-0 w-full h-full object-cover">
         <div class="fixed inset-0" style="background: linear-gradient(to bottom, rgba(8,6,20,0.42), rgba(8,6,20,0) 30%, rgba(8,6,20,0.04) 55%, rgba(5,4,14,0.58));"></div>
-        <div class="title-ui-fade relative z-10 min-h-full flex flex-col items-center justify-center px-4 py-3">
+        <div id="title-ui" class="title-ui-fade relative z-10 min-h-full flex flex-col items-center justify-center px-4 py-3">
 
                 <p class="mt-3 font-cinzel font-bold text-amber-100 [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] text-[11px] sm:text-xs tracking-[0.35em]">— TACTICAL PINCER PUZZLE RPG —</p>
         <div class="mt-6 flex flex-col gap-2 w-[17rem] max-w-[86vw] bg-[#050410]/30 backdrop-blur-[2px] px-3 py-2">
@@ -3762,7 +3762,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.124.680000';
+        const GAME_VERSION = '2.125.690000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -3771,6 +3771,8 @@ const SE_AUDIO = {
             initAudio();
             const ov = document.getElementById('opening-screen');
             if (ov) { ov.classList.add('opening-hide'); setTimeout(() => ov.remove(), 520); }
+            const tu = document.getElementById('title-ui');
+            if (tu) tu.classList.add('show');
         }
 
         function initGame() {
