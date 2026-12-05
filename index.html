@@ -3762,7 +3762,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.126.700000';
+        const GAME_VERSION = '2.127.710000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -10287,7 +10287,7 @@ const SE_AUDIO = {
                 await playSummonSequence(dev, { type: 'new' });
                 return;
             }
-            const unowned = state.partyConfig.filter(c => !state.ownedIds.includes(c.id) && !LEGEND_IDS.includes(c.id) && !RETIRED_IDS.includes(c.id));
+            const unowned = state.partyConfig.filter(c => !state.ownedIds.includes(c.id) && !LEGEND_IDS.includes(c.id) && !RETIRED_IDS.includes(c.id) && !PUZZLE_EXCLUDE_IDS.includes(c.id));
             if (unowned.length) {
                 const picked = unowned[Math.floor(Math.random() * unowned.length)];
                 state.ownedIds.push(picked.id);
@@ -10303,6 +10303,7 @@ const SE_AUDIO = {
         }
 
         const RETIRED_IDS = ['n9', 'n13'];
+        const PUZZLE_EXCLUDE_IDS = ['f9', 'f10', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', 'p14', 'n23', 'n28', 'n29', 'n30'];
         const CODEX_SECRET_IDS = ['k1','k2','k3','k4','k5','k6','k7','k8','k9','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20','k21','k22','k23','k24','k25','f4','f9','f10','f12','f13','f14','f15','f16','f17','p14','n9','n13','n23','n28','n29','n30'];
         const LEGEND_IDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19', 'k20', 'k21', 'k22', 'k23', 'k24', 'k25'];
         function getSummonPool() {
