@@ -38,7 +38,8 @@
   .sil { filter: brightness(0); opacity: .88; }
   .charbtn div { font-size: 10px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .detail { display: flex; gap: 20px; flex-wrap: wrap; }
-  .detail .full { width: 240px; max-width: 70vw; border-radius: 12px; border: 1px solid #2a2f45; background: #151824; }
+  .detail .full { width: 240px; max-width: 70vw; border-radius: 12px; display: block; }
+  .fullwrap { display: inline-block; background: #252c47; border: 1px solid #2a2f45; border-radius: 12px; line-height: 0; }
   .detail table.info { border-collapse: collapse; font-size: 14px; }
   .detail table.info th { text-align: left; color: #94a3b8; padding: 5px 14px 5px 0; vertical-align: top; white-space: nowrap; }
   .detail table.info td { padding: 5px 0; line-height: 1.7; }
@@ -175,7 +176,7 @@ function showChar(i) {
   document.querySelectorAll('.charbtn').forEach((b, j) => b.classList.toggle('sel', i === j));
   detail.innerHTML =
     '<div class="detail">' +
-      '<img class="full' + (c.masked ? ' sil' : '') + '" src="' + c.full + '" alt="' + F(c, 'name') + '">' +
+      '<span class="fullwrap"><img class="full' + (c.masked ? ' sil' : '') + '" src="' + c.full + '" alt="' + F(c, 'name') + '"></span>' +
       '<div style="flex:1; min-width:260px">' +
         '<div style="font-size:22px; font-weight:900">' + F(c, 'name') + ' <span style="font-size:13px; color:#fcd34d">' + F(c, 'title') + '</span></div>' +
         '<table class="info">' +
