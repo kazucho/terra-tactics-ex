@@ -3761,7 +3761,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.116.600000';
+        const GAME_VERSION = '2.117.610000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -10296,7 +10296,7 @@ const SE_AUDIO = {
         }
 
         const RETIRED_IDS = ['n9', 'n13'];
-        const CODEX_SECRET_IDS = ['k1','k2','k3','k4','k5','k6','k7','k8','k9','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20','k21','k22','k23','k24','k25','f4','f11','f9','f10','f12','f13','f14','f15','f16','f17','p14','n9','n13','n23','n28','n29','n30'];
+        const CODEX_SECRET_IDS = ['k1','k2','k3','k4','k5','k6','k7','k8','k9','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20','k21','k22','k23','k24','k25','f4','f9','f10','f12','f13','f14','f15','f16','f17','p14','n9','n13','n23','n28','n29','n30'];
         const LEGEND_IDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19', 'k20', 'k21', 'k22', 'k23', 'k24', 'k25'];
         function getSummonPool() {
             return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && !RETIRED_IDS.includes(c.id) && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'f12' && c.id !== 'f13' && c.id !== 'f14' && c.id !== 'f15' && c.id !== 'f16' && c.id !== 'f17' && c.id !== 'p14' && c.id !== 'n23' && c.id !== 'n28' && c.id !== 'n29' && c.id !== 'n30' && c.id !== 'p16' && !LEGEND_IDS.includes(c.id));
@@ -10763,7 +10763,7 @@ const SE_AUDIO = {
                         <div class="mt-1"><span class="text-sky-300 font-bold">『${tt(dc.skillName)}』</span> <span class="text-slate-400">${tt(pat.name)}：${tt(pat.desc)}</span></div>
                         ${skillRangeGridHtml(pat)}
                         ${(!codexUnowned && traits.length) ? `<div class="mt-1 text-purple-300">${tt('特性：')}${traits.map(t => tt(t)).join(' ／ ')}</div>` : ''}
-                        <div class="text-slate-400 mt-1.5 leading-relaxed">${CHAR_PROFILES[c.id] || ''}</div>
+                        <div class="text-slate-400 mt-1.5 leading-relaxed">${(codexUnowned && c.id === 'f11') ? '？？？' : (CHAR_PROFILES[c.id] || '')}</div>
                         <div class="text-slate-500 mt-1">${job.desc}</div>
                     </div>
                 </div>`;
