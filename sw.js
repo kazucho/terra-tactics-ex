@@ -1,9 +1,9 @@
-const CACHE = 'terra-tactics-ex-v640000';
+const CACHE = 'terra-tactics-ex-v650000';
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './icon-192-v2.png',
+  './icon-512-v2.png'
 ];
 
 self.addEventListener('install', (event) => {
