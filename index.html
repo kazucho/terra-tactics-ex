@@ -3554,6 +3554,7 @@ const SE_AUDIO = {
             extra_hero: 'assets/9ea2b69419de3050.mp3',
             extra_assoc: 'assets/547aba3d17d2192a.mp3',
             extra_summer: 'assets/e3b43835640ebdd3.mp3',
+            extra_vs: 'assets/384cde8aaff45cdf.mp3',
             jazz: 'assets/a3e072a3d2834cd5.mp3',
             pop: 'assets/f6dc2da7a58c88c5.mp3',
             title: 'assets/d99b5dcf4793cbe7.mp3',
@@ -3736,7 +3737,7 @@ const SE_AUDIO = {
             return pick;
         }
         // v315: EXTRAバトルはカテゴリ専用BGM（全ステージ共通）
-        const EXTRA_BGM_KEYS = ['extra_knights', 'extra_hero', 'extra_assoc', 'extra_summer'];
+        const EXTRA_BGM_KEYS = ['extra_knights', 'extra_hero', 'extra_assoc', 'extra_summer', null, 'extra_vs'];
         function extraBGMKey() {
             if (!state.extra) return 'battle';
             return EXTRA_BGM_KEYS[state.extra.catIdx] || 'battle';
@@ -3844,7 +3845,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.150.940000';
+        const GAME_VERSION = '2.151.950000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4588,14 +4589,7 @@ const SE_AUDIO = {
             const appeared = [];
             const waves = [6].map((n, wi) => {
                 const used = new Set();
-                const terrain = [];
-                for (let t = 0; t < 3; t++) {
-                    let x, y, k, tries = 0;
-                    do { x = Math.floor(Math.random() * 6); y = 3 + Math.floor(Math.random() * 5); k = x + ',' + y; tries++; } while (used.has(k) && tries < 30);
-                    if (used.has(k)) { outerT: for (let sx = 0; sx < 6; sx++) for (let sy = 3; sy < 8; sy++) { if (!used.has(sx + ',' + sy)) { x = sx; y = sy; k = x + ',' + y; break outerT; } } }
-                    used.add(k);
-                    terrain.push({ x, y, type: t < 2 ? 'rock' : 'spring' });
-                }
+                const terrain = []; // v473: プロレスのリングに障害物は無し（岩・泉を置かない）
                 const foes = [];
                 for (let t = 0; t < n; t++) {
                     const id = shuffled[ptr++ % shuffled.length];
@@ -9644,7 +9638,7 @@ const SE_AUDIO = {
             if (!state.noTurnIncrement) { state.turn += 1; expireDecoys(); expireRisenRocks(); }
             state.noTurnIncrement = false;
             if (state.endlessFloor === 0 && !state.extra && !state.tutorial && state.turn > 15) { showGameOver(false, 'turnlimit'); return; }
-            if (state.turn === 10 && !state.reinforced) { state.reinforced = true; spawnReinforcements(); }
+            if (!state.extra && !state.tutorial && state.turn === 10 && !state.reinforced) { state.reinforced = true; spawnReinforcements(); }
             maybeSpawnStorySupport();
             updateBoardAmbience();
             processEnemySplits();
