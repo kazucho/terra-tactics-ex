@@ -3844,7 +3844,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.149.930000';
+        const GAME_VERSION = '2.150.940000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6761,6 +6761,7 @@ const SE_AUDIO = {
             await followerStrike(es, { range: 1, steps: 3, effect: info.effect, fxColor: info.color, label: info.name });
         }
 
+        const MIMIC_COPY = 1.6; // Mimiru's mimicry power factor (pattern copy, v472 calibration)
         async function freeUnitsAct() {
             const frees = state.allies.filter(a => a.free && a.hp > 0);
             for (const a of frees) {
@@ -6850,10 +6851,22 @@ const SE_AUDIO = {
                     if (pool.length && nearest) {
                         const src = pool[Math.floor(Math.random() * pool.length)];
                         await freeMoveToward(a, nearest, 3);
-                        if (nearest.hp > 0 && followerDist(a, nearest) <= 1) {
-                            await playFreeCutin(a, `ものまね：${src.skillName}`);
-                            const mult = 1.6 * ((JOB_CLASSES[src.job] || {}).skillPowerMult || 1);
-                            await freeHit(a, nearest, mult, src.skillName, src.element);
+                        if (nearest.hp > 0) {
+                            const pat = SKILL_PATTERNS[src.skillPattern];
+                            const spm = (JOB_CLASSES[src.job] || {}).skillPowerMult || 1;
+                            let targets = [];
+                            if (pat && (pat.type === 'damage' || pat.type === 'omni') && !pat.focusGroup) {
+                                const cellSet = new Set(pat.getCells(a.x, a.y).map(c => c.x + ',' + c.y));
+                                targets = living.filter(e => e.hp > 0 && (() => { for (let ex = 0; ex < (e.size || 1); ex++) for (let ey = 0; ey < (e.size || 1); ey++) if (cellSet.has((e.x + ex) + ',' + (e.y + ey))) return true; return false; })());
+                            }
+                            if (targets.length) {
+                                await playFreeCutin(a, `ものまね：${src.skillName}`);
+                                const mult = pat.mult * (pat.hits || 1) * (pat.type === 'omni' ? 7 : 1) * MIMIC_COPY * spm;
+                                for (const t of targets) { if (t.hp > 0) await freeHit(a, t, mult, src.skillName, src.element); }
+                            } else if (followerDist(a, nearest) <= 1) {
+                                await playFreeCutin(a, `ものまね：${src.skillName}`);
+                                await freeHit(a, nearest, MIMIC_COPY * spm, src.skillName, src.element);
+                            }
                         }
                     } else {
                         await freeWander(a, 1);
