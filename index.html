@@ -2723,7 +2723,7 @@
             stagebg_assoc3: 'assets/9071e20db39f6ef3.webp',
             stagebg_summer1: 'assets/3692d81eec58bfe6.webp',
             stagebg_summer2: 'assets/c27fd8b6c7e2fe62.webp',
-            stagebg_vsring: 'assets/09a15956916894d0.webp'
+            stagebg_vsring: 'assets/dfb4ccbd7b832938.webp'
         };
 
         const STAGE_ART = [
@@ -2749,7 +2749,7 @@
             sand: 'assets/758ddc744c6e553b.webp',
             crystal: 'assets/6104a156f393dace.webp',
             gold: 'assets/45ec8a2096cc9010.webp',
-            vsring: 'assets/09a15956916894d0.webp'
+            vsring: 'assets/dfb4ccbd7b832938.webp'
         };
 
         // v374: エンドレスの黄金フロア（ボスエリアの次の階）。ミミック確定1体＋宝箱
@@ -3845,7 +3845,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.157.110000';
+        const GAME_VERSION = '2.158.120000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4611,8 +4611,8 @@ const SE_AUDIO = {
                     const id = shuffled[ptr++ % shuffled.length];
                     const c = state.partyConfig.find(x => x.id === id);
                     let x, y, k, tries = 0;
-                    do { x = Math.floor(Math.random() * 6); y = Math.floor(Math.random() * 4); k = x + ',' + y; tries++; } while (used.has(k) && tries < 30);
-                    if (used.has(k)) { outerF: for (let sx = 0; sx < 6; sx++) for (let sy = 0; sy < 4; sy++) { if (!used.has(sx + ',' + sy)) { x = sx; y = sy; k = x + ',' + y; break outerF; } } }
+                    do { x = Math.floor(Math.random() * 8); y = Math.floor(Math.random() * 4); k = x + ',' + y; tries++; } while (used.has(k) && tries < 30);
+                    if (used.has(k)) { outerF: for (let sx = 0; sx < 8; sx++) for (let sy = 0; sy < 4; sy++) { if (!used.has(sx + ',' + sy)) { x = sx; y = sy; k = x + ',' + y; break outerF; } } }
                     used.add(k);
                     const pat = SKILL_PATTERNS[c.skillPattern] || {};
                     const spec = { c: id, m: Math.round(scale * 5.2 * 100) / 100, p: ranged.includes(c.weapon) ? 'around' : 'cross', cd: 1, x, y };
@@ -4620,7 +4620,7 @@ const SE_AUDIO = {
                     foes.push(spec);
                     if (!appeared.includes(id)) appeared.push(id);
                 }
-                return { title: ['第1戦', '第2戦', '第3戦'][wi], board: [6, 8], terrain, foes };
+                return { title: ['第1戦', '第2戦', '第3戦'][wi], board: [8, 10], terrain, foes };
             });
             return { pool: appeared, waves, atkM: Math.round(scaleHp * 0.55 * 100) / 100 };
         }
