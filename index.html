@@ -3844,7 +3844,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.145.890000';
+        const GAME_VERSION = '2.146.900000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4605,14 +4605,14 @@ const SE_AUDIO = {
                     if (used.has(k)) { outerF: for (let sx = 0; sx < 6; sx++) for (let sy = 0; sy < 4; sy++) { if (!used.has(sx + ',' + sy)) { x = sx; y = sy; k = x + ',' + y; break outerF; } } }
                     used.add(k);
                     const pat = SKILL_PATTERNS[c.skillPattern] || {};
-                    const spec = { c: id, m: Math.round(scale * 4.6 * 100) / 100, p: ranged.includes(c.weapon) ? 'around' : 'cross', cd: c.maxHp >= 500 ? 3 : 2, x, y };
+                    const spec = { c: id, m: Math.round(scale * 5.2 * 100) / 100, p: ranged.includes(c.weapon) ? 'around' : 'cross', cd: 1, x, y };
                     if (pat.type === 'heal' || pat.type === 'regen') spec.healer = true;
                     foes.push(spec);
                     if (!appeared.includes(id)) appeared.push(id);
                 }
                 return { title: ['第1戦', '第2戦', '第3戦'][wi], board: [6, 8], terrain, foes };
             });
-            return { pool: appeared, waves, atkM: Math.round(scale * 1.45 * 100) / 100 };
+            return { pool: appeared, waves, atkM: Math.round(scale * 0.55 * 100) / 100 };
         }
         function buildExtraRun(catIdx, stageIdx) {
             const cat = EXTRA_CATS[catIdx];
