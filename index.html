@@ -3845,7 +3845,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.154.980000';
+        const GAME_VERSION = '2.155.990000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4581,7 +4581,23 @@ const SE_AUDIO = {
             const roster = state.partyConfig.map(c => c.id).filter(id => !RETIRED_IDS.includes(id));
             const ids = (state.partyIds && state.partyIds.length) ? state.partyIds : roster.slice(0, 6);
             const avgLv = ids.reduce((a, id) => a + getLevel(id), 0) / Math.max(1, ids.length);
-            const scale = Math.round((1 + 0.05 * avgLv) * 100) / 100;
+            // v477: 敵の伸びは出撃メンバーの「実効の伸び率」（レベル倍率＋進化後の基礎値まで含む）に追随させる。
+            // レベル倍率だけだとLv20の進化で味方だけが跳ね上がり、VSが簡単になっていた（実測: 上手い勝率 Lv5 45%→Lv20 80%）。
+            let gAtk = 1 + 0.05 * avgLv, gHp = gAtk;
+            const members = getPartyMembers();
+            if (members.length) {
+                let sa = 0, sh = 0;
+                members.forEach(c => {
+                    const base = state.partyConfig.find(x => x.id === c.id) || c;
+                    const m = levelMult(c.id);
+                    sa += (c.atk * m) / Math.max(1, base.atk);
+                    sh += (c.maxHp * m) / Math.max(1, base.maxHp);
+                });
+                gAtk = sa / members.length + 0.05; // +0.05 = 従来の「平均+1レベル相当」の余白（Lv5較正と一致）
+                gHp = sh / members.length + 0.05;
+            }
+            const scale = Math.round(gAtk * 100) / 100;
+            const scaleHp = Math.round(gHp * 100) / 100;
             const ranged = ['staff', 'bow', 'card', 'fan', 'soul', 'needle'];
             const shuffled = roster.slice();
             for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp; }
@@ -4606,7 +4622,7 @@ const SE_AUDIO = {
                 }
                 return { title: ['第1戦', '第2戦', '第3戦'][wi], board: [6, 8], terrain, foes };
             });
-            return { pool: appeared, waves, atkM: Math.round(scale * 0.55 * 100) / 100 };
+            return { pool: appeared, waves, atkM: Math.round(scaleHp * 0.55 * 100) / 100 };
         }
         function buildExtraRun(catIdx, stageIdx) {
             const cat = EXTRA_CATS[catIdx];
