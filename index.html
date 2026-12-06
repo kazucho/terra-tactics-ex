@@ -2147,7 +2147,7 @@
             swim_curse: { name: '呪縛連鎖', type: 'damage', mult: 1.35, desc: '気ままに1マス歩き、射程3以内の敵1体に呪縛連鎖を放つ。攻撃で死霊の刻印も刻む', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             sand_circle: { name: '砂浜の魔法陣', type: 'damage', mult: 2.0, desc: '気ままに1マス歩き、周囲2マス以内に魔法陣を描く。敵が陣に近づくと爆発し、踏んだ敵に大ダメージ、周囲にも広がる。30%で凍結', getCells: (ux, uy) => { const arr = []; for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) arr.push({x: ux + dx, y: uy + dy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             suiton_vortex: { name: '水遁・渦影襲', type: 'damage', mult: 1.6, desc: '十字2マスに水の渦を巻き起こす。命中した敵を30%で凍結', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            healing_shore: { name: '癒しの渚', type: 'heal', mult: 2.2, desc: '周囲2マスの味方全員のHPを回復', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
+            healing_shore: { name: '癒しの渚', type: 'heal', mult: 1.1, desc: '周囲2マスの味方全員のHPを回復', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
             curse_cross_s: { name: 'ちいさな魂縛り', type: 'damage', mult: 1.1, hits: 3, desc: '十字1マスを3連続で攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             flask_cross: { name: '爆裂フラスコ', type: 'bomb', mult: 2.2, desc: '十字2マスの敵に時限ボムを設置（次の攻撃フェイズに爆発）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             water_splash: { name: 'シロの水しぶき', type: 'bomb', mult: 2.2, desc: '気ままに2マス歩き、射程3以内の敵に水しぶきを浴びせる（飛沫は周りの敵にも広がる）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
@@ -2418,7 +2418,7 @@
             ring2_heal: {
                 name: '周囲2マス・聖域治癒',
                 type: 'heal',
-                mult: 1.2,
+                mult: 0.8,
                 desc: '自分と周囲2マスの味方のHPを大回復',
                 getCells: (ux, uy) => {
                     const arr = [];
@@ -3844,7 +3844,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.146.900000';
+        const GAME_VERSION = '2.147.910000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -7028,7 +7028,7 @@ const SE_AUDIO = {
                             playSkillEffect(SKILL_PATTERNS.healing_shore.getCells(a.x, a.y), 'holy', '#7dd3fc');
                             playSE('heal');
                             for (const p of patients) {
-                                const amt = Math.min(p.maxHp - p.hp, Math.round(a.atk * 2.2));
+                                const amt = Math.min(p.maxHp - p.hp, Math.round(a.atk * 1.1));
                                 p.hp += amt;
                                 showFloatingText(p.x + 0.5, p.y + 0.3, '+' + amt, '#4ade80', '15px');
                             }
