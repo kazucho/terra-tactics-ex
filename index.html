@@ -3845,7 +3845,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.152.960000';
+        const GAME_VERSION = '2.153.970000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4440,10 +4440,10 @@ const SE_AUDIO = {
             { name: '七つの大罪', introText: '七つの罪を背負う者たちが集う試練場。その力は、伝説の騎士たちにも匹敵するという。', endingText: '七つの大罪は認めた。挑戦者の力を。――試練は、終わった。', stages: [
                 { title: '罪の顕現', bg: 'stagebg_knights2', tile: 'dungeon', pool: ['x2', 'x3', 'x4', 'x5'], waves: [
                     { title: '強欲・怠惰・嫉妬・色欲', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 6, y: 3, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'x2', m: 4.5, p: 'around', cd: 2, x: 1, y: 1, shadow: true },
-                        { c: 'x3', m: 4.5, p: 'cross', cd: 2, x: 3, y: 1, shadow: true },
-                        { c: 'x4', m: 4.5, p: 'around', cd: 2, x: 5, y: 1, shadow: true },
-                        { c: 'x5', m: 4.5, p: 'cross', cd: 2, x: 6, y: 2, shadow: true }
+                        { c: 'x2', m: 4.5, p: 'around', cd: 2, x: 1, y: 1 },
+                        { c: 'x3', m: 4.5, p: 'cross', cd: 2, x: 3, y: 1 },
+                        { c: 'x4', m: 4.5, p: 'around', cd: 2, x: 5, y: 1 },
+                        { c: 'x5', m: 4.5, p: 'cross', cd: 2, x: 6, y: 2 }
                     ] }
                 ] },
                 { title: '隊長と両翼', bg: 'stagebg_knights3', tile: 'marble', pool: ['x1', 'x6', 'x7'], waves: [
@@ -6975,20 +6975,27 @@ const SE_AUDIO = {
                         if (t.hp > 0) applyOnHitTraits(a, t);
                     }
                 } else if (a.id === 'f15') {
-                    // 水着モルガナ: 敵に寄せない1マス散歩 + 周囲2マスへ魔法陣 (上限なし・ウェーブ中持続)
+                    // 水着モルガナ: 敵の2マス手前まで近づき、隣接したら1マス離れる + 周囲2マスへ魔法陣 (上限なし・ウェーブ中持続)
                     {
-                        const dirs15 = [[0, -1], [1, 0], [-1, 0], [0, 1]].filter(([dx, dy]) => !followerBlocked(a.x + dx, a.y + dy, a));
-                        if (dirs15.length) {
-                            const foes15 = living.filter(e => e.hp > 0);
-                            const dmin15 = (x, y) => foes15.length ? Math.min(...foes15.map(e => Math.abs(e.x - x) + Math.abs(e.y - y))) : 99;
-                            const cur15 = dmin15(a.x, a.y);
-                            const safe15 = dirs15.filter(([dx, dy]) => dmin15(a.x + dx, a.y + dy) >= cur15);
-                            const pool15 = safe15.length ? safe15 : dirs15;
-                            const mv15 = pool15[Math.floor(Math.random() * pool15.length)];
-                            a.x += mv15[0]; a.y += mv15[1];
-                            applySpikeStep(a);
-                            renderUnits();
-                            await sleep(130);
+                        const foes15 = living.filter(e => e.hp > 0);
+                        if (foes15.length) {
+                            const dmin15 = (x, y) => Math.min(...foes15.map(e => Math.abs(e.x - x) + Math.abs(e.y - y)));
+                            for (let step15 = 0; step15 < 3; step15++) {
+                                const cur15 = dmin15(a.x, a.y);
+                                if (cur15 === 2) break;
+                                const dirs15 = [[0, -1], [1, 0], [-1, 0], [0, 1]].filter(([dx, dy]) => !followerBlocked(a.x + dx, a.y + dy, a));
+                                if (!dirs15.length) break;
+                                const cand15 = cur15 > 2
+                                    ? dirs15.filter(([dx, dy]) => dmin15(a.x + dx, a.y + dy) < cur15)
+                                    : dirs15.filter(([dx, dy]) => dmin15(a.x + dx, a.y + dy) > cur15);
+                                if (!cand15.length) break;
+                                const mv15 = cand15[Math.floor(Math.random() * cand15.length)];
+                                a.x += mv15[0]; a.y += mv15[1];
+                                applySpikeStep(a);
+                                renderUnits();
+                                await sleep(130);
+                                if (cur15 < 2) break;
+                            }
                         }
                     }
                     if (a.hp > 0) {
