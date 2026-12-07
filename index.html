@@ -3845,7 +3845,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.168.220000';
+        const GAME_VERSION = '2.169.230000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -12597,19 +12597,18 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (Math.random() < 0.5) vsSay(vsProverb(), '#93c5fd');
             else vsSay(vsPick('idle', [`解説：これはまさに『闘神ハガールもナガルを差し出す』と言った様相です`, `解説：古の賢者ミルテウスは言いました。『迷ったら左のドラゴンを殴れ』と`, `解説：まさに『竜の尻尾で月を釣る』ような大胆さですね`, `解説：これは『ゴブリンの金庫に鍵は二つ』というやつですよ`, `解説：北の大地では『雪男に傘を貸すな、溶けて返ってくる』と言います`, `解説：まさに『フェンリルの遠吠えに三日月が笑う』展開です`, `解説：『泉の精霊も二度見する』とはこのことですね`, `解説：古い諺に『挟まれた岩は歌う』とあります。今の挟撃はまさにそれです`, `解説：ちなみにこの修練所のリング、実は魔力で少しだけ伸び縮みするんですよ`, `解説：豆知識ですが、実況席のマイクはドラゴンの髭で出来ているそうです`, `解説：この会場、昔は巨大な亀の甲羅の上だったという噂があります`, `解説：知っていましたか？このリングのロープ、ユニコーンのたてがみ製なんです`, `解説：観客席の三列目、実は毎回同じ魔法使いが座っているんですよね`, `いやー、今日の風はいい仕事をしていますねーっ！`, `場内の売店では今、焼き鳥が大人気だそうですーっ！`, `解説：私の今日の朝ごはんは卵かけご飯でした。それだけです`, `なんというか、こう、グッとくるものがありますねーっ！`, `解説：今の動き、私の地元の盆踊りに少し似ていました`]), '#93c5fd');
         }
-        try {
-            setInterval(() => {
-                try {
-                    if (!isVsBattle() || !text) return;
-                    if (state.phase !== 'PLAYER_IDLE' && state.phase !== 'PLAYER_DRAGGING') return;
-                    const booth = document.getElementById('vs-booth');
-                    if (!booth || booth.classList.contains('hidden')) return;
-                    if (Date.now() - (vsMemo.lastSayAt || 0) < 5000) return;
-                    if (vsFlowQueue.length > 1) return;
-                    vsSayIdle();
-                } catch (e) {}
-            }, 2000);
-        } catch (e) {}
+        function vsIdleTick() {
+            if (!isVsBattle()) return;
+            const now = Date.now();
+            const busy = vsFlowQueue.length > 0 || vsFlowBusy[0] > now || vsFlowBusy[1] > now;
+            if (busy) { vsMemo.lastBusyAt = now; return; }
+            if (state.phase !== 'PLAYER_IDLE' && state.phase !== 'PLAYER_DRAGGING') return;
+            const booth = document.getElementById('vs-booth');
+            if (!booth || booth.classList.contains('hidden')) return;
+            if (now - (vsMemo.lastBusyAt || 0) < 5000) return;
+            vsSayIdle();
+        }
+        try { setInterval(vsIdleTick, 500); } catch (e) {}
         function vsSnapTake() {
             if (!isVsBattle()) { vsSnapMap = null; return; }
             // 入れ子（挟撃解決の中で敵ターンが呼ばれる）では外側のスナップショットを保持する。内側で上書きすると味方フェイズの撃破が実況から消える
