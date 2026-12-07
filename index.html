@@ -3845,7 +3845,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.163.170000';
+        const GAME_VERSION = '2.164.180000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -12496,28 +12496,40 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
         }
 
         // ===== VS BATTLE 実況席（v466）: ステータス欄の代わりにドット絵実況席を表示し、実況文が席の上を流れる =====
-        let vsFlowQueue = [], vsFlowBusy = [0, 0], vsSnapMap = null;
+        let vsFlowQueue = [], vsBigQueue = [], vsFlowBusy = [0, 0, 0], vsSnapMap = null, vsSnapDepth = 0;
         let vsMemo = { pinch: {}, said: {}, lastPick: {}, lastSkillUser: '', skillCount: {}, phaseAttacker: '', phaseSkill: null };
         function isVsBattle() { return !!(state.extra && state.extra.vsRandom); }
         function vsSay(text, color, big) {
             if (!isVsBattle() || !text) return;
-            if (vsFlowQueue.length < 6) vsFlowQueue.push({ text: String(text), color: color || '#ffffff', big: !!big });
+            if (big) { if (vsBigQueue.length < 4) vsBigQueue.push({ text: String(text), color: color || '#ffffff', big: true }); }
+            else if (vsFlowQueue.length < 6) vsFlowQueue.push({ text: String(text), color: color || '#ffffff' });
             vsPumpFlow();
         }
         function vsPumpFlow() {
             const layer = document.getElementById('vs-booth-flow');
             if (!layer) return;
-            for (let lane = 0; lane < 2; lane++) {
+            for (let lane = 0; lane < 3; lane++) {
                 if (vsFlowBusy[lane] > Date.now()) continue;
-                const item = vsFlowQueue.shift();
-                if (!item) return;
+                const item = (lane === 2 ? vsBigQueue : vsFlowQueue).shift();
+                if (!item) continue;
                 const el = document.createElement('div');
                 el.className = 'vs-line';
                 el.textContent = tf(item.text);
-                el.style.top = (lane * 31 + 4) + 'px';
                 el.style.color = item.color;
-                if (item.big) el.style.fontSize = '22px';
-                const dur = Math.max(3.8, (450 + item.text.length * 16) / 135);
+                let dur;
+                if (lane === 2) {
+                    // 決め手の実況は別レーン（下段の専用枠）で大きく流す
+                    el.style.top = '58px';
+                    el.style.fontSize = '24px';
+                    el.style.background = 'rgba(8,8,18,.66)';
+                    el.style.border = '1px solid rgba(252,211,77,.8)';
+                    el.style.borderRadius = '8px';
+                    el.style.padding = '0 10px';
+                    dur = Math.max(4.6, (450 + item.text.length * 16) / 118);
+                } else {
+                    el.style.top = (lane * 31 + 4) + 'px';
+                    dur = Math.max(3.8, (450 + item.text.length * 16) / 135);
+                }
                 el.style.animationDuration = dur + 's';
                 layer.appendChild(el);
                 vsFlowBusy[lane] = Date.now() + dur * 1000;
@@ -12561,12 +12573,17 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
         }
         function vsSnapTake() {
             if (!isVsBattle()) { vsSnapMap = null; return; }
+            // 入れ子（挟撃解決の中で敵ターンが呼ばれる）では外側のスナップショットを保持する。内側で上書きすると味方フェイズの撃破が実況から消える
+            if (vsSnapDepth > 0) { vsSnapDepth++; return; }
+            vsSnapDepth = 1;
             vsSnapMap = new Map();
             vsMemo.phaseAttacker = ''; vsMemo.phaseSkill = null;
             state.enemies.forEach(e => vsSnapMap.set('e' + e.id, { hp: e.hp, max: e.maxHp, name: e.name, st: { slip: (e.slipT || 0) > 0, stun: (e.stunT || 0) > 0, kind: e.stunKind || '', charm: !!e.charmed } }));
             state.allies.forEach(a => vsSnapMap.set('a' + a.id, { hp: a.hp, max: a.maxHp, name: a.name, st: { slip: (a.slipT || 0) > 0, stun: (a.stunT || 0) > 0, kind: a.stunKind || '', charm: !!a.charmed } }));
         }
         function vsSnapDiff() {
+            if (vsSnapDepth > 1) { vsSnapDepth--; return; }
+            vsSnapDepth = 0;
             if (!vsSnapMap) return;
             const snap = vsSnapMap; vsSnapMap = null;
             const foeKills = [], allyDowns = [], statusLines = [], foeRevives = [], allyRevives = [];
@@ -12740,6 +12757,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                     if (isVsBattle()) {
                         if (idx === 0) {
                             vsMemo = { pinch: {}, said: {}, lastPick: {}, lastSkillUser: '', skillCount: {}, phaseAttacker: '', phaseSkill: null };
+                            vsSnapDepth = 0; vsSnapMap = null;
                             vsSay('修練所へようこそ！対戦相手の入場です！', '#7dd3fc');
                             const f0 = state.enemies.find(e => e.hp > 0);
                             if (f0) vsSay(`注目カードは${f0.name}！`, '#ffffff');
