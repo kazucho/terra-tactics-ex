@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.3.613451';
+        const GAME_VERSION = '3.4.840366';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5122,7 +5122,7 @@ function foeExpert() {
             };
             const walk = async (a, tx, ty) => {
                 let guard = 0;
-                while ((a.x !== tx || a.y !== ty) && guard++ < 48) {
+                while ((a.x !== tx || a.y !== ty) && guard++ < 24) {
                     const prev = bfsPrev(a);
                     const key = (x, y) => x + ',' + y;
                     let gx = tx, gy = ty;
@@ -5131,6 +5131,8 @@ function foeExpert() {
                         let bd = Infinity;
                         for (const k of prev.keys()) { const [cx, cy] = k.split(',').map(Number); const d = Math.abs(cx - tx) + Math.abs(cy - ty); if (d < bd) { bd = d; gx = cx; gy = cy; } }
                         if (bd === Infinity) break;
+                        // 既に「到達できる中で最も目標に近いマス」にいるなら、そこで止まる（等距離マス同士の往復防止）
+                        if (Math.abs(a.x - tx) + Math.abs(a.y - ty) <= bd) break;
                     }
                     const path = []; let cur = { x: gx, y: gy };
                     while (!(cur.x === a.x && cur.y === a.y)) { path.unshift(cur); cur = prev.get(key(cur.x, cur.y)); if (!cur) break; }
@@ -5141,7 +5143,7 @@ function foeExpert() {
                     if (other) { other.x = ox; other.y = oy; }
                     a.x = nx; a.y = ny;
                     renderUnits();
-                    await sleepFx(130);
+                    await sleepFx(65);
                 }
             };
             for (const [a, t] of targets) { if (a.hp > 0) await walk(a, t.x, t.y); }
@@ -12988,10 +12990,10 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 const el = document.createElement('div');
                 el.id = unitElId(ally);
                 el.dataset.id = ally.id;
-                el.className = `unit ally elem-${ally.element}`;
+                el.className = `unit ${ally._camp === 'F' ? 'enemy' : 'ally'} elem-${ally.element}`;
                 if (state.chainGlow && state.chainGlow[ally.id]) el.classList.add(state.chainGlow[ally.id] === 'pincer' ? 'pincer-active' : 'chain-active');
                 if (recentRevives.has(ally.id)) { el.classList.add('revive-descend'); recentRevives.delete(ally.id); }
-                if (ally.free) el.classList.add('free-unit');
+                if (ally.free && ally._camp !== 'F') el.classList.add('free-unit');
                 el.style.width = `${100 / COLS}%`;
                 el.style.height = `${100 / ROWS}%`;
                 el.style.left = `${(ally.x / COLS) * 100}%`;
@@ -13006,7 +13008,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                     <div class="unit-inner">
                         ${avatarHtml}
                         <div class="unit-chip">
-                            ${elem.icon}${WEAPONS[getWeaponOf(ally)].icon}${ally.free ? '<span class="font-bold text-fuchsia-300">' + tt('放浪') + '</span>' : `<span class="font-mono font-bold">${job.moveTime.toFixed(1)}s</span>`}
+                            ${elem.icon}${WEAPONS[getWeaponOf(ally)].icon}${ally._camp === 'F' ? '' : (ally.free ? '<span class="font-bold text-fuchsia-300">' + tt('放浪') + '</span>' : `<span class="font-mono font-bold">${job.moveTime.toFixed(1)}s</span>`)}
                         </div>
                         <div class="unit-hp">
                             <div class="${ally._camp === 'F' ? 'bg-gradient-to-r from-rose-600/90 to-red-400/90' : 'bg-emerald-400/90'} transition-all" style="width:${hpPct}%"></div>
@@ -13026,7 +13028,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
 
                 const el = document.createElement('div');
                 el.id = unitElId(enemy);
-                el.className = `unit enemy elem-${enemy.element} ${enemy.isBoss ? 'boss' : ''}`;
+                el.className = `unit ${enemy._camp === 'P' ? 'ally' : 'enemy'} elem-${enemy.element} ${enemy.isBoss ? 'boss' : ''}`;
                 el.style.width = `${(100 / COLS) * size}%`;
                 el.style.height = `${(100 / ROWS) * size}%`;
                 el.style.left = `${(enemy.x / COLS) * 100}%`;
@@ -13059,7 +13061,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                         ${enemyAvatar}
                         <div class="unit-badges absolute top-[3%] left-[3%] z-10 flex flex-col items-start gap-0.5 leading-none">${statusBadges}</div>
                         <div class="unit-chip">
-                            ${elem.icon}${WEAPONS[getWeaponOf(enemy)].icon}${enemy._mirror ? '' : ('<span class="font-mono font-black ' + (enemy.cd === 1 ? 'text-red-400 animate-pulse' : 'text-amber-300') + '">' + enemy.cd + '</span>')}
+                            ${elem.icon}${WEAPONS[getWeaponOf(enemy)].icon}${enemy._camp === 'P' && !enemy._folView ? `<span class="font-mono font-bold">${(JOB_CLASSES[enemy.job] || JOB_CLASSES.warrior).moveTime.toFixed(1)}s</span>` : (enemy._mirror ? '' : ('<span class="font-mono font-black ' + (enemy.cd === 1 ? 'text-red-400 animate-pulse' : 'text-amber-300') + '">' + enemy.cd + '</span>'))}
                         </div>
                         <div class="unit-hp">
                             <div class="${enemy._camp === 'P' ? 'bg-emerald-400/90' : 'bg-gradient-to-r from-rose-600/90 to-red-400/90'} transition-all" style="width:${hpPct}%"></div>
