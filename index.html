@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.4.840366';
+        const GAME_VERSION = '3.5.590918';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4867,287 +4867,244 @@ const SE_AUDIO = {
             state._mirrorFoeTurn = false;
             state.enemies = foeUnits.concat(buildFolViews(state.foeCamp.fol, foeUnits));
         }
-        function foeAI(style) {
-            if (style === 'expert') return foeExpert();
-            if (style === 'casual') return foeCasual();
-            return foeGreedy();
-        }
-
   function foeStallK() {
     const hasHeal = state.allies.some(a => a.hp > 0 && (() => { const p = SKILL_PATTERNS[a.skillPattern]; return p && (p.type === 'heal' || p.type === 'regen'); })());
     if (hasHeal) return 1;
     return Math.max(0.35, 1 - 0.08 * Math.max(0, (state.turn || 1) - 3));
   }
-function foeGreedy() {
-  const foes = state.enemies.filter(e => e.hp > 0);
-  if (!foes.length) return;
-  const t = foes.slice().sort((a, b) => a.hp - b.hp)[0];
-  const allies = state.allies.filter(a => a.hp > 0 && !a.isFollower);
-  const occ = new Set();
-  state.enemies.forEach(e => { if (e.hp > 0) occ.add(e.x + ',' + e.y); });
-  (state.rocks || []).forEach(r => occ.add(r.x + ',' + r.y));
-  const taken = new Set([t.x + ',' + t.y]);
-  const free = (x, y) => x >= 0 && x < COLS && y >= 0 && y < ROWS && !occ.has(x + ',' + y) && !taken.has(x + ',' + y);
-  const put = (a, x, y) => { a.x = x; a.y = y; taken.add(x + ',' + y); };
-  const sides = [[t.x - 1, t.y], [t.x + 1, t.y], [t.x, t.y - 1], [t.x, t.y + 1]];
-  let i = 0;
-  const pairOpts = [[sides[0], sides[1]], [sides[2], sides[3]]];
-  for (const pr of pairOpts) { if (allies.length >= 2 && free(pr[0][0], pr[0][1]) && free(pr[1][0], pr[1][1])) { put(allies[0], pr[0][0], pr[0][1]); put(allies[1], pr[1][0], pr[1][1]); i = 2; break; } }
-  const rest = sides.filter(([x, y]) => free(x, y));
-  while (i < allies.length && rest.length) { const c = rest.shift(); put(allies[i], c[0], c[1]); i++; }
-  const anchors = allies.slice(0, i).map(a => [a.x, a.y]);
-  while (i < allies.length && anchors.length) {
-    const an = anchors.shift();
-    const cand = [[an[0]-1,an[1]],[an[0]+1,an[1]],[an[0],an[1]-1],[an[0],an[1]+1]].find(([x, y]) => free(x, y));
-    if (cand) { put(allies[i], cand[0], cand[1]); anchors.push(cand); i++; }
-  }
-}
-function foeCasual() {
-  const foes = state.enemies.filter(e => e.hp > 0);
-  if (!foes.length) return;
-  const t = foes[Math.floor(Math.random() * foes.length)];
-  const allies = state.allies.filter(a => a.hp > 0 && !a.isFollower);
-  if (!allies.length) return;
-  const occ = new Set();
-  state.enemies.forEach(e => { if (e.hp > 0) occ.add(e.x + ',' + e.y); });
-  (state.rocks || []).forEach(r => occ.add(r.x + ',' + r.y));
-  state.allies.forEach(a => { if (a.hp > 0) occ.add(a.x + ',' + a.y); });
-  const free = (x, y) => x >= 0 && x < COLS && y >= 0 && y < ROWS && !occ.has(x + ',' + y);
-  const sides = [[t.x - 1, t.y], [t.x + 1, t.y], [t.x, t.y - 1], [t.x, t.y + 1]];
-  const pr = [[sides[0], sides[1]], [sides[2], sides[3]]].find(([p, q]) => free(p[0], p[1]) && free(q[0], q[1]));
-  if (!pr) return;
-  const a1 = allies[Math.floor(Math.random() * allies.length)];
-  a1.x = pr[0][0]; a1.y = pr[0][1];
-  if (Math.random() < 0.3) return;
-  const rest = allies.filter(a => a !== a1);
-  if (!rest.length) return;
-  const a2 = rest[Math.floor(Math.random() * rest.length)];
-  a2.x = pr[1][0]; a2.y = pr[1][1];
-  const rest2 = rest.filter(a => a !== a2);
-  if (!rest2.length) return;
-  const a3 = rest2[Math.floor(Math.random() * rest2.length)];
-  const anchors = [[a1.x, a1.y], [a2.x, a2.y]];
-  const an = anchors[Math.floor(Math.random() * anchors.length)];
-  const cand = [[an[0]-1,an[1]],[an[0]+1,an[1]],[an[0],an[1]-1],[an[0],an[1]+1]].filter(([x, y]) => free(x, y));
-  if (cand.length) { const c = cand[Math.floor(Math.random() * cand.length)]; a3.x = c[0]; a3.y = c[1]; }
-}
-function foeExpert() {
-  const foes = state.enemies.filter(e => e.hp > 0);
-  const allies = state.allies.filter(a => a.hp > 0 && !a.isFollower);
-  if (!foes.length || !allies.length) return;
-  const key = (x, y) => x + ',' + y;
-  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const rockSet = new Set((state.rocks || []).map(r => key(r.x, r.y)));
-  const foeTiles = new Set();
-  foes.forEach(e => { const s = e.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) foeTiles.add(key(e.x + dx, e.y + dy)); });
-  const followerTiles = new Set();
-  state.allies.forEach(a => { if (a.hp > 0 && a.isFollower) followerTiles.add(key(a.x, a.y)); });
-  // ---- threat map: for each foe, BFS up to 2 steps (its approach range), union of attack cells ----
-  const threat = new Map();
-  for (const e of foes) {
-    const w = (e.cd === undefined || e.cd === 1) ? 1 : 0.4;
-    const size = e.size || 1;
-    const seen = new Set([key(e.x, e.y)]);
-    let frontier = [{ x: e.x, y: e.y }];
-    const positions = [{ x: e.x, y: e.y }];
-    for (let step = 0; step < 2; step++) {
-      const next = [];
-      for (const p of frontier) for (const d of DIRS) {
-        const nx = p.x + d[0], ny = p.y + d[1], k = key(nx, ny);
-        if (seen.has(k) || nx < 0 || ny < 0 || nx + size > COLS || ny + size > ROWS) continue;
-        let blocked = false;
-        for (let cx = 0; cx < size && !blocked; cx++) for (let cy = 0; cy < size && !blocked; cy++) {
-          const kk = key(nx + cx, ny + cy);
-          if (rockSet.has(kk) || followerTiles.has(kk)) blocked = true;
-          else if (foeTiles.has(kk)) {
-            const own = nx + cx >= e.x && nx + cx < e.x + size && ny + cy >= e.y && ny + cy < e.y + size;
-            if (!own) blocked = true;
-          }
+// ===== ミラーVS 敵軍AI（案1・実探索）: 1ターンに動かせるのは1キャラだけ（プレイヤーと同じルール）。
+        // 全スタイル共通で「動かす候補×到達マス」を実際に盤面へ当てはめ、detectPincersで採点する。深さとノイズでスタイル差を付ける。
+        const FOE_STEPS_PER_SEC = 5; // 移動時間1秒 = 5マス（人間の配置換えの実感に合わせる）
+        function foeDragBudget(a) {
+            const ji = JOB_CLASSES[a.job] || JOB_CLASSES.warrior;
+            return Math.max(2, Math.round((ji.moveTime || 4.5) * FOE_STEPS_PER_SEC));
         }
-        if (blocked) continue;
-        seen.add(k); next.push({ x: nx, y: ny }); positions.push({ x: nx, y: ny });
-      }
-      frontier = next;
-    }
-    const cellSet = new Set();
-    for (const p of positions) for (const c of getEnemyAttackCells({ x: p.x, y: p.y, pattern: e.pattern, size: size })) cellSet.add(key(c.x, c.y));
-    e._reach = cellSet; e._tw = w;
-    for (const k of cellSet) { if (!threat.has(k)) threat.set(k, []); threat.get(k).push(e); }
-  }
-  const takenAt = (a, x, y, dead) => {
-    const srcs = threat.get(key(x, y)); if (!srcs) return 0;
-    let d = 0;
-    for (const e of srcs) { if (dead && dead.has(e)) continue; d += e._tw * enemyAtkOf(e) * getElementMultiplier(e.element, a.element); }
-    return d;
-  };
-  const patOf = a => SKILL_PATTERNS[a.skillPattern] || null;
-  const isHealer = a => { const p = patOf(a); return p && p.type === 'heal'; };
-  const healers = allies.filter(isHealer);
-  const needHeal = healers.length > 0 && allies.some(a => a.hp < a.maxHp * 0.7);
-  const skillDmg = (a, foe) => {
-    const p = patOf(a); if (!p) return 0;
-    const rate = getSkillRate(a) / 100;
-    const em = getElementMultiplier(a.element, foe.element);
-    if (p.type === 'damage') return rate * a.atk * p.mult * (p.hits || 1) * em;
-    if (p.type === 'omni') return rate * a.atk * p.mult * 7 * em;
-    if (p.type === 'hybrid') return rate * a.atk * p.mult * em;
-    return 0;
-  };
-  const terrCost = (a, x, y) => {
-    if (typeof getTerrainAt !== 'function') return 0;
-    const t = getTerrainAt(x, y); if (!t) return 0;
-    if (t.type === 'thorn') return 60;
-    if (t.type === 'spring') return -(a.maxHp - a.hp) * 0.15;
-    return 0;
-  };
-  const freeTile = (x, y, used) => x >= 0 && x < COLS && y >= 0 && y < ROWS && !rockSet.has(key(x, y)) && !foeTiles.has(key(x, y)) && !followerTiles.has(key(x, y)) && !used.has(key(x, y));
-  const evalFormation = (posMap, target, pair) => {
-    const posOf = new Map(); posMap.forEach((p, a) => posOf.set(key(p.x, p.y), a));
-    const group = new Set(pair);
-    let grew = true;
-    while (grew) { grew = false;
-      for (const a of allies) { if (group.has(a)) continue; const p = posMap.get(a); if (!p) continue;
-        for (const d of DIRS) { const nb = posOf.get(key(p.x + d[0], p.y + d[1])); if (nb && group.has(nb)) { group.add(a); grew = true; break; } } }
-    }
-    let dmgT = 0;
-    for (const a of pair) dmgT += a.atk * getElementMultiplier(a.element, target.element);
-    for (const a of group) { const p = patOf(a); dmgT += skillDmg(a, target) * (p && p.focusGroup ? 1 : 0.45); }
-    const dead = new Set(); if (dmgT >= target.hp) dead.add(target);
-    let healVal = 0;
-    if (needHeal) for (const h of healers) { if (!group.has(h)) continue; const hp = posMap.get(h); const p = patOf(h); if (!hp || !p) continue;
-      const cells = new Set(p.getCells(hp.x, hp.y).map(c => key(c.x, c.y)));
-      const rate = getSkillRate(h) / 100;
-      for (const a of allies) { const ap = posMap.get(a); if (ap && cells.has(key(ap.x, ap.y))) healVal += rate * Math.min(p.mult * h.atk, a.maxHp - a.hp); }
-    }
-    let risk = 0;
-    for (const a of allies) { const p = posMap.get(a); if (!p) continue;
-      const tk = takenAt(a, p.x, p.y, dead) + terrCost(a, p.x, p.y);
-      let wgt = 1.15;
-      if (tk >= a.hp) wgt = 9; else if (a.hp < a.maxHp * 0.45) wgt = 2.4;
-      risk += tk * wgt;
-    }
-    return 2.0 * dmgT + 1.1 * healVal - risk * foeStallK() + group.size * 6;
-  };
-  const buildFormation = (target, t1, t2, a1, a2) => {
-    const posMap = new Map(); const used = new Set();
-    const put = (a, x, y) => { posMap.set(a, { x: x, y: y }); used.add(key(x, y)); };
-    put(a1, t1[0], t1[1]); put(a2, t2[0], t2[1]);
-    const rest = allies.filter(a => a !== a1 && a !== a2);
-    rest.sort((p, q) => ((isHealer(q) && needHeal ? 1 : 0) - (isHealer(p) && needHeal ? 1 : 0)) || (q.atk - p.atk));
-    for (const a of rest) {
-      const chainTiles = [];
-      posMap.forEach(p => { for (const d of DIRS) { const nx = p.x + d[0], ny = p.y + d[1]; if (freeTile(nx, ny, used)) chainTiles.push([nx, ny]); } });
-      const dead = null;
-      let pick = null, pickCost = Infinity;
-      for (const c of chainTiles) { const cost = takenAt(a, c[0], c[1], dead) + terrCost(a, c[0], c[1]); if (cost < pickCost) { pickCost = cost; pick = c; } }
-      if (!pick) {
-        for (let y = 0; y < ROWS && !pick; y++) for (let x = 0; x < COLS && !pick; x++) if (freeTile(x, y, used)) {
-          let bestC = null, bestCost = Infinity;
-          for (let yy = 0; yy < ROWS; yy++) for (let xx = 0; xx < COLS; xx++) if (freeTile(xx, yy, used)) { const cost = takenAt(a, xx, yy, dead) + terrCost(a, xx, yy); if (cost < bestCost) { bestCost = cost; bestC = [xx, yy]; } }
-          pick = bestC;
+        function foeHardBlocked(a, x, y) {
+            if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
+            const fly = !!((JOB_TRAITS[a.job] || {}).flying);
+            const terr = getTerrainAt(x, y);
+            if (terr && terr.type === 'rock') return !fly;
+            if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return !fly;
+            if (followerAt(x, y)) return !fly;
+            return false;
         }
-      }
-      if (pick) put(a, pick[0], pick[1]);
-    }
-    return posMap;
-  };
-  let best = null, bestScore = -Infinity;
-  for (const t of foes) {
-    const s = t.size || 1;
-    const axes = [
-      [[t.x - 1, t.y], [t.x + s, t.y]],
-      [[t.x, t.y - 1], [t.x, t.y + s]]
-    ];
-    for (const ax of axes) {
-      const used0 = new Set();
-      if (!freeTile(ax[0][0], ax[0][1], used0) || !freeTile(ax[1][0], ax[1][1], used0)) continue;
-      for (const a1 of allies) for (const a2 of allies) {
-        if (a1 === a2) continue;
-        const posMap = buildFormation(t, ax[0], ax[1], a1, a2);
-        const sc = evalFormation(posMap, t, [a1, a2]);
-        if (sc > bestScore) { bestScore = sc; best = posMap; }
-      }
-    }
-  }
-  if (!best) {
-    // no pincer available: pure survival placement, fragile allies first
-    const posMap = new Map(); const used = new Set();
-    const sorted = allies.slice().sort((p, q) => p.hp - q.hp);
-    for (const a of sorted) {
-      let pick = null, pickCost = Infinity;
-      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (freeTile(x, y, used)) {
-        const cost = takenAt(a, x, y, null) + terrCost(a, x, y);
-        if (cost < pickCost) { pickCost = cost; pick = [x, y]; }
-      }
-      if (pick) { posMap.set(a, { x: pick[0], y: pick[1] }); used.add(key(pick[0], pick[1])); }
-    }
-    best = posMap;
-  }
-  best.forEach((p, a) => { a.x = p.x; a.y = p.y; });
-}
-        async function animateFoeMoves() {
-            // v503: AIの決めた最終配置を、人間と同じルールで実行する（1マスずつ移動・味方マスは位置交換で通過・敵/随行/岩は通過不可。飛行は通過できるが敵の上には止まれない）
-            const before = new Map();
-            state.allies.forEach(a => before.set(a, { x: a.x, y: a.y }));
-            foeAI(state.foeStyle);
-            const targets = new Map();
-            state.allies.forEach(a => { if (a.hp > 0 && !a.free) targets.set(a, { x: a.x, y: a.y }); });
-            before.forEach((p, a) => { a.x = p.x; a.y = p.y; });
-            renderUnits();
-            const allyAt = (x, y, self) => state.allies.find(a => a !== self && a.hp > 0 && a.x === x && a.y === y);
-            const hardBlocked = (a, x, y) => {
-                if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
-                const fly = !!((JOB_TRAITS[a.job] || {}).flying);
-                const terr = getTerrainAt(x, y);
-                if (terr && terr.type === 'rock') return !fly;
-                if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return !fly;
-                if (followerAt(x, y)) return !fly;
-                return false;
-            };
-            const bfsPrev = (a) => {
-                const key = (x, y) => x + ',' + y;
-                const prev = new Map(); const seen = new Set([key(a.x, a.y)]);
-                const queue = [{ x: a.x, y: a.y }];
-                while (queue.length) {
-                    const cur = queue.shift();
-                    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-                        const nx = cur.x + dx, ny = cur.y + dy, k = key(nx, ny);
-                        if (seen.has(k)) continue;
-                        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
-                        if (hardBlocked(a, nx, ny) && !allyAt(nx, ny, a)) continue;
-                        seen.add(k); prev.set(k, cur); queue.push({ x: nx, y: ny });
+        function foeLandable(x, y) {
+            if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
+            const terr = getTerrainAt(x, y);
+            if (terr && terr.type === 'rock') return false;
+            if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return false;
+            if (followerAt(x, y)) return false;
+            return true;
+        }
+        function foeDragReach(mover) {
+            const budget = foeDragBudget(mover);
+            const key = (x, y) => x + ',' + y;
+            const prev = new Map(), dist = new Map([[key(mover.x, mover.y), 0]]);
+            const queue = [{ x: mover.x, y: mover.y }];
+            while (queue.length) {
+                const cur = queue.shift();
+                const d = dist.get(key(cur.x, cur.y));
+                if (d >= budget) continue;
+                for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                    const nx = cur.x + dx, ny = cur.y + dy, k = key(nx, ny);
+                    if (dist.has(k)) continue;
+                    if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+                    const allyThere = state.allies.some(a => a !== mover && a.hp > 0 && a.x === nx && a.y === ny);
+                    if (foeHardBlocked(mover, nx, ny) && !allyThere) continue;
+                    dist.set(k, d + 1); prev.set(k, cur); queue.push({ x: nx, y: ny });
+                }
+            }
+            return { prev, dist };
+        }
+        function foeDragPath(prev, mover, tx, ty) {
+            const key = (x, y) => x + ',' + y;
+            const path = []; let cur = { x: tx, y: ty };
+            while (!(cur.x === mover.x && cur.y === mover.y)) { path.unshift({ x: cur.x, y: cur.y }); cur = prev.get(key(cur.x, cur.y)); if (!cur) return null; }
+            return path;
+        }
+        function foeApplyDrag(mover, path) {
+            const pos = new Map(); state.allies.forEach(a => pos.set(a, { x: a.x, y: a.y }));
+            let cx = mover.x, cy = mover.y;
+            for (const step of path) {
+                pos.forEach((p, a) => { if (a !== mover && p.x === step.x && p.y === step.y) { p.x = cx; p.y = cy; } });
+                pos.set(mover, { x: step.x, y: step.y }); cx = step.x; cy = step.y;
+            }
+            return pos;
+        }
+        function foeLineRisk(a) {
+            // ミラー用の被弾見積もり: 同じ行・列に敵がいて間が開けている駒は、次の相手の1手で挟まれ得る
+            let tk = 0;
+            for (const e of state.enemies) {
+                if (e.hp <= 0 || e._folView) continue;
+                const ea = e.atk || 0;
+                if (!ea || !isFinite(ea)) continue;
+                if (e.x !== a.x && e.y !== a.y) continue;
+                const d = Math.abs(e.x - a.x) + Math.abs(e.y - a.y);
+                if (d > 5) continue;
+                if (lineCutByObstacle(e.x, e.y, a.x, a.y)) continue;
+                tk += ea * getElementMultiplier(e.element, a.element) * (d <= 1 ? 0.5 : 0.35);
+            }
+            return Math.min(tk, a.hp * 1.5);
+        }
+        function foeEvalBoard(style) {
+            const byId = id => state.allies.find(a => a.id === id);
+            const groups = detectPincers();
+            let dmg = 0, healVal = 0;
+            const deadFoes = new Set();
+            const pinchedIds = new Set();
+            const partChain = new Map();
+            for (const g of groups) {
+                const parts = [...g.allParticipants];
+                const chainMult = 1 + 0.15 * Math.max(0, parts.length - 2);
+                parts.forEach(id => { if (!partChain.has(id) || partChain.get(id) < chainMult) partChain.set(id, chainMult); });
+                g.enemyIds.forEach(eid => pinchedIds.add(eid));
+                for (const eid of g.enemyIds) {
+                    const foe = state.enemies.find(e => e.id === eid);
+                    if (!foe || foe.hp <= 0) continue;
+                    let d = 0;
+                    g.pincerAllyIds.forEach(aid => { const a = byId(aid); if (a) d += a.atk * (a.buffAtk || 1) * swordPincerMult(a) * getElementMultiplier(a.element, foe.element) * getWeaponMultiplier(a, foe); });
+                    d *= chainMult;
+                    dmg += Math.min(d, foe.hp);
+                    if (d >= foe.hp) deadFoes.add(foe.id);
+                }
+            }
+            partChain.forEach((chainMult, id) => {
+                const a = byId(id); if (!a) return;
+                const p = SKILL_PATTERNS[a.skillPattern]; if (!p) return;
+                const rate = getSkillRate(a) / 100; if (rate <= 0) return;
+                try {
+                    if (p.type === 'heal' || p.type === 'regen') {
+                        const cells = new Set(p.getCells(a.x, a.y).map(c => c.x + ',' + c.y));
+                        state.allies.forEach(al => { if (al.hp > 0 && cells.has(al.x + ',' + al.y)) healVal += rate * Math.min(p.mult * a.atk, al.maxHp - al.hp); });
+                    } else if (p.type === 'damage' || p.type === 'omni' || p.type === 'hybrid') {
+                        const cells = new Set(p.getCells(a.x, a.y).map(c => c.x + ',' + c.y));
+                        let s = 0;
+                        state.enemies.forEach(foe => {
+                            if (foe.hp <= 0 || foe._folView) return;
+                            if (p.focusGroup && !pinchedIds.has(foe.id)) return;
+                            if (cells.has(foe.x + ',' + foe.y)) s += Math.min(foe.hp, a.atk * p.mult * (p.hits || 1) * (p.type === 'omni' ? 7 : 1) * getElementMultiplier(a.element, foe.element));
+                        });
+                        dmg += rate * s * chainMult * 0.9;
+                    }
+                } catch (e) { /* 見積もり失敗はそのスキル分を0として扱う */ }
+            });
+            let score = dmg + healVal * (style === 'casual' ? 0.5 : 1.1);
+            if (style === 'expert') {
+                let risk = 0;
+                state.allies.forEach(a => {
+                    if (a.hp <= 0) return;
+                    const tk = foeLineRisk(a);
+                    let wgt = 1.15;
+                    if (tk >= a.hp) wgt = 9; else if (a.hp < a.maxHp * 0.45) wgt = 2.4;
+                    risk += tk * wgt;
+                });
+                score -= risk * foeStallK();
+            }
+            return isFinite(score) ? score : -Infinity;
+        }
+        function foeApproachPick(cands, targetFoe) {
+            let pick = null, pickKey = Infinity;
+            for (const c of cands) {
+                const dest = c.path[c.path.length - 1];
+                const d = Math.abs(dest.x - targetFoe.x) + Math.abs(dest.y - targetFoe.y);
+                const k2 = d * 10000 - c.score;
+                if (k2 < pickKey) { pickKey = k2; pick = c; }
+            }
+            return pick;
+        }
+        function foeApproachValue(pos) {
+            // 挟撃の「あと1人」への近さ: 片側スロット確保=大、空きスロットへの最接近で加点
+            const occ = new Set();
+            pos.forEach((p, a) => { if (a.hp > 0 && !a.free) occ.add(p.x + ',' + p.y); });
+            let best = 0;
+            state.enemies.forEach(f => {
+                if (f.hp <= 0 || f._folView) return;
+                const s = f.size || 1;
+                const axes = [[[f.x - 1, f.y], [f.x + s, f.y]], [[f.x, f.y - 1], [f.x, f.y + s]]];
+                for (const ax of axes) {
+                    const s1 = ax[0], s2 = ax[1];
+                    const f1 = occ.has(s1[0] + ',' + s1[1]), f2 = occ.has(s2[0] + ',' + s2[1]);
+                    if (f1 && f2) { if (best < 100) best = 100; }
+                    else if (f1 || f2) {
+                        const open = f1 ? s2 : s1;
+                        let md = 99;
+                        pos.forEach((p, a) => { if (a.hp > 0 && !a.free) md = Math.min(md, Math.abs(p.x - open[0]) + Math.abs(p.y - open[1])); });
+                        const v = 60 - md * 4;
+                        if (v > best) best = v;
                     }
                 }
-                return prev;
-            };
-            const walk = async (a, tx, ty) => {
-                let guard = 0;
-                while ((a.x !== tx || a.y !== ty) && guard++ < 24) {
-                    const prev = bfsPrev(a);
-                    const key = (x, y) => x + ',' + y;
-                    let gx = tx, gy = ty;
-                    if (!prev.has(key(tx, ty)) && !(a.x === tx && a.y === ty)) {
-                        // 目標に届かない場合は、到達できるマスのうち目標に最も近い所まで進む
-                        let bd = Infinity;
-                        for (const k of prev.keys()) { const [cx, cy] = k.split(',').map(Number); const d = Math.abs(cx - tx) + Math.abs(cy - ty); if (d < bd) { bd = d; gx = cx; gy = cy; } }
-                        if (bd === Infinity) break;
-                        // 既に「到達できる中で最も目標に近いマス」にいるなら、そこで止まる（等距離マス同士の往復防止）
-                        if (Math.abs(a.x - tx) + Math.abs(a.y - ty) <= bd) break;
-                    }
-                    const path = []; let cur = { x: gx, y: gy };
-                    while (!(cur.x === a.x && cur.y === a.y)) { path.unshift(cur); cur = prev.get(key(cur.x, cur.y)); if (!cur) break; }
-                    if (!path.length) break;
-                    const nx = path[0].x, ny = path[0].y;
-                    const other = allyAt(nx, ny, a);
-                    const ox = a.x, oy = a.y;
-                    if (other) { other.x = ox; other.y = oy; }
-                    a.x = nx; a.y = ny;
-                    renderUnits();
-                    await sleepFx(65);
+            });
+            return best;
+        }
+        function planFoeMove(style) {
+            const movers = state.allies.filter(a => a.hp > 0 && !a.free);
+            const foesAlive = state.enemies.filter(e => e.hp > 0 && !e._folView);
+            if (!movers.length || !foesAlive.length) return null;
+            const snap = state.allies.map(a => [a, a.x, a.y]);
+            const restore = () => snap.forEach(([a, x, y]) => { a.x = x; a.y = y; });
+            const baseScore = foeEvalBoard(style);
+            const cands = [];
+            for (const mover of movers) {
+                const reach = foeDragReach(mover);
+                reach.dist.forEach((d, k) => {
+                    if (d === 0) return;
+                    const parts = k.split(',').map(Number);
+                    const tx = parts[0], ty = parts[1];
+                    if (!foeLandable(tx, ty)) return;
+                    const path = foeDragPath(reach.prev, mover, tx, ty);
+                    if (!path) return;
+                    const pos = foeApplyDrag(mover, path);
+                    pos.forEach((p, a) => { a.x = p.x; a.y = p.y; });
+                    const sc = foeEvalBoard(style);
+                    const ap = foeApproachValue(pos);
+                    restore();
+                    cands.push({ mover: mover, path: path, score: sc, approach: ap });
+                });
+            }
+            if (!cands.length) return null;
+            const weakest = foesAlive.slice().sort((a, b) => a.hp - b.hp)[0];
+            if (style === 'casual') {
+                if (Math.random() < 0.25) {
+                    const closer = cands.filter(c => {
+                        const dest = c.path[c.path.length - 1];
+                        const dNow = Math.min(...foesAlive.map(f => Math.abs(c.mover.x - f.x) + Math.abs(c.mover.y - f.y)));
+                        const dDest = Math.min(...foesAlive.map(f => Math.abs(dest.x - f.x) + Math.abs(dest.y - f.y)));
+                        return dDest < dNow;
+                    });
+                    if (closer.length) return closer[Math.floor(Math.random() * closer.length)];
                 }
-            };
-            for (const [a, t] of targets) { if (a.hp > 0) await walk(a, t.x, t.y); }
-            for (const [a, t] of targets) { if (a.hp > 0 && (a.x !== t.x || a.y !== t.y)) await walk(a, t.x, t.y); }
+                let pick = null, pickVal = -Infinity;
+                for (const c of cands) { const v = c.score * (0.6 + Math.random() * 0.8) + Math.random() * 30; if (v > pickVal) { pickVal = v; pick = c; } }
+                if (pick && pick.score > 0) return pick;
+                if (Math.random() < 0.7) return foeApproachPick(cands, weakest);
+                return null;
+            }
+            let pick = null;
+            for (const c of cands) if (!pick || c.score > pick.score) pick = c;
+            if (pick && pick.score > baseScore + 0.5) return pick;
+            if (style === 'expert') {
+                // 即効の手が無い局面では、挟撃の布石（片側確保・接近）を被弾と引き換えに評価する
+                const curPos = new Map(); state.allies.forEach(a => curPos.set(a, { x: a.x, y: a.y }));
+                const baseAp = foeApproachValue(curPos);
+                let bp = null, bpVal = -Infinity;
+                for (const c of cands) { const v = c.score + c.approach * 6; if (v > bpVal) { bpVal = v; bp = c; } }
+                if (bp && bp.approach > baseAp) return bp;
+                return null;
+            }
+            return foeApproachPick(cands, weakest);
+        }
+        async function animateFoeDrag(plan) {
+            const mover = plan.mover;
+            const allyAt = (x, y) => state.allies.find(a => a !== mover && a.hp > 0 && a.x === x && a.y === y);
+            for (const step of plan.path) {
+                const other = allyAt(step.x, step.y);
+                const ox = mover.x, oy = mover.y;
+                if (other) { other.x = ox; other.y = oy; }
+                mover.x = step.x; mover.y = step.y;
+                renderUnits();
+                await sleepFx(65);
+            }
+            state.lastMovedId = mover.id;
         }
 
         async function mirrorFoeTurn() {
@@ -5174,7 +5131,9 @@ function foeExpert() {
                 restoreFolLive(state.foeCamp.fol);
                 state.enemies = playerUnits.concat(buildFolViews(playerFol, playerUnits));
                 calculateEnemyDangerZones();
-                await animateFoeMoves();
+                const foePlan = planFoeMove(state.foeStyle);
+                if (foePlan && foePlan.path.length) await animateFoeDrag(foePlan);
+                else state.lastMovedId = null;
                 renderUnits();
                 await resolvePincerAttacks();
                 // 守備側（自軍）随行の結果を同期し、敵軍バンドルを保存
