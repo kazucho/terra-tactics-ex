@@ -1188,7 +1188,7 @@
             frostwarrior: { crit: 10, freeze: 0.3 },
             wyvernlancer: { crit: 10, dragonpet: true },
             phoenixknight: { crit: 10, phoenix: true },
-            sin_wrath: { crit: 10 },
+            sin_wrath: { crit: 10, revenge: 0.2 },
             sin_greed: { crit: 15, steal: true, undying: true },
             sin_sloth: { crit: 10, flying: true, lanceform: true },
             sin_envy: { crit: 10, tough: 0.2, earthrise: true },
@@ -3986,7 +3986,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '2.177.310000';
+        const GAME_VERSION = '2.178.320000';
 
         let openingDone = false;
         function dismissOpening() {
@@ -9664,7 +9664,7 @@ const SE_AUDIO = {
                                     enemy.hp = Math.max(0, enemy.hp - ct);
                                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `カウンター! -${ct}`, '#4ade80', '13px');
                                 }
-                                if (ally.hp > 0) tryRevengeCounter(ally, enemy, dmg);
+                                if (ally.hp > 0 && _fcRoll === 0) tryRevengeCounter(ally, enemy, dmg);
                                 if (_fcRoll === 2 && ally.hp > 0 && enemy.hp > 0) { const rev = Math.max(1, Math.round(dmg * 2)); enemy.hp = Math.max(0, enemy.hp - rev); showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `リベンジカウンター! -${rev}`, '#fb7185', '14px'); }
                                 if (ally.id === 'f5' && enemy.hp > 0 && Math.random() < 0.35 && tryApplyStatus(enemy, 'charm')) {
                                     enemy.charmedStopT = Math.max(enemy.charmedStopT || 0, 1);
