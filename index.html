@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.1.717508';
+        const GAME_VERSION = '3.2.443353';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5085,6 +5085,69 @@ function foeExpert() {
   }
   best.forEach((p, a) => { a.x = p.x; a.y = p.y; });
 }
+        async function animateFoeMoves() {
+            // v503: AIの決めた最終配置を、人間と同じルールで実行する（1マスずつ移動・味方マスは位置交換で通過・敵/随行/岩は通過不可。飛行は通過できるが敵の上には止まれない）
+            const before = new Map();
+            state.allies.forEach(a => before.set(a, { x: a.x, y: a.y }));
+            foeAI(state.foeStyle);
+            const targets = new Map();
+            state.allies.forEach(a => { if (a.hp > 0 && !a.free) targets.set(a, { x: a.x, y: a.y }); });
+            before.forEach((p, a) => { a.x = p.x; a.y = p.y; });
+            renderUnits();
+            const allyAt = (x, y, self) => state.allies.find(a => a !== self && a.hp > 0 && a.x === x && a.y === y);
+            const hardBlocked = (a, x, y) => {
+                if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
+                const fly = !!((JOB_TRAITS[a.job] || {}).flying);
+                const terr = getTerrainAt(x, y);
+                if (terr && terr.type === 'rock') return !fly;
+                if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return !fly;
+                if (followerAt(x, y)) return !fly;
+                return false;
+            };
+            const bfsPrev = (a) => {
+                const key = (x, y) => x + ',' + y;
+                const prev = new Map(); const seen = new Set([key(a.x, a.y)]);
+                const queue = [{ x: a.x, y: a.y }];
+                while (queue.length) {
+                    const cur = queue.shift();
+                    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                        const nx = cur.x + dx, ny = cur.y + dy, k = key(nx, ny);
+                        if (seen.has(k)) continue;
+                        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+                        if (hardBlocked(a, nx, ny) && !allyAt(nx, ny, a)) continue;
+                        seen.add(k); prev.set(k, cur); queue.push({ x: nx, y: ny });
+                    }
+                }
+                return prev;
+            };
+            const walk = async (a, tx, ty) => {
+                let guard = 0;
+                while ((a.x !== tx || a.y !== ty) && guard++ < 48) {
+                    const prev = bfsPrev(a);
+                    const key = (x, y) => x + ',' + y;
+                    let gx = tx, gy = ty;
+                    if (!prev.has(key(tx, ty)) && !(a.x === tx && a.y === ty)) {
+                        // 目標に届かない場合は、到達できるマスのうち目標に最も近い所まで進む
+                        let bd = Infinity;
+                        for (const k of prev.keys()) { const [cx, cy] = k.split(',').map(Number); const d = Math.abs(cx - tx) + Math.abs(cy - ty); if (d < bd) { bd = d; gx = cx; gy = cy; } }
+                        if (bd === Infinity) break;
+                    }
+                    const path = []; let cur = { x: gx, y: gy };
+                    while (!(cur.x === a.x && cur.y === a.y)) { path.unshift(cur); cur = prev.get(key(cur.x, cur.y)); if (!cur) break; }
+                    if (!path.length) break;
+                    const nx = path[0].x, ny = path[0].y;
+                    const other = allyAt(nx, ny, a);
+                    const ox = a.x, oy = a.y;
+                    if (other) { other.x = ox; other.y = oy; }
+                    a.x = nx; a.y = ny;
+                    renderUnits();
+                    await sleepFx(130);
+                }
+            };
+            for (const [a, t] of targets) { if (a.hp > 0) await walk(a, t.x, t.y); }
+            for (const [a, t] of targets) { if (a.hp > 0 && (a.x !== t.x || a.y !== t.y)) await walk(a, t.x, t.y); }
+        }
+
         async function mirrorFoeTurn() {
             await awaitPresentations();
             await waitBoardFx();
@@ -5100,42 +5163,52 @@ function foeExpert() {
             state.mines = myTraps.mines; state.circles = myTraps.circles;
             if (!state.foeCamp.units.some(u => u.hp > 0)) { await handleWaveClear(); return; }
             if (!state.allies.some(u => u.hp > 0)) { showGameOver(true); return; }
-            // 陣営入れ替え
+            // 陣営入れ替え（解決中に例外が出ても finally で必ず自軍へ復帰させる）
             const playerUnits = state.allies;
             const playerFol = snapFolLive();
-            state.allies = state.foeCamp.units;
-            restoreFolLive(state.foeCamp.fol);
-            state.enemies = playerUnits.concat(buildFolViews(playerFol, playerUnits));
             state._mirrorFoeTurn = true;
-            calculateEnemyDangerZones();
-            foeAI(state.foeStyle);
-            renderUnits();
-            await resolvePincerAttacks();
-            // 守備側（自軍）随行の結果を同期し、敵軍バンドルを保存
-            syncFolViews(playerFol, state.enemies);
-            state.foeCamp.fol = snapFolLive();
-            // 魅了で自軍ユニットが敵随行に移った場合は自軍から外す
-            const stolen = state.foeCamp.fol.charmed;
-            if (stolen && playerUnits.includes(stolen)) {
-                const i = playerUnits.indexOf(stolen); playerUnits.splice(i, 1);
+            try {
+                state.allies = state.foeCamp.units;
+                restoreFolLive(state.foeCamp.fol);
+                state.enemies = playerUnits.concat(buildFolViews(playerFol, playerUnits));
+                calculateEnemyDangerZones();
+                await animateFoeMoves();
+                renderUnits();
+                await resolvePincerAttacks();
+                // 守備側（自軍）随行の結果を同期し、敵軍バンドルを保存
+                syncFolViews(playerFol, state.enemies);
+                state.foeCamp.fol = snapFolLive();
+                // 魅了で自軍ユニットが敵随行に移った場合は自軍から外す
+                const stolen = state.foeCamp.fol.charmed;
+                if (stolen && playerUnits.includes(stolen)) {
+                    const i = playerUnits.indexOf(stolen); playerUnits.splice(i, 1);
+                }
+                (state.foeCamp.fol.train || []).forEach(t => { const i = playerUnits.indexOf(t); if (i >= 0) playerUnits.splice(i, 1); });
+            } catch (e) {
+                window.__mirrorErr = (e && e.stack || String(e)).slice(0, 800);
+            } finally {
+                // 自軍へ復帰
+                state.allies = playerUnits;
+                restoreFolLive(playerFol);
+                state.enemies = state.foeCamp.units.concat(buildFolViews(state.foeCamp.fol, state.foeCamp.units));
+                state._mirrorFoeTurn = false;
             }
-            (state.foeCamp.fol.train || []).forEach(t => { const i = playerUnits.indexOf(t); if (i >= 0) playerUnits.splice(i, 1); });
-            // 自軍へ復帰
-            state.allies = playerUnits;
-            restoreFolLive(playerFol);
-            state.enemies = state.foeCamp.units.concat(buildFolViews(state.foeCamp.fol, state.foeCamp.units));
-            state._mirrorFoeTurn = false;
             // (b) 自軍のターン開始時効果（敵軍の罠）
-            const foeTraps = { mines: state.foeCamp.fol.mines, circles: state.foeCamp.fol.circles };
-            await mirrorCampStartFx(playerUnits, state.foeCamp.units, foeTraps);
-            state.foeCamp.fol.mines = foeTraps.mines; state.foeCamp.fol.circles = foeTraps.circles;
+            try {
+                const foeTraps = { mines: state.foeCamp.fol.mines, circles: state.foeCamp.fol.circles };
+                await mirrorCampStartFx(playerUnits, state.foeCamp.units, foeTraps);
+                state.foeCamp.fol.mines = foeTraps.mines; state.foeCamp.fol.circles = foeTraps.circles;
+            } catch (e) {
+                window.__mirrorErr = (e && e.stack || String(e)).slice(0, 800);
+            }
             if (!playerUnits.some(u => u.hp > 0)) { showGameOver(true); return; }
             if (!state.foeCamp.units.some(u => u.hp > 0)) { await handleWaveClear(); return; }
-            // ラウンド後処理（proceedToEnemyTurn末尾と対）
+            // ラウンド後処理（proceedToEnemyTurn末尾と対。敵先手の開幕ターンはターンを進めない）
             state.enemies.forEach(e => { if ((e.atkDownT || 0) > 0) e.atkDownT -= 1; if ((e.defDownT || 0) > 0) e.defDownT -= 1; if ((e.blindT || 0) > 0) e.blindT -= 1; });
             state.allies.forEach(a => { if ((a.jumpEvaT || 0) > 0) a.jumpEvaT -= 1; if ((a._fullCounterT || 0) > 0) a._fullCounterT -= 1; });
             stampFallenAllies();
-            state.turn += 1; expireDecoys(); expireRisenRocks();
+            if (!state.noTurnIncrement) { state.turn += 1; expireDecoys(); expireRisenRocks(); }
+            state.noTurnIncrement = false;
             updateBoardAmbience();
             updateHeaderUI();
             calculateEnemyDangerZones();
