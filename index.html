@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.27.431083';
+        const GAME_VERSION = '3.28.239005';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5116,6 +5116,28 @@ const SE_AUDIO = {
             });
             return best;
         }
+        function foeConvergence(pos) {
+            // 挟みスロットへの収束度: 全敵・全軸で「両スロットへの最寄り距離の和」の最小値。小さいほど「あと1手で挟める形」に近い
+            let best = 99;
+            const us = [];
+            pos.forEach((p, a) => { if (a.hp > 0 && !a.free) us.push(p); });
+            state.enemies.forEach(f => {
+                if (f.hp <= 0 || f._folView) return;
+                const s = f.size || 1;
+                const axes = [[[f.x - 1, f.y], [f.x + s, f.y]], [[f.x, f.y - 1], [f.x, f.y + s]]];
+                for (const ax of axes) {
+                    let d1 = 99, d2 = 99;
+                    us.forEach(p => {
+                        const da = Math.abs(p.x - ax[0][0]) + Math.abs(p.y - ax[0][1]);
+                        const db = Math.abs(p.x - ax[1][0]) + Math.abs(p.y - ax[1][1]);
+                        if (da < d1) d1 = da;
+                        if (db < d2) d2 = db;
+                    });
+                    if (d1 + d2 < best) best = d1 + d2;
+                }
+            });
+            return best;
+        }
         function foeFormationValue(pos, mover) {
             // 整地の評価: 味方の支えの届く範囲に留まりつつ、集団として敵へ近づく配置を良しとする
             const mp = pos.get(mover); if (!mp) return -Infinity;
@@ -5144,6 +5166,7 @@ const SE_AUDIO = {
             const snap = state.allies.map(a => [a, a.x, a.y]);
             const restore = () => snap.forEach(([a, x, y]) => { a.x = x; a.y = y; });
             const baseScore = foeEvalBoard(style);
+            const baseConv = foeConvergence(new Map(snap.map(([a, x, y]) => [a, { x, y }])));
             const cands = [];
             // 候補の共通評価（経路を適用→実害/布石/自滅/整地/運んだ味方の数→復元）。候補生成はすべてここを通す
             const evalCand = (mv, path) => {
@@ -5161,7 +5184,7 @@ const SE_AUDIO = {
                 let carried = 0;
                 snap.forEach(([a2, x, y]) => { if (a2 !== mv && a2.hp > 0 && !a2.free) { const p = pos.get(a2); if (p && (p.x !== x || p.y !== y)) carried++; } });
                 restore();
-                return { mover: mv, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, carried: carried };
+                return { mover: mv, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, carried: carried, conv: foeConvergence(pos) };
             };
             for (const mover of movers) {
                 const reach = foeDragReach(mover);
@@ -5243,8 +5266,8 @@ const SE_AUDIO = {
             // (3) 整地: 挟みが作れない局面では、陣形を整えて集団で前へ出る（1人で深くは入らない）
             const nearPool = pool.filter(c => c.iso <= 3);
             const formPool = nearPool.length ? nearPool : pool;
-            if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60 + (c.carried || 0) * 8, true);
-            return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60 + (c.carried || 0) * 8, false);
+            if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 - c.risk * 60 + (c.carried || 0) * 8, true);
+            return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 - c.risk * 60 + (c.carried || 0) * 8, false);
         }
         async function animateFoeDrag(plan) {
             // 実行はプレイヤーのドラッグと同じ stepMoveUnit（入れ替え・トゲ・着地判定まで共通処理）で1マスずつ進める
