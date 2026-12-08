@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.30.252954';
+        const GAME_VERSION = '3.31.884741';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6817,9 +6817,7 @@ const SE_AUDIO = {
                             if (mid && mid.side === 'enemy') {
                                 enemies.add(mid.unit.id);
                                 scanX++;
-                            } else if (mid && mid.side === 'ally' && mid.unit.free) {
-                                scanX++;
-                            } else break;
+                            } else break; // 放浪者はただのオブジェクト：間にいたら挟撃は不成立（チェーンと同じ）
                         }
                         if (enemies.size > 0 && scanX < COLS) {
                             const right = getUnitAt(scanX, y);
@@ -6849,9 +6847,7 @@ const SE_AUDIO = {
                             if (mid && mid.side === 'enemy') {
                                 enemies.add(mid.unit.id);
                                 scanY++;
-                            } else if (mid && mid.side === 'ally' && mid.unit.free) {
-                                scanY++;
-                            } else break;
+                            } else break; // 放浪者はただのオブジェクト：間にいたら挟撃は不成立（チェーンと同じ）
                         }
                         if (enemies.size > 0 && scanY < ROWS) {
                             const bottom = getUnitAt(x, scanY);
