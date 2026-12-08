@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.17.136194';
+        const GAME_VERSION = '3.18.317015';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6310,6 +6310,7 @@ const SE_AUDIO = {
                 playSE('move', 1.15);
                 startMoveTimer();
                 dbg3log('PD ' + ally.id + ' tl=' + state.timeLeft);
+                try { if (location.search.includes('dbg4')) { window.__pdEl = unitEl; window.__mvN = 0; window.__mvLogN = 0; const _px = e.touches ? e.touches[0].clientX : e.clientX, _py = e.touches ? e.touches[0].clientY : e.clientY; const _top = document.elementsFromPoint(_px, _py).slice(0, 3).map(x => ((x.className || '') + '').slice(0, 18)).join('|'); dbg3log('PDEL ' + unitEl.id + ' gid=' + unitElId(ally) + ' TOP ' + _top); } } catch (err) {}
                 state._dragRect = boardEl.getBoundingClientRect();
                 state._dragBlocks = null;
                 state._dragVis = null;
@@ -6321,6 +6322,7 @@ const SE_AUDIO = {
             const onPointerMove = (e) => {
                 if (state.phase !== 'PLAYER_DRAGGING' || !state.draggingUnit) return;
                 e.preventDefault();
+                try { if (location.search.includes('dbg4') && (window.__mvN = (window.__mvN || 0) + 1) <= 24) dbg3log('MV ' + Math.round(e.touches ? e.touches[0].clientX : e.clientX) + ',' + Math.round(e.touches ? e.touches[0].clientY : e.clientY)); } catch (err) {}
 
                 lastDragPos = {
                     clientX: e.touches ? e.touches[0].clientX : e.clientX,
@@ -6406,6 +6408,7 @@ const SE_AUDIO = {
             cy = Math.max(0, Math.min(rect.height, cy));
             el.style.left = `${cx - cellW / 2}px`;
             el.style.top = `${cy - cellH / 2}px`;
+            try { if (location.search.includes('dbg4') && (window.__mvLogN = (window.__mvLogN || 0) + 1) <= 20) { const r = el.getBoundingClientRect(); dbg3log('VIS ' + Math.round(cx) + ',' + Math.round(cy) + ' rect=' + Math.round(r.left) + ',' + Math.round(r.top) + ' same=' + (el === window.__pdEl) + ' n=' + document.querySelectorAll('[id="' + el.id + '"]').length); } } catch (err) {}
         }
 
         // 随行スロットの列挙はこの1か所だけ（followerAt／followerBlocked／ドラッグ・随行処理はすべてここ経由）
