@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.5.590918';
+        const GAME_VERSION = '3.6.752967';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5888,12 +5888,13 @@ const SE_AUDIO = {
             await showBattleBand('戦闘開始');
             // v437: 戦闘開始が確定してから酒バフを抽選・適用・告知する
             if (state._sakePending) { state._sakePending = false; await applySakeBuff(); }
-            if (playerFirst) { setPlayerReady(true); scheduleWandererAutoAdvance(); }
+            if (playerFirst) { setPlayerReady(true); scheduleWandererAutoAdvance(); try { if (isVsBattle()) { vsMemo.introGate = false; vsPumpFlow(); } } catch (e) {} }
             else {
                 phaseLabel.textContent = 'ENEMY FIRST';
                 phaseLabel.className = 'font-bold text-rose-400 truncate';
                 await sleep(500);
                 state.noTurnIncrement = true;
+                try { if (isVsBattle()) { vsMemo.introGate = false; vsPumpFlow(); } } catch (e) {}
                 proceedToEnemyTurn();
             }
         }
@@ -6108,6 +6109,17 @@ const SE_AUDIO = {
         }
 
         function setupPointerEvents() {
+            if (location.search.includes('dbg')) {
+                boardEl.addEventListener('mousedown', (e) => {
+                    const u = e.target.closest ? e.target.closest('.unit.ally') : null;
+                    document.title = 'DOWN phase=' + state.phase + ' tgt=' + String(e.target.className || e.target.tagName || '').slice(0, 40) + ' allyEl=' + !!u + ' id=' + (u ? u.dataset.id : '-');
+                }, true);
+                boardEl.addEventListener('touchstart', (e) => {
+                    const t = e.target; const u = t.closest ? t.closest('.unit.ally') : null;
+                    document.title = 'TDOWN phase=' + state.phase + ' tgt=' + String(t.className || t.tagName || '').slice(0, 40) + ' allyEl=' + !!u + ' id=' + (u ? u.dataset.id : '-');
+                }, true);
+                setInterval(() => { if (state.phase !== 'PLAYER_DRAGGING') document.title = 'PH=' + state.phase + ' drag=' + (state.draggingUnit ? state.draggingUnit.id : '-') + ' allies=' + state.allies.map(a => a.id + (a._camp || '?')).join(',') + ' foe=' + (state.foeCamp ? state.foeCamp.units.map(a => a.id).join(',') : '-'); }, 700);
+            }
             const onPointerDown = (e) => {
                 if (state.phase !== 'PLAYER_IDLE') return;
                 const unitEl = e.target.closest('.unit.ally');
@@ -13166,7 +13178,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             const coinOv = document.getElementById('coin-overlay');
             const introOv = document.getElementById('extra-intro');
             const splashOv = document.getElementById('wave-splash');
-            const covered = state.phase === 'COIN_TOSS' || (coinOv && !coinOv.classList.contains('hidden')) || (introOv && !introOv.classList.contains('hidden')) || (splashOv && !splashOv.classList.contains('hidden'));
+            if (vsMemo && vsMemo.introGate && ['PLAYER_IDLE', 'PLAYER_DRAGGING', 'ENEMY_TURN', 'BATTLE_RESOLVING'].includes(state.phase)) vsMemo.introGate = false;
+            const covered = (vsMemo && vsMemo.introGate) || state.phase === 'COIN_TOSS' || (coinOv && !coinOv.classList.contains('hidden')) || (introOv && !introOv.classList.contains('hidden')) || (splashOv && !splashOv.classList.contains('hidden'));
             if (covered) {
                 if (!vsMemo.pumpHeld) { vsMemo.pumpHeld = true; setTimeout(() => { vsMemo.pumpHeld = false; vsPumpFlow(); }, 500); }
                 return;
@@ -13472,7 +13485,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 try {
                     if (isVsBattle()) {
                         if (idx === 0) {
-                            vsMemo = { pinch: {}, said: {}, lastPick: {}, lastSkillUser: '', skillCount: {}, phaseAttacker: '', phaseSkill: null };
+                            vsMemo = { pinch: {}, said: {}, lastPick: {}, lastSkillUser: '', skillCount: {}, phaseAttacker: '', phaseSkill: null, introGate: true };
                             vsSnapDepth = 0; vsSnapMap = null;
                             vsSay('修練所へようこそ！対戦相手の入場です！', '#7dd3fc');
                             if ((state.vsStreakWins || 0) > 0) vsSay(`${state.vsStreakWins}連勝中ーっ！挑戦者の勢いが止まらないーっ！`, '#fcd34d', true);
