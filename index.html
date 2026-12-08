@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.24.792414';
+        const GAME_VERSION = '3.25.601433';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4869,8 +4869,6 @@ const SE_AUDIO = {
                 u._mirror = true; u._camp = 'P';
             });
             const foeUnits = state.enemies.slice();
-            // VSの敵軍では放浪者キャラも通常ユニットとして扱う（自律移動しない。動けるのは1ターン1体のドラッグとその入れ替えだけ）
-            foeUnits.forEach(u => { u.free = false; });
             state.foeCamp = { units: foeUnits, fol: buildFollowersFor(foeUnits) };
             state.foeStyle = ['casual', 'greedy', 'expert'][Math.floor(Math.random() * 3)];
             state._mirrorFoeTurn = false;
