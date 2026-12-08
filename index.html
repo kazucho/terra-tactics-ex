@@ -3474,7 +3474,8 @@
         }
 
 const SE_AUDIO = {
-            gong: 'assets/b5b38f21213d6fe7.mp3',
+            gong: 'assets/9bb53c3417f6a32a.mp3',
+            gong_start: 'assets/6e4807a2db71bd3c.mp3',
             move: 'assets/e166c8f7c52bab3f.mp3',
             swap: 'assets/91aaf2698b433c0c.mp3',
             cutin: 'assets/aa9e45e131506926.mp3',
@@ -3988,7 +3989,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.45.626636';
+        const GAME_VERSION = '3.46.486565';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6210,13 +6211,13 @@ const SE_AUDIO = {
             await showBattleBand('戦闘開始');
             // v437: 戦闘開始が確定してから酒バフを抽選・適用・告知する
             if (state._sakePending) { state._sakePending = false; await applySakeBuff(); }
-            if (playerFirst) { setPlayerReady(true); scheduleWandererAutoAdvance(); try { if (isVsBattle()) { vsMemo.introGate = false; vsPumpFlow(); } } catch (e) {} }
+            if (playerFirst) { setPlayerReady(true); scheduleWandererAutoAdvance(); try { if (isVsBattle()) { vsMemo.introGate = false; vsPumpFlow(); playSE('gong_start'); } } catch (e) {} }
             else {
                 phaseLabel.textContent = 'ENEMY FIRST';
                 phaseLabel.className = 'font-bold text-rose-400 truncate';
                 await sleep(500);
                 state.noTurnIncrement = true;
-                try { if (isVsBattle()) { vsMemo.introGate = false; vsPumpFlow(); } } catch (e) {}
+                try { if (isVsBattle()) { vsMemo.introGate = false; vsPumpFlow(); playSE('gong_start'); } } catch (e) {}
                 proceedToEnemyTurn();
             }
         }
