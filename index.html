@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.36.506923';
+        const GAME_VERSION = '3.37.271355';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4723,6 +4723,8 @@ const SE_AUDIO = {
         // allies gain +5% stats per level, so the foe scale is 1 + 0.05 x avgLv for both HP (m) and ATK.
         const VS_CAT_IDX = EXTRA_CATS.findIndex(c => c.stages.some(s => s.vsRandom));
         const VS_TITLES = ['', '歴戦の強者', '盤上の英雄', '空間の覇者', '絶対王者'];
+        const BELT_ART = { 1: 'assets/9c824fb0ca5c5a4e.webp', 2: 'assets/b1ee607a431fb746.webp', 3: 'assets/a8d6772ea7c5e68f.webp', 4: 'assets/1b7afcf8cc8a8e93.webp' };
+        function vsBeltImgHtml(tier) { return (tier >= 1 && BELT_ART[tier]) ? '<img src="' + BELT_ART[tier] + '" alt="" style="display:block; width:100%; height:auto; border-radius:10px; border:1px solid rgba(245,197,66,.5); margin-bottom:10px;">' : ''; }
         function vsTitleTierFor(wins) { return wins >= 20 ? 4 : wins >= 15 ? 3 : wins >= 10 ? 2 : wins >= 5 ? 1 : 0; }
         function vsStreakMult() { return 1 + 0.05 * (state.vsStreakWins || 0); }
         function vsRecordUpdate(wins) {
@@ -5580,6 +5582,16 @@ const SE_AUDIO = {
                 ${STAGE_SETS.filter(s => s.kind === 'extra').map((cat) => { const ci = cat.catIdx; const acc = EXTRA_ACCS[ci % EXTRA_ACCS.length]; return `<button onclick="enterExtraFormation(${ci}, 0)" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">${cat.name}${(EXTRA_CATS[ci].stages[0] || {}).vsRandom && (state.vsBest || 0) > 0 ? `<div class="text-xs tracking-normal mt-1" style="color:#e2e8f0;">最高${state.vsBest}連勝${state.vsTitleTier ? '・' + VS_TITLES[state.vsTitleTier] : ''}</div>` : ''}</button>`; }).join('')}
                 <button onclick="closeExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
             </div>`;
+            if (state.vsTitleTier >= 1 && BELT_ART[state.vsTitleTier]) {
+                const vsBtn = body.querySelector('button[onclick="enterExtraFormation(' + VS_CAT_IDX + ', 0)"]');
+                if (vsBtn) {
+                    const bl = document.createElement('img');
+                    bl.src = BELT_ART[state.vsTitleTier];
+                    bl.alt = '';
+                    bl.style.cssText = 'display:block; height:38px; width:auto; margin:7px auto 1px; border-radius:6px; border:1px solid rgba(245,197,66,.45);';
+                    vsBtn.appendChild(bl);
+                }
+            }
         }
         function enterExtraFormation(catIdx, stageIdx) {
             initAudio();
@@ -5653,6 +5665,7 @@ const SE_AUDIO = {
                     ? tf(`称号『${newTitle}』とチャンピオンベルトを獲得しました！ 次の敵は合計+${wins * 5}%強化されます。編成は変更できません。HPは全回復します。`)
                     : tf(`このまま連戦に進めます。次の敵は合計+${wins * 5}%強化されます。編成は変更できません。HPは全回復します。`);
                 document.getElementById('modal-choices').innerHTML = `
+                    ${vsBeltImgHtml(vsTitleTierFor(wins))}
                     <button onclick="nextVsBattle()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-red-400 text-white font-black rounded-lg shadow-lg">${tt('次の試合へ')} &rarr;</button>
                     <button onclick="endVsStreak()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">${tt('撤退する')}</button>
                 `;
@@ -10971,6 +10984,7 @@ const SE_AUDIO = {
                     ? tf(`${wins}連勝で力尽きました… 称号『${newTitle}』とチャンピオンベルトを獲得しました！（最高記録：${state.vsBest || 0}連勝）`)
                     : tf(`${wins}連勝で力尽きました…（最高記録：${state.vsBest || 0}連勝）`);
                 document.getElementById('modal-choices').innerHTML = `
+                    ${newTitle ? vsBeltImgHtml(state.vsTitleTier) : ''}
                     <button onclick="retryVsStreak()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold rounded-lg">${tt('最初から挑戦する')}</button>
                     <button onclick="quitExtraToTitle()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">${tt('タイトルへ戻る')}</button>
                 `;
