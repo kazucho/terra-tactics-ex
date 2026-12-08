@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.25.601433';
+        const GAME_VERSION = '3.26.891039';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5248,10 +5248,24 @@ const SE_AUDIO = {
         }
         async function animateFoeDrag(plan) {
             // 実行はプレイヤーのドラッグと同じ stepMoveUnit（入れ替え・トゲ・着地判定まで共通処理）で1マスずつ進める
+            // 見た目はFLIPで補間する：再描画の直前に位置を控え、動いたユニットだけ旧位置から滑らせる（ワープ見え対策）
             const mover = plan.mover;
             for (const step of plan.path) {
+                const pre = new Map();
+                state.allies.forEach(u => { if (u.hp > 0) pre.set(u, { x: u.x, y: u.y }); });
                 stepMoveUnit(mover, step.x, step.y);
                 renderUnits();
+                pre.forEach((p, u) => {
+                    if (u.hp <= 0 || (u.x === p.x && u.y === p.y)) return;
+                    const el = document.getElementById(unitElId(u));
+                    if (!el) return;
+                    el.style.transition = 'none';
+                    el.style.transform = `translate(${(p.x - u.x) * 100}%, ${(p.y - u.y) * 100}%)`;
+                    if (u === mover) el.style.zIndex = 30;
+                    void el.offsetWidth;
+                    el.style.transition = 'transform 65ms linear';
+                    el.style.transform = '';
+                });
                 await sleepFx(65);
             }
             state.lastMovedId = mover.id;
