@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.42.920705';
+        const GAME_VERSION = '3.43.578697';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4112,6 +4112,7 @@ const SE_AUDIO = {
             resetGame();
         }
         function resetGame() {
+            clearRunHp();
             closeConfirm();
             document.getElementById('overlay-modal').classList.add('hidden');
             state.waveIndex = 0;
@@ -5595,6 +5596,7 @@ const SE_AUDIO = {
         }
         function enterExtraFormation(catIdx, stageIdx) {
             initAudio();
+            clearRunHp();
             closeExtraSelect();
             document.getElementById('title-screen').classList.add('hidden');
             state.formationFromTitle = true;
@@ -5712,6 +5714,7 @@ const SE_AUDIO = {
         function retryExtraCategory() {
             document.getElementById('overlay-modal').classList.add('hidden');
             state._extraCarryHp = null;
+            clearRunHp();
             state.pendingExtra = { catIdx: state.extra.catIdx, stageIdx: 0 };
             state.formationFromTitle = false;
             openFormation();
@@ -6526,7 +6529,7 @@ const SE_AUDIO = {
                         const sz = e.size || 1;
                         for (let ex = 0; ex < sz; ex++) for (let ey = 0; ey < sz; ey++) built.push({ x: e.x + ex, y: e.y + ey });
                     });
-                    followerSlots().forEach(f => { if (f && f.x !== undefined) built.push({ x: f.x, y: f.y }); });
+                    followerSlots().forEach(f => { if (f && followerActive(f)) built.push({ x: f.x, y: f.y }); });
                     state.allies.forEach(a => { if (a.free && a.hp > 0 && a !== du) built.push({ x: a.x, y: a.y }); });
                     state._dragBlocks = built;
                 }
@@ -7551,7 +7554,7 @@ const SE_AUDIO = {
             if (state.terrain.some(t => t.type === 'rock' && t.x === x && t.y === y)) return true;
             if (state.allies.some(a => a.hp > 0 && a.x === x && a.y === y)) return true;
             if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return true;
-            return followerSlots().some(f => f && f !== self && f.x === x && f.y === y);
+            return followerSlots().some(f => f && f !== self && followerActive(f) && f.x === x && f.y === y);
         }
         function phaseShiftAlly(ally) {
             const dirs = [[0, -1], [-1, 0], [1, 0], [0, 1]].sort(() => Math.random() - 0.5);
@@ -12450,6 +12453,18 @@ const SE_AUDIO = {
             }
             i18nApply(document.getElementById('formation-screen'));
         }
+        // ラン中HP台帳：控えに外したメンバーのHP（戦死=0を含む）をラン中保持する。
+        // 編成開始時のHP引き継ぎは「現在の出撃メンバー＋台帳」の合成が正（控え経由の完全回復・復活を防ぐ）
+        function carryHpMap() {
+            const m = Object.assign({}, state._runHp || {});
+            state.allies.forEach(a => { m[a.id] = a.hp; });
+            return m;
+        }
+        function noteRunHp() {
+            if (!state._runHp) state._runHp = {};
+            state.allies.forEach(a => { state._runHp[a.id] = a.hp; });
+        }
+        function clearRunHp() { state._runHp = {}; }
         function startBattleFromFormation() {
             if (!state.partyIds.length) return;
             initAudio();
@@ -12473,7 +12488,7 @@ const SE_AUDIO = {
                     maxHp: Math.round(c.maxHp * levelMult(c.id)),
                     atk: Math.round(c.atk * levelMult(c.id)),
                     level: getLevel(c.id),
-                    hp: carryX && carryX[c.id] ? Math.max(0, carryX[c.id].hp) : Math.round(c.maxHp * levelMult(c.id)),
+                    hp: carryX && carryX[c.id] ? Math.max(0, carryX[c.id].hp) : ((state._runHp || {})[c.id] !== undefined ? Math.max(0, state._runHp[c.id]) : Math.round(c.maxHp * levelMult(c.id))),
                     sb: carryX && carryX[c.id] ? (carryX[c.id].sb || 0) : 0,
                     powerBoost: 0,
                     buffAtk: 1,
@@ -12482,6 +12497,7 @@ const SE_AUDIO = {
                     y: 6
                 }));
                 if (carryX && !state.allies.some(a => a.hp > 0)) state.allies.forEach(a => { a.hp = a.maxHp; });
+                noteRunHp();
                 state.battleStarted = true;
                 loadWave(0);
                 return;
@@ -12491,8 +12507,8 @@ const SE_AUDIO = {
                 state._randomSpawn = true;
                 state.pendingExtraWave = null;
                 state.pendingWave = null;
-                const prevHpX = {}, prevSbX = {};
-                state.allies.forEach(a => { prevHpX[a.id] = a.hp; prevSbX[a.id] = a.sb || 0; });
+                const prevHpX = carryHpMap(), prevSbX = {};
+                state.allies.forEach(a => { prevSbX[a.id] = a.sb || 0; });
                 state.allies = getPartyMembers().map((c, idx) => ({
                     ...JSON.parse(JSON.stringify(c)),
                     maxHp: Math.round(c.maxHp * levelMult(c.id)),
@@ -12507,6 +12523,7 @@ const SE_AUDIO = {
                     y: 6
                 }));
                 if (!state.allies.some(a => a.hp > 0)) state.allies.forEach(a => { a.hp = a.maxHp; });
+                noteRunHp();
                 state.battleStarted = true;
                 loadWave(targetX);
                 return;
@@ -12515,12 +12532,12 @@ const SE_AUDIO = {
                 const targetFloor = state.pendingFloor;
                 state._randomSpawn = true;
                 const freshRun = !!state.pendingFloorFresh;
-                if (freshRun) clearEndlessSuspend();
+                if (freshRun) { clearEndlessSuspend(); clearRunHp(); }
                 state.pendingFloor = null;
                 state.pendingFloorFresh = false;
                 state.pendingWave = null;
-                const prevHpE = {}, prevSbE = {};
-                state.allies.forEach(a => { prevHpE[a.id] = a.hp; prevSbE[a.id] = a.sb || 0; });
+                const prevHpE = carryHpMap(), prevSbE = {};
+                state.allies.forEach(a => { prevSbE[a.id] = a.sb || 0; });
                 state.allies = getPartyMembers().map((c, idx) => ({
                     ...JSON.parse(JSON.stringify(c)),
                     maxHp: Math.round(c.maxHp * levelMult(c.id)),
@@ -12535,6 +12552,7 @@ const SE_AUDIO = {
                     y: 6
                 }));
                 if (!state.allies.some(a => a.hp > 0)) state.allies.forEach(a => { a.hp = a.maxHp; });
+                noteRunHp();
                 state.battleStarted = true;
                 loadEndlessFloor(targetFloor);
                 return;
@@ -12544,8 +12562,8 @@ const SE_AUDIO = {
                 const target = state.pendingWave;
                 const advancing = target > state.waveIndex;
                 state.pendingWave = null;
-                const prevHp = {}, prevSb = {};
-                state.allies.forEach(a => { prevHp[a.id] = a.hp; prevSb[a.id] = a.sb || 0; });
+                const prevHp = carryHpMap(), prevSb = {};
+                state.allies.forEach(a => { prevSb[a.id] = a.sb || 0; });
                 state.allies = getPartyMembers().map((c, idx) => ({
                     ...JSON.parse(JSON.stringify(c)),
                     maxHp: Math.round(c.maxHp * levelMult(c.id)),
@@ -12560,6 +12578,7 @@ const SE_AUDIO = {
                     y: 6
                 }));
                 if (!state.allies.some(a => a.hp > 0)) state.allies.forEach(a => { a.hp = a.maxHp; });
+                noteRunHp();
                 state.battleStarted = true;
                 loadWave(target);
                 return;
