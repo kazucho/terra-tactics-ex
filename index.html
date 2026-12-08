@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.8.525445';
+        const GAME_VERSION = '3.9.404013';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6113,7 +6113,7 @@ const SE_AUDIO = {
                 const dbgTrace = (e, kind) => {
                     const t = e.target; const u = t.closest ? t.closest('.unit.ally') : null;
                     const ally = u ? state.allies.find(a => a.id === u.dataset.id && a.hp > 0) : null;
-                    const head = kind + ' ph=' + state.phase + ' tgt=' + String(t.className || t.tagName || '').slice(0, 30) + ' allyEl=' + !!u + ' found=' + !!ally + ' free=' + (ally ? !!ally.free : '-');
+                    const head = kind + ' ph=' + state.phase + ' tgt=' + String(t.className || t.tagName || '').slice(0, 30) + ' allyEl=' + !!u + ' did=' + (u ? u.dataset.id : '-') + ' aids=' + state.allies.map(a => a.id + (a._camp || '?') + ':' + Math.round(a.hp)).join(',') + ' found=' + !!ally + ' free=' + (ally ? !!ally.free : '-');
                     window.__downAt = Date.now();
                     document.title = head;
                     setTimeout(() => { document.title = head + ' >> AFTER ph=' + state.phase + ' drag=' + (state.draggingUnit ? state.draggingUnit.id : '-'); window.__downAt = Date.now(); }, 80);
