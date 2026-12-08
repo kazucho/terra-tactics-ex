@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.22.605255';
+        const GAME_VERSION = '3.23.608370';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5234,7 +5234,7 @@ const SE_AUDIO = {
                 return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60 + (c.carried || 0) * 14, false);
             }
             // (3) 整地: 挟みが作れない局面では、陣形を整えて集団で前へ出る（1人で深くは入らない）
-            const nearPool = pool.filter(c => c.iso <= 5);
+            const nearPool = pool.filter(c => c.iso <= 3);
             const formPool = nearPool.length ? nearPool : pool;
             if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60 + (c.carried || 0) * 8, true);
             return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60 + (c.carried || 0) * 8, false);
