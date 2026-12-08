@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.15.590181';
+        const GAME_VERSION = '3.16.928385';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4880,15 +4880,6 @@ const SE_AUDIO = {
             const ji = JOB_CLASSES[a.job] || JOB_CLASSES.warrior;
             return Math.max(2, Math.round((ji.moveTime || 4.5) * (perSec || FOE_PLAN_PER_SEC)));
         }
-        function foeHardBlocked(a, x, y) {
-            if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
-            const fly = !!((JOB_TRAITS[a.job] || {}).flying);
-            const terr = getTerrainAt(x, y);
-            if (terr && terr.type === 'rock') return !fly;
-            if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return !fly;
-            if (followerAt(x, y)) return !fly;
-            return false;
-        }
         function foeLandable(x, y) {
             if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
             const terr = getTerrainAt(x, y);
@@ -4898,10 +4889,12 @@ const SE_AUDIO = {
             return true;
         }
         function foeDragReach(mover) {
-            const budget = foeDragBudget(mover);
+            return foeDragReachFrom(mover, mover.x, mover.y, foeDragBudget(mover));
+        }
+        function foeDragReachFrom(mover, sx, sy, budget) {
             const key = (x, y) => x + ',' + y;
-            const prev = new Map(), dist = new Map([[key(mover.x, mover.y), 0]]);
-            const queue = [{ x: mover.x, y: mover.y }];
+            const prev = new Map(), dist = new Map([[key(sx, sy), 0]]);
+            const queue = [{ x: sx, y: sy }];
             while (queue.length) {
                 const cur = queue.shift();
                 const d = dist.get(key(cur.x, cur.y));
@@ -4910,8 +4903,7 @@ const SE_AUDIO = {
                     const nx = cur.x + dx, ny = cur.y + dy, k = key(nx, ny);
                     if (dist.has(k)) continue;
                     if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
-                    const allyThere = state.allies.some(a => a !== mover && a.hp > 0 && a.x === nx && a.y === ny);
-                    if (foeHardBlocked(mover, nx, ny) && !allyThere) continue;
+                    if (!canDragEnter(mover, nx, ny)) continue;
                     dist.set(k, d + 1); prev.set(k, cur); queue.push({ x: nx, y: ny });
                 }
             }
@@ -4924,13 +4916,32 @@ const SE_AUDIO = {
             return path;
         }
         function foeApplyDrag(mover, path) {
+            // プレイヤーのドラッグ（executeSwapOrMove）と全く同じ押し出し規則で経路を適用する
             const pos = new Map(); state.allies.forEach(a => pos.set(a, { x: a.x, y: a.y }));
+            const flying = !!((JOB_TRAITS[mover.job] || {}).flying);
             let cx = mover.x, cy = mover.y;
             for (const step of path) {
-                pos.forEach((p, a) => { if (a !== mover && p.x === step.x && p.y === step.y) { p.x = cx; p.y = cy; } });
+                let occupant = null;
+                pos.forEach((p, a) => { if (a !== mover && a.hp > 0 && p.x === step.x && p.y === step.y) occupant = a; });
+                if (occupant && !occupant.free) {
+                    let curLandable = true;
+                    if (flying) {
+                        const ct = getTerrainAt(cx, cy);
+                        curLandable = !(ct && ct.type === 'rock')
+                            && !state.enemies.some(e => e.hp > 0 && cx >= e.x && cx < e.x + (e.size || 1) && cy >= e.y && cy < e.y + (e.size || 1))
+                            && !posHasAlly(pos, mover, cx, cy)
+                            && !followerAt(cx, cy);
+                    }
+                    if (!flying || curLandable) { const op = pos.get(occupant); op.x = cx; op.y = cy; }
+                }
                 pos.set(mover, { x: step.x, y: step.y }); cx = step.x; cy = step.y;
             }
             return pos;
+        }
+        function posHasAlly(pos, mover, x, y) {
+            let found = false;
+            pos.forEach((p, a) => { if (a !== mover && a.hp > 0 && p.x === x && p.y === y) found = true; });
+            return found;
         }
         function foeLineRisk(a) {
             // ミラー用の被弾見積もり: 同じ行・列に敵がいて間が開けている駒は、次の相手の1手で挟まれ得る
@@ -5126,8 +5137,27 @@ const SE_AUDIO = {
             const restore = () => snap.forEach(([a, x, y]) => { a.x = x; a.y = y; });
             const baseScore = foeEvalBoard(style);
             const cands = [];
+            // 候補の共通評価（経路を適用→実害/布石/自滅/整地/運んだ味方の数→復元）。候補生成はすべてここを通す
+            const evalCand = (mv, path) => {
+                const pos = foeApplyDrag(mv, path);
+                pos.forEach((p, a2) => { a2.x = p.x; a2.y = p.y; });
+                const sc = foeEvalBoard(style);
+                const ap = foeApproachValue(pos);
+                const rk = foeSuicideRisk(mv, pos);
+                const ch = style === 'expert' ? foeChainPotential(pos) : 0;
+                const mp2 = pos.get(mv);
+                let iso = 99;
+                pos.forEach((p, a2) => { if (a2 !== mv && a2.hp > 0 && !a2.free) { const dd = Math.abs(p.x - mp2.x) + Math.abs(p.y - mp2.y); if (dd < iso) iso = dd; } });
+                const adj = state.enemies.filter(e => e.hp > 0 && !e._folView && Math.abs(e.x - mp2.x) + Math.abs(e.y - mp2.y) === 1).length;
+                const fm = foeFormationValue(pos, mv);
+                let carried = 0;
+                snap.forEach(([a2, x, y]) => { if (a2 !== mv && a2.hp > 0 && !a2.free) { const p = pos.get(a2); if (p && (p.x !== x || p.y !== y)) carried++; } });
+                restore();
+                return { mover: mv, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, carried: carried };
+            };
             for (const mover of movers) {
                 const reach = foeDragReach(mover);
+                const budget = foeDragBudget(mover);
                 reach.dist.forEach((d, k) => {
                     if (d === 0) return;
                     const parts = k.split(',').map(Number);
@@ -5135,50 +5165,42 @@ const SE_AUDIO = {
                     if (!foeLandable(tx, ty)) return;
                     const path = foeDragPath(reach.prev, mover, tx, ty);
                     if (!path) return;
-                    const pos = foeApplyDrag(mover, path);
-                    pos.forEach((p, a) => { a.x = p.x; a.y = p.y; });
-                    const sc = foeEvalBoard(style);
-                    const ap = foeApproachValue(pos);
-                    const rk = foeSuicideRisk(mover, pos);
-                    const ch = style === 'expert' ? foeChainPotential(pos) : 0;
-                    const mp2 = pos.get(mover);
-                    let iso = 99;
-                    pos.forEach((p, a) => { if (a !== mover && a.hp > 0 && !a.free) { const dd = Math.abs(p.x - mp2.x) + Math.abs(p.y - mp2.y); if (dd < iso) iso = dd; } });
-                    const adj = state.enemies.filter(e => e.hp > 0 && !e._folView && Math.abs(e.x - mp2.x) + Math.abs(e.y - mp2.y) === 1).length;
-                    const fm = foeFormationValue(pos, mover);
-                    restore();
-                    cands.push({ mover: mover, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm });
+                    cands.push(evalCand(mover, path));
                 });
-                // 引き連れ候補（クルクル）: 味方Bの隣のスロットSへ自分が入り、続けてBのマスへ踏み込んでBをSへ押し出す
+                // クルクル候補1（引き連れ）: 味方Bの隣のマスSへ自分が入り、続けてBのマスへ踏み込んでBをSへ押し出す。Sは挟み位置に限らず全方向が対象
                 for (const B of movers) {
                     if (B === mover || B.hp <= 0 || B.free) continue;
-                    for (const f of foesAlive) {
-                        const fs = f.size || 1;
-                        const slots = [[f.x - 1, f.y], [f.x + fs, f.y], [f.x, f.y - 1], [f.x, f.y + fs]];
-                        for (const S of slots) {
-                            if (Math.abs(B.x - S[0]) + Math.abs(B.y - S[1]) !== 1) continue;
-                            const dS = reach.dist.get(S[0] + ',' + S[1]);
-                            if (dS === undefined || dS + 1 > foeDragBudget(mover)) continue;
-                            if (!foeLandable(S[0], S[1]) && !(S[0] === mover.x && S[1] === mover.y)) continue;
-                            const pathS = dS === 0 ? [] : foeDragPath(reach.prev, mover, S[0], S[1]);
-                            if (!pathS) continue;
-                            if (pathS.some(p => p.x === B.x && p.y === B.y)) continue;
-                            const path = pathS.concat([{ x: B.x, y: B.y }]);
-                            const pos = foeApplyDrag(mover, path);
-                            pos.forEach((p, a) => { a.x = p.x; a.y = p.y; });
-                            const sc = foeEvalBoard(style);
-                            const ap = foeApproachValue(pos);
-                            const rk = foeSuicideRisk(mover, pos);
-                            const ch = style === 'expert' ? foeChainPotential(pos) : 0;
-                            const mp2 = pos.get(mover);
-                            let iso = 99;
-                            pos.forEach((p, a) => { if (a !== mover && a.hp > 0 && !a.free) { const dd = Math.abs(p.x - mp2.x) + Math.abs(p.y - mp2.y); if (dd < iso) iso = dd; } });
-                            const adj = state.enemies.filter(e => e.hp > 0 && !e._folView && Math.abs(e.x - mp2.x) + Math.abs(e.y - mp2.y) === 1).length;
-                            const fm = foeFormationValue(pos, mover);
-                            restore();
-                            cands.push({ mover: mover, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, pull: true });
-                        }
+                    for (const S of [[B.x + 1, B.y], [B.x - 1, B.y], [B.x, B.y + 1], [B.x, B.y - 1]]) {
+                        const dS = reach.dist.get(S[0] + ',' + S[1]);
+                        if (dS === undefined || dS + 1 > budget) continue;
+                        if (!foeLandable(S[0], S[1]) && !(S[0] === mover.x && S[1] === mover.y)) continue;
+                        const pathS = dS === 0 ? [] : foeDragPath(reach.prev, mover, S[0], S[1]);
+                        if (!pathS) continue;
+                        if (pathS.some(p => p.x === B.x && p.y === B.y)) continue;
+                        cands.push(evalCand(mover, pathS.concat([{ x: B.x, y: B.y }])));
                     }
+                }
+                // クルクル候補2（経由運び）: 味方Bのマスを踏んで押し出し、そのまま別の目的地まで進む経路
+                for (const B of movers) {
+                    if (B === mover || B.hp <= 0 || B.free) continue;
+                    const dB = reach.dist.get(B.x + ',' + B.y);
+                    if (!dB || dB < 1 || dB >= budget) continue;
+                    const pathToB = foeDragPath(reach.prev, mover, B.x, B.y);
+                    if (!pathToB) continue;
+                    const reach2 = foeDragReachFrom(mover, B.x, B.y, budget - dB);
+                    const prelim = [];
+                    reach2.dist.forEach((d2, k) => {
+                        if (d2 === 0) return;
+                        const pp = k.split(',').map(Number);
+                        if (!foeLandable(pp[0], pp[1])) return;
+                        const path2 = foeDragPath(reach2.prev, { x: B.x, y: B.y }, pp[0], pp[1]);
+                        if (!path2) return;
+                        const path = pathToB.concat(path2);
+                        const pos = foeApplyDrag(mover, path);
+                        prelim.push({ path: path, ap: foeApproachValue(pos) });
+                    });
+                    prelim.sort((p, q2) => q2.ap - p.ap);
+                    for (const pr of prelim.slice(0, 14)) cands.push(evalCand(mover, pr.path));
                 }
             }
             if (!cands.length) return null;
@@ -5206,24 +5228,21 @@ const SE_AUDIO = {
             // (2) 布石: 味方の支えの届く範囲（iso<=4）で、相方が届く挟みを作る/強める手。敵に隣接する着地は自滅リスク0のみ
             const setCands = pool.filter(c => c.approach > baseAp && c.approach >= 40 && c.iso <= 4 && (c.adj === 0 || c.risk === 0));
             if (setCands.length) {
-                if (style === 'casual') return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60, true);
-                if (style === 'expert') return stylePick(setCands, c => c.approach * 3 + (c.chain || 0) * 10 + c.score - c.risk * 80, false);
-                return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60, false);
+                if (style === 'casual') return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60 + (c.carried || 0) * 14, true);
+                if (style === 'expert') return stylePick(setCands, c => c.approach * 3 + (c.chain || 0) * 10 + c.score - c.risk * 80 + (c.carried || 0) * 18, false);
+                return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60 + (c.carried || 0) * 14, false);
             }
             // (3) 整地: 挟みが作れない局面では、陣形を整えて集団で前へ出る（1人で深くは入らない）
             const nearPool = pool.filter(c => c.iso <= 5);
             const formPool = nearPool.length ? nearPool : pool;
-            if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60, true);
-            return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60, false);
+            if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60 + (c.carried || 0) * 8, true);
+            return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60 + (c.carried || 0) * 8, false);
         }
         async function animateFoeDrag(plan) {
+            // 実行はプレイヤーのドラッグと同じ stepMoveUnit（入れ替え・トゲ・着地判定まで共通処理）で1マスずつ進める
             const mover = plan.mover;
-            const allyAt = (x, y) => state.allies.find(a => a !== mover && a.hp > 0 && a.x === x && a.y === y);
             for (const step of plan.path) {
-                const other = allyAt(step.x, step.y);
-                const ox = mover.x, oy = mover.y;
-                if (other) { other.x = ox; other.y = oy; }
-                mover.x = step.x; mover.y = step.y;
+                stepMoveUnit(mover, step.x, step.y);
                 renderUnits();
                 await sleepFx(65);
             }
