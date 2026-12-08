@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.28.239005';
+        const GAME_VERSION = '3.29.720772';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5138,6 +5138,64 @@ const SE_AUDIO = {
             });
             return best;
         }
+        function foeProjectedEval(pos, style) {
+            // 「完成形のシミュレーション」: 片側が確保でき、相方が翌ターンのドラッグで届く軸について、2人をスロットへ置いた完成形を実評価する
+            // チェーン人数・参加者のスキルが当たる位置か・回復役の範囲と参加まで、完成形の得点として見積もれる
+            const units = [];
+            pos.forEach((p, a) => { if (a.hp > 0 && !a.free) units.push({ a, x: p.x, y: p.y }); });
+            if (units.length < 2) return null;
+            const foeCells = new Set();
+            state.enemies.forEach(f => { if (f.hp <= 0 || f._folView) return; const s = f.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) foeCells.add((f.x + dx) + ',' + (f.y + dy)); });
+            let best = null;
+            state.enemies.forEach(f => {
+                if (f.hp <= 0 || f._folView) return;
+                const s = f.size || 1;
+                const axes = [[[f.x - 1, f.y], [f.x + s, f.y]], [[f.x, f.y - 1], [f.x, f.y + s]]];
+                for (const ax of axes) {
+                    const s1 = ax[0], s2 = ax[1];
+                    if (s1[0] < 0 || s1[1] < 0 || s2[0] < 0 || s2[1] < 0 || s1[0] >= COLS || s1[1] >= ROWS || s2[0] >= COLS || s2[1] >= ROWS) continue;
+                    if (foeCells.has(s1[0] + ',' + s1[1]) || foeCells.has(s2[0] + ',' + s2[1])) continue;
+                    let u1 = null, u2 = null, d1 = 99, d2 = 99;
+                    units.forEach(u => { const da = Math.abs(u.x - s1[0]) + Math.abs(u.y - s1[1]); if (da < d1) { d1 = da; u1 = u; } });
+                    units.forEach(u => { if (u === u1) return; const db = Math.abs(u.x - s2[0]) + Math.abs(u.y - s2[1]); if (db < d2) { d2 = db; u2 = u; } });
+                    if (!u1 || !u2) continue;
+                    const feasible = (d1 === 0 && d2 <= foeDragBudget(u2.a)) || (d2 === 0 && d1 <= foeDragBudget(u1.a));
+                    if (!feasible) continue;
+                    const keep1 = { x: u1.a.x, y: u1.a.y }, keep2 = { x: u2.a.x, y: u2.a.y };
+                    u1.a.x = s1[0]; u1.a.y = s1[1]; u2.a.x = s2[0]; u2.a.y = s2[1];
+                    const v = foeEvalBoard('greedy');
+                    u1.a.x = keep1.x; u1.a.y = keep1.y; u2.a.x = keep2.x; u2.a.y = keep2.y;
+                    if (v !== null && isFinite(v) && (best === null || v > best)) best = v;
+                }
+            });
+            return best;
+        }
+        function foeTrioConvergence(pos) {
+            // 3人目の収束: 挟みの2人に加え、延長線上へ入る3人目までの距離の和（チェーンの形への近さ）
+            const us = [];
+            pos.forEach((p, a) => { if (a.hp > 0 && !a.free) us.push({ a, x: p.x, y: p.y }); });
+            if (us.length < 3) return 99;
+            let best = 99;
+            state.enemies.forEach(f => {
+                if (f.hp <= 0 || f._folView) return;
+                const s = f.size || 1;
+                const defs = [
+                    { slots: [[f.x - 1, f.y], [f.x + s, f.y]], ext: [[f.x - 2, f.y], [f.x + s + 1, f.y]] },
+                    { slots: [[f.x, f.y - 1], [f.x, f.y + s]], ext: [[f.x, f.y - 2], [f.x, f.y + s + 1]] }
+                ];
+                for (const d of defs) {
+                    let u1 = null, u2 = null, d1 = 99, d2 = 99;
+                    us.forEach(u => { const da = Math.abs(u.x - d.slots[0][0]) + Math.abs(u.y - d.slots[0][1]); if (da < d1) { d1 = da; u1 = u; } });
+                    us.forEach(u => { if (u === u1) return; const db = Math.abs(u.x - d.slots[1][0]) + Math.abs(u.y - d.slots[1][1]); if (db < d2) { d2 = db; u2 = u; } });
+                    if (!u1 || !u2) continue;
+                    let d3 = 99;
+                    us.forEach(u => { if (u === u1 || u === u2) return; const de = Math.min(Math.abs(u.x - d.ext[0][0]) + Math.abs(u.y - d.ext[0][1]), Math.abs(u.x - d.ext[1][0]) + Math.abs(u.y - d.ext[1][1])); if (de < d3) d3 = de; });
+                    if (d3 >= 99) continue;
+                    if (d1 + d2 + d3 < best) best = d1 + d2 + d3;
+                }
+            });
+            return best;
+        }
         function foeFormationValue(pos, mover) {
             // 整地の評価: 味方の支えの届く範囲に留まりつつ、集団として敵へ近づく配置を良しとする
             const mp = pos.get(mover); if (!mp) return -Infinity;
@@ -5167,6 +5225,7 @@ const SE_AUDIO = {
             const restore = () => snap.forEach(([a, x, y]) => { a.x = x; a.y = y; });
             const baseScore = foeEvalBoard(style);
             const baseConv = foeConvergence(new Map(snap.map(([a, x, y]) => [a, { x, y }])));
+            const baseTrio = foeTrioConvergence(new Map(snap.map(([a, x, y]) => [a, { x, y }])));
             const cands = [];
             // 候補の共通評価（経路を適用→実害/布石/自滅/整地/運んだ味方の数→復元）。候補生成はすべてここを通す
             const evalCand = (mv, path) => {
@@ -5184,7 +5243,7 @@ const SE_AUDIO = {
                 let carried = 0;
                 snap.forEach(([a2, x, y]) => { if (a2 !== mv && a2.hp > 0 && !a2.free) { const p = pos.get(a2); if (p && (p.x !== x || p.y !== y)) carried++; } });
                 restore();
-                return { mover: mv, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, carried: carried, conv: foeConvergence(pos) };
+                return { mover: mv, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, carried: carried, conv: foeConvergence(pos), trio: foeTrioConvergence(pos), proj: style === 'casual' ? null : foeProjectedEval(pos, style) };
             };
             for (const mover of movers) {
                 const reach = foeDragReach(mover);
@@ -5260,14 +5319,16 @@ const SE_AUDIO = {
             const setCands = pool.filter(c => c.approach > baseAp && c.approach >= 40 && c.iso <= 4 && (c.adj === 0 || c.risk === 0));
             if (setCands.length) {
                 if (style === 'casual') return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60 + (c.carried || 0) * 14, true);
-                if (style === 'expert') return stylePick(setCands, c => c.approach * 3 + (c.chain || 0) * 10 + c.score - c.risk * 80 + (c.carried || 0) * 18, false);
+                if (style === 'greedy') return stylePick(setCands, c => c.approach * 2 + c.score + (c.proj || 0) * 0.5 - c.risk * 60 + (c.carried || 0) * 14, false);
+                if (style === 'expert') return stylePick(setCands, c => c.approach * 3 + (c.chain || 0) * 10 + c.score + (c.proj || 0) * 0.8 - c.risk * 80 + (c.carried || 0) * 18, false);
                 return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60 + (c.carried || 0) * 14, false);
             }
             // (3) 整地: 挟みが作れない局面では、陣形を整えて集団で前へ出る（1人で深くは入らない）
             const nearPool = pool.filter(c => c.iso <= 3);
             const formPool = nearPool.length ? nearPool : pool;
-            if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 - c.risk * 60 + (c.carried || 0) * 8, true);
-            return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 - c.risk * 60 + (c.carried || 0) * 8, false);
+            if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 3 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, true);
+            if (style === 'expert') return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 6 + (c.proj || 0) * 0.25 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, false);
+            return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 3 + (c.proj || 0) * 0.25 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, false);
         }
         async function animateFoeDrag(plan) {
             // 実行はプレイヤーのドラッグと同じ stepMoveUnit（入れ替え・トゲ・着地判定まで共通処理）で1マスずつ進める
