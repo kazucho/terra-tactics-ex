@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.31.884741';
+        const GAME_VERSION = '3.32.596363';
 
         let openingDone = false;
         function dismissOpening() {
@@ -13786,6 +13786,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                         if (idx === 0) {
                             vsMemo = { pinch: {}, said: {}, lastPick: {}, lastSkillUser: '', skillCount: {}, phaseAttacker: '', phaseSkill: null, introGate: true, gateAt: Date.now() };
                             vsSnapDepth = 0; vsSnapMap = null;
+                            vsFlowQueue = []; vsFlowBusy = [0, 0];
+                            const bf = document.getElementById('vs-booth-flow'); if (bf) bf.innerHTML = '';
                             vsSay('修練所へようこそ！対戦相手の入場です！', '#7dd3fc');
                             if ((state.vsStreakWins || 0) > 0) vsSay(`${state.vsStreakWins}連勝中ーっ！挑戦者の勢いが止まらないーっ！`, '#fcd34d', true);
                             if (state.foeStyle === 'casual') vsSay('今日の相手は素人級との情報だ！だが素人の勢いほど読めないものはないぞ！', '#7dd3fc');
