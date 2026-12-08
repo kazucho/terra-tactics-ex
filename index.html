@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.33.209729';
+        const GAME_VERSION = '3.34.839189';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5033,9 +5033,11 @@ const SE_AUDIO = {
             return pick;
         }
         function foeEnemyCells() {
-            // 敵の本体が占める全マス（挟みスロットがここに重なる軸は、永遠に挟めないので評価から除外する）
+            // 挟みスロットとして永遠に立てない全マス: 敵の本体＋敵の随行ビュー＋自軍の随行（魅了人形・精霊など）。
+            // 操作キャラは随行のマスへ立てないため、ここに重なる軸は整地・収束・完成形の評価から除外する（foeLandable／canDragEnter と同じ判定に寄せる）
             const cells = new Set();
-            state.enemies.forEach(f => { if (f.hp <= 0 || f._folView) return; const s = f.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) cells.add((f.x + dx) + ',' + (f.y + dy)); });
+            state.enemies.forEach(f => { if (f.hp <= 0) return; const s = f.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) cells.add((f.x + dx) + ',' + (f.y + dy)); });
+            followerSlots().forEach(f => { if (followerActive(f)) cells.add(f.x + ',' + f.y); });
             return cells;
         }
         function foeApproachValue(pos) {
@@ -5191,13 +5193,24 @@ const SE_AUDIO = {
                     { slots: [[f.x, f.y - 1], [f.x, f.y + s]], ext: [[f.x, f.y - 2], [f.x, f.y + s + 1]] }
                 ];
                 for (const d of defs) {
-                    if (foeCells.has(d.slots[0][0] + ',' + d.slots[0][1]) || foeCells.has(d.slots[1][0] + ',' + d.slots[1][1]) || foeCells.has(d.ext[0][0] + ',' + d.ext[0][1]) || foeCells.has(d.ext[1][0] + ',' + d.ext[1][1])) continue;
+                    if (foeCells.has(d.slots[0][0] + ',' + d.slots[0][1]) || foeCells.has(d.slots[1][0] + ',' + d.slots[1][1])) continue;
                     let u1 = null, u2 = null, d1 = 99, d2 = 99;
                     us.forEach(u => { const da = Math.abs(u.x - d.slots[0][0]) + Math.abs(u.y - d.slots[0][1]); if (da < d1) { d1 = da; u1 = u; } });
                     us.forEach(u => { if (u === u1) return; const db = Math.abs(u.x - d.slots[1][0]) + Math.abs(u.y - d.slots[1][1]); if (db < d2) { d2 = db; u2 = u; } });
                     if (!u1 || !u2) continue;
                     let d3 = 99;
-                    us.forEach(u => { if (u === u1 || u === u2) return; const de = Math.min(Math.abs(u.x - d.ext[0][0]) + Math.abs(u.y - d.ext[0][1]), Math.abs(u.x - d.ext[1][0]) + Math.abs(u.y - d.ext[1][1])); if (de < d3) d3 = de; });
+                    const lineCells = [];
+                    for (let side = 0; side < 2; side++) {
+                        const stx = d.ext[side][0] - d.slots[side][0], sty = d.ext[side][1] - d.slots[side][1];
+                        let cx = d.ext[side][0], cy = d.ext[side][1];
+                        while (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) {
+                            if (foeCells.has(cx + ',' + cy)) break;
+                            const tt2 = getTerrainAt(cx, cy); if (tt2 && tt2.type === 'rock') break;
+                            lineCells.push([cx, cy]);
+                            cx += stx; cy += sty;
+                        }
+                    }
+                    if (lineCells.length) us.forEach(u => { if (u === u1 || u === u2) return; for (const c of lineCells) { const de = Math.abs(u.x - c[0]) + Math.abs(u.y - c[1]); if (de < d3) d3 = de; } });
                     if (d3 >= 99) continue;
                     if (d1 + d2 + d3 < best) best = d1 + d2 + d3;
                 }
@@ -8668,6 +8681,70 @@ const SE_AUDIO = {
             return null;
         }
 
+        // 蘇生の一括処理（不死鳥・不死身・女神の加護）: camp=蘇生する側の陣営、foes=相手陣営（不死鳥の爆炎の対象）。
+        // 死霊の刻印で既に蘇生済み（_markRaised）の者は対象外（刻印の死霊化を優先する）。
+        async function sweepRevivesCamp(camp, foes) {
+            for (const a of camp) {
+                if (a.hp <= 0 && !a._markRaised && (JOB_TRAITS[a.job] || {}).phoenix && !a._phoenixUsed) {
+                    a._phoenixUsed = true;
+                    const spotP = findRewindSpot(a.x, a.y);
+                    if (spotP) { a.x = spotP.x; a.y = spotP.y; }
+                    a.hp = Math.round(a.maxHp * 0.5);
+                    recentRevives.add(fxKey(a));
+                    showFloatingText(a.x + 0.5, a.y, '不死鳥の復活!', '#fbbf24', '14px');
+                    try { vsSay(`キックアウトーっ！！${a.name}、不死鳥の炎でカウントを跳ね返したーっ！`, '#86efac', true); } catch (e) {}
+                    const burstCells = [];
+                    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                        const cx = a.x + dx, cy = a.y + dy;
+                        if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) burstCells.push({ x: cx, y: cy });
+                    }
+                    playSkillEffect(burstCells, 'fire', '#f97316');
+                    playSE('skill_blast', 1.0);
+                    let burstHit = false;
+                    foes.forEach(e => {
+                        if (e.hp <= 0) return;
+                        const s = e.size || 1;
+                        const inRange = burstCells.some(c => c.x >= e.x && c.x < e.x + s && c.y >= e.y && c.y < e.y + s);
+                        if (inRange) {
+                            const dmg = Math.max(1, Math.round(a.atk * getElementMultiplier('fire', e.element)));
+                            e.hp = Math.max(0, e.hp - dmg);
+                            burstHit = true;
+                            showFloatingText(e.x + s / 2, e.y + 0.3, `爆炎! -${dmg}`, '#fb923c', '13px');
+                        }
+                    });
+                    renderUnits();
+                    renderPartyBar();
+                    if (burstHit) await sleepFx(480);
+                    await waitBoardFx();
+                }
+            }
+                                    for (const a of camp) {
+                if (a.hp <= 0 && !a._markRaised && (JOB_TRAITS[a.job] || {}).undying && !a._undyingUsed) {
+                    a._undyingUsed = true;
+                    const spotU = findRewindSpot(a.x, a.y);
+                    if (spotU) { a.x = spotU.x; a.y = spotU.y; }
+                    a.hp = Math.round(a.maxHp * 0.5);
+                    recentRevives.add(fxKey(a));
+                    showFloatingText(a.x + 0.5, a.y, '不死身の復活!', '#fbbf24', '14px');
+                    try { vsSay(`キックアウトーっ！！${a.name}、不死身の体が立ち上がったーっ！`, '#86efac', true); } catch (e) {}
+                    renderUnits();
+                    renderPartyBar();
+                }
+            }
+            for (const a of camp) {
+                if (a.hp <= 0 && !a._markRaised && !(JOB_TRAITS[a.job] || {}).archRevive) {
+                    const reviver = camp.find(x => x.hp > 0 && !x._archReviveUsed && (JOB_TRAITS[x.job] || {}).archRevive);
+                    if (reviver) {
+                        reviver._archReviveUsed = true;
+                        a.hp = Math.round(a.maxHp * 0.5);
+                        recentRevives.add(fxKey(a));
+                        showFloatingText(a.x + 0.5, a.y, '女神の加護!', '#fde68a', '14px');
+                        try { vsSay(`キックアウトーっ！！${a.name}が女神の加護で蘇ったーっ！`, '#86efac', true); } catch (e) {}
+                    }
+                }
+            }
+        }
+
         async function resolvePincerAttacks() {
             state.combo = 0;
             state._pairSplashDone = new Set();
@@ -8692,6 +8769,7 @@ const SE_AUDIO = {
                 renderUnits();
                 await sleepFx(420);
                 await waitBoardFx();
+                await sweepRevivesCamp(state.enemies.filter(e => !e._folView), state.allies);
                 processEnemySplits(); if (foesAliveCount() === 0) { if (!state._mirrorFoeTurn) await handleWaveClear(); return; }
             }
             state.allies.forEach(a => {
@@ -8702,65 +8780,7 @@ const SE_AUDIO = {
                     showFloatingText(a.x + 0.5, a.y + 0.2, `再生 +${heal}`, '#4ade80', '13px');
                 }
             });
-            for (const a of state.allies) {
-                if (a.hp <= 0 && (JOB_TRAITS[a.job] || {}).phoenix && !a._phoenixUsed) {
-                    a._phoenixUsed = true;
-                    const spotP = findRewindSpot(a.x, a.y);
-                    if (spotP) { a.x = spotP.x; a.y = spotP.y; }
-                    a.hp = Math.round(a.maxHp * 0.5);
-                    recentRevives.add(fxKey(a));
-                    showFloatingText(a.x + 0.5, a.y, '不死鳥の復活!', '#fbbf24', '14px');
-                    try { vsSay(`キックアウトーっ！！${a.name}、不死鳥の炎でカウントを跳ね返したーっ！`, '#86efac', true); } catch (e) {}
-                    const burstCells = [];
-                    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-                        const cx = a.x + dx, cy = a.y + dy;
-                        if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) burstCells.push({ x: cx, y: cy });
-                    }
-                    playSkillEffect(burstCells, 'fire', '#f97316');
-                    playSE('skill_blast', 1.0);
-                    let burstHit = false;
-                    state.enemies.forEach(e => {
-                        if (e.hp <= 0) return;
-                        const s = e.size || 1;
-                        const inRange = burstCells.some(c => c.x >= e.x && c.x < e.x + s && c.y >= e.y && c.y < e.y + s);
-                        if (inRange) {
-                            const dmg = Math.max(1, Math.round(a.atk * getElementMultiplier('fire', e.element)));
-                            e.hp = Math.max(0, e.hp - dmg);
-                            burstHit = true;
-                            showFloatingText(e.x + s / 2, e.y + 0.3, `爆炎! -${dmg}`, '#fb923c', '13px');
-                        }
-                    });
-                    renderUnits();
-                    renderPartyBar();
-                    if (burstHit) await sleepFx(480);
-                    await waitBoardFx();
-                }
-            }
-                                    for (const a of state.allies) {
-                if (a.hp <= 0 && (JOB_TRAITS[a.job] || {}).undying && !a._undyingUsed) {
-                    a._undyingUsed = true;
-                    const spotU = findRewindSpot(a.x, a.y);
-                    if (spotU) { a.x = spotU.x; a.y = spotU.y; }
-                    a.hp = Math.round(a.maxHp * 0.5);
-                    recentRevives.add(fxKey(a));
-                    showFloatingText(a.x + 0.5, a.y, '不死身の復活!', '#fbbf24', '14px');
-                    try { vsSay(`キックアウトーっ！！${a.name}、不死身の体が立ち上がったーっ！`, '#86efac', true); } catch (e) {}
-                    renderUnits();
-                    renderPartyBar();
-                }
-            }
-            for (const a of state.allies) {
-                if (a.hp <= 0 && !(JOB_TRAITS[a.job] || {}).archRevive) {
-                    const reviver = state.allies.find(x => x.hp > 0 && !x._archReviveUsed && (JOB_TRAITS[x.job] || {}).archRevive);
-                    if (reviver) {
-                        reviver._archReviveUsed = true;
-                        a.hp = Math.round(a.maxHp * 0.5);
-                        recentRevives.add(fxKey(a));
-                        showFloatingText(a.x + 0.5, a.y, '女神の加護!', '#fde68a', '14px');
-                        try { vsSay(`キックアウトーっ！！${a.name}が女神の加護で蘇ったーっ！`, '#86efac', true); } catch (e) {}
-                    }
-                }
-            }
+            await sweepRevivesCamp(state.allies, state.enemies);
             state._directHitPairs = new Set();
             state._physSkillUsed = new Set();
             clearChainFxLayers();
@@ -9744,6 +9764,8 @@ const SE_AUDIO = {
 
             processEnemySplits();
             sweepDeathMarks();
+            await sweepRevivesCamp(state.allies, state.enemies);
+            await sweepRevivesCamp(state.enemies.filter(e => !e._folView), state.allies);
             if (foesAliveCount() === 0) {
                 if (!state._mirrorFoeTurn) await handleWaveClear();
                 return;
@@ -9770,6 +9792,8 @@ const SE_AUDIO = {
             processEnemySplits();
             for (let _spChain = 0; _spChain < 3; _spChain++) { sweepDeathMarks(); if (!(state.spirits || []).length) break; await spiritsAct().catch(() => {}); }
             if ((state.spirits || []).length) state.spirits = [];
+            await sweepRevivesCamp(state.allies, state.enemies);
+            await sweepRevivesCamp(state.enemies.filter(e => !e._folView), state.allies);
             if (foesAliveCount() === 0) {
                 if (!state._mirrorFoeTurn) await handleWaveClear();
                 return;
