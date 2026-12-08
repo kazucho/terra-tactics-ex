@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.40.460218';
+        const GAME_VERSION = '3.41.215522';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5585,12 +5585,10 @@ const SE_AUDIO = {
             if (state.vsTitleTier >= 1 && BELT_ART[state.vsTitleTier]) {
                 const vsBtn = body.querySelector('button[onclick="enterExtraFormation(' + VS_CAT_IDX + ', 0)"]');
                 if (vsBtn) {
-                    const bl = document.createElement('img');
-                    bl.src = BELT_ART[state.vsTitleTier];
-                    bl.alt = '';
-                    bl.style.cssText = 'display:block; width:80%; height:auto; margin:7px auto 5px; border-radius:8px; border:1px solid rgba(245,197,66,.45);';
-                    const subLine = vsBtn.querySelector('div');
-                    if (subLine) vsBtn.insertBefore(bl, subLine); else vsBtn.appendChild(bl);
+                    // ベルトは画像要素ではなくボタンの背景にする（左右の装飾ドットは背景より上に描かれるため、被らなくなる）
+                    vsBtn.style.backgroundImage = 'linear-gradient(rgba(5,6,12,.60), rgba(5,6,12,.60)), url("' + BELT_ART[state.vsTitleTier] + '")';
+                    vsBtn.style.backgroundSize = 'cover';
+                    vsBtn.style.backgroundPosition = 'center';
                 }
             }
         }
