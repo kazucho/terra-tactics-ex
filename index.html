@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.18.317015';
+        const GAME_VERSION = '3.19.749510';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6568,7 +6568,7 @@ const SE_AUDIO = {
             if (swappedUnit) applySpikeStep(swappedUnit);
         }
 
-        function dbg3log(m) { try { if (!location.search.includes('dbg3')) return; let d = document.getElementById('dbg3log'); if (!d) { d = document.createElement('div'); d.id = 'dbg3log'; d.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:rgba(0,60,0,.88);color:#a7f3d0;font:11px monospace;padding:4px;max-width:100%;pointer-events:none;white-space:pre-wrap;'; document.body.appendChild(d); } d.textContent += m + '\n'; } catch (e) {} }
+        function dbg3log(m) { try { if (!location.search.includes('dbg')) return; let d = document.getElementById('dbg3log'); if (!d) { d = document.createElement('div'); d.id = 'dbg3log'; d.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:rgba(0,60,0,.88);color:#a7f3d0;font:11px monospace;padding:4px;max-width:100%;pointer-events:none;white-space:pre-wrap;'; document.body.appendChild(d); } d.textContent += m + '\n'; } catch (e) {} }
         function startMoveTimer() {
             // タイマーは即時には始めない（掴んだまま考える時間を消費させない）。実測開始は armMoveTimer（最初の1マス移動時）
             clearInterval(state.timerInterval);
