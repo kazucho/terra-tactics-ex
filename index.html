@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.35.740662';
+        const GAME_VERSION = '3.36.506923';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5382,10 +5382,9 @@ const SE_AUDIO = {
             const alive = units.filter(u => u.hp > 0);
             if (alive.filter(u => !u.free).length !== 1) return false;
             if (alive.some(u => u.free)) return false;
-            // 蘇生（不死鳥・不死身）や時戻しの余地がある間は見送り、次のターン開始時に再判定する
+            // 蘇生（不死鳥・不死身）の余地がある間は見送り、次のターン開始時に再判定する
             if (units.some(u => u.hp <= 0 && (((JOB_TRAITS[u.job] || {}).phoenix && !u._phoenixUsed) || ((JOB_TRAITS[u.job] || {}).undying && !u._undyingUsed)))) return false;
-            const lone = alive.find(u => !u.free);
-            if (lone && hasRewind(lone)) return false;
+            // 時戻しは見送り理由にしない: 発動は本人のスキル発動（＝挟撃参加）が前提で、本体1人では永遠に発動できないため、見送ると残り1人のノクス／ティアが永久に決着しなくなる
             if (fol) {
                 for (const k of ['spirit', 'babySpirit', 'pet', 'knight', 'golem', 'clone', 'esper', 'twin', 'luce', 'charmed']) {
                     const f = fol[k];
