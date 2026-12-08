@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.11.440727';
+        const GAME_VERSION = '3.12.152817';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5097,6 +5097,22 @@ const SE_AUDIO = {
             });
             return best;
         }
+        function foeFormationValue(pos, mover) {
+            // 整地の評価: 味方の支えの届く範囲に留まりつつ、集団として敵へ近づく配置を良しとする
+            const mp = pos.get(mover); if (!mp) return -Infinity;
+            let iso = 99, nearest = 99;
+            pos.forEach((p, a) => {
+                if (a === mover || a.hp <= 0 || a.free) return;
+                const d = Math.abs(p.x - mp.x) + Math.abs(p.y - mp.y);
+                if (d < iso) iso = d;
+            });
+            state.enemies.forEach(f => {
+                if (f.hp <= 0 || f._folView) return;
+                const d = Math.abs(f.x - mp.x) + Math.abs(f.y - mp.y);
+                if (d < nearest) nearest = d;
+            });
+            return -iso * 2 - nearest * 2;
+        }
         function planFoeMove(style) {
             const prevPerSec = FOE_PLAN_PER_SEC;
             FOE_PLAN_PER_SEC = style === 'expert' ? 10 : style === 'greedy' ? 6.67 : 5;
@@ -5125,9 +5141,45 @@ const SE_AUDIO = {
                     const ap = foeApproachValue(pos);
                     const rk = foeSuicideRisk(mover, pos);
                     const ch = style === 'expert' ? foeChainPotential(pos) : 0;
+                    const mp2 = pos.get(mover);
+                    let iso = 99;
+                    pos.forEach((p, a) => { if (a !== mover && a.hp > 0 && !a.free) { const dd = Math.abs(p.x - mp2.x) + Math.abs(p.y - mp2.y); if (dd < iso) iso = dd; } });
+                    const adj = state.enemies.filter(e => e.hp > 0 && !e._folView && Math.abs(e.x - mp2.x) + Math.abs(e.y - mp2.y) === 1).length;
+                    const fm = foeFormationValue(pos, mover);
                     restore();
-                    cands.push({ mover: mover, path: path, score: sc, approach: ap, risk: rk, chain: ch });
+                    cands.push({ mover: mover, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm });
                 });
+                // 引き連れ候補（クルクル）: 味方Bの隣のスロットSへ自分が入り、続けてBのマスへ踏み込んでBをSへ押し出す
+                for (const B of movers) {
+                    if (B === mover || B.hp <= 0 || B.free) continue;
+                    for (const f of foesAlive) {
+                        const fs = f.size || 1;
+                        const slots = [[f.x - 1, f.y], [f.x + fs, f.y], [f.x, f.y - 1], [f.x, f.y + fs]];
+                        for (const S of slots) {
+                            if (Math.abs(B.x - S[0]) + Math.abs(B.y - S[1]) !== 1) continue;
+                            const dS = reach.dist.get(S[0] + ',' + S[1]);
+                            if (dS === undefined || dS + 1 > foeDragBudget(mover)) continue;
+                            if (!foeLandable(S[0], S[1]) && !(S[0] === mover.x && S[1] === mover.y)) continue;
+                            const pathS = dS === 0 ? [] : foeDragPath(reach.prev, mover, S[0], S[1]);
+                            if (!pathS) continue;
+                            if (pathS.some(p => p.x === B.x && p.y === B.y)) continue;
+                            const path = pathS.concat([{ x: B.x, y: B.y }]);
+                            const pos = foeApplyDrag(mover, path);
+                            pos.forEach((p, a) => { a.x = p.x; a.y = p.y; });
+                            const sc = foeEvalBoard(style);
+                            const ap = foeApproachValue(pos);
+                            const rk = foeSuicideRisk(mover, pos);
+                            const ch = style === 'expert' ? foeChainPotential(pos) : 0;
+                            const mp2 = pos.get(mover);
+                            let iso = 99;
+                            pos.forEach((p, a) => { if (a !== mover && a.hp > 0 && !a.free) { const dd = Math.abs(p.x - mp2.x) + Math.abs(p.y - mp2.y); if (dd < iso) iso = dd; } });
+                            const adj = state.enemies.filter(e => e.hp > 0 && !e._folView && Math.abs(e.x - mp2.x) + Math.abs(e.y - mp2.y) === 1).length;
+                            const fm = foeFormationValue(pos, mover);
+                            restore();
+                            cands.push({ mover: mover, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, pull: true });
+                        }
+                    }
+                }
             }
             if (!cands.length) return null;
             // 自滅フィルター（全スタイル共通）: 着地したマスで両側を敵に挟まれる手は却下する
@@ -5135,31 +5187,34 @@ const SE_AUDIO = {
             const pool = safe.length ? safe : cands.slice().sort((x, y) => x.risk - y.risk).slice(0, 1);
             const curPos = new Map(state.allies.map(a => [a, { x: a.x, y: a.y }]));
             const baseAp = foeApproachValue(curPos);
-            if (style === 'casual') {
-                // 下手なりに2人で挟みに来る: 実害＋布石にノイズを掛け、たまに次善手を選ぶ（自滅手とランダム突撃はしない）
-                const vals = pool.map(c => ({ c: c, v: (c.score + c.approach * 2) * (0.6 + Math.random() * 0.8) + Math.random() * 20 - c.risk * 60 }));
-                vals.sort((x, y) => y.v - x.v);
-                const top = vals[0];
-                if (!top) return null;
-                if (top.c.score <= 0.5 && top.c.approach <= baseAp) return null;
-                if (Math.random() < 0.25 && vals[1]) return vals[1].c;
-                return top.c;
-            }
-            if (style === 'expert') {
-                // 回復込みの実害評価（foeEvalBoard）＋布石＋チェーン効率で置く。自滅リスクは強く回避
+            const stylePick = (list, valFn, noisy) => {
                 let pick = null, pickVal = -Infinity;
-                for (const c of pool) { const v = c.score + c.approach * 3 + (c.chain || 0) * 10 - c.risk * 80; if (v > pickVal) { pickVal = v; pick = c; } }
-                if (pick && (pick.score > baseScore + 0.5 || pick.approach > baseAp)) return pick;
-                return null;
+                for (const c of list) { const v = valFn(c) * (noisy ? (0.6 + Math.random() * 0.8) : 1) + (noisy ? Math.random() * 20 : 0); if (v > pickVal) { pickVal = v; pick = c; } }
+                return pick;
+            };
+            // (1) 実害のある手（挟撃の完成・スキル・回復）: スタイルの流儀で選ぶ
+            const dmgCands = pool.filter(c => c.score > baseScore + 0.5);
+            if (dmgCands.length) {
+                if (style === 'casual') {
+                    const vals = dmgCands.map(c => ({ c: c, v: (c.score + c.approach) * (0.6 + Math.random() * 0.8) + Math.random() * 20 - c.risk * 60 })).sort((x, y) => y.v - x.v);
+                    if (Math.random() < 0.25 && vals[1]) return vals[1].c;
+                    return vals[0].c;
+                }
+                if (style === 'expert') return stylePick(dmgCands, c => c.score + (c.chain || 0) * 10 - c.risk * 80, false);
+                return stylePick(dmgCands, c => c.score - c.risk * 60, false);
             }
-            // greedy: 火力を求める攻撃型。実害が無い局面では最も生きている布石へ寄る
-            let pick = null, pickVal = -Infinity;
-            for (const c of pool) { const v = c.score - c.risk * 60; if (v > pickVal) { pickVal = v; pick = c; } }
-            if (pick && pick.score > baseScore + 0.5) return pick;
-            let bp = null, bpVal = -Infinity;
-            for (const c of pool) { const v = c.approach * 2 + c.score - c.risk * 60; if (v > bpVal) { bpVal = v; bp = c; } }
-            if (bp && bp.approach > baseAp) return bp;
-            return null;
+            // (2) 布石: 味方の支えの届く範囲（iso<=4）で、相方が届く挟みを作る/強める手。敵に隣接する着地は自滅リスク0のみ
+            const setCands = pool.filter(c => c.approach > baseAp && c.approach >= 40 && c.iso <= 4 && (c.adj === 0 || c.risk === 0));
+            if (setCands.length) {
+                if (style === 'casual') return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60, true);
+                if (style === 'expert') return stylePick(setCands, c => c.approach * 3 + (c.chain || 0) * 10 + c.score - c.risk * 80, false);
+                return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60, false);
+            }
+            // (3) 整地: 挟みが作れない局面では、陣形を整えて集団で前へ出る（1人で深くは入らない）
+            const nearPool = pool.filter(c => c.iso <= 5);
+            const formPool = nearPool.length ? nearPool : pool;
+            if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60, true);
+            return stylePick(formPool, c => c.form * 10 + c.approach - c.risk * 60, false);
         }
         async function animateFoeDrag(plan) {
             const mover = plan.mover;
