@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.20.620791';
+        const GAME_VERSION = '3.21.665627';
 
         let openingDone = false;
         function dismissOpening() {
@@ -9252,8 +9252,9 @@ const SE_AUDIO = {
                             }
                             const chance = Math.max(0.1, Math.min(0.75, 0.75 - (enemy.maxHp - 400) * 0.0004));
                             if (Math.random() < chance) {
+                                const keepHp = enemy.hp;
                                 enemy.hp = 0; enemy.charmedGone = true;
-                                state.charmed = { name: enemy.name, presetArt: enemy.presetArt, imgSrc: enemy._imgSrc || '', power: Math.round(enemy.atk * 1.5), hp: enemy.hp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y };
+                                state.charmed = { name: enemy.name, presetArt: enemy.presetArt, imgSrc: enemy._imgSrc || '', power: Math.round(enemy.atk * 1.5), hp: keepHp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y };
                                 showFloatingText(enemy.x + 0.5, enemy.y, `懐柔成功！ ${enemy.name}が味方になった！`, '#f9a8d4', '14px');
                             } else {
                                 showFloatingText(enemy.x + 0.5, enemy.y, `懐柔失敗…（成功率${Math.round(chance * 100)}%）`, '#94a3b8', '12px');
@@ -9485,8 +9486,9 @@ const SE_AUDIO = {
                             if (enemy.hp > 0 && skillInfo.obedience && !isBossEnemy(enemy) && (enemy.size || 1) <= 1 && enemy.presetArt !== 'en_bahamut') {
                                 const obChance = (enemy.hp / enemy.maxHp) <= 0.5 ? 0.65 : 0.3;
                                 if (Math.random() < obChance) {
+                                    const keepHp = enemy.hp;
                                     enemy.hp = 0; enemy.charmedGone = true;
-                                    state.charmed = { name: enemy.name, presetArt: enemy.presetArt, imgSrc: enemy._imgSrc || '', power: Math.round(enemy.atk * 1.5), hp: enemy.hp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y };
+                                    state.charmed = { name: enemy.name, presetArt: enemy.presetArt, imgSrc: enemy._imgSrc || '', power: Math.round(enemy.atk * 1.5), hp: keepHp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y };
                                     showFloatingText(cx, cy - 0.5, `服従！ ${enemy.name}が人形になった！`, '#c4b5fd', '14px');
                                     renderUnits();
                                 } else {
