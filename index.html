@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.23.608370';
+        const GAME_VERSION = '3.24.792414';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4754,20 +4754,26 @@ const SE_AUDIO = {
 
         // ===== v502 フルミラーVS: 両陣営バンドル・随行ビュー・相手ターン =====
         function foesAliveCount() { return state.enemies.reduce((n, e) => n + (e.hp > 0 && !e._folView ? 1 : 0), 0); }
+        function folPresent(kind, f, owner) {
+            const aw = !!(owner && isAwakened(owner));
+            let img = '', chip = '', ring = '#fcd34d', objPos = '';
+            if (kind === 'spirit') { img = aw ? FOLLOWER_ART.spiritAw : FOLLOWER_ART.spirit; chip = `精霊 あと${f.turnsLeft}`; }
+            else if (kind === 'babyfox') { const p = PRESET_ART['babyfox']; img = p ? p.icon : ''; chip = `子狐シロ あと${f.turnsLeft}`; }
+            else if (kind === 'pet') { img = aw ? FOLLOWER_ART.petAw : FOLLOWER_ART.pet; chip = '子竜'; }
+            else if (kind === 'knight') { img = FOLLOWER_ART.knight; chip = '首なし騎士'; ring = '#a78bfa'; }
+            else if (kind === 'golem') { img = aw ? FOLLOWER_ART.golemAw : FOLLOWER_ART.golem; chip = 'ゴーレム'; ring = '#d8b36a'; objPos = 'object-position:50% 8%;'; }
+            else if (kind === 'clone') { const p = PRESET_ART['luntz']; img = p ? (aw ? p.awIcon : p.icon) : ''; chip = '分身'; ring = '#d8b36a'; }
+            else if (kind === 'twin') { const p = PRESET_ART['sara']; img = p ? (aw ? p.awIcon : p.icon) : ''; chip = 'サラ'; ring = '#fb923c'; }
+            else if (kind === 'luce') { const p = PRESET_ART['luce']; img = p ? (aw ? p.awIcon : p.icon) : ''; chip = 'ルーチェ'; }
+            else if (kind === 'decoy') { img = aw ? DECOY_ART_AW : DECOY_ART; chip = '人形'; ring = '#e879f9'; }
+            else if (kind === 'esper') { img = (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || ''; chip = `${(ESPER_INFO[f.esperKind] || {}).name || ''}`; }
+            else if (kind === 'wraith') { const p = PRESET_ART[f.presetArt]; img = p ? p.icon : ''; chip = '死霊'; ring = '#93c5fd'; objPos = 'opacity:0.55; filter:brightness(1.7) saturate(0.2);'; }
+            else { img = f.imgSrc || (PRESET_ART[f.presetArt] ? PRESET_ART[f.presetArt].icon : ''); chip = `♥ ${f.name}`; ring = '#f472b6'; }
+            return { img, chip, ring, objPos };
+        }
         function folViewImg(kind, f, ownerUnits) {
             const o = ownerUnits.find(a => a.id === f.ownerId);
-            const aw = o && isAwakened(o);
-            if (kind === 'spirit') return aw ? FOLLOWER_ART.spiritAw : FOLLOWER_ART.spirit;
-            if (kind === 'babyfox') { const p = PRESET_ART['babyfox']; return p ? p.icon : ''; }
-            if (kind === 'pet') return aw ? FOLLOWER_ART.petAw : FOLLOWER_ART.pet;
-            if (kind === 'knight') return FOLLOWER_ART.knight;
-            if (kind === 'golem') return aw ? FOLLOWER_ART.golemAw : FOLLOWER_ART.golem;
-            if (kind === 'clone') { const pa = PRESET_ART['luntz']; return pa ? (aw ? pa.awIcon : pa.icon) : ''; }
-            if (kind === 'twin') { const pa = PRESET_ART['sara']; return pa ? (aw ? pa.awIcon : pa.icon) : ''; }
-            if (kind === 'luce') { const pa = PRESET_ART['luce']; return pa ? (aw ? pa.awIcon : pa.icon) : ''; }
-            if (kind === 'decoy') return aw ? DECOY_ART_AW : DECOY_ART;
-            if (kind === 'esper') return (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || '';
-            const p = PRESET_ART[f.presetArt]; return p ? p.icon : '';
+            return folPresent(kind, f, o).img;
         }
         function buildFolViews(fol, ownerUnits) {
             const views = [];
@@ -4788,12 +4794,13 @@ const SE_AUDIO = {
                 if ((kind === 'spirit' || kind === 'babyfox') && !((f.turnsLeft || 0) > 0)) return;
                 const owner = ownerUnits.find(u => u.id === f.ownerId);
                 const pos = place(f, owner); if (!pos) return;
+                const pr = folPresent(kind, f, owner);
                 views.push({
                     _folView: true, _folRef: f, id: 'fv' + views.length + '_' + (f.ownerId || 'x'), name: f.name || KIND_NAMES[kind] || (owner ? owner.name : ''), presetArt: f.presetArt || '',
                     x: pos.x, y: pos.y, hp: f.hp, maxHp: f.maxHp || f.hp, atk: f.power || f.atk || 0, size: 1,
                     element: f.element || (owner ? owner.element : 'none'), weapon: owner ? owner.weapon : 'sword',
                     pattern: 'around', statusResist: 1, cd: 99, cdMax: 99, skillName: '', cutinTheme: 'crimson', icon: '',
-                    _imgSrc: folViewImg(kind, f, ownerUnits), _mirror: true, _camp: ownerUnits[0]._camp
+                    _imgSrc: pr.img, _chip: pr.chip, _ring: pr.ring, _objPos: pr.objPos, _mirror: true, _camp: ownerUnits[0]._camp
                 });
             };
             mk('spirit', fol.spirit); mk('babyfox', fol.babySpirit); mk('pet', fol.pet); mk('knight', fol.knight); mk('golem', fol.golem);
@@ -4862,6 +4869,8 @@ const SE_AUDIO = {
                 u._mirror = true; u._camp = 'P';
             });
             const foeUnits = state.enemies.slice();
+            // VSの敵軍では放浪者キャラも通常ユニットとして扱う（自律移動しない。動けるのは1ターン1体のドラッグとその入れ替えだけ）
+            foeUnits.forEach(u => { u.free = false; });
             state.foeCamp = { units: foeUnits, fol: buildFollowersFor(foeUnits) };
             state.foeStyle = ['casual', 'greedy', 'expert'][Math.floor(Math.random() * 3)];
             state._mirrorFoeTurn = false;
@@ -8597,7 +8606,7 @@ const SE_AUDIO = {
                     const spotP = findRewindSpot(a.x, a.y);
                     if (spotP) { a.x = spotP.x; a.y = spotP.y; }
                     a.hp = Math.round(a.maxHp * 0.5);
-                    recentRevives.add(a.id);
+                    recentRevives.add(fxKey(a));
                     showFloatingText(a.x + 0.5, a.y, '不死鳥の復活!', '#fbbf24', '14px');
                     try { vsSay(`キックアウトーっ！！${a.name}、不死鳥の炎でカウントを跳ね返したーっ！`, '#86efac', true); } catch (e) {}
                     const burstCells = [];
@@ -8631,7 +8640,7 @@ const SE_AUDIO = {
                     const spotU = findRewindSpot(a.x, a.y);
                     if (spotU) { a.x = spotU.x; a.y = spotU.y; }
                     a.hp = Math.round(a.maxHp * 0.5);
-                    recentRevives.add(a.id);
+                    recentRevives.add(fxKey(a));
                     showFloatingText(a.x + 0.5, a.y, '不死身の復活!', '#fbbf24', '14px');
                     try { vsSay(`キックアウトーっ！！${a.name}、不死身の体が立ち上がったーっ！`, '#86efac', true); } catch (e) {}
                     renderUnits();
@@ -8644,7 +8653,7 @@ const SE_AUDIO = {
                     if (reviver) {
                         reviver._archReviveUsed = true;
                         a.hp = Math.round(a.maxHp * 0.5);
-                        recentRevives.add(a.id);
+                        recentRevives.add(fxKey(a));
                         showFloatingText(a.x + 0.5, a.y, '女神の加護!', '#fde68a', '14px');
                         try { vsSay(`キックアウトーっ！！${a.name}が女神の加護で蘇ったーっ！`, '#86efac', true); } catch (e) {}
                     }
@@ -8686,7 +8695,7 @@ const SE_AUDIO = {
 
                 state.chainGlow = {};
                 participants.forEach(ally => {
-                    state.chainGlow[ally.id] = p.pincerAllyIds.has(ally.id) ? 'pincer' : 'chain';
+                    state.chainGlow[fxKey(ally)] = p.pincerAllyIds.has(ally.id) ? 'pincer' : 'chain';
                     const el = document.getElementById(unitElId(ally));
                     if (el) el.classList.add(p.pincerAllyIds.has(ally.id) ? 'pincer-active' : 'chain-active');
                 });
@@ -10067,7 +10076,7 @@ const SE_AUDIO = {
             target.x = spot.x; target.y = spot.y;
             target.hp = Math.floor(target.maxHp * 0.5);
             target._fellTurn = undefined; target._fellX = undefined; target._fellY = undefined;
-            recentRevives.add(target.id);
+            recentRevives.add(fxKey(target));
             playSkillEffect([{ x: spot.x, y: spot.y }], 'holy', '#fde68a');
             showFloatingText(spot.x + 0.5, spot.y, '時戻し！', '#fde68a', '17px');
             renderUnits(); renderPartyBar();
@@ -13121,14 +13130,15 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             if (['fist', 'hammer', 'staff', 'fan', 'laptop'].includes(w)) return 'blunt';
             return 'slash';
         }
+        function fxKey(u) { return u && u._mirror ? (u._camp || '') + ':' + u.id : (u ? u.id : ''); }
         function queueHitReaction(unit, kind, color) {
             if (!unit || !unit.id) return;
-            pendingHitFx.set(unit.id, { kind: kind || 'slash', color: color || '#ffffff', until: Date.now() + 1000 });
+            pendingHitFx.set(fxKey(unit), { kind: kind || 'slash', color: color || '#ffffff', until: Date.now() + 1000 });
         }
         function applyPendingHitFx(el, unit) {
-            const hfx = pendingHitFx.get(unit.id);
+            const hfx = pendingHitFx.get(fxKey(unit));
             if (!hfx) return;
-            if (Date.now() > hfx.until) { pendingHitFx.delete(unit.id); return; }
+            if (Date.now() > hfx.until) { pendingHitFx.delete(fxKey(unit)); return; }
             el.classList.add('hit-' + hfx.kind);
         }
 
@@ -13150,8 +13160,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 el.id = unitElId(ally);
                 el.dataset.id = ally.id;
                 el.className = `unit ${ally._camp === 'F' ? 'enemy' : 'ally'} elem-${ally.element}`;
-                if (state.chainGlow && state.chainGlow[ally.id]) el.classList.add(state.chainGlow[ally.id] === 'pincer' ? 'pincer-active' : 'chain-active');
-                if (recentRevives.has(ally.id)) { el.classList.add('revive-descend'); recentRevives.delete(ally.id); }
+                if (state.chainGlow && state.chainGlow[fxKey(ally)]) el.classList.add(state.chainGlow[fxKey(ally)] === 'pincer' ? 'pincer-active' : 'chain-active');
+                if (recentRevives.has(fxKey(ally))) { el.classList.add('revive-descend'); recentRevives.delete(fxKey(ally)); }
                 if (ally.free && ally._camp !== 'F') el.classList.add('free-unit');
                 el.style.width = `${100 / COLS}%`;
                 el.style.height = `${100 / ROWS}%`;
@@ -13193,6 +13203,14 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 el.style.height = `${(100 / ROWS) * size}%`;
                 el.style.left = `${(enemy.x / COLS) * 100}%`;
                 el.style.top = `${(enemy.y / ROWS) * 100}%`;
+
+                if (enemy._folView) {
+                    el.className = `unit ${enemy._camp === 'P' ? 'ally' : 'enemy'}`;
+                    el.innerHTML = `<div class="unit-inner"><img src="${enemy._imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="${enemy._objPos || ''}border-radius:10px; outline:2px solid ${enemy._ring || '#fcd34d'}; outline-offset:-2px;"><div class="unit-chip">${enemy._chip || enemy.name}</div><div class="unit-hp"><div class="${enemy._camp === 'P' ? 'bg-emerald-400/90' : 'bg-gradient-to-r from-rose-600/90 to-red-400/90'} transition-all" style="width:${hpPct}%"></div></div></div>`;
+                    applyPendingHitFx(el, enemy);
+                    unitLayer.appendChild(el);
+                    return;
+                }
 
                 const cdClass = enemy.cd === 1 ? 'bg-red-600 text-white animate-pulse border-red-300' : 'bg-slate-950 text-amber-300 border-amber-500/50';
                 enemy._auraOn = foeAuraActive(enemy);
@@ -13263,19 +13281,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 el.style.pointerEvents = 'none';
                 el.style.cursor = 'default';
                 el.style.zIndex = 14;
-                let imgSrc = '', chipText = '', ring = '#fcd34d', objPos = '';
-                if (kind === 'spirit') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.spiritAw : FOLLOWER_ART.spirit; chipText = `精霊 あと${f.turnsLeft}`; }
-                else if (kind === 'babyfox') { const p = PRESET_ART['babyfox']; imgSrc = p ? p.icon : ''; chipText = `子狐シロ あと${f.turnsLeft}`; ring = '#fcd34d'; }
-                else if (kind === 'pet') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.petAw : FOLLOWER_ART.pet; chipText = '子竜'; }
-                else if (kind === 'knight') { imgSrc = FOLLOWER_ART.knight; chipText = '首なし騎士'; ring = '#a78bfa'; }
-                else if (kind === 'golem') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? FOLLOWER_ART.golemAw : FOLLOWER_ART.golem; chipText = 'ゴーレム'; ring = '#d8b36a'; objPos = 'object-position:50% 8%;'; }
-                else if (kind === 'clone') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['luntz']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = '分身'; ring = '#d8b36a'; }
-                else if (kind === 'twin') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['sara']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = 'サラ'; ring = '#fb923c'; }
-                else if (kind === 'luce') { const o = state.allies.find(a => a.id === f.ownerId); const pa = PRESET_ART['luce']; imgSrc = pa ? ((o && isAwakened(o)) ? pa.awIcon : pa.icon) : ''; chipText = 'ルーチェ'; ring = '#fcd34d'; }
-                else if (kind === 'decoy') { const o = state.allies.find(a => a.id === f.ownerId); imgSrc = (o && isAwakened(o)) ? DECOY_ART_AW : DECOY_ART; chipText = '人形'; ring = '#e879f9'; }
-                else if (kind === 'esper') { imgSrc = (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[f.esperKind]) || ESPER_ART[f.esperKind] || ''; chipText = `${(ESPER_INFO[f.esperKind] || {}).name || ''}`; ring = '#fcd34d'; }
-                else if (kind.startsWith('wraith')) { const p = PRESET_ART[f.presetArt]; imgSrc = p ? p.icon : ''; chipText = '死霊'; ring = '#93c5fd'; objPos = 'opacity:0.55; filter:brightness(1.7) saturate(0.2);'; }
-                else { const p = PRESET_ART[f.presetArt]; imgSrc = f.imgSrc || (p ? p.icon : ''); chipText = `♥ ${f.name}`; ring = '#f472b6'; }
+                const _pr = folPresent(kind.startsWith('wraith') ? 'wraith' : (kind.startsWith('train') ? 'charmed' : kind), f, state.allies.find(a => a.id === f.ownerId));
+                const imgSrc = _pr.img, chipText = _pr.chip, ring = _pr.ring, objPos = _pr.objPos;
                 const hpBarF = f.maxHp ? `<div class="unit-hp"><div class="bg-gradient-to-r ${folFoeCamp ? 'from-rose-600/90 to-red-400/90' : 'from-teal-500/90 to-emerald-300/90'} transition-all" style="width:${Math.max(0, Math.round((f.hp || 0) / f.maxHp * 100))}%"></div></div>` : '';
                 el.innerHTML = `<div class="unit-inner"><img src="${imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="${objPos}border-radius:10px; outline:2px solid ${ring}; outline-offset:-2px;"><div class="unit-chip">${chipText}</div>${hpBarF}</div>`;
                 unitLayer.appendChild(el);
