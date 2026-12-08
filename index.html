@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.13.332215';
+        const GAME_VERSION = '3.14.781754';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6233,12 +6233,12 @@ const SE_AUDIO = {
         }
 
         window.__DG = /[?&]dbg2/.test(location.search);
-        window.__DGLOG = [];
-        function dgLog(o) { if (!window.__DG) return; o.t = Math.round(performance.now()); window.__DGLOG.push(o); if (o.k === 'up') { const ds = window.__DGLOG.filter(x => x.k === 'down'); const d = ds[ds.length - 1]; const rs = d ? window.__DGLOG.filter(x => x.k === 'resize' && x.t >= d.t).length : -1; document.title = 'DG' + (d ? d.n : '?') + ' rW' + (d ? d.rect[2] : '?') + '>' + o.rect[2] + ' rT' + (d ? d.rect[1] : '?') + '>' + o.rect[1] + ' ih' + (d ? d.ih : '?') + '>' + o.ih + ' rz' + rs + ' mv' + o.mv + ' gap' + o.gap + ' el=' + (d ? d.el : '?'); } }
-        if (window.__DG) window.addEventListener('resize', () => dgLog({ k: 'resize', ih: window.innerHeight }));
+        window.__DGLINES = [];
+        function dgShow(s) { if (!window.__DG) return; window.__DGLINES.push(s); if (window.__DGLINES.length > 3) window.__DGLINES.shift(); let d = document.getElementById('dg-out'); if (!d) { d = document.createElement('div'); d.id = 'dg-out'; d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:rgba(0,0,0,.88);color:#7CFC00;font:11px monospace;padding:4px 6px;white-space:pre-line;pointer-events:none'; document.body.appendChild(d); } d.textContent = window.__DGLINES.join('\n'); }
+        if (window.__DG) window.addEventListener('resize', () => dgShow('RESIZE ih=' + window.innerHeight));
         function setupPointerEvents() {
             const onPointerDown = (e) => {
-                if (state.phase !== 'PLAYER_IDLE') return;
+                if (state.phase !== 'PLAYER_IDLE') { dgShow('IGNORED ph=' + state.phase); return; }
                 const unitEl = e.target.closest('.unit.ally');
                 if (!unitEl) return;
 
@@ -6265,8 +6265,8 @@ const SE_AUDIO = {
                 playSE('move', 1.15);
                 startMoveTimer();
                 state._dragRect = boardEl.getBoundingClientRect();
-                dgLog({ k: 'down', n: (window.__DGN = (window.__DGN || 0) + 1), rect: [Math.round(state._dragRect.left), Math.round(state._dragRect.top), Math.round(state._dragRect.width), Math.round(state._dragRect.height)], ih: window.innerHeight, el: String((e.target && e.target.className) || '').slice(0, 24) });
-                window.__DGMV = 0; window.__DGLAST = null;
+                window.__DGN = (window.__DGN || 0) + 1; window.__DGMV = 0; window.__DGLAST = null; window.__DGSTART = { x: ally.x, y: ally.y };
+                dgShow('D' + window.__DGN + ' start ' + ally.x + ',' + ally.y + ' rW' + Math.round(state._dragRect.width) + ' rT' + Math.round(state._dragRect.top) + ' ih' + window.innerHeight + ' el=' + String((e.target && e.target.className) || '').slice(0, 20));
                 state._dragBlocks = null;
                 state._dragVis = null;
                 moveDraggedUnitVisual(e.touches ? e.touches[0].clientX : e.clientX, e.touches ? e.touches[0].clientY : e.clientY);
@@ -6304,7 +6304,7 @@ const SE_AUDIO = {
             };
 
             const onPointerUp = () => {
-                if (window.__DG && state.phase === 'PLAYER_DRAGGING') { const r2 = boardEl.getBoundingClientRect(); const vis = state._dragVis; const gap = (vis && window.__DGLAST && state._dragRect) ? Math.round(Math.hypot(window.__DGLAST.x - state._dragRect.left - vis.x, window.__DGLAST.y - state._dragRect.top - vis.y)) : -1; dgLog({ k: 'up', rect: [Math.round(r2.left), Math.round(r2.top), Math.round(r2.width), Math.round(r2.height)], ih: window.innerHeight, mv: window.__DGMV || 0, gap: gap }); }
+                if (window.__DG && state.phase === 'PLAYER_DRAGGING' && state.draggingUnit) { const r2 = boardEl.getBoundingClientRect(); const vis = state._dragVis; const gap = (vis && window.__DGLAST && state._dragRect) ? Math.round(Math.hypot(window.__DGLAST.x - state._dragRect.left - vis.x, window.__DGLAST.y - state._dragRect.top - vis.y)) : -1; dgShow('U' + (window.__DGN || '?') + ' end ' + state.draggingUnit.x + ',' + state.draggingUnit.y + ' mv' + (window.__DGMV || 0) + ' gap' + gap + ' tl' + state.timeLeft.toFixed(1) + ' rW' + Math.round(r2.width) + ' rT' + Math.round(r2.top) + ' ih' + window.innerHeight); }
                 if (state.phase === 'PLAYER_DRAGGING') {
                     finishPlayerMove();
                 }
@@ -6531,6 +6531,7 @@ const SE_AUDIO = {
                 if (state.timeLeft <= 0) {
                     state.timeLeft = 0;
                     clearInterval(state.timerInterval);
+                    dgShow('TIMER END while dragging');
                     finishPlayerMove();
                 }
                 const pct = (state.timeLeft / state.activeMoveLimit) * 100;
