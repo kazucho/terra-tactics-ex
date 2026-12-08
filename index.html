@@ -918,10 +918,10 @@
     </div>
 
     <!-- 先攻コイントス -->
-    <div id="coin-overlay" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[96] hidden flex-col items-center justify-center gap-6">
+    <div id="coin-overlay" class="fixed inset-0 z-[96] hidden flex-col items-center justify-center gap-6">
         <div id="coin" class="coin3d"><div class="coin-face coin-front"><img id="coin-img-heads" alt="竜の金貨"></div><div class="coin-face coin-back"><img id="coin-img-tails" alt="星と月の銀貨"></div></div>
-        <div id="coin-result" class="h-10 flex items-center justify-center text-3xl font-black tracking-[0.35em] text-amber-300"></div>
-        <div class="text-xs text-slate-400">コイントスで先攻を決める…</div>
+        <div id="coin-result" class="h-10 flex items-center justify-center text-3xl font-black tracking-[0.35em] text-amber-300" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9)"></div>
+        <div class="text-xs text-slate-300" style="text-shadow: 0 1px 8px rgba(0,0,0,0.9)">コイントスで先攻を決める…</div>
     </div>
 
     <!-- 敗北スプラッシュ -->
@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.29.720772';
+        const GAME_VERSION = '3.30.252954';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5032,10 +5032,17 @@ const SE_AUDIO = {
             }
             return pick;
         }
+        function foeEnemyCells() {
+            // 敵の本体が占める全マス（挟みスロットがここに重なる軸は、永遠に挟めないので評価から除外する）
+            const cells = new Set();
+            state.enemies.forEach(f => { if (f.hp <= 0 || f._folView) return; const s = f.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) cells.add((f.x + dx) + ',' + (f.y + dy)); });
+            return cells;
+        }
         function foeApproachValue(pos) {
             // 挟撃の布石評価: 片側確保＋相方が翌ターンもう片側へ届く「生きている布石」を高く評価する（1人では挟めない前提）
             const occ = new Map();
             pos.forEach((p, a) => { if (a.hp > 0 && !a.free) occ.set(p.x + ',' + p.y, a); });
+            const foeCells = foeEnemyCells();
             let best = 0;
             state.enemies.forEach(f => {
                 if (f.hp <= 0 || f._folView) return;
@@ -5043,6 +5050,7 @@ const SE_AUDIO = {
                 const axes = [[[f.x - 1, f.y], [f.x + s, f.y]], [[f.x, f.y - 1], [f.x, f.y + s]]];
                 for (const ax of axes) {
                     const s1 = ax[0], s2 = ax[1];
+                    if (foeCells.has(s1[0] + ',' + s1[1]) || foeCells.has(s2[0] + ',' + s2[1])) continue;
                     const u1 = occ.get(s1[0] + ',' + s1[1]), u2 = occ.get(s2[0] + ',' + s2[1]);
                     if (u1 && u2) { if (best < 100) best = 100; continue; }
                     if (u1 || u2) {
@@ -5120,19 +5128,18 @@ const SE_AUDIO = {
             // 挟みスロットへの収束度: 全敵・全軸で「両スロットへの最寄り距離の和」の最小値。小さいほど「あと1手で挟める形」に近い
             let best = 99;
             const us = [];
-            pos.forEach((p, a) => { if (a.hp > 0 && !a.free) us.push(p); });
+            pos.forEach((p, a) => { if (a.hp > 0 && !a.free) us.push({ a, x: p.x, y: p.y }); });
+            if (us.length < 2) return 99;
+            const foeCells = foeEnemyCells();
             state.enemies.forEach(f => {
                 if (f.hp <= 0 || f._folView) return;
                 const s = f.size || 1;
                 const axes = [[[f.x - 1, f.y], [f.x + s, f.y]], [[f.x, f.y - 1], [f.x, f.y + s]]];
                 for (const ax of axes) {
-                    let d1 = 99, d2 = 99;
-                    us.forEach(p => {
-                        const da = Math.abs(p.x - ax[0][0]) + Math.abs(p.y - ax[0][1]);
-                        const db = Math.abs(p.x - ax[1][0]) + Math.abs(p.y - ax[1][1]);
-                        if (da < d1) d1 = da;
-                        if (db < d2) d2 = db;
-                    });
+                    if (foeCells.has(ax[0][0] + ',' + ax[0][1]) || foeCells.has(ax[1][0] + ',' + ax[1][1])) continue;
+                    let u1 = null, d1 = 99, d2 = 99;
+                    us.forEach(u => { const da = Math.abs(u.x - ax[0][0]) + Math.abs(u.y - ax[0][1]); if (da < d1) { d1 = da; u1 = u; } });
+                    us.forEach(u => { if (u === u1) return; const db = Math.abs(u.x - ax[1][0]) + Math.abs(u.y - ax[1][1]); if (db < d2) d2 = db; });
                     if (d1 + d2 < best) best = d1 + d2;
                 }
             });
@@ -5144,8 +5151,7 @@ const SE_AUDIO = {
             const units = [];
             pos.forEach((p, a) => { if (a.hp > 0 && !a.free) units.push({ a, x: p.x, y: p.y }); });
             if (units.length < 2) return null;
-            const foeCells = new Set();
-            state.enemies.forEach(f => { if (f.hp <= 0 || f._folView) return; const s = f.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) foeCells.add((f.x + dx) + ',' + (f.y + dy)); });
+            const foeCells = foeEnemyCells();
             let best = null;
             state.enemies.forEach(f => {
                 if (f.hp <= 0 || f._folView) return;
@@ -5175,6 +5181,7 @@ const SE_AUDIO = {
             const us = [];
             pos.forEach((p, a) => { if (a.hp > 0 && !a.free) us.push({ a, x: p.x, y: p.y }); });
             if (us.length < 3) return 99;
+            const foeCells = foeEnemyCells();
             let best = 99;
             state.enemies.forEach(f => {
                 if (f.hp <= 0 || f._folView) return;
@@ -5184,6 +5191,7 @@ const SE_AUDIO = {
                     { slots: [[f.x, f.y - 1], [f.x, f.y + s]], ext: [[f.x, f.y - 2], [f.x, f.y + s + 1]] }
                 ];
                 for (const d of defs) {
+                    if (foeCells.has(d.slots[0][0] + ',' + d.slots[0][1]) || foeCells.has(d.slots[1][0] + ',' + d.slots[1][1]) || foeCells.has(d.ext[0][0] + ',' + d.ext[0][1]) || foeCells.has(d.ext[1][0] + ',' + d.ext[1][1])) continue;
                     let u1 = null, u2 = null, d1 = 99, d2 = 99;
                     us.forEach(u => { const da = Math.abs(u.x - d.slots[0][0]) + Math.abs(u.y - d.slots[0][1]); if (da < d1) { d1 = da; u1 = u; } });
                     us.forEach(u => { if (u === u1) return; const db = Math.abs(u.x - d.slots[1][0]) + Math.abs(u.y - d.slots[1][1]); if (db < d2) { d2 = db; u2 = u; } });
