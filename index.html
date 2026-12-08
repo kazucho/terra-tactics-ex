@@ -3989,7 +3989,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.47.844265';
+        const GAME_VERSION = '3.48.354029';
 
         let openingDone = false;
         function dismissOpening() {
@@ -7036,8 +7036,8 @@ const SE_AUDIO = {
             const ctx = cv.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ov.classList.remove('hidden');
-            let total = item.total || (mode === 'all' ? (state.cutinSpeedMode === 0 ? 3850 : 1820) : (mode === 'clock' ? (state.cutinSpeedMode === 0 ? 1600 : 840) : (state.cutinSpeedMode === 0 ? 1000 : 520))); // 連続魔は属性ごとのセット再生（1属性=550ms／高速260msを item.total で指定）
-            // 'none'（魔法陣）は他の属性と同じ長さ（標準1000ms／高速520ms）に統一（v338・ユーザー指定）。'clock'（天文時計）は時戻しの巻き戻し感を出すため時計だけ長め（標準1600ms／高速840ms）に戻した（2026-12-08・ユーザー指定）
+            let total = item.total || (mode === 'all' ? (state.cutinSpeedMode === 0 ? 3850 : 1820) : (mode === 'clock' ? (state.cutinSpeedMode === 0 ? 3000 : 1560) : (state.cutinSpeedMode === 0 ? 1000 : 520))); // 連続魔は属性ごとのセット再生（1属性=550ms／高速260msを item.total で指定）
+            // 'none'（魔法陣）は他の属性と同じ長さ（標準1000ms／高速520ms）に統一（v338・ユーザー指定）。'clock'（天文時計）は時戻しの巻き戻し感を出すため時計だけ約3秒（標準3000ms／高速1560ms）かけて180度回す（2026-12-08・ユーザー指定）
             const s = { mode, ctx, W: innerWidth, H: innerHeight, start: performance.now(), total, parts: [], bolts: [], lastBolt: 0, flash: 0, necroOn: false, allowNecro: !!allowNecro, shook: false, rev: !!reverse, raf: 0, _resolve: item.resolve, watchdog: 0 };
             mfx = s;
             const finishAndNext = () => {
@@ -7087,14 +7087,14 @@ const SE_AUDIO = {
                     if (s.artFor !== el) {
                         s.artFor = el;
                         artEl.src = MFX_ART[el];
-                        // v321: 魔法陣（'none'）は縦横比を保ったまま最大化（短辺いっぱい・正方形のまま中央）。v319の長辺基準は縦長に間延びして見えた（実機指摘）。時計は短辺×0.65で元々正方形＝歪みなしのため不変。回転はv332でゆっくり回転を復活（下記 rot）
-                        const sz = el === 'clock' ? Math.round(Math.min(W, H) * 0.65) : Math.round(Math.min(W, H));
+                        // v321: 魔法陣（'none'）は縦横比を保ったまま最大化（短辺いっぱい・正方形のまま中央）。v319の長辺基準は縦長に間延びして見えた（実機指摘）。時計も魔法陣と同じ短辺いっぱいに統一（2026-12-08・ユーザー指定）。回転はv332でゆっくり回転を復活（下記 rot）
+                        const sz = Math.round(Math.min(W, H));
                         artEl.style.width = sz + 'px';
                         artEl.style.height = sz + 'px';
                     }
                     // 包絡（env）は関数の先頭で計算済み（ベールと共用・v338で他の属性と統一）
-                    // 魔法陣も天文時計と同じく回転させる（全体で30°。v332で復活した回転は維持し、短い表示の中で回る）
-                    const rot = el === 'clock' ? (s.rev ? -1 : 1) * p * 120 : p * 30;
+                    // 魔法陣は全体で30°回転。天文時計は約3秒かけて180度（時戻しでは逆回転）
+                    const rot = el === 'clock' ? (s.rev ? -1 : 1) * p * 180 : p * 30;
                     artEl.style.opacity = env.toFixed(3);
                     artEl.style.transform = `translate(-50%, -50%) rotate(${rot.toFixed(1)}deg)`;
                 } else if (s.artFor) {
