@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.34.839189';
+        const GAME_VERSION = '3.35.740662';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5315,8 +5315,9 @@ const SE_AUDIO = {
                 }
             }
             if (!cands.length) return null;
-            // 自滅フィルター（全スタイル共通）: 着地したマスで両側を敵に挟まれる手は却下する
-            const safe = cands.filter(c => c.risk < 2);
+            // 自滅フィルター（全スタイル共通）: 着地したマスで両側を敵に挟まれる手は却下する。
+            // ただし挟撃を完成させる手（実害のある手）は例外: ダメージと引き換えの着地は自滅ではなくトレードとして、実害ティアのリスク減点で判断する
+            const safe = cands.filter(c => c.risk < 2 || c.score > baseScore + 0.5);
             const pool = safe.length ? safe : cands.slice().sort((x, y) => x.risk - y.risk).slice(0, 1);
             const curPos = new Map(state.allies.map(a => [a, { x: a.x, y: a.y }]));
             const baseAp = foeApproachValue(curPos);
