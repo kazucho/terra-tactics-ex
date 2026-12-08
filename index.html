@@ -3987,7 +3987,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.12.152817';
+        const GAME_VERSION = '3.13.332215';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6232,6 +6232,10 @@ const SE_AUDIO = {
             return jobInfo.moveTime * (state.tutorial ? 2 : 1);
         }
 
+        window.__DG = /[?&]dbg2/.test(location.search);
+        window.__DGLOG = [];
+        function dgLog(o) { if (!window.__DG) return; o.t = Math.round(performance.now()); window.__DGLOG.push(o); if (o.k === 'up') { const ds = window.__DGLOG.filter(x => x.k === 'down'); const d = ds[ds.length - 1]; const rs = d ? window.__DGLOG.filter(x => x.k === 'resize' && x.t >= d.t).length : -1; document.title = 'DG' + (d ? d.n : '?') + ' rW' + (d ? d.rect[2] : '?') + '>' + o.rect[2] + ' rT' + (d ? d.rect[1] : '?') + '>' + o.rect[1] + ' ih' + (d ? d.ih : '?') + '>' + o.ih + ' rz' + rs + ' mv' + o.mv + ' gap' + o.gap + ' el=' + (d ? d.el : '?'); } }
+        if (window.__DG) window.addEventListener('resize', () => dgLog({ k: 'resize', ih: window.innerHeight }));
         function setupPointerEvents() {
             const onPointerDown = (e) => {
                 if (state.phase !== 'PLAYER_IDLE') return;
@@ -6261,6 +6265,8 @@ const SE_AUDIO = {
                 playSE('move', 1.15);
                 startMoveTimer();
                 state._dragRect = boardEl.getBoundingClientRect();
+                dgLog({ k: 'down', n: (window.__DGN = (window.__DGN || 0) + 1), rect: [Math.round(state._dragRect.left), Math.round(state._dragRect.top), Math.round(state._dragRect.width), Math.round(state._dragRect.height)], ih: window.innerHeight, el: String((e.target && e.target.className) || '').slice(0, 24) });
+                window.__DGMV = 0; window.__DGLAST = null;
                 state._dragBlocks = null;
                 state._dragVis = null;
                 moveDraggedUnitVisual(e.touches ? e.touches[0].clientX : e.clientX, e.touches ? e.touches[0].clientY : e.clientY);
@@ -6289,6 +6295,7 @@ const SE_AUDIO = {
                     const relY = Math.max(0, Math.min(rect.height - 1, pos.clientY - rect.top));
                     const targetX = Math.floor((relX / rect.width) * COLS);
                     const targetY = Math.floor((relY / rect.height) * ROWS);
+                    window.__DGMV = (window.__DGMV || 0) + 1; window.__DGLAST = { x: pos.clientX, y: pos.clientY };
                     const activeUnit = state.draggingUnit;
                     if (targetX !== activeUnit.x || targetY !== activeUnit.y) {
                         stepMoveUnit(activeUnit, targetX, targetY);
@@ -6297,6 +6304,7 @@ const SE_AUDIO = {
             };
 
             const onPointerUp = () => {
+                if (window.__DG && state.phase === 'PLAYER_DRAGGING') { const r2 = boardEl.getBoundingClientRect(); const vis = state._dragVis; const gap = (vis && window.__DGLAST && state._dragRect) ? Math.round(Math.hypot(window.__DGLAST.x - state._dragRect.left - vis.x, window.__DGLAST.y - state._dragRect.top - vis.y)) : -1; dgLog({ k: 'up', rect: [Math.round(r2.left), Math.round(r2.top), Math.round(r2.width), Math.round(r2.height)], ih: window.innerHeight, mv: window.__DGMV || 0, gap: gap }); }
                 if (state.phase === 'PLAYER_DRAGGING') {
                     finishPlayerMove();
                 }
