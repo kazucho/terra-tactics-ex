@@ -3997,7 +3997,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.66.970302';
+        const GAME_VERSION = '3.67.896493';
 
         let openingDone = false;
         function dismissOpening() {
@@ -8851,6 +8851,22 @@ const SE_AUDIO = {
             if (moved) { renderUnits(); await sleepFx(380); }
         }
 
+        /* 【契約】landHit（着弾口／第2段フェーズA：素通し）
+         * 役割：通常ユニットへのダメージ着弾の入口。フェーズAでは現行のHP減算だけを行い、挙動を一切変えない。フェーズBで、cause が被弾に当たるものから防御側の反応コアをここへ接続する。
+         * 入力：target＝被弾ユニット／attacker＝攻撃ユニット（爆弾など不明な場合は null）／amount＝着弾量（呼び出し側が現行どおり算出済み。防御側の軽減はまだ掛かっていない）／cause＝着弾の種別（bomb／direct／pierce／skill／skill_hybrid／skill_gamble／skill_terrain／skill_omni／crash／dive_splash／trick）。
+         * 依存先：なし（target.hp のみを読む）。
+         * 副作用：target.hp を amount だけ減らす（0未満にはしない）。
+         * 戻り値：{ dealt: 実際に減ったHP, killed: この着弾で倒れたか, evaded: false, absorbed: 0 }。
+         * 約束：フェーズAでは乱数を消費しない。演出・撃破後の処理は呼び出し側に残す。反応で攻撃者へ与えるダメージはこの関数を通さない（反応の連鎖を作らない）。
+         * 未対応範囲：随行・召喚物・放浪者への着弾、地形・継続ダメージ。
+         * 対応するテスト：sim_mirror_rand のシード固定前後比較（フェーズAは完全一致）、repro_magic、check564。
+         * 呼び出し元：resolvePincerAttacks 内の着弾13か所。
+         */
+        function landHit(target, attacker, amount, cause) {
+            const before = target.hp;
+            target.hp = Math.max(0, target.hp - amount);
+            return { dealt: before - target.hp, killed: before > 0 && target.hp <= 0, evaded: false, absorbed: 0 };
+        }
         async function resolvePincerAttacks() {
             state.combo = 0;
             state._pairSplashDone = new Set();
@@ -8866,7 +8882,7 @@ const SE_AUDIO = {
                     playSkillEffect([{ x: b.x, y: b.y }], 'fire', '#f97316');
                     if (victim) {
                         exploded = true;
-                        victim.hp = Math.max(0, victim.hp - b.power);
+                        landHit(victim, null, b.power, 'bomb');
                         queueHitReaction(victim, 'magic', '#fb923c');
                         showFloatingText(b.x + 0.5, b.y, `爆発! -${b.power}`, '#fb923c', '17px');
                     }
@@ -8990,7 +9006,7 @@ const SE_AUDIO = {
                         if (ally.id === 'p6' && Math.random() < 0.15) { hitCount += 1; showFloatingText(cx, cy - 1.35, 'ダブルアタック!', '#fda4af', '14px'); }
                         for (let h = 0; h < hitCount; h++) {
                             if (enemy.hp <= 0) break;
-                            enemy.hp = Math.max(0, enemy.hp - dmg);
+                            landHit(enemy, ally, dmg, 'direct');
                             queueHitReaction(enemy, hitKindOf(ally, false), (ELEMENTS[ally.element] || {}).color);
                             drainHeal(ally, dmg);
                             playSE(hitSeOf(ally, false), 1.2);
@@ -9012,7 +9028,7 @@ const SE_AUDIO = {
                                         const behind = occ.unit;
                                         const pd = Math.round(c.contrib * 0.8 * ((behind.defDownT || 0) > 0 ? 1.25 : 1));
                                         const wasAliveP = behind.hp > 0;
-                                        behind.hp = Math.max(0, behind.hp - pd);
+                                        landHit(behind, ally, pd, 'pierce');
                                         if (wasAliveP && behind.hp <= 0) addCombo(1);
                                         showFloatingText(behind.x + (behind.size || 1) / 2, behind.y + 0.3, `貫通! -${pd}`, '#93c5fd', '14px');
                                         queueHitReaction(behind, 'slash', (ELEMENTS[ally.element] || {}).color);
@@ -9295,7 +9311,7 @@ const SE_AUDIO = {
                             dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
                             applyDeathMark(ally, enemy);
-                            enemy.hp = Math.max(0, enemy.hp - dmg);
+                            landHit(enemy, ally, dmg, 'skill_hybrid');
                             if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : '#38bdf8', '19px');
                             showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
@@ -9327,7 +9343,7 @@ const SE_AUDIO = {
                                 if (jokerMult(ally) === 10) { dmg *= 10; showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.9, 'JOKER!', '#f0abfc', '17px'); }
                                 const wasAliveS = enemy.hp > 0;
                                 applyDeathMark(ally, enemy);
-                                enemy.hp = Math.max(0, enemy.hp - dmg);
+                                landHit(enemy, ally, dmg, 'skill_gamble');
                                 if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                                 showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : color, '19px');
                                 showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
@@ -9406,7 +9422,7 @@ const SE_AUDIO = {
                             dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
                             applyDeathMark(ally, enemy);
-                            enemy.hp = Math.max(0, enemy.hp - dmg);
+                            landHit(enemy, ally, dmg, 'skill_terrain');
                             if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, critS ? `CRITICAL! -${dmg}` : `-${dmg}`, critS ? '#fbbf24' : '#38bdf8', '19px');
                             showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, ally.element, enemy.element);
@@ -9586,7 +9602,7 @@ const SE_AUDIO = {
                                 const elemMult = getElementMultiplier(el, enemy.element);
                                 const dmg = Math.round(c.base * elemMult);
                                 const wasAliveS = enemy.hp > 0;
-                                enemy.hp = Math.max(0, enemy.hp - dmg);
+                                landHit(enemy, ally, dmg, 'skill_omni');
                                 if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                                 queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[el] || {}).color);
                                 const cx = enemy.x + (enemy.size || 1) / 2;
@@ -9643,7 +9659,7 @@ const SE_AUDIO = {
 
                             const wasAliveS = enemy.hp > 0;
                             applyDeathMark(ally, enemy);
-                            enemy.hp = Math.max(0, enemy.hp - dmg);
+                            landHit(enemy, ally, dmg, 'skill');
                             if (wasAliveS && enemy.hp <= 0) { addCombo(1); }
                             queueHitReaction(enemy, hitKindOf(ally, true), (ELEMENTS[ally.element] || {}).color);
                             const label = critS ? `CRITICAL! -${dmg}` : (elemMult > 1 ? `WEAK! -${dmg}` : `-${dmg}`);
@@ -9663,7 +9679,7 @@ const SE_AUDIO = {
                                     showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', '#fda4af', '13px');
                                 } else {
                                     const crash = Math.round(ally.atk * 0.4);
-                                    enemy.hp = Math.max(0, enemy.hp - crash);
+                                    landHit(enemy, ally, crash, 'crash');
                                     showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
                                 }
                             }
@@ -9681,7 +9697,7 @@ const SE_AUDIO = {
                                     showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', '#6ee7b7', '13px');
                                 } else {
                                     const crash = Math.round(ally.atk * 0.4);
-                                    enemy.hp = Math.max(0, enemy.hp - crash);
+                                    landHit(enemy, ally, crash, 'crash');
                                     showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
                                 }
                             }
@@ -9699,7 +9715,7 @@ const SE_AUDIO = {
                                     showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', '#6ee7b7', '13px');
                                 } else {
                                     const crash = Math.round(ally.atk * 0.4);
-                                    enemy.hp = Math.max(0, enemy.hp - crash);
+                                    landHit(enemy, ally, crash, 'crash');
                                     showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
                                 }
                             }
@@ -9753,7 +9769,7 @@ const SE_AUDIO = {
                                 const em2 = getElementMultiplier(ally.element, v.element) * getWeaponMultiplier(ally, v);
                                 const dmg2 = Math.max(1, Math.round(ally.atk * skillInfo.diveCross * crossScale * jobInfo.skillPowerMult * em2 * boost * ((v.defDownT || 0) > 0 ? 1.25 : 1) * rangeTraitMult(ally, v) * swingMult(ally)));
                                 applyDeathMark(ally, v);
-                                v.hp = Math.max(0, v.hp - dmg2);
+                                landHit(v, ally, dmg2, 'dive_splash');
                                 if (v.hp <= 0) addCombo(1);
                                 queueHitReaction(v, hitKindOf(ally, true), (ELEMENTS[ally.element] || {}).color);
                                 showFloatingText(v.x + (v.size || 1) / 2, v.y + 0.55, tt('着地の衝撃') + ' -' + dmg2, '#7dd3fc', '14px');
@@ -9823,7 +9839,7 @@ const SE_AUDIO = {
                             dmgS = applyPairBoost(oya, sataTarget, dmgS);
                             const wasAliveSb = sataTarget.hp > 0;
                             applyDeathMark(oya, sataTarget);
-                            sataTarget.hp = Math.max(0, sataTarget.hp - dmgS);
+                            landHit(sataTarget, oya, dmgS, 'trick');
                             queueHitReaction(sataTarget, hitKindOf(oya, true), (ELEMENTS[oya.element] || {}).color);
                             drainHeal(oya, dmgS);
                             if (wasAliveSb && sataTarget.hp <= 0) addCombo(1);
@@ -10307,14 +10323,19 @@ const SE_AUDIO = {
 
         function expireTempSprings() { if (!state.terrain) return; let changed = false; state.terrain = state.terrain.filter(t => { if (t.type === 'spring' && t.temp) { t.ttl = (t.ttl || 1) - 1; if (t.ttl <= 0) { changed = true; return false; } } return true; }); if (changed) renderTerrain(); }
         /*
-         * 【契約】被弾解決（受け側の共通関数）
-         * 役割：攻撃が防御側の1体に着弾した時の、軽減・回避・反応（カウンター／シールドバッシュ／反発／報復など）をすべて解決する。
-         * 入力：ally＝受ける側、enemy＝攻撃してきた側、hitAllies＝この攻撃で被弾した防御側の記録先。
-         * 約束：
-         *  - 陣営やターンの向きで挙動を変えない。防御側の正はこの経路（ストーリーの敵攻撃で味方が受ける時）。
-         *  - 乱数の消費順序・回数を変えない（検証はシード固定の前後一致で担保される）。
-         *  - 反応の実行は queueHitReaction への予約まで。実際の反撃は呼び出し側のキュー処理で行う。
-         * 呼び出し元：proceedToEnemyTurn の敵攻撃フェイズ。VS防御側への接続は正規化の次段で行う。
+         * 【契約】被弾解決（味方ユニット1体への着弾）
+         * 役割：敵の攻撃が味方ユニット1体に着弾した時の、ダメージ計算・回避・軽減・シールド・反撃・カウンター・被弾反応を解決する。攻撃の対象選定・範囲判定は担当しない。
+         * 入力：ally＝被弾する味方ユニット／enemy＝攻撃した敵ユニット／hitAllies＝この攻撃で被弾解決を実行した味方ユニットの記録先（回避・無効化した場合も含む）。
+         * 依存先：state.turn、state.spirit、state.esper、state._guardians、state._sisterAlive、state._twinHitSet、盤面・地形・ユニット・随行の検索（getTerrainAt／getUnitAt／followerAt）、JOB_TRAITS・ELEMENTS等の戦闘定義、Math.random。
+         * 副作用：ally／enemy のHP・位置・状態・各種フラグを変更する。hitAllies へ対象を追加する。味方側の状態も書き換える（_guardians の生成、_sisterAlive の減算、_twinHitSet への追加）。被弾演出・表示を実行する。queueHitReaction へ被弾演出を予約する（演出専用で、状態は変えない）。反撃・反射のダメージはすべて関数内で直接適用する。
+         * 戻り値：なし。
+         * 約束：現行ストーリーの味方被弾挙動を正とする。計算式・判定順序・乱数の消費順序と回数を変えない。陣営やターンの向きによる分岐を追加しない。
+         * 既知の逸脱：現状は state 経由で自陣営前提の情報（精霊・守護者など）を参照している。第2段で盤面・所属・所有者を明示的な入力へ移行する。引数名 ally／enemy は移行中の暫定名で、第2段で target／attacker へ改名する。
+         * 未対応範囲：随行キャラへの被弾、攻撃側の効果で防御側が吹き飛ぶ処理（トゲ・激突ダメージを含む）、攻撃全体の対象選定と終了処理。防御側が攻撃側を吹き飛ばす重力反発は本関数の担当。
+         * 発動順序：フルカウンターと特性リベンジの抽選は回避チェーンより前に引く。回避はチェーンの上から最初に成立したものだけが有効。被弾成立時の反応順は、シールドバッシュ→カウンター→重力反発→リベンジ→魅了→幻獣の反撃→撃ち返し。反射・反撃の基準値は軽減・シールド前の dmg。
+         * 死亡時の扱い：カウンター・リベンジ・撃ち返しは防御側が倒れたら発動しない。シールドバッシュ・重力反発・魅了・幻獣の反撃は防御側が倒れても発動する（現行仕様）。死亡処理そのものは担当しない（HPを0にするまで）。
+         * 対応するテスト：check564（シード固定の敵ターン等価検証）。
+         * 呼び出し元：proceedToEnemyTurn の敵攻撃フェイズ。VS防御側への接続は第2段で行う。
          */
         function resolveHitOnAlly(ally, enemy, hitAllies) {
                             // 重騎士は被ダメージ25%軽減！
