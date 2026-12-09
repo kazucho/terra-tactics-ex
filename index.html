@@ -3997,7 +3997,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.65.797184';
+        const GAME_VERSION = '3.66.970302';
 
         let openingDone = false;
         function dismissOpening() {
@@ -10306,6 +10306,137 @@ const SE_AUDIO = {
         }
 
         function expireTempSprings() { if (!state.terrain) return; let changed = false; state.terrain = state.terrain.filter(t => { if (t.type === 'spring' && t.temp) { t.ttl = (t.ttl || 1) - 1; if (t.ttl <= 0) { changed = true; return false; } } return true; }); if (changed) renderTerrain(); }
+        /*
+         * 【契約】被弾解決（受け側の共通関数）
+         * 役割：攻撃が防御側の1体に着弾した時の、軽減・回避・反応（カウンター／シールドバッシュ／反発／報復など）をすべて解決する。
+         * 入力：ally＝受ける側、enemy＝攻撃してきた側、hitAllies＝この攻撃で被弾した防御側の記録先。
+         * 約束：
+         *  - 陣営やターンの向きで挙動を変えない。防御側の正はこの経路（ストーリーの敵攻撃で味方が受ける時）。
+         *  - 乱数の消費順序・回数を変えない（検証はシード固定の前後一致で担保される）。
+         *  - 反応の実行は queueHitReaction への予約まで。実際の反撃は呼び出し側のキュー処理で行う。
+         * 呼び出し元：proceedToEnemyTurn の敵攻撃フェイズ。VS防御側への接続は正規化の次段で行う。
+         */
+        function resolveHitOnAlly(ally, enemy, hitAllies) {
+                            // 重騎士は被ダメージ25%軽減！
+                            const jobMitigation = jobMitigationOf(ally);
+                            if (!state._guardians) buildTraitIndex();
+                            let guarded = false, walled = false;
+                            for (const g of state._guardians) { if (g.u.id !== ally.id && g.u.hp > 0 && Math.max(Math.abs(g.u.x - ally.x), Math.abs(g.u.y - ally.y)) <= 1) { if (g.mult <= 0.6) walled = true; else guarded = true; } }
+                            const guardMult = walled ? 0.6 : (guarded ? 0.75 : 1.0);
+                            const elemMult = getElementMultiplier(enemy.element, ally.element);
+                            const weapMult = getWeaponMultiplier(enemy, ally);
+                            let dmg = Math.round(enemyAtkOf(enemy) * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1) * ((ally.buffDefT || 0) > 0 ? 0.8 : 1));
+                            
+                            let _fcRoll = 0;
+                            if ((ally._fullCounterT || 0) > 0) { const _r = Math.random(); _fcRoll = _r < 0.5 ? 1 : (_r < 0.7 ? 2 : (_r < 0.8 ? 4 : 3)); }
+                            let _trRoll = 0;
+                            if (_fcRoll === 0 && (JOB_TRAITS[ally.job] || {}).revenge) { const _r = Math.random(); _trRoll = _r < 0.2 ? 2 : (_r < 0.3 ? 4 : 3); }
+                            if ((ally.bunshin || 0) > 0) {
+                                ally.bunshin--;
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '分身！ 回避', '#a5f3fc', '16px');
+                            } else if ((JOB_TRAITS[ally.job] || {}).bunshin && Math.random() < 0.5) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fcd34d', '16px');
+                            } else if (ally.job === 'blackcat' && Math.random() < 0.4) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fcd34d', '16px');
+                                if (ally.id === 'f7' && enemy.hp > 0) {
+                                    const ct = Math.max(1, Math.round(ally.atk * 1.1));
+                                    enemy.hp = Math.max(0, enemy.hp - ct);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `引っ掻き返し! -${ct}`, '#4ade80', '13px');
+                                }
+                            } else if (ally.id === 'f9' && Math.random() < 0.3) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fcd34d', '16px');
+                            } else if (ally.id === 'n18' && Math.random() < 0.7) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fde047', '16px');
+                            } else if (ally.id === 'n10' && state.spirit && (state.turn - (state.spirit.summonTurn ?? -99)) <= 1) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '白狐の身代わり!', '#fcd34d', '14px');
+                            } else if (ally.id === 'n12' && (getTerrainAt(ally.x, ally.y) || {}).type === 'spring') {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '地脈の守り!', '#4ade80', '14px');
+                            } else if (ally.id === 's2' && !ally._afterimageUsed) {
+                                ally._afterimageUsed = true;
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '残像! 回避', '#a5f3fc', '16px');
+                            } else if (ally.id === 'n14' && Math.random() < 0.3 && phaseShiftAlly(ally)) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '位相ずらし!', '#c4b5fd', '14px');
+                            } else if (ally.id === 'p2' && Math.random() < 0.4) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '風読み! 回避', '#a5f3fc', '14px');
+                            } else if (ally.id === 'n17' && Math.random() < 0.3) {
+                                enemy.atkDownT = Math.max(enemy.atkDownT || 0, 2);
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '言いくるめた!', '#fcd34d', '14px');
+                            } else if (ally.id === 'n2' && (ally.jumpEvaT || 0) > 0 && Math.random() < 0.5) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'ジャンプ! 回避', '#7dd3fc', '16px');
+                            } else if (_fcRoll === 4 || _trRoll === 4) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'カウンターバニッシュ! 消失', '#e9d5ff', '16px');
+                            } else if (_fcRoll === 1) {
+                                const ref = Math.max(1, Math.round(dmg * 1.0));
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'フルカウンター! 無効', '#fda4af', '16px');
+                                if (enemy.hp > 0) { enemy.hp = Math.max(0, enemy.hp - ref); showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `反射! -${ref}`, '#fda4af', '13px'); }
+                            } else if ((JOB_TRAITS[ally.job] || {}).sungrace && sunMultOf(ally) >= 1.8) {
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'ザ・ワン! 無敵', '#fbbf24', '16px');
+                            } else if (ally.id === 'p1' && Math.random() < (isEvolved(ally) ? 0.35 : 0.25)) {
+                                const mkg = Math.max(1, Math.round(ally.atk * getElementMultiplier(ally.element, enemy.element)));
+                                enemy.hp = Math.max(0, enemy.hp - mkg);
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '見切り!', '#a5f3fc', '14px');
+                                showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `反撃! -${mkg}`, '#4ade80', '13px');
+                            } else {
+                                let hpDmg = dmg;
+                                if ((ally.guardTurn || 0) === state.turn && ally.guardRate) hpDmg = Math.max(1, Math.round(hpDmg * (1 - ally.guardRate)));
+                                if ((ally.shieldHp || 0) > 0) { const absorbed = Math.min(ally.shieldHp, hpDmg); ally.shieldHp -= absorbed; hpDmg -= absorbed; if (ally.shieldHp <= 0) showFloatingText(ally.x + 0.5, ally.y + 0.55, 'シールド消滅', '#93c5fd', '11px'); }
+                                ally.hp = Math.max(0, ally.hp - hpDmg);
+                                if (guarded) showFloatingText(ally.x + 0.5, ally.y + 0.85, '守護!', '#fcd34d', '12px');
+                                showFloatingText(ally.x + 0.5, ally.y + 0.3, hpDmg > 0 ? `-${hpDmg}` : 'シールドで無効!', '#f87171', '18px');
+                                const sbRate = (ally.id === 'k1' && (ally.wallTauntT || 0) > 0) ? 0.8 : (ally._shieldbashRate !== undefined ? ally._shieldbashRate : (JOB_TRAITS[ally.job] || {}).shieldbash);
+                                if (sbRate && dmg > 0 && enemy.hp > 0) {
+                                    const reflect = Math.max(1, Math.round(dmg * sbRate));
+                                    enemy.hp = Math.max(0, enemy.hp - reflect);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, `${sbRate >= 0.8 ? '鉄壁反射' : 'シールドバッシュ'}! -${reflect}`, '#fcd34d', '13px');
+                                }
+                                const ctRate = ally._counterRate !== undefined ? ally._counterRate : (JOB_TRAITS[ally.job] || {}).counter;
+                                if (ctRate && dmg > 0 && enemy.hp > 0 && ally.hp > 0 && (!ally._counterAdj || (() => { const es = enemy.size || 1; for (let ex = enemy.x; ex < enemy.x + es; ex++) for (let ey = enemy.y; ey < enemy.y + es; ey++) { if (Math.abs(ex - ally.x) + Math.abs(ey - ally.y) === 1) return true; } return false; })())) {
+                                    const ct = Math.max(1, Math.round(ally.atk * ctRate * getElementMultiplier(ally.element, enemy.element)));
+                                    enemy.hp = Math.max(0, enemy.hp - ct);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `カウンター! -${ct}`, '#4ade80', '13px');
+                                }
+                                
+                                if ((JOB_TRAITS[ally.job] || {}).repelKb && dmg > 0 && enemy.hp > 0 && (enemy.size || 1) <= 1 && Math.random() < 0.5) {
+                                    let kx = Math.sign(enemy.x - ally.x), ky = Math.sign(enemy.y - ally.y);
+                                    if (kx === 0 && ky === 0) ky = -1;
+                                    if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
+                                    let movedKb = 0;
+                                    for (let stepKb = 0; stepKb < 2; stepKb++) {
+                                        const nx = enemy.x + kx, ny = enemy.y + ky;
+                                        const terrKb = getTerrainAt(nx, ny);
+                                        const blockedKb = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || (terrKb && terrKb.type === 'rock') || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
+                                        if (blockedKb) break;
+                                        enemy.x = nx; enemy.y = ny; movedKb++;
+                                    }
+                                    updateUnitElementPosition(enemy);
+                                    showFloatingText(ally.x + 0.5, ally.y + 0.3, '重力反発!', '#a78bfa', '13px');
+                                    if (movedKb < 2) { const crashKb = Math.max(1, Math.round(ally.atk * 0.4)); enemy.hp = Math.max(0, enemy.hp - crashKb); showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `激突! -${crashKb}`, '#fb923c', '13px'); }
+                                }if ((_fcRoll === 2 || _trRoll === 2) && ally.hp > 0 && enemy.hp > 0) { const rev = Math.max(1, Math.round(dmg * 2)); enemy.hp = Math.max(0, enemy.hp - rev); showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `リベンジカウンター! -${rev}`, '#fb7185', '14px'); }
+                                if (ally.id === 'f5' && enemy.hp > 0 && Math.random() < 0.35 && tryApplyStatus(enemy, 'charm')) {
+                                    enemy.charmedStopT = Math.max(enemy.charmedStopT || 0, 1);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, '色香に魅了!', '#f9a8d4', '13px');
+                                }
+                                if (ally.id === 'f1' && state.esper && enemy.hp > 0) {
+                                    const ep = Math.max(1, Math.round(state.esper.power * 0.5));
+                                    enemy.hp = Math.max(0, enemy.hp - ep);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `幻獣の反撃! -${ep}`, '#4ade80', '13px');
+                                }
+                                if (ally.id === 's4' && enemy.hp > 0 && ally.hp > 0 && Math.random() < 0.4) {
+                                    const ct2 = Math.max(1, Math.round(ally.atk * getElementMultiplier(ally.element, enemy.element)));
+                                    enemy.hp = Math.max(0, enemy.hp - ct2);
+                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `撃ち返し! -${ct2}`, '#4ade80', '13px');
+                                }
+                                if (enemy.hp <= 0 && enemy.sisterGroup && !enemy._sisterCounted) { enemy._sisterCounted = true; if (state._sisterAlive !== undefined) state._sisterAlive--; }
+                                if (enemy.twinGroup && state._twinHitSet) {
+                                    if (state._twinHitSet.has(ally.id)) showFloatingText(ally.x + 0.5, ally.y + 0.85, '双星の挟撃!', '#fda4af', '12px');
+                                    state._twinHitSet.add(ally.id);
+                                }
+                            }
+                            if (!hitAllies.includes(ally)) hitAllies.push(ally);
+
+                            queueHitReaction(ally, hitKindOf(enemy, true), (ELEMENTS[enemy.element] || {}).color);
+        }
+
         async function proceedToEnemyTurn() {
             // チュートリアル中は敵ターンを実行せず、解決後のステップ判定だけを行う
             if (state._mirrorFoeTurn) return; // v502: ミラーの相手ターン解決の末尾からの再入を止める
@@ -10492,125 +10623,7 @@ const SE_AUDIO = {
                         const occ = getUnitAt(cell.x, cell.y);
                         if (occ && occ.side === 'ally') {
                             hitAny = true;
-                            const ally = occ.unit;
-                            // 重騎士は被ダメージ25%軽減！
-                            const jobMitigation = jobMitigationOf(ally);
-                            if (!state._guardians) buildTraitIndex();
-                            let guarded = false, walled = false;
-                            for (const g of state._guardians) { if (g.u.id !== ally.id && g.u.hp > 0 && Math.max(Math.abs(g.u.x - ally.x), Math.abs(g.u.y - ally.y)) <= 1) { if (g.mult <= 0.6) walled = true; else guarded = true; } }
-                            const guardMult = walled ? 0.6 : (guarded ? 0.75 : 1.0);
-                            const elemMult = getElementMultiplier(enemy.element, ally.element);
-                            const weapMult = getWeaponMultiplier(enemy, ally);
-                            let dmg = Math.round(enemyAtkOf(enemy) * twinSisterMult(enemy, ally) * elemMult * jobMitigation * weapMult * guardMult * toughMult(ally) * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1) * ((ally.wallT || 0) > 0 ? 0.5 : 1) * ((ally.buffDefT || 0) > 0 ? 0.8 : 1));
-                            
-                            let _fcRoll = 0;
-                            if ((ally._fullCounterT || 0) > 0) { const _r = Math.random(); _fcRoll = _r < 0.5 ? 1 : (_r < 0.7 ? 2 : (_r < 0.8 ? 4 : 3)); }
-                            let _trRoll = 0;
-                            if (_fcRoll === 0 && (JOB_TRAITS[ally.job] || {}).revenge) { const _r = Math.random(); _trRoll = _r < 0.2 ? 2 : (_r < 0.3 ? 4 : 3); }
-                            if ((ally.bunshin || 0) > 0) {
-                                ally.bunshin--;
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '分身！ 回避', '#a5f3fc', '16px');
-                            } else if ((JOB_TRAITS[ally.job] || {}).bunshin && Math.random() < 0.5) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fcd34d', '16px');
-                            } else if (ally.job === 'blackcat' && Math.random() < 0.4) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fcd34d', '16px');
-                                if (ally.id === 'f7' && enemy.hp > 0) {
-                                    const ct = Math.max(1, Math.round(ally.atk * 1.1));
-                                    enemy.hp = Math.max(0, enemy.hp - ct);
-                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `引っ掻き返し! -${ct}`, '#4ade80', '13px');
-                                }
-                            } else if (ally.id === 'f9' && Math.random() < 0.3) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fcd34d', '16px');
-                            } else if (ally.id === 'n18' && Math.random() < 0.7) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'かわした!', '#fde047', '16px');
-                            } else if (ally.id === 'n10' && state.spirit && (state.turn - (state.spirit.summonTurn ?? -99)) <= 1) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '白狐の身代わり!', '#fcd34d', '14px');
-                            } else if (ally.id === 'n12' && (getTerrainAt(ally.x, ally.y) || {}).type === 'spring') {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '地脈の守り!', '#4ade80', '14px');
-                            } else if (ally.id === 's2' && !ally._afterimageUsed) {
-                                ally._afterimageUsed = true;
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '残像! 回避', '#a5f3fc', '16px');
-                            } else if (ally.id === 'n14' && Math.random() < 0.3 && phaseShiftAlly(ally)) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '位相ずらし!', '#c4b5fd', '14px');
-                            } else if (ally.id === 'p2' && Math.random() < 0.4) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '風読み! 回避', '#a5f3fc', '14px');
-                            } else if (ally.id === 'n17' && Math.random() < 0.3) {
-                                enemy.atkDownT = Math.max(enemy.atkDownT || 0, 2);
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '言いくるめた!', '#fcd34d', '14px');
-                            } else if (ally.id === 'n2' && (ally.jumpEvaT || 0) > 0 && Math.random() < 0.5) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'ジャンプ! 回避', '#7dd3fc', '16px');
-                            } else if (_fcRoll === 4 || _trRoll === 4) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'カウンターバニッシュ! 消失', '#e9d5ff', '16px');
-                            } else if (_fcRoll === 1) {
-                                const ref = Math.max(1, Math.round(dmg * 1.0));
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'フルカウンター! 無効', '#fda4af', '16px');
-                                if (enemy.hp > 0) { enemy.hp = Math.max(0, enemy.hp - ref); showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `反射! -${ref}`, '#fda4af', '13px'); }
-                            } else if ((JOB_TRAITS[ally.job] || {}).sungrace && sunMultOf(ally) >= 1.8) {
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, 'ザ・ワン! 無敵', '#fbbf24', '16px');
-                            } else if (ally.id === 'p1' && Math.random() < (isEvolved(ally) ? 0.35 : 0.25)) {
-                                const mkg = Math.max(1, Math.round(ally.atk * getElementMultiplier(ally.element, enemy.element)));
-                                enemy.hp = Math.max(0, enemy.hp - mkg);
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, '見切り!', '#a5f3fc', '14px');
-                                showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `反撃! -${mkg}`, '#4ade80', '13px');
-                            } else {
-                                let hpDmg = dmg;
-                                if ((ally.guardTurn || 0) === state.turn && ally.guardRate) hpDmg = Math.max(1, Math.round(hpDmg * (1 - ally.guardRate)));
-                                if ((ally.shieldHp || 0) > 0) { const absorbed = Math.min(ally.shieldHp, hpDmg); ally.shieldHp -= absorbed; hpDmg -= absorbed; if (ally.shieldHp <= 0) showFloatingText(ally.x + 0.5, ally.y + 0.55, 'シールド消滅', '#93c5fd', '11px'); }
-                                ally.hp = Math.max(0, ally.hp - hpDmg);
-                                if (guarded) showFloatingText(ally.x + 0.5, ally.y + 0.85, '守護!', '#fcd34d', '12px');
-                                showFloatingText(ally.x + 0.5, ally.y + 0.3, hpDmg > 0 ? `-${hpDmg}` : 'シールドで無効!', '#f87171', '18px');
-                                const sbRate = (ally.id === 'k1' && (ally.wallTauntT || 0) > 0) ? 0.8 : (ally._shieldbashRate !== undefined ? ally._shieldbashRate : (JOB_TRAITS[ally.job] || {}).shieldbash);
-                                if (sbRate && dmg > 0 && enemy.hp > 0) {
-                                    const reflect = Math.max(1, Math.round(dmg * sbRate));
-                                    enemy.hp = Math.max(0, enemy.hp - reflect);
-                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, `${sbRate >= 0.8 ? '鉄壁反射' : 'シールドバッシュ'}! -${reflect}`, '#fcd34d', '13px');
-                                }
-                                const ctRate = ally._counterRate !== undefined ? ally._counterRate : (JOB_TRAITS[ally.job] || {}).counter;
-                                if (ctRate && dmg > 0 && enemy.hp > 0 && ally.hp > 0 && (!ally._counterAdj || (() => { const es = enemy.size || 1; for (let ex = enemy.x; ex < enemy.x + es; ex++) for (let ey = enemy.y; ey < enemy.y + es; ey++) { if (Math.abs(ex - ally.x) + Math.abs(ey - ally.y) === 1) return true; } return false; })())) {
-                                    const ct = Math.max(1, Math.round(ally.atk * ctRate * getElementMultiplier(ally.element, enemy.element)));
-                                    enemy.hp = Math.max(0, enemy.hp - ct);
-                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `カウンター! -${ct}`, '#4ade80', '13px');
-                                }
-                                
-                                if ((JOB_TRAITS[ally.job] || {}).repelKb && dmg > 0 && enemy.hp > 0 && (enemy.size || 1) <= 1 && Math.random() < 0.5) {
-                                    let kx = Math.sign(enemy.x - ally.x), ky = Math.sign(enemy.y - ally.y);
-                                    if (kx === 0 && ky === 0) ky = -1;
-                                    if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
-                                    let movedKb = 0;
-                                    for (let stepKb = 0; stepKb < 2; stepKb++) {
-                                        const nx = enemy.x + kx, ny = enemy.y + ky;
-                                        const terrKb = getTerrainAt(nx, ny);
-                                        const blockedKb = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || (terrKb && terrKb.type === 'rock') || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
-                                        if (blockedKb) break;
-                                        enemy.x = nx; enemy.y = ny; movedKb++;
-                                    }
-                                    updateUnitElementPosition(enemy);
-                                    showFloatingText(ally.x + 0.5, ally.y + 0.3, '重力反発!', '#a78bfa', '13px');
-                                    if (movedKb < 2) { const crashKb = Math.max(1, Math.round(ally.atk * 0.4)); enemy.hp = Math.max(0, enemy.hp - crashKb); showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `激突! -${crashKb}`, '#fb923c', '13px'); }
-                                }if ((_fcRoll === 2 || _trRoll === 2) && ally.hp > 0 && enemy.hp > 0) { const rev = Math.max(1, Math.round(dmg * 2)); enemy.hp = Math.max(0, enemy.hp - rev); showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `リベンジカウンター! -${rev}`, '#fb7185', '14px'); }
-                                if (ally.id === 'f5' && enemy.hp > 0 && Math.random() < 0.35 && tryApplyStatus(enemy, 'charm')) {
-                                    enemy.charmedStopT = Math.max(enemy.charmedStopT || 0, 1);
-                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, '色香に魅了!', '#f9a8d4', '13px');
-                                }
-                                if (ally.id === 'f1' && state.esper && enemy.hp > 0) {
-                                    const ep = Math.max(1, Math.round(state.esper.power * 0.5));
-                                    enemy.hp = Math.max(0, enemy.hp - ep);
-                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `幻獣の反撃! -${ep}`, '#4ade80', '13px');
-                                }
-                                if (ally.id === 's4' && enemy.hp > 0 && ally.hp > 0 && Math.random() < 0.4) {
-                                    const ct2 = Math.max(1, Math.round(ally.atk * getElementMultiplier(ally.element, enemy.element)));
-                                    enemy.hp = Math.max(0, enemy.hp - ct2);
-                                    showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.85, `撃ち返し! -${ct2}`, '#4ade80', '13px');
-                                }
-                                if (enemy.hp <= 0 && enemy.sisterGroup && !enemy._sisterCounted) { enemy._sisterCounted = true; if (state._sisterAlive !== undefined) state._sisterAlive--; }
-                                if (enemy.twinGroup && state._twinHitSet) {
-                                    if (state._twinHitSet.has(ally.id)) showFloatingText(ally.x + 0.5, ally.y + 0.85, '双星の挟撃!', '#fda4af', '12px');
-                                    state._twinHitSet.add(ally.id);
-                                }
-                            }
-                            if (!hitAllies.includes(ally)) hitAllies.push(ally);
-
-                            queueHitReaction(ally, hitKindOf(enemy, true), (ELEMENTS[enemy.element] || {}).color);
+                            resolveHitOnAlly(occ.unit, enemy, hitAllies);
                         }
                         const fol = followerAt(cell.x, cell.y);
                         if (fol && fol.hp > 0 && targetableFollowers().includes(fol)) {
