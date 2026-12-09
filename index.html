@@ -3997,7 +3997,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.62.597220';
+        const GAME_VERSION = '3.63.255399';
 
         let openingDone = false;
         function dismissOpening() {
@@ -8835,7 +8835,7 @@ const SE_AUDIO = {
                 if (getUnitAt(nx, ny) || followerAt(nx, ny)) continue;
                 spots.push({ x: nx, y: ny });
             }
-            const others = state.allies.filter(a => a.id !== user.id && a.hp > 0);
+            const others = state.allies.filter(a => a.id !== user.id && a.hp > 0 && (Math.abs(a.x - user.x) > 1 || Math.abs(a.y - user.y) > 1));
             let moved = 0;
             others.forEach((a, i) => {
                 if (i >= spots.length) return;
