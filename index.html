@@ -3997,7 +3997,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.67.896493';
+        const GAME_VERSION = '3.68.412607';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4838,6 +4838,25 @@ const SE_AUDIO = {
             }
         }
         async function mirrorCampStartFx(targets, srcUnits, traps) {
+            // VS：行動制限ステータスの消費（自陣営ターン開始時）。ストーリーの敵フェイズ判定（proceedToEnemyTurn）と同義：
+            // 凍結・感電・魅了はそのターンの行動不可（_vsStopped）、足止めはドラッグ不可（_vsRooted）として印を付け、カウンタを1減らす。
+            let stoppedAny = false;
+            for (const e of targets) {
+                e._vsStopped = null; e._vsRooted = false;
+                if (e.hp <= 0) continue;
+                if ((e.stunT || 0) > 0) {
+                    e.stunT--; e._vsStopped = 'stun'; stoppedAny = true;
+                    showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, e.stunKind === 'shock' ? '感電で動けない!' : '凍結で動けない!', '#93c5fd', '13px');
+                } else if ((e.charmedStopT || 0) > 0) {
+                    e.charmedStopT--; e._vsStopped = 'charm'; stoppedAny = true;
+                    showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, '魅了されて動けない!♥', '#f9a8d4', '13px');
+                }
+                if ((e.rootT || 0) > 0) {
+                    e.rootT--; e._vsRooted = true; stoppedAny = true;
+                    showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, '足止めで動けない!', '#d8b36a', '13px');
+                }
+            }
+            if (stoppedAny) { renderUnits(); await sleep(350); }
             let hit = false;
             for (const e of targets) {
                 if (e.hp > 0 && (e.slipT || 0) > 0) { hit = true; const sd = Math.max(1, Math.round(e.maxHp * (e.slipPct || 0.05))); e.hp = Math.max(0, e.hp - sd); e.slipT -= 1; showFloatingText(e.x + 0.5, e.y + 0.4, `スリップ -${sd}`, '#c084fc', '14px'); playSE('skill_blast', 0.5); }
@@ -5253,7 +5272,7 @@ const SE_AUDIO = {
             try { return planFoeMoveInner(style); } finally { FOE_PLAN_PER_SEC = prevPerSec; }
         }
         function planFoeMoveInner(style) {
-            const movers = state.allies.filter(a => a.hp > 0 && !a.free);
+            const movers = state.allies.filter(a => a.hp > 0 && !a.free && !a._vsStopped && !a._vsRooted);
             const foesAlive = state.enemies.filter(e => e.hp > 0 && !e._folView);
             if (!movers.length || !foesAlive.length) return null;
             const snap = state.allies.map(a => [a, a.x, a.y]);
@@ -6850,6 +6869,8 @@ const SE_AUDIO = {
 
         // 直線上の2点間に敵が居たらチェーンは繋がらない
         function detectPincers() {
+            // VSで行動不可の印が付いたユニットは、挟撃の端・追込・チェーンのいずれにも参加しない（ストーリーでは印は付かない）
+            const vsOut = (u) => isVsBattle() && !!u._vsStopped;
             const pincerGroups = [];
 
             // 横方向スキャン
@@ -6857,7 +6878,7 @@ const SE_AUDIO = {
                 let x = 0;
                 while (x < COLS) {
                     const left = getUnitAt(x, y);
-                    if (left && left.side === 'ally' && !left.unit.free) {
+                    if (left && left.side === 'ally' && !left.unit.free && !vsOut(left.unit)) {
                         let scanX = x + 1;
                         const enemies = new Set();
                         while (scanX < COLS) {
@@ -6869,7 +6890,7 @@ const SE_AUDIO = {
                         }
                         if (enemies.size > 0 && scanX < COLS) {
                             const right = getUnitAt(scanX, y);
-                            if (right && right.side === 'ally' && !right.unit.free) {
+                            if (right && right.side === 'ally' && !right.unit.free && !vsOut(right.unit)) {
                                 pincerGroups.push({
                                     enemyIds: enemies,
                                     pincerAllyIds: new Set([left.unit.id, right.unit.id]),
@@ -6887,7 +6908,7 @@ const SE_AUDIO = {
                 let y = 0;
                 while (y < ROWS) {
                     const top = getUnitAt(x, y);
-                    if (top && top.side === 'ally' && !top.unit.free) {
+                    if (top && top.side === 'ally' && !top.unit.free && !vsOut(top.unit)) {
                         let scanY = y + 1;
                         const enemies = new Set();
                         while (scanY < ROWS) {
@@ -6899,7 +6920,7 @@ const SE_AUDIO = {
                         }
                         if (enemies.size > 0 && scanY < ROWS) {
                             const bottom = getUnitAt(x, scanY);
-                            if (bottom && bottom.side === 'ally' && !bottom.unit.free) {
+                            if (bottom && bottom.side === 'ally' && !bottom.unit.free && !vsOut(bottom.unit)) {
                                 pincerGroups.push({
                                     enemyIds: enemies,
                                     pincerAllyIds: new Set([top.unit.id, bottom.unit.id]),
@@ -6924,7 +6945,7 @@ const SE_AUDIO = {
                 if (!e || e.side !== 'enemy') return;
                 const ua = getUnitAt(c.a[0], c.a[1]);
                 const ub = getUnitAt(c.b[0], c.b[1]);
-                if (ua && ua.side === 'ally' && !ua.unit.free && ub && ub.side === 'ally' && !ub.unit.free) {
+                if (ua && ua.side === 'ally' && !ua.unit.free && !vsOut(ua.unit) && ub && ub.side === 'ally' && !ub.unit.free && !vsOut(ub.unit)) {
                     pincerGroups.push({
                         enemyIds: new Set([e.unit.id]),
                         pincerAllyIds: new Set([ua.unit.id, ub.unit.id]),
@@ -6967,7 +6988,7 @@ const SE_AUDIO = {
                     const x = parts[0], y = parts[1];
                     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;
                     const occ = getUnitAt(x, y);
-                    if (!occ || occ.side !== 'ally' || occ.unit.free) return;
+                    if (!occ || occ.side !== 'ally' || occ.unit.free || vsOut(occ.unit)) return;
                     const key = e.id + ':' + occ.unit.id;
                     if (corneredPairs.has(key)) return;
                     corneredPairs.add(key);
@@ -6983,7 +7004,7 @@ const SE_AUDIO = {
                     .filter(Boolean);
                 if (pincers.length >= 1) {
                     state.allies.forEach(a => {
-                        if (a.hp <= 0 || a.free || chainSet.has(a.id)) return;
+                        if (a.hp <= 0 || a.free || chainSet.has(a.id) || vsOut(a)) return;
                         // 挟んだキャラと同行・同列で、間に障害物（岩・敵・放浪者・召喚物など）が無い場合のみチェーン対象
                         const linked = pincers.some(p => (a.x === p.x || a.y === p.y) && !lineCutByObstacle(p.x, p.y, a.x, a.y));
                         if (linked) chainSet.add(a.id);
@@ -7761,6 +7782,7 @@ const SE_AUDIO = {
             for (const a of frees) {
                 if (!state.enemies.some(e => e.hp > 0)) break;
                 if (a.hp <= 0) continue;
+                if (a._vsStopped) continue;
                 const living = state.enemies.filter(e => e.hp > 0);
                 if (!living.length) break;
                 const nearest = living.reduce((m, e) => followerDist(a, e) < followerDist(a, m) ? e : m, living[0]);
