@@ -3995,7 +3995,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.58.280395';
+        const GAME_VERSION = '3.59.906539';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4430,7 +4430,7 @@ const SE_AUDIO = {
             const tSpots = shuffleArr(Array.from({ length: COLS }, (_, x) => x).flatMap(x => Array.from({ length: ROWS - 4 }, (_, i) => i + 2).map(y => ({ x, y })))).filter(s => !enemies.some(e => s.x >= e.x && s.x < e.x + (e.size || 1) && s.y >= e.y && s.y < e.y + (e.size || 1)));
             let ti = 0;
             const tMul = state.vastFloor ? 1.7 : 1;
-            const nRock = Math.floor(Math.random() * 4 * tMul), nSpike = Math.floor(Math.random() * 5 * tMul), nSpring = Math.random() < 0.6 ? 1 + Math.floor(Math.random() * 2 * tMul) : 0;
+            const nRock = state.monsterHouse ? 0 : Math.floor(Math.random() * 4 * tMul), nSpike = state.monsterHouse ? 0 : Math.floor(Math.random() * 5 * tMul), nSpring = Math.random() < 0.6 ? 1 + Math.floor(Math.random() * 2 * tMul) : 0;
             for (let i = 0; i < nRock && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'rock' });
             for (let i = 0; i < nSpike && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'spike' });
             for (let i = 0; i < nSpring && ti < tSpots.length; i++, ti++) terrain.push({ x: tSpots[ti].x, y: tSpots[ti].y, type: 'spring' });
