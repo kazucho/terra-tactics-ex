@@ -2204,9 +2204,9 @@
                 desc: '周囲1マスで前ターンに倒れた仲間1人をHP60%で復活させる。対象がいなければ周囲の味方を回復',
                 getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } return arr; }
             },
-            summon_spirit: { name: '精霊召喚', type: 'summon', mult: 1.3, desc: '精霊を召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
+            summon_spirit: { name: '精霊召喚', type: 'summon', mult: 0.65, desc: '精霊を召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
             summon_esper: { name: '幻獣召喚', type: 'summon', mult: 1.3, desc: '幻獣を召喚（倒されるまで自動で攻撃し続ける）', getCells: (ux, uy) => [{x: ux, y: uy}] },
-            summon_babyfox: { name: 'シロといっしょ', type: 'summon', mult: 1.0, desc: '子狐シロを召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
+            summon_babyfox: { name: 'シロといっしょ', type: 'summon', mult: 0.5, desc: '子狐シロを召喚（3ターン自動攻撃）', getCells: (ux, uy) => [{x: ux, y: uy}] },
             zoltraak: { name: '十字3マス・貫魔弾', type: 'damage', mult: 3.0, desc: '上下左右3マスまでを貫く攻撃魔法。対魔族に絶大な威力を誇る', getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             zoltraak_rapid: { name: '5×5・魔弾連射', type: 'damage', mult: 2.0, hits: 3, desc: '自分中心の5×5（周囲2マス）の敵に、高速詠唱で魔弾を3連射する', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { if (dx === 0 && dy === 0) continue; const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
             senten: { name: '隣接・閃天撃', type: 'damage', mult: 2.4, desc: '隣接する敵への渾身の一閃。HPが減るほど威力が上がる', getCells: (ux, uy) => [{x: ux + 1, y: uy}, {x: ux - 1, y: uy}, {x: ux, y: uy + 1}, {x: ux, y: uy - 1}] },
@@ -3989,7 +3989,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.53.976689';
+        const GAME_VERSION = '3.54.741231';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6028,9 +6028,9 @@ const SE_AUDIO = {
             const golemOwner = units.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).golem);
             if (golemOwner) fol.golem = { ownerId: golemOwner.id, power: Math.round(golemOwner.atk * (JOB_TRAITS[golemOwner.job].golem || 1.3)), hp: Math.round(golemOwner.maxHp * 1.5), maxHp: Math.round(golemOwner.maxHp * 1.5) };
             const foxOwner = units.find(a => a.hp > 0 && a.id === 'n10');
-            if (foxOwner) fol.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 1.3 * 1.3), summonTurn: state.turn, hp: Math.round(foxOwner.maxHp * 0.5), maxHp: Math.round(foxOwner.maxHp * 0.5) };
+            if (foxOwner) fol.spirit = { ownerId: foxOwner.id, turnsLeft: 3, power: Math.round(foxOwner.atk * 0.65 * 1.3), summonTurn: state.turn, hp: Math.round(foxOwner.maxHp * 0.5), maxHp: Math.round(foxOwner.maxHp * 0.5) };
             const babyFoxOwner = units.find(a => a.hp > 0 && a.id === 'n29');
-            if (babyFoxOwner) fol.babySpirit = { ownerId: babyFoxOwner.id, turnsLeft: 3, power: Math.round(babyFoxOwner.atk * 1.0 * 1.2), summonTurn: state.turn, hp: Math.round(babyFoxOwner.maxHp * 0.35), maxHp: Math.round(babyFoxOwner.maxHp * 0.35), presetArt: 'babyfox', babyFox: true };
+            if (babyFoxOwner) fol.babySpirit = { ownerId: babyFoxOwner.id, turnsLeft: 3, power: Math.round(babyFoxOwner.atk * 0.5 * 1.2), summonTurn: state.turn, hp: Math.round(babyFoxOwner.maxHp * 0.35), maxHp: Math.round(babyFoxOwner.maxHp * 0.35), presetArt: 'babyfox', babyFox: true };
             units.forEach(a => { a.pairGrief = false; });
             const twinOwner = units.find(a => a.hp > 0 && (JOB_TRAITS[a.job] || {}).twinSara);
             if (twinOwner) fol.twin = { ownerId: twinOwner.id, name: 'サラ', presetArt: 'sara', power: Math.round(twinOwner.atk), hp: Math.round(twinOwner.maxHp * 0.8), maxHp: Math.round(twinOwner.maxHp * 0.8), element: 'fire' };
