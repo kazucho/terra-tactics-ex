@@ -3997,7 +3997,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.63.255399';
+        const GAME_VERSION = '3.64.136504';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4806,6 +4806,7 @@ const SE_AUDIO = {
                 if (!f || !(f.hp > 0)) return;
                 if ((kind === 'spirit' || kind === 'babyfox') && !((f.turnsLeft || 0) > 0)) return;
                 const owner = ownerUnits.find(u => u.id === f.ownerId);
+                if (f.ownerId && (!owner || owner.hp <= 0)) return;
                 const pos = place(f, owner); if (!pos) return;
                 const pr = folPresent(kind, f, owner);
                 views.push({
@@ -5401,6 +5402,7 @@ const SE_AUDIO = {
             if (fol) {
                 for (const k of ['spirit', 'babySpirit', 'pet', 'knight', 'golem', 'clone', 'esper', 'twin', 'luce', 'charmed']) {
                     const f = fol[k];
+                    if (f && f.hp > 0 && f.ownerId) { const o = units.find(u => u.id === f.ownerId); if (!o || o.hp <= 0) continue; }
                     if (f && f.hp > 0 && ((k !== 'spirit' && k !== 'babySpirit') || (f.turnsLeft || 0) > 0)) return false;
                 }
                 for (const k of ['decoys', 'spirits', 'train']) if ((fol[k] || []).some(f => f && f.hp > 0)) return false;
