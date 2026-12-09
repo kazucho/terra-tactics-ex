@@ -3995,7 +3995,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.57.483582';
+        const GAME_VERSION = '3.58.280395';
 
         let openingDone = false;
         function dismissOpening() {
@@ -12604,6 +12604,7 @@ const SE_AUDIO = {
                 state.pendingExtraWave = null;
                 state.pendingWave = null;
                 const prevHpX = carryHpMap(), prevSbX = {};
+                state._runHp = Object.assign({}, prevHpX);
                 state.allies.forEach(a => { prevSbX[a.id] = a.sb || 0; });
                 state.allies = getPartyMembers().map((c, idx) => ({
                     ...JSON.parse(JSON.stringify(c)),
@@ -12633,6 +12634,7 @@ const SE_AUDIO = {
                 state.pendingFloorFresh = false;
                 state.pendingWave = null;
                 const prevHpE = carryHpMap(), prevSbE = {};
+                state._runHp = Object.assign({}, prevHpE);
                 state.allies.forEach(a => { prevSbE[a.id] = a.sb || 0; });
                 state.allies = getPartyMembers().map((c, idx) => ({
                     ...JSON.parse(JSON.stringify(c)),
@@ -12659,6 +12661,7 @@ const SE_AUDIO = {
                 const advancing = target > state.waveIndex;
                 state.pendingWave = null;
                 const prevHp = carryHpMap(), prevSb = {};
+                state._runHp = Object.assign({}, prevHp);
                 state.allies.forEach(a => { prevSb[a.id] = a.sb || 0; });
                 state.allies = getPartyMembers().map((c, idx) => ({
                     ...JSON.parse(JSON.stringify(c)),
