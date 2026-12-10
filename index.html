@@ -4007,7 +4007,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.74.800904';
+        const GAME_VERSION = '3.75.398428';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5539,7 +5539,12 @@ const SE_AUDIO = {
             state.enemies.forEach(e => { if ((e.atkDownT || 0) > 0) e.atkDownT -= 1; if ((e.defDownT || 0) > 0) e.defDownT -= 1; }); // 暗闇 blindT は mirrorCampStartFx（自陣営ターン開始時）で消費するため、ここでは減らさない（二重消費防止）
             state.allies.forEach(a => { if ((a.jumpEvaT || 0) > 0) a.jumpEvaT -= 1; if ((a._fullCounterT || 0) > 0) a._fullCounterT -= 1; });
             stampFallenAllies();
-            if (!state.noTurnIncrement) { state.turn += 1; expireDecoys(); expireRisenRocks(); expireTempSprings(); }
+            if (!state.noTurnIncrement) {
+                // VS：敵陣営が自陣営の解決中に張った軽減（guardTurn＝現ラウンド）は、このままではラウンドが進んだ直後の自軍の攻撃に一致せず一度も効かない。
+                // ストーリーの意味論（張った後の相手の攻撃で効く）に揃え、敵陣営ユニットの軽減だけ有効ラウンドを次へ送る。自軍の軽減は従来どおり現ラウンドで切れる。
+                if (isVsBattle()) state.foeCamp.units.forEach(u => { if ((u.guardTurn || 0) === state.turn) u.guardTurn = state.turn + 1; });
+                state.turn += 1; expireDecoys(); expireRisenRocks(); expireTempSprings();
+            }
             state.noTurnIncrement = false;
             updateBoardAmbience();
             updateHeaderUI();
