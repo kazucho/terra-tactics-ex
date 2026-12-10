@@ -4007,7 +4007,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.77.383564';
+        const GAME_VERSION = '3.78.616361';
 
         let openingDone = false;
         function dismissOpening() {
@@ -7825,7 +7825,7 @@ const SE_AUDIO = {
             await followerStrike(es, { range: 1, steps: 3, effect: info.effect, fxColor: info.color, label: info.name });
         }
 
-        const MIMIC_COPY = 1.6; // Mimiru's mimicry power factor (pattern copy, v472 calibration)
+        const MIMIC_COPY = 0.75; // Mimiru's mimicry power factor (Stage-3 full copy via executeParticipantSkill, 2026-12-10 user decision: degraded copy 0.75 for damage and healing)
         async function freeUnitsAct() {
             const frees = state.allies.filter(a => a.free && a.hp > 0);
             for (const a of frees) {
@@ -7912,6 +7912,8 @@ const SE_AUDIO = {
                     if (!charmed && adj.length) await freeHit(a, adj[0], 0.4, '扇の一撃');
                     if (charmed) { renderUnits(); await sleep(250); }
                 } else if (a.id === 'f6') {
+                    // 正規化第3段B：ミミルは executeParticipantSkill 経由で元スキルの完全コピー（範囲・付随効果・特殊な仕組み・ジョブ特性まで）を実行する。倍率は MIMIC_COPY（0.75、ダメージ・回復とも）。
+                    // コピー元のジョブ／パターン／属性／武器／スキル名を一時的に差し替えて実行し、終わったら必ず元へ戻す。召喚系は executeParticipantSkill 側のゲートで失敗扱いになり、その場合は従来どおり隣接一撃へフォールバックする。
                     const pool = state.allies.filter(o => o.hp > 0 && o.id !== a.id && !o.free && !['healer', 'rookie_healer', 'whitemage', 'orator', 'bard', 'pharmacist', 'summoner'].includes(o.job));
                     if (pool.length && nearest) {
                         const src = pool[Math.floor(Math.random() * pool.length)];
@@ -7919,16 +7921,17 @@ const SE_AUDIO = {
                         if (nearest.hp > 0) {
                             const pat = SKILL_PATTERNS[src.skillPattern];
                             const spm = (JOB_CLASSES[src.job] || {}).skillPowerMult || 1;
-                            let targets = [];
-                            if (pat && (pat.type === 'damage' || pat.type === 'omni') && !pat.focusGroup) {
-                                const cellSet = new Set(pat.getCells(a.x, a.y).map(c => c.x + ',' + c.y));
-                                targets = living.filter(e => e.hp > 0 && (() => { for (let ex = 0; ex < (e.size || 1); ex++) for (let ey = 0; ey < (e.size || 1); ey++) if (cellSet.has((e.x + ex) + ',' + (e.y + ey))) return true; return false; })());
+                            let fired = false;
+                            if (pat) {
+                                const saved = { job: a.job, skillPattern: a.skillPattern, element: a.element, weapon: a.weapon, skillName: a.skillName };
+                                a.job = src.job; a.skillPattern = src.skillPattern; a.element = src.element; a.weapon = src.weapon; a.skillName = src.skillName;
+                                try {
+                                    const focusIds = pat.focusGroup ? new Set([nearest.id]) : new Set(state.enemies.filter(e => e.hp > 0).map(e => e.id));
+                                    fired = await executeParticipantSkill(a, { enemyIds: focusIds, pincerAllyIds: new Set([a.id]) }, 1, [], async () => {}, MIMIC_COPY, { mimic: true });
+                                } catch (e) { console.warn('mimic copy error', e); }
+                                a.job = saved.job; a.skillPattern = saved.skillPattern; a.element = saved.element; a.weapon = saved.weapon; a.skillName = saved.skillName;
                             }
-                            if (targets.length) {
-                                await playFreeCutin(a, `ものまね：${src.skillName}`);
-                                const mult = pat.mult * (pat.hits || 1) * (pat.type === 'omni' ? 7 : 1) * MIMIC_COPY * spm;
-                                for (const t of targets) { if (t.hp > 0) await freeHit(a, t, mult, src.skillName, src.element); }
-                            } else if (followerDist(a, nearest) <= 1) {
+                            if (!fired && nearest.hp > 0 && followerDist(a, nearest) <= 1) {
                                 await playFreeCutin(a, `ものまね：${src.skillName}`);
                                 await freeHit(a, nearest, MIMIC_COPY * spm, src.skillName, src.element);
                             }
@@ -9099,21 +9102,22 @@ const SE_AUDIO = {
         }
         /* 【契約】executeParticipantSkill（正規化第3段A・2026-12-10）
          * 役割：挟撃解決の参加者1人のスキル発動一式（対象算出→有用性判定→発動率→カットイン→直接打撃→型別実行→後付け効果）。
-         * 入力：ally=参加者、p=挟撃グループ（focusGroup の対象絞り込みに使用）、chainMult=チェーン倍率（呼び出し側で一度だけ計算した値）、deferredDirect=直接打撃を後回しにする参加者の受け皿（配列へ push する）、applyDirectHit=グループ側で用意した直接打撃の着弾クロージャ（グループの livingEnemies/directPlans を掴むため外へ出さない）。
+         * 入力：ally=参加者、p=挟撃グループ（focusGroup の対象絞り込みに使用）、chainMult=チェーン倍率（呼び出し側で一度だけ計算した値）、multScale=倍率の追加係数（通常1、ミミルの劣化コピーは0.75。ダメージ・回復とも skillInfo.mult 経由で効く）、opts.mimic=ミミルのコピー実行かどうか。deferredDirect=直接打撃を後回しにする参加者の受け皿（配列へ push する）、applyDirectHit=グループ側で用意した直接打撃の着弾クロージャ（グループの livingEnemies/directPlans を掴むため外へ出さない）。
          * 依存先：state（allies/enemies/terrain ほか）、SKILL_PATTERNS、JOB_CLASSES、JOB_TRAITS、着弾は landHit 経由。
          * 副作用：盤面・HP・状態異常・地形・召喚物を変更し、演出（カットイン／魔法FX／盤面FX）を登録・待機する。state._physSkillUsed へ物理スキルの使用済みを記録する。
-         * 戻り値：なし。途中終了は return（旧参加者ループの continue と等価）。
+         * 戻り値：スキルが実行されたら true、発動しなかったら false（参加者ループは戻り値を使わない。ミミルのフォールバック判定に使う）。途中終了は return（旧参加者ループの continue と等価）。
          * 約束：発動順・乱数消費順序・回数を変えない。倍率（チェーン・属性・武器）は解決の中心で計算した値をそのまま使う。防御側の反応は landHit／反応コア側の責務で、ここでは再計算しない。
          * 既知の逸脱：なし（v584 の参加者ループ本体の逐語移設＋continue→return 変換5か所のみ）。
-         * 未対応範囲：ミミルの接続は第3段B（本関数はまだ呼び出し元が参加者ループのみ）。
+         * 対応範囲：ミミル（第3段B）は multScale=MIMIC_COPY(0.75) と opts.mimic で接続。mimic 時は召喚系（summon／persuade／soul_offer）と summonClone を失敗扱いにし、呼び出し側が隣接一撃へフォールバックする。
          * 対応するテスト：check576（シード付き挟撃バッテリ・移設前後でバイト一致）、check564、repro_magic。
          * 呼び出し元：resolvePincerAttacks の参加者ループ。
          */
-        async function executeParticipantSkill(ally, p, chainMult, deferredDirect, applyDirectHit) {
+        async function executeParticipantSkill(ally, p, chainMult, deferredDirect, applyDirectHit, multScale = 1, opts = {}) {
                     // 敵が既に全滅していれば攻撃スキルはスキップ（回復は実行）
                     const baseSkillInfo = SKILL_PATTERNS[ally.skillPattern] || SKILL_PATTERNS.cross_slash;
                     const anyEnemyAlive = state.enemies.some(e => e.hp > 0);
-                    if (baseSkillInfo.type === 'damage' && !anyEnemyAlive) return;
+                    if (opts && opts.mimic && (baseSkillInfo.type === 'summon' || baseSkillInfo.type === 'persuade' || baseSkillInfo.type === 'soul_offer')) return false;
+                    if (baseSkillInfo.type === 'damage' && !anyEnemyAlive) return false;
 
                     const isPincer = p.pincerAllyIds.has(ally.id);
 
@@ -9123,7 +9127,7 @@ const SE_AUDIO = {
                         if (withSelf) arr.push({x: ux, y: uy});
                         return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS);
                     };
-                    const skillInfo = { ...baseSkillInfo, mult: (baseSkillInfo.mult + heroSkillBonus(ally)) * chainMult };
+                    const skillInfo = { ...baseSkillInfo, mult: (baseSkillInfo.mult + heroSkillBonus(ally)) * chainMult * (multScale || 1) };
                     ally._skillKind = isPincer ? 'P' : 'C';
 
                     // 対象マスを先に算出し、対象が無い攻撃スキルは発動しない（整地は岩・トゲも対象）
@@ -9173,14 +9177,14 @@ const SE_AUDIO = {
                         default:
                             skillUseful = true;
                     }
-                    if (!skillUseful) { deferredDirect.push(ally); return; }
+                    if (!skillUseful) { deferredDirect.push(ally); return false; }
 
                     // 直接攻撃スキル（物理系）は1回の解決につき1人1回まで。魔法系は何度でも発動できる
                     const PHYS_ONCE_TYPES = ['damage', 'omni', 'hybrid', 'terrain', 'gamble'];
                     const isMagicUser = MAGIC_JOBS.includes(ally.job) || ['gravitymage', 'timemage', 'necromancer', 'warper'].includes(ally.job);
                     if (PHYS_ONCE_TYPES.includes(skillInfo.type) && !isMagicUser && state._physSkillUsed && state._physSkillUsed.has(ally.id)) {
                         deferredDirect.push(ally);
-                        return;
+                        return false;
                     }
 
                     // スキル発動率判定
@@ -9189,7 +9193,7 @@ const SE_AUDIO = {
                         showFloatingText(ally.x + 0.5, ally.y, 'スキル不発…', '#94a3b8', '12px');
                         renderPartyBar();
                         deferredDirect.push(ally); await sleepFx(260);
-                        return;
+                        return false;
                     }
                     if (PHYS_ONCE_TYPES.includes(skillInfo.type) && !isMagicUser && state._physSkillUsed) state._physSkillUsed.add(ally.id);
                     if (ally.job === 'sin_sloth') ally._lanceForm = ((ally._lanceForm || 0) + 1) % 3;
@@ -9201,7 +9205,7 @@ const SE_AUDIO = {
                     let preSlotRoll = null;
                     if (skillInfo.type === 'gamble') { preSlotRoll = 1 + Math.floor(Math.random() * 6); try { await showSlotRoll(preSlotRoll); } catch (e) {} }
                     await applyDirectHit(ally);
-                    if (ally.hp <= 0) { renderUnits(); renderPartyBar(); return; }
+                    if (ally.hp <= 0) { renderUnits(); renderPartyBar(); return false; }
                     // 全画面魔法エフェクトは、消え切ってからスキルを解決する（シャントットの連続魔は omni 側で属性ごとのセットとして再生するので、ここでは発火しない）
                     try { const _mel = magicElementFor(ally, skillInfo); if (_mel && skillInfo.type !== 'omni') await playMagicFx(_mel, ally.job === 'necromancer'); } catch (e) {}
                     // 特性『時戻し』（ノクス／ティア）：スキル発動時、前ターンに戦闘不能になった味方1人をHP50%で蘇生する
@@ -9853,7 +9857,7 @@ const SE_AUDIO = {
                                 renderUnits();
                             }
                         }
-                        if (skillInfo && skillInfo.summonClone && !state._cloneUsed && !state.clone) {
+                        if (skillInfo && skillInfo.summonClone && !state._cloneUsed && !state.clone && !(opts && opts.mimic)) {
                             state._cloneUsed = true;
                             state.clone = { ownerId: ally.id, power: Math.round(ally.atk), hp: Math.round(ally.maxHp * 0.5), maxHp: Math.round(ally.maxHp * 0.5) };
                             const cc = freeCellNear(ally.x, ally.y, state.clone);
@@ -9868,6 +9872,7 @@ const SE_AUDIO = {
                     // 演出は進行に伴い盤面FXを登録するため、演出→盤面の順に待つ（敵ターン移行・クリア時と同じ対）。
                     await awaitPresentations();
                     await waitBoardFx();
+        return true;
         }
 
         async function resolvePincerAttacks() {
