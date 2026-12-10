@@ -3998,7 +3998,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.72.402691';
+        const GAME_VERSION = '3.73.148337';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4776,14 +4776,15 @@ const SE_AUDIO = {
         };
         // 【契約】statusOverlayHtml
         // 役割：行動制限ステータス（凍結・感電・魅了・足止め）を盤面タイルへ絵で重ねるHTMLを返す。♥とピンクは魅了（停止型）専用（2026-12-10ユーザー決定・案2）。
-        // 入力：u＝対象ユニット（stunT／stunKind／charmedStopT／rootT を読むだけ）
+        // 入力：u＝対象ユニット（stunT／stunKind／charmedStopT／rootT と、消費済み表示マーカー _fxStop／_fxRoot を読むだけ。マーカーは消費側が立て、効果の続くターンの間はカウンタが0でも絵を出し続ける）
         // 副作用：なし（表示専用・状態を変えない・乱数を消費しない）／戻り値：imgタグの連結文字列（該当なしは空文字）
         // 呼び出し元：renderUnits の味方タイル・敵タイル
         function statusOverlayHtml(u) {
             let h = '';
-            if ((u.charmedStopT || 0) > 0) h += `<img src="${STATUS_ART.charm}" class="status-overlay" alt="">`;
-            if ((u.stunT || 0) > 0) h += `<img src="${STATUS_ART[u.stunKind === 'shock' ? 'shock' : 'freeze']}" class="status-overlay" alt="">`;
-            if ((u.rootT || 0) > 0) h += `<img src="${STATUS_ART.root}" class="status-overlay" alt="">`;
+            if ((u.charmedStopT || 0) > 0 || u._fxStop === 'charm') h += `<img src="${STATUS_ART.charm}" class="status-overlay" alt="">`;
+            const sk = (u.stunT || 0) > 0 ? (u.stunKind === 'shock' ? 'shock' : 'freeze') : (u._fxStop === 'shock' ? 'shock' : (u._fxStop === 'freeze' ? 'freeze' : null));
+            if (sk) h += `<img src="${STATUS_ART[sk]}" class="status-overlay" alt="">`;
+            if ((u.rootT || 0) > 0 || u._fxRoot) h += `<img src="${STATUS_ART.root}" class="status-overlay" alt="">`;
             return h;
         }
         function folPresent(kind, f, owner) {
@@ -4859,19 +4860,20 @@ const SE_AUDIO = {
         async function mirrorCampStartFx(targets, srcUnits, traps) {
             // VS：行動制限ステータスの消費（自陣営ターン開始時）。ストーリーの敵フェイズ判定（proceedToEnemyTurn）と同義：
             // 凍結・感電・魅了はそのターンの行動不可（_vsStopped）、足止めはドラッグ不可（_vsRooted）として印を付け、カウンタを1減らす。
+            for (const o of (srcUnits || [])) { o._fxStop = null; o._fxRoot = false; }
             let stoppedAny = false;
             for (const e of targets) {
-                e._vsStopped = null; e._vsRooted = false;
+                e._vsStopped = null; e._vsRooted = false; e._fxStop = null; e._fxRoot = false;
                 if (e.hp <= 0) continue;
                 if ((e.stunT || 0) > 0) {
-                    e.stunT--; e._vsStopped = 'stun'; stoppedAny = true;
+                    e.stunT--; e._vsStopped = 'stun'; e._fxStop = e.stunKind === 'shock' ? 'shock' : 'freeze'; stoppedAny = true;
                     showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, e.stunKind === 'shock' ? '感電で動けない!' : '凍結で動けない!', '#93c5fd', '13px');
                 } else if ((e.charmedStopT || 0) > 0) {
-                    e.charmedStopT--; e._vsStopped = 'charm'; stoppedAny = true;
+                    e.charmedStopT--; e._vsStopped = 'charm'; e._fxStop = 'charm'; stoppedAny = true;
                     showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, '魅了されて動けない!♥', '#f9a8d4', '13px');
                 }
                 if ((e.rootT || 0) > 0) {
-                    e.rootT--; e._vsRooted = true; stoppedAny = true;
+                    e.rootT--; e._vsRooted = true; e._fxRoot = true; stoppedAny = true;
                     showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, '足止めで動けない!', '#d8b36a', '13px');
                 }
             }
@@ -10596,14 +10598,14 @@ const SE_AUDIO = {
             for (const enemy of activeEnemies) {
                 enemy.cd -= 1;
                 if ((enemy.stunT || 0) > 0) {
-                    enemy.stunT--;
+                    enemy.stunT--; enemy._fxStop = enemy.stunKind === 'shock' ? 'shock' : 'freeze';
                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, enemy.stunKind === 'shock' ? '感電で動けない!' : '凍結で動けない!', '#93c5fd', '13px');
                     renderUnits();
                     await sleep(350);
                     continue;
                 }
                 if ((enemy.charmedStopT || 0) > 0) {
-                    enemy.charmedStopT--;
+                    enemy.charmedStopT--; enemy._fxStop = 'charm';
                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, '魅了されて動けない!♥', '#f9a8d4', '13px');
                     renderUnits();
                     await sleep(350);
@@ -10611,7 +10613,7 @@ const SE_AUDIO = {
                 }
                 enemy._noMove = (enemy.rootT || 0) > 0;
                 if (enemy._noMove) {
-                    enemy.rootT--;
+                    enemy.rootT--; enemy._fxRoot = true;
                     showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.3, '足止めで動けない!', '#d8b36a', '13px');
                     renderUnits();
                     await sleep(300);
@@ -10793,6 +10795,7 @@ const SE_AUDIO = {
             }
 
             state.enemies.forEach(e => {
+                e._fxStop = null; e._fxRoot = false;
                 if ((e.atkDownT || 0) > 0) e.atkDownT -= 1;
                 if ((e.defDownT || 0) > 0) e.defDownT -= 1;
                 if ((e.blindT || 0) > 0) e.blindT -= 1;
