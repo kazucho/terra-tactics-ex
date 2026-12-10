@@ -4008,7 +4008,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.86.582913';
+        const GAME_VERSION = '3.89.402517';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5058,6 +5058,18 @@ const SE_AUDIO = {
             strategist: { name: '挟撃回避・布石', dmg: 0.85, kill: 0.9, ctrl: 1.0, heal: 0.9, react: 1.2, appr: 1.7, form: 1.2, risk: 1.4 }
         };
         let AI_PERSONALITY = 'standard';
+        // 【仮実装・調整用定数表】AI再設計の係数。後で変更可能にするため一箇所に集約（2026-12-11夜間）
+        const AI_TUNE = {
+            gamma: { casual: 0.15, greedy: 0.35, expert: 0.6, sage: 0.7 }, // 将来価値の割引
+            lambda: 1.0,          // 相手応手で受ける損失の重み（性格別は安定後に分化）
+            rho: { expert: 0.5, sage: 0.8 }, // 敵対的応手の重視度（損失への乗算で近似）
+            topK: { expert: 8, sage: 16 },   // 応手評価を行う上位候補数
+            approachW: 1.6, projW: 0.8, chainW: 8, isoW: 18, formW: 4, convW: 6, trioW: 2, carriedW: 6,
+            riskW: { casual: 70, greedy: 70, expert: 70, sage: 45 },
+            freeHitMult: 1.3,     // 放浪者の平均攻撃倍率の仮値（実倍率はキャラ毎0.4〜5.0）
+            freeSteps: 3,         // 放浪者の平均移動歩数の仮値
+            oppProjW: 0.6         // 相手完成形投影の増分の重み
+        };
         let foeEvalParts = null;
         function foeEvadeProb(t) {
             if ((t.bunshin || 0) > 0) return 1;
@@ -5192,6 +5204,13 @@ const SE_AUDIO = {
             foeEvalParts = { dmg: dmg, kill: killVal, ctrl: ctrlVal, heal: healVal, react: reactCost };
             const pw = AI_PERSONALITIES[AI_PERSONALITY] || AI_PERSONALITIES.standard;
             let score = dmg * pw.dmg + killVal * pw.kill + ctrlVal * pw.ctrl + healVal * (style === 'casual' ? 0.5 : 1.1) * pw.heal - reactCost * pw.react;
+            // 放浪者は自律で動いて攻撃する：隣接して受ける反撃相当を差し引く（布石のつもりで殴られる手を避ける）
+            state.allies.forEach(a => {
+                if (a.hp <= 0 || a.free) return;
+                defenders.forEach(foe => {
+                    if (foe.free && Math.abs(foe.x - a.x) + Math.abs(foe.y - a.y) === 1) score -= (foe.atk || 0) * 1.15;
+                });
+            });
             if (style === 'expert' || style === 'sage') {
                 let risk = 0;
                 state.allies.forEach(a => {
@@ -5237,7 +5256,7 @@ const SE_AUDIO = {
                     const s1 = ax[0], s2 = ax[1];
                     if (foeCells.has(s1[0] + ',' + s1[1]) || foeCells.has(s2[0] + ',' + s2[1])) continue;
                     const u1 = occ.get(s1[0] + ',' + s1[1]), u2 = occ.get(s2[0] + ',' + s2[1]);
-                    if (u1 && u2) { if (best < 100) best = 100; continue; }
+                    if (u1 && u2) { const vv = f.free ? 35 : 100; if (best < vv) best = vv; continue; }
                     if (u1 || u2) {
                         const open = u1 ? s2 : s1;
                         const holder = u1 || u2;
@@ -5248,7 +5267,7 @@ const SE_AUDIO = {
                             if (d < near) near = d;
                             if (d <= foeDragBudget(a)) live = true;
                         });
-                        const v = live ? 72 : Math.max(0, 44 - near * 4);
+                        const v = (live ? 72 : Math.max(0, 44 - near * 4)) * (f.free ? 0.35 : 1);
                         if (v > best) best = v;
                     } else {
                         // 両側とも空き: 2人が両スロットへ寄る収束度
@@ -5498,6 +5517,49 @@ const SE_AUDIO = {
                     for (const pr of prelim.slice(0, style === 'sage' ? 40 : 20)) cands.push(evalCand(mover, pr.path));
                 }
             }
+            // 挟み完成の網羅候補：ドラッグ状態（自分＋運ぶ味方1人）のBFSで、両スロットへ届く経路を必ず候補に入れる
+            for (const mover of movers) {
+                const budget = foeDragBudget(mover);
+                const goals = [];
+                state.enemies.forEach(f => {
+                    if (f.hp <= 0 || f._folView) return;
+                    const s = f.size || 1;
+                    goals.push([[f.x - 1, f.y], [f.x + s, f.y]], [[f.x, f.y - 1], [f.x, f.y + s]]);
+                });
+                const goalKeys = new Set();
+                goals.forEach(g => { if (foeLandable(g[0][0], g[0][1]) && foeLandable(g[1][0], g[1][1])) { goalKeys.add(g[0][0] + ',' + g[0][1] + '|' + g[1][0] + ',' + g[1][1]); goalKeys.add(g[1][0] + ',' + g[1][1] + '|' + g[0][0] + ',' + g[0][1]); } });
+                if (!goalKeys.size) continue;
+                for (const B of movers) {
+                    if (B === mover) continue;
+                    const fixed = new Set(movers.filter(u => u !== mover && u !== B).map(u => u.x + ',' + u.y));
+                    const startK = mover.x + ',' + mover.y + '|' + B.x + ',' + B.y;
+                    const prevS = new Map([[startK, null]]);
+                    const queue = [{ mx: mover.x, my: mover.y, bx: B.x, by: B.y, d: 0 }];
+                    let found = 0;
+                    while (queue.length && found < 4) {
+                        const cur = queue.shift();
+                        if (cur.d >= budget) continue;
+                        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                            const nx = cur.mx + dx, ny = cur.my + dy;
+                            if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+                            if (fixed.has(nx + ',' + ny)) continue;
+                            if (!(nx === cur.bx && ny === cur.by) && !foeLandable(nx, ny)) continue;
+                            let nbx = cur.bx, nby = cur.by;
+                            if (nx === cur.bx && ny === cur.by) { nbx = cur.mx; nby = cur.my; }
+                            const k = nx + ',' + ny + '|' + nbx + ',' + nby;
+                            if (prevS.has(k)) continue;
+                            prevS.set(k, cur.mx + ',' + cur.my + '|' + cur.bx + ',' + cur.by);
+                            if (goalKeys.has(k)) {
+                                const path = [];
+                                let kk = k;
+                                while (prevS.get(kk)) { const pp = kk.split('|')[0].split(',').map(Number); path.unshift({ x: pp[0], y: pp[1] }); kk = prevS.get(kk); }
+                                if (path.length) { cands.push(evalCand(mover, path)); found++; }
+                            }
+                            queue.push({ mx: nx, my: ny, bx: nbx, by: nby, d: cur.d + 1 });
+                        }
+                    }
+                }
+            }
             if (!cands.length) return null;
             // 自滅フィルター（全スタイル共通）: 着地したマスで両側を敵に挟まれる手は却下する。
             // ただし挟撃を完成させる手（実害のある手）は例外: ダメージと引き換えの着地は自滅ではなくトレードとして、実害ティアのリスク減点で判断する
@@ -5511,31 +5573,85 @@ const SE_AUDIO = {
                 for (const c of list) { const v = valFn(c) * (noisy ? (0.6 + Math.random() * 0.8) : 1) + (noisy ? Math.random() * 20 : 0); if (v > pickVal) { pickVal = v; pick = c; } }
                 return pick;
             };
-            // (1) 実害のある手（挟撃の完成・スキル・回復）: スタイルの流儀で選ぶ
-            const dmgCands = pool.filter(c => c.score > baseScore + 0.5 && (c.parts.dmg + c.parts.kill + c.parts.ctrl + c.parts.heal > 1));
-            if (dmgCands.length) {
-                if (style === 'casual') {
-                    const vals = dmgCands.map(c => ({ c: c, v: (c.score + c.approach) * (0.6 + Math.random() * 0.8) + Math.random() * 20 - c.risk * 60 })).sort((x, y) => y.v - x.v);
-                    if (Math.random() < 0.25 && vals[1]) return vals[1].c;
-                    return vals[0].c;
+            // 単一スカラー評価（3ティア廃止・三者合意2026-12-10）
+            // V = G増分（即時確定損得） + 布石（approach） + γ・R（応手後に残る完成形の増分） - リスク - 孤立 + 整地小項
+            const gamma = AI_TUNE.gamma[style] || 0.35;
+            const valFn = c => {
+                const g = c.score - baseScore;
+                const r = (c.proj !== null && c.proj !== undefined) ? Math.max(0, c.proj - c.score) : 0;
+                return g * 1.0
+                    + c.approach * AI_TUNE.approachW * pw2.appr
+                    + gamma * r * AI_TUNE.projW
+                    + (c.chain || 0) * AI_TUNE.chainW
+                    - c.risk * (AI_TUNE.riskW[style] || 70) * pw2.risk
+                    - Math.max(0, c.iso - 3) * AI_TUNE.isoW
+                    + c.form * AI_TUNE.formW * pw2.form
+                    + (baseConv - c.conv) * AI_TUNE.convW + (baseTrio - c.trio) * AI_TUNE.trioW
+                    + (c.carried || 0) * AI_TUNE.carriedW;
+            };
+            if (style === 'casual') {
+                const vals = pool.map(c => ({ c: c, v: valFn(c) * (0.6 + Math.random() * 0.8) + Math.random() * 20 })).sort((x, y) => y.v - x.v);
+                if (Math.random() < 0.25 && vals[1]) return vals[1].c;
+                return vals[0].c;
+            }
+            const ranked = pool.map(c => ({ c: c, v: valFn(c) })).sort((x, y) => y.v - x.v);
+            if (style !== 'expert' && style !== 'sage') return ranked[0].c;
+            // 【仮実装】相手応手項R(c)：上位K候補のみ、①敵放浪者の自律移動・攻撃シミュレーション
+            // ②相手操作キャラの応手（相手視点で陣営入替して即時評価＋完成形投影）で受ける損失を差し引く。
+            // 契約：評価前後で全ユニット位置と state.allies/enemies を必ず復元する（例外時も finally）。
+            const foeResponseLoss = (cand) => {
+                const pos = foeApplyDrag(cand.mover, cand.path);
+                pos.forEach((p, a2) => { a2.x = p.x; a2.y = p.y; });
+                let loss = 0;
+                const foeSnap = state.enemies.map(e => [e, e.x, e.y]);
+                const savedAllies = state.allies, savedEnemies = state.enemies;
+                const savedPers = AI_PERSONALITY;
+                try {
+                    // ① 敵放浪者：最寄り味方へ接近して攻撃する自律行動を近似再現（移動規則は bfsFirstStep を共有）
+                    for (const foe of state.enemies) {
+                        if (foe.hp <= 0 || !foe.free || foe._folView) continue;
+                        const living = state.allies.filter(a => a.hp > 0 && !a.free);
+                        if (!living.length) break;
+                        const nearest = living.reduce((m, a) => followerDist(foe, a) < followerDist(foe, m) ? a : m, living[0]);
+                        let n = AI_TUNE.freeSteps;
+                        while (n-- > 0 && followerDist(foe, nearest) > 1) {
+                            const step = bfsFirstStep(foe, nearest, 1);
+                            if (!step) break;
+                            foe.x = step.x; foe.y = step.y;
+                        }
+                        if (followerDist(foe, nearest) <= 1) {
+                            const dmg = Math.min(nearest.hp, (foe.atk || 0) * 2 * AI_TUNE.freeHitMult * getElementMultiplier(foe.element, nearest.element));
+                            loss += dmg + (dmg >= nearest.hp ? foeUnitVal(nearest) * 0.55 : 0);
+                        }
+                    }
+                    foeSnap.forEach(([e, x, y]) => { e.x = x; e.y = y; });
+                    // ② 相手操作キャラ：陣営を入替えて相手視点の即時評価＋完成形投影（挟み・撃破・スキルを含む）
+                    state.allies = savedEnemies.filter(e => !e._folView);
+                    state.enemies = savedAllies;
+                    AI_PERSONALITY = 'standard';
+                    const oppNow = Math.max(0, foeEvalBoard('greedy'));
+                    const oppPos = new Map(state.allies.map(a => [a, { x: a.x, y: a.y }]));
+                    const oppProj = foeProjectedEval(oppPos, 'greedy');
+                    loss += oppNow + AI_TUNE.oppProjW * Math.max(0, (oppProj || 0) - oppNow);
+                } catch (e) { /* 応手評価の失敗は損失0として本評価を壊さない */ }
+                finally {
+                    state.allies = savedAllies; state.enemies = savedEnemies;
+                    AI_PERSONALITY = savedPers;
+                    foeSnap.forEach(([e, x, y]) => { e.x = x; e.y = y; });
+                    restore();
                 }
-                if (style === 'expert' || style === 'sage') return stylePick(dmgCands, c => c.score + (c.chain || 0) * 10 + c.approach * 2 * pw2.appr + (c.proj || 0) * 0.5 - c.risk * (style === 'sage' ? 45 : 80) * pw2.risk, false);
-                return stylePick(dmgCands, c => c.score + c.approach * pw2.appr - c.risk * 60 * pw2.risk, false);
+                return loss;
+            };
+            const K = Math.min(ranked.length, AI_TUNE.topK[style] || 8);
+            const rho = AI_TUNE.rho[style] || 0.5;
+            let best = ranked[K] || ranked[0]; // 応手評価外の最上位も比較対象に残す
+            for (let i = 0; i < K; i++) {
+                const loss = foeResponseLoss(ranked[i].c);
+                ranked[i].c.respLoss = loss;
+                ranked[i].v -= AI_TUNE.lambda * (0.5 + rho) * loss;
+                if (ranked[i].v > best.v) best = ranked[i];
             }
-            // (2) 布石: 味方の支えの届く範囲（iso<=4）で、相方が届く挟みを作る/強める手。敵に隣接する着地は自滅リスク0のみ
-            const setCands = pool.filter(c => c.approach > baseAp && c.approach >= (style === 'casual' ? 40 : 28) && c.iso <= 4 && (c.adj === 0 || c.risk <= 1));
-            if (setCands.length) {
-                if (style === 'casual') return stylePick(setCands, c => c.approach * 2 * pw2.appr + c.score - c.risk * 60 * pw2.risk + (c.carried || 0) * 14, true);
-                if (style === 'greedy') return stylePick(setCands, c => c.approach * 2 * pw2.appr + c.score + (c.proj || 0) * 0.5 - c.risk * 60 * pw2.risk + (c.carried || 0) * 14, false);
-                if (style === 'expert' || style === 'sage') return stylePick(setCands, c => c.approach * 3 * pw2.appr + (c.chain || 0) * 10 + c.score + (c.proj || 0) * 0.8 - c.risk * 80 * pw2.risk + (c.carried || 0) * 18, false);
-                return stylePick(setCands, c => c.approach * 2 * pw2.appr + c.score - c.risk * 60 * pw2.risk + (c.carried || 0) * 14, false);
-            }
-            // (3) 整地: 挟みが作れない局面では、陣形を整えて集団で前へ出る（1人で深くは入らない）
-            const nearPool = pool.filter(c => c.iso <= 3);
-            const formPool = nearPool.length ? nearPool : pool;
-            if (style === 'casual') return stylePick(formPool, c => c.form * 10 * pw2.form + c.approach * pw2.appr + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 3 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, true);
-            if (style === 'expert' || style === 'sage') return stylePick(formPool, c => c.form * 10 * pw2.form + c.approach * pw2.appr + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 6 + (c.proj || 0) * 0.25 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, false);
-            return stylePick(formPool, c => c.form * 10 * pw2.form + c.approach * pw2.appr + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 3 + (c.proj || 0) * 0.25 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, false);
+            return best.c;
         }
         async function animateFoeDrag(plan) {
             // 実行はプレイヤーのドラッグと同じ stepMoveUnit（入れ替え・トゲ・着地判定まで共通処理）で1マスずつ進める
