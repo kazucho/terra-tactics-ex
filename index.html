@@ -4008,7 +4008,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.89.402517';
+        const GAME_VERSION = '3.90.204518';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5062,13 +5062,34 @@ const SE_AUDIO = {
         const AI_TUNE = {
             gamma: { casual: 0.15, greedy: 0.35, expert: 0.6, sage: 0.7 }, // 将来価値の割引
             lambda: 1.0,          // 相手応手で受ける損失の重み（性格別は安定後に分化）
-            rho: { expert: 0.5, sage: 0.8 }, // 敵対的応手の重視度（損失への乗算で近似）
+            rho: { expert: 0.5, sage: 0.8 }, // 敵対的応手の重視度 R=-[(1-ρ)平均損失+ρ最大損失]（Claude照合2026-12-11で分離）
             topK: { expert: 8, sage: 16 },   // 応手評価を行う上位候補数
             approachW: 1.6, projW: 0.8, chainW: 8, isoW: 18, formW: 4, convW: 6, trioW: 2, carriedW: 6,
             riskW: { casual: 70, greedy: 70, expert: 70, sage: 45 },
-            freeHitMult: 1.3,     // 放浪者の平均攻撃倍率の仮値（実倍率はキャラ毎0.4〜5.0）
-            freeSteps: 3,         // 放浪者の平均移動歩数の仮値
+            freeHitMult: 1.3,     // 未登録放浪者の既定攻撃倍率（登録キャラは FREE_ACT_PROFILE の実値）
+            freeSteps: 3,         // 未登録放浪者の既定移動歩数
             oppProjW: 0.6         // 相手完成形投影の増分の重み
+        };
+        // 放浪者の自律行動プロファイル（freeUnitsAct の実倍率・実歩数・射程を期待値化。Claude照合2026-12-11）
+        // mult は確率・連撃・スプラッシュ主対象分を織り込んだ期待倍率。freeUnitsAct の数値を変えたらここも同期すること（仮実装：二重管理）
+        const FREE_ACT_PROFILE = {
+            f1: { steps: 0, range: 1, mult: 0.25 },  // リエル: 逃走/徘徊、杖0.5は稀（幻獣は随行側で別途）
+            f2: { steps: 4, range: 1, mult: 1.6 },   // フェンリル 聖牙
+            f3: { steps: 3, range: 1, mult: 1.2 },   // ガルフ 大地砕き
+            f4: { steps: 2, range: 1, mult: 0.2 },   // タナカ 目潰し（ダメージなし、暗闇の価値換算）
+            f5: { steps: 3, range: 1, mult: 0.4 },   // ユウギリ 扇（魅了が本体、控えめ換算）
+            f6: { steps: 3, range: 2, mult: 1.2 },   // ミミル コピー0.75×元スキル（近似）
+            f7: { steps: 3, range: 1, mult: 0.83 },  // クロ 0.55×3連×起床率0.5
+            f8: { steps: 3, range: 2, mult: 1.3 },   // ホーク 必中の矢（ボス×1.8は下で加算）
+            f9: { steps: 4, range: 1, mult: 1.5 },   // 水着バルガス スイカ割り5.0×命中0.3
+            f10: { steps: 2, range: 3, mult: 1.6 },  // 水着プリム 花火
+            f11: { steps: 4, range: 1, mult: 1.5 },  // ヴァルハルト 天覇ダイブ（跳躍4マス）
+            f12: { steps: 1, range: 3, mult: 1.35 }, // 水着リリム 呪縛連鎖
+            f13: { steps: 2, range: 3, mult: 1.6 },  // 水着ミコト 水しぶき
+            f14: { steps: 2, range: 3, mult: 1.3 },  // 水着ティア 潮騒の時断
+            f15: { steps: 3, range: 2, mult: 0.8 },  // 水着モルガナ 魔法陣（踏み発動の期待換算）
+            f16: { steps: 3, range: 2, mult: 1.6 },  // 水着シノブ 水遁
+            f17: { steps: 0, range: 0, mult: 0 }     // 水着セラ 回復役（攻撃損失なし）
         };
         let foeEvalParts = null;
         function foeEvadeProb(t) {
@@ -5234,12 +5255,15 @@ const SE_AUDIO = {
             }
             return pick;
         }
-        function foeEnemyCells() {
-            // 挟みスロットとして永遠に立てない全マス: 敵の本体＋敵の随行ビュー＋自軍の随行（魅了人形・精霊など）。
+        function foeEnemyCells(folCells) {
+            // 挟みスロットとして永遠に立てない全マス: 敵の本体＋敵の随行ビュー＋評価対象陣営の随行（魅了人形・精霊など）。
             // 操作キャラは随行のマスへ立てないため、ここに重なる軸は整地・収束・完成形の評価から除外する（foeLandable／canDragEnter と同じ判定に寄せる）
+            // 【契約】folCells は「評価対象陣営」の随行セル集合。省略時は計画側（state の随行グローバル）。
+            // 相手視点評価では計画側の随行を流用しないこと（Claude照合2026-12-11：対称性・tier公平性の契約違反だった）。
             const cells = new Set();
             state.enemies.forEach(f => { if (f.hp <= 0) return; const s = f.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) cells.add((f.x + dx) + ',' + (f.y + dy)); });
-            followerSlots().forEach(f => { if (followerActive(f)) cells.add(f.x + ',' + f.y); });
+            if (folCells) folCells.forEach(k => cells.add(k));
+            else followerSlots().forEach(f => { if (followerActive(f)) cells.add(f.x + ',' + f.y); });
             return cells;
         }
         function foeApproachValue(pos) {
@@ -5349,13 +5373,13 @@ const SE_AUDIO = {
             });
             return best;
         }
-        function foeProjectedEval(pos, style) {
+        function foeProjectedEval(pos, style, folCells) {
             // 「完成形のシミュレーション」: 片側が確保でき、相方が翌ターンのドラッグで届く軸について、2人をスロットへ置いた完成形を実評価する
             // チェーン人数・参加者のスキルが当たる位置か・回復役の範囲と参加まで、完成形の得点として見積もれる
             const units = [];
             pos.forEach((p, a) => { if (a.hp > 0 && !a.free) units.push({ a, x: p.x, y: p.y }); });
             if (units.length < 2) return null;
-            const foeCells = foeEnemyCells();
+            const foeCells = foeEnemyCells(folCells);
             let best = null;
             state.enemies.forEach(f => {
                 if (f.hp <= 0 || f._folView) return;
@@ -5596,43 +5620,67 @@ const SE_AUDIO = {
             }
             const ranked = pool.map(c => ({ c: c, v: valFn(c) })).sort((x, y) => y.v - x.v);
             if (style !== 'expert' && style !== 'sage') return ranked[0].c;
-            // 【仮実装】相手応手項R(c)：上位K候補のみ、①敵放浪者の自律移動・攻撃シミュレーション
-            // ②相手操作キャラの応手（相手視点で陣営入替して即時評価＋完成形投影）で受ける損失を差し引く。
+            // 【仮実装】応手項R(c)＋布石正項γ·Gnext（Claude照合2026-12-11で正項追加・ρ分離）：
+            // 上位K候補のみ、①敵放浪者の自律移動・攻撃シミュレーション（実倍率・実歩数）
+            // ②相手操作キャラの応手（相手視点で陣営入替して即時評価＋完成形投影）で受ける損失と、
+            // ③自律行動後も残る自分の完成形価値 Gnext（増分、二重計上禁止）を求める。
+            // R = -[(1-ρ)平均損失 + ρ最大損失]。平均応手=相手完成形の割引投影、最大応手=相手完成形の全額。
             // 契約：評価前後で全ユニット位置と state.allies/enemies を必ず復元する（例外時も finally）。
-            const foeResponseLoss = (cand) => {
+            // 相手視点では随行セルも相手陣営のものを使う（計画側随行の流用は契約違反）。
+            const foeResponseEval = (cand) => {
                 const pos = foeApplyDrag(cand.mover, cand.path);
                 pos.forEach((p, a2) => { a2.x = p.x; a2.y = p.y; });
-                let loss = 0;
+                let lossAuto = 0, lossMean = 0, lossWorst = 0, gnext = 0;
                 const foeSnap = state.enemies.map(e => [e, e.x, e.y]);
                 const savedAllies = state.allies, savedEnemies = state.enemies;
                 const savedPers = AI_PERSONALITY;
                 try {
-                    // ① 敵放浪者：最寄り味方へ接近して攻撃する自律行動を近似再現（移動規則は bfsFirstStep を共有）
+                    // ① 敵放浪者：実プロファイル（歩数・射程・期待倍率）で接近・攻撃を再現（移動規則は bfsFirstStep を共有）
                     for (const foe of state.enemies) {
-                        if (foe.hp <= 0 || !foe.free || foe._folView) continue;
+                        if (foe.hp <= 0 || !foe.free || foe._folView || foe._vsStopped) continue;
+                        const prof = FREE_ACT_PROFILE[foe.id] || { steps: AI_TUNE.freeSteps, range: 1, mult: AI_TUNE.freeHitMult };
+                        if (!prof.mult) continue;
                         const living = state.allies.filter(a => a.hp > 0 && !a.free);
                         if (!living.length) break;
                         const nearest = living.reduce((m, a) => followerDist(foe, a) < followerDist(foe, m) ? a : m, living[0]);
-                        let n = AI_TUNE.freeSteps;
-                        while (n-- > 0 && followerDist(foe, nearest) > 1) {
-                            const step = bfsFirstStep(foe, nearest, 1);
+                        let n = prof.steps;
+                        while (n-- > 0 && followerDist(foe, nearest) > prof.range) {
+                            const step = bfsFirstStep(foe, nearest, prof.range);
                             if (!step) break;
                             foe.x = step.x; foe.y = step.y;
                         }
-                        if (followerDist(foe, nearest) <= 1) {
-                            const dmg = Math.min(nearest.hp, (foe.atk || 0) * 2 * AI_TUNE.freeHitMult * getElementMultiplier(foe.element, nearest.element));
-                            loss += dmg + (dmg >= nearest.hp ? foeUnitVal(nearest) * 0.55 : 0);
+                        if (followerDist(foe, nearest) <= prof.range) {
+                            const critEv = 1 + ((JOB_TRAITS[foe.job] || {}).crit || 5) / 100 * 0.5;
+                            const swingEv = (foe.weapon === 'axe' || foe.weapon === 'scythe') ? 1.25 : 1;
+                            const bossEv = foe.id === 'f8' && isBossEnemy(nearest) ? 1.8 : 1;
+                            const raw = (foe.atk || 0) * 2 * prof.mult * bossEv * critEv * swingEv
+                                * getElementMultiplier(foe.element, nearest.element)
+                                * ((nearest.defDownT || 0) > 0 ? 1.25 : 1)
+                                * (1 - foeEvadeProb(nearest));
+                            const dmg = Math.min(nearest.hp, raw);
+                            lossAuto += dmg + (raw >= nearest.hp ? foeUnitVal(nearest) * 0.55 : 0);
                         }
                     }
+                    // ③ Gnext：自律行動後の盤面（放浪者が動いた後）で自分の完成形がどれだけ残るか（増分のみ）
+                    const posAfter = new Map(state.allies.map(a => [a, { x: a.x, y: a.y }]));
+                    const projAfter = foeProjectedEval(posAfter, 'greedy');
+                    gnext = Math.max(0, (projAfter || 0) - cand.score);
                     foeSnap.forEach(([e, x, y]) => { e.x = x; e.y = y; });
                     // ② 相手操作キャラ：陣営を入替えて相手視点の即時評価＋完成形投影（挟み・撃破・スキルを含む）
+                    // 随行セルは相手陣営のもの（相手随行ビュー＋計画側随行＝相手から見た敵随行）を明示的に渡す
+                    const oppFolCells = new Set();
+                    savedEnemies.forEach(e => { if (e._folView && e.hp > 0) oppFolCells.add(e.x + ',' + e.y); });
+                    followerSlots().forEach(f => { if (followerActive(f)) oppFolCells.add(f.x + ',' + f.y); });
+                    const planFolViews = buildFolViews(snapFolLive(), savedAllies);
                     state.allies = savedEnemies.filter(e => !e._folView);
-                    state.enemies = savedAllies;
+                    state.enemies = savedAllies.concat(planFolViews);
                     AI_PERSONALITY = 'standard';
                     const oppNow = Math.max(0, foeEvalBoard('greedy'));
                     const oppPos = new Map(state.allies.map(a => [a, { x: a.x, y: a.y }]));
-                    const oppProj = foeProjectedEval(oppPos, 'greedy');
-                    loss += oppNow + AI_TUNE.oppProjW * Math.max(0, (oppProj || 0) - oppNow);
+                    const oppProj = foeProjectedEval(oppPos, 'greedy', oppFolCells);
+                    const oppInc = Math.max(0, (oppProj || 0) - oppNow);
+                    lossMean = lossAuto + oppNow + AI_TUNE.oppProjW * oppInc;
+                    lossWorst = lossAuto + oppNow + oppInc;
                 } catch (e) { /* 応手評価の失敗は損失0として本評価を壊さない */ }
                 finally {
                     state.allies = savedAllies; state.enemies = savedEnemies;
@@ -5640,15 +5688,20 @@ const SE_AUDIO = {
                     foeSnap.forEach(([e, x, y]) => { e.x = x; e.y = y; });
                     restore();
                 }
-                return loss;
+                return { lossMean: lossMean, lossWorst: lossWorst, gnext: gnext };
             };
             const K = Math.min(ranked.length, AI_TUNE.topK[style] || 8);
             const rho = AI_TUNE.rho[style] || 0.5;
             let best = ranked[K] || ranked[0]; // 応手評価外の最上位も比較対象に残す
             for (let i = 0; i < K; i++) {
-                const loss = foeResponseLoss(ranked[i].c);
+                const ev = foeResponseEval(ranked[i].c);
+                const loss = (1 - rho) * ev.lossMean + rho * ev.lossWorst;
                 ranked[i].c.respLoss = loss;
-                ranked[i].v -= AI_TUNE.lambda * (0.5 + rho) * loss;
+                ranked[i].c.gnext = ev.gnext;
+                // valFn の投影項（応手前の完成形）を、自律行動後も残る Gnext へ差し替える（二重計上防止）
+                const projInc = Math.max(0, ((ranked[i].c.proj || 0) - ranked[i].c.score));
+                ranked[i].v += gamma * AI_TUNE.projW * (ev.gnext - projInc);
+                ranked[i].v -= AI_TUNE.lambda * loss;
                 if (ranked[i].v > best.v) best = ranked[i];
             }
             return best.c;
