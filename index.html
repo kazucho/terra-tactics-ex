@@ -4008,7 +4008,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.81.103473';
+        const GAME_VERSION = '3.82.517204';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5038,13 +5038,57 @@ const SE_AUDIO = {
             }
             return Math.min(tk, a.hp * 1.5);
         }
+        /* 【契約】foeEvalBoard（AI評価・第1段スキル期待値／2026-12-10 三者合意）
+         * 役割：候補配置の実害をHP相当で見積もる。直接打撃・スキルダメージ・回復に加え、
+         *       状態異常／懐柔・服従・トレイン／バフ等の非ダメージ価値、防御側の軽減・回避・
+         *       反応コスト（反撃・反射・リベンジ等）、撃破ボーナス、回復の切迫度を含む。
+         * 入力：style（casual/greedy/expert）。盤面は state.allies（計画側）／state.enemies（防御側）を直接読む。
+         * 約束：戦闘の実行結果には影響しない（判断専用）。乱数は消費しない。陣営は呼び出し側の入替で対称。
+         * 呼び出し元：planFoeMoveInner（evalCand／baseScore）、foeProjectedEval。 */
+        function foeUnitVal(u) { return (u.atk || 0) * 1.6 + (u.maxHp || 0) * 0.15; }
+        function foeEvadeProb(t) {
+            if ((t.bunshin || 0) > 0) return 1;
+            if ((JOB_TRAITS[t.job] || {}).sungrace && sunMultOf(t) >= 1.8) return 1;
+            if (t.id === 's2' && !t._afterimageUsed) return 1;
+            if (t.id === 'n12' && (getTerrainAt(t.x, t.y) || {}).type === 'spring') return 1;
+            let keep = 1;
+            const tr = JOB_TRAITS[t.job] || {};
+            if (tr.bunshin) keep *= 0.5;
+            if (t.job === 'blackcat') keep *= 0.6;
+            if (t.id === 'f9') keep *= 0.7;
+            if (t.id === 'n18') keep *= 0.3;
+            if (t.id === 'n14') keep *= 0.7;
+            if (t.id === 'p2') keep *= 0.6;
+            if (t.id === 'n17') keep *= 0.7;
+            if (t.id === 'n2' && (t.jumpEvaT || 0) > 0) keep *= 0.5;
+            if (t.id === 'p1') keep *= isEvolved(t) ? 0.65 : 0.75;
+            if ((t._fullCounterT || 0) > 0) keep *= 0.4;
+            else if (tr.revenge) keep *= 0.9;
+            return 1 - keep;
+        }
+        function foeReactionCost(t, a, dmg) {
+            let cost = 0;
+            const tr = JOB_TRAITS[t.job] || {};
+            const sb = (t.id === 'k1' && (t.wallTauntT || 0) > 0) ? 0.8 : (t._shieldbashRate !== undefined ? t._shieldbashRate : tr.shieldbash);
+            if (sb) cost += dmg * sb;
+            const ct = t._counterRate !== undefined ? t._counterRate : tr.counter;
+            if (ct) cost += (t.atk || 0) * ct * getElementMultiplier(t.element, a.element);
+            if ((t._fullCounterT || 0) > 0) cost += dmg * (0.5 * 1.0 + 0.2 * 2.0);
+            else if (tr.revenge) cost += dmg * 0.2 * 2.0;
+            if (t.id === 'p1') cost += (isEvolved(t) ? 0.35 : 0.25) * (t.atk || 0) * getElementMultiplier(t.element, a.element);
+            if (t.id === 'f7') cost += 0.4 * (t.atk || 0) * 1.1;
+            if (t.id === 'n17') cost += 0.3 * (a.atk || 0) * 0.25;
+            return cost;
+        }
         function foeEvalBoard(style) {
             const byId = id => state.allies.find(a => a.id === id);
             const groups = detectPincers();
-            let dmg = 0, healVal = 0;
-            const deadFoes = new Set();
+            let dmg = 0, healVal = 0, ctrlVal = 0, reactCost = 0;
             const pinchedIds = new Set();
             const partChain = new Map();
+            const foeExpDmg = new Map();
+            const defenders = state.enemies.filter(e => e.hp > 0 && !e._folView);
+            const mitOf = foe => defenderMitigationMult(foe, { defenders: defenders, turn: state.turn });
             for (const g of groups) {
                 const parts = [...g.allParticipants];
                 const chainMult = 1 + 0.15 * Math.max(0, parts.length - 2);
@@ -5053,11 +5097,28 @@ const SE_AUDIO = {
                 for (const eid of g.enemyIds) {
                     const foe = state.enemies.find(e => e.id === eid);
                     if (!foe || foe.hp <= 0) continue;
+                    const hitP = 1 - foeEvadeProb(foe);
                     let d = 0;
-                    g.pincerAllyIds.forEach(aid => { const a = byId(aid); if (a) d += a.atk * (a.buffAtk || 1) * swordPincerMult(a) * getElementMultiplier(a.element, foe.element) * getWeaponMultiplier(a, foe); });
-                    d *= chainMult;
+                    g.pincerAllyIds.forEach(aid => {
+                        const a = byId(aid); if (!a) return;
+                        const raw = a.atk * (a.buffAtk || 1) * swordPincerMult(a) * getElementMultiplier(a.element, foe.element) * getWeaponMultiplier(a, foe) * atkDownMult(a);
+                        d += raw;
+                        reactCost += foeReactionCost(foe, a, raw * chainMult * mitOf(foe)) * hitP;
+                        const tr = JOB_TRAITS[a.job] || {};
+                        const uv = foeUnitVal(foe);
+                        if (tr.freeze) ctrlVal += hitP * tr.freeze * uv * 0.30;
+                        if (tr.shock) ctrlVal += hitP * tr.shock * uv * 0.30;
+                        if (tr.charm) ctrlVal += hitP * tr.charm * uv * 0.30;
+                        if (tr.rootHit || tr.severRoot || tr.hairRoot || tr.mindBind) ctrlVal += hitP * 0.5 * uv * 0.20;
+                        if (tr.slip) ctrlVal += hitP * tr.slip * foe.maxHp * 2;
+                        if (tr.deathblow) ctrlVal += hitP * tr.deathblow * foe.hp * 0.8;
+                        if (tr.necro) ctrlVal += hitP * uv * 0.22;
+                        if (tr.curse) ctrlVal += hitP * uv * 0.18;
+                        if (tr.delay) ctrlVal += hitP * uv * 0.15;
+                    });
+                    d = d * chainMult * hitP * mitOf(foe);
                     dmg += Math.min(d, foe.hp);
-                    if (d >= foe.hp) deadFoes.add(foe.id);
+                    foeExpDmg.set(foe.id, (foeExpDmg.get(foe.id) || 0) + d);
                 }
             }
             partChain.forEach((chainMult, id) => {
@@ -5065,22 +5126,57 @@ const SE_AUDIO = {
                 const p = SKILL_PATTERNS[a.skillPattern]; if (!p) return;
                 const rate = getSkillRate(a) / 100; if (rate <= 0) return;
                 try {
+                    const cells = new Set(p.getCells(a.x, a.y).map(c => c.x + ',' + c.y));
+                    const foesIn = defenders.filter(foe => cells.has(foe.x + ',' + foe.y) && (!p.focusGroup || pinchedIds.has(foe.id)));
                     if (p.type === 'heal' || p.type === 'regen') {
-                        const cells = new Set(p.getCells(a.x, a.y).map(c => c.x + ',' + c.y));
-                        state.allies.forEach(al => { if (al.hp > 0 && cells.has(al.x + ',' + al.y)) healVal += rate * Math.min(p.mult * a.atk, al.maxHp - al.hp); });
+                        state.allies.forEach(al => {
+                            if (al.hp <= 0 || !cells.has(al.x + ',' + al.y)) return;
+                            const missing = al.maxHp - al.hp;
+                            if (missing < p.mult * a.atk * 0.3) return;
+                            healVal += rate * Math.min(p.mult * a.atk, missing) * (1 + 0.8 * (1 - al.hp / al.maxHp));
+                        });
                     } else if (p.type === 'damage' || p.type === 'omni' || p.type === 'hybrid') {
-                        const cells = new Set(p.getCells(a.x, a.y).map(c => c.x + ',' + c.y));
                         let s = 0;
-                        state.enemies.forEach(foe => {
-                            if (foe.hp <= 0 || foe._folView) return;
-                            if (p.focusGroup && !pinchedIds.has(foe.id)) return;
-                            if (cells.has(foe.x + ',' + foe.y)) s += Math.min(foe.hp, a.atk * p.mult * (p.hits || 1) * (p.type === 'omni' ? 7 : 1) * getElementMultiplier(a.element, foe.element));
+                        foesIn.forEach(foe => {
+                            const hitP = 1 - foeEvadeProb(foe);
+                            const raw = a.atk * p.mult * (p.hits || 1) * (p.type === 'omni' ? 7 : 1) * getElementMultiplier(a.element, foe.element) * getWeaponMultiplier(a, foe) * atkDownMult(a);
+                            const exp = raw * hitP * mitOf(foe);
+                            s += Math.min(foe.hp, exp);
+                            foeExpDmg.set(foe.id, (foeExpDmg.get(foe.id) || 0) + rate * exp * chainMult);
+                            reactCost += rate * foeReactionCost(foe, a, exp * chainMult) * hitP;
                         });
                         dmg += rate * s * chainMult * 0.9;
+                    } else if (p.type === 'persuade') {
+                        foesIn.forEach(foe => {
+                            if ((foe.size || 1) > 1) return;
+                            const prob = Math.max(0.1, Math.min(0.75, 0.75 - (foe.maxHp - 400) * 0.0004));
+                            ctrlVal += rate * prob * foeUnitVal(foe) * 1.6;
+                        });
+                    } else if (p.type === 'soul_offer') {
+                        let best = 0;
+                        foesIn.forEach(foe => { if ((foe.size || 1) <= 1) best = Math.max(best, foeUnitVal(foe)); });
+                        ctrlVal += rate * 0.55 * best * 1.6;
+                    } else if (p.type === 'buff' || p.type === 'guard_buff') {
+                        let n = 0;
+                        state.allies.forEach(al => { if (al.hp > 0 && cells.has(al.x + ',' + al.y)) n++; });
+                        ctrlVal += rate * a.atk * 0.5 * Math.max(1, n);
+                    } else if (p.type === 'debuff') {
+                        foesIn.forEach(foe => { ctrlVal += rate * foeUnitVal(foe) * 0.30; });
+                    } else if (p.type === 'revive') {
+                        if (state.allies.some(al => al.hp <= 0 && !al.free)) ctrlVal += rate * 300;
+                    } else if (p.type === 'summon' || p.type === 'create' || p.type === 'trap' || p.type === 'bomb' || p.type === 'gamble' || p.type === 'pull' || p.type === 'warp' || p.type === 'terrain') {
+                        ctrlVal += rate * a.atk * 0.6;
                     }
-                } catch (e) { /* 見積もり失敗はそのスキル分を0として扱う */ }
+                } catch (e) { }
             });
-            let score = dmg + healVal * (style === 'casual' ? 0.5 : 1.1);
+            let killVal = 0;
+            foeExpDmg.forEach((exp, eid) => {
+                const foe = state.enemies.find(e => e.id === eid);
+                if (!foe || foe.hp <= 0) return;
+                const pKill = Math.max(0, Math.min(1, exp / Math.max(1, foe.hp)));
+                killVal += pKill * pKill * foeUnitVal(foe) * 0.55;
+            });
+            let score = dmg + killVal + ctrlVal + healVal * (style === 'casual' ? 0.5 : 1.1) - reactCost;
             if (style === 'expert') {
                 let risk = 0;
                 state.allies.forEach(a => {
