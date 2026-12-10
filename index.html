@@ -1213,6 +1213,7 @@
             apprenticetimemage: { crit: 5, delay: true },
             swimshrine: { crit: 5 },
             swimtia: { crit: 5, delay: true },
+            swimninja: { crit: 5, freeze: 0.3 },
             ranger:     { crit: 5, terrain: true },
             scout:      { crit: 25, slip: 0.05 },
             ninja:      { crit: 25, bunshin: 2 },
@@ -2165,8 +2166,8 @@
             healing_shore: { name: '癒しの渚', type: 'heal', mult: 1.1, desc: '周囲2マスの味方全員のHPを回復', getCells: (ux, uy) => { const arr = []; for (let dy = -2; dy <= 2; dy++) { for (let dx = -2; dx <= 2; dx++) { const nx = ux + dx, ny = uy + dy; if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) arr.push({x: nx, y: ny}); } } return arr; } },
             curse_cross_s: { name: 'ちいさな魂縛り', type: 'damage', mult: 1.1, hits: 3, desc: '十字1マスを3連続で攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             flask_cross: { name: '爆裂フラスコ', type: 'bomb', mult: 2.2, desc: '十字2マスの敵に時限ボムを設置（次の攻撃フェイズに爆発）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            water_splash: { name: 'シロの水しぶき', type: 'bomb', mult: 2.2, desc: '気ままに2マス歩き、射程3以内の敵に水しぶきを浴びせる（飛沫は周りの敵にも広がる）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            fireworks: { name: '花火乱れ打ち', type: 'bomb', mult: 2.2, desc: '気ままに歩き回り（25%で敵に近づく）、射程3以内の敵に花火を打ち込む（周りの敵に爆風）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            water_splash: { name: 'シロの水しぶき', type: 'bomb', mult: 1.6, desc: '気ままに2マス歩き、射程3以内の敵に水しぶきを浴びせる（飛沫は周りの敵にも広がる）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            fireworks: { name: '花火乱れ打ち', type: 'bomb', mult: 1.6, desc: '気ままに歩き回り（25%で敵に近づく）、射程3以内の敵に花火を打ち込む（周りの敵に爆風）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             persuade_cross: { name: '懐柔の弁舌', type: 'persuade', mult: 1.0, desc: '十字2マスの敵を懐柔（ボス無効・強い敵ほど低確率）し、そのステージの間味方にする', getCells: (ux, uy) => { const cells = [[0,0]]; for (let d = 1; d <= 2; d++) { cells.push([d,0],[-d,0],[0,d],[0,-d]); } return cells.filter(([dx,dy]) => { const x = ux+dx, y = uy+dy; return x >= 0 && x < 6 && y >= 0 && y < 8; }).map(([dx,dy]) => ({ x: ux+dx, y: uy+dy })); } },
             charm_adjacent: { name: '魅惑の舞', type: 'persuade', mult: 1.0, desc: '隣り合った敵を魅了して1ターン動きを止める', getCells: (ux, uy) => { const cells = [[0,0]]; for (let d = 1; d <= 2; d++) { cells.push([d,0],[-d,0],[0,d],[0,-d]); } return cells.filter(([dx,dy]) => { const x = ux+dx, y = uy+dy; return x >= 0 && x < 6 && y >= 0 && y < 8; }).map(([dx,dy]) => ({ x: ux+dx, y: uy+dy })); } },
             auserlese: { name: '服従の天秤', type: 'damage', mult: 1.5, obedience: true, desc: '十字2マスに魔力の秤を傾ける一撃。生き残った敵は確率で服従し人形になる（ボス無効・残HP50%以下で65%、それ以外30%）', getCells: (ux, uy) => { const cells = [[0,0]]; for (let d = 1; d <= 2; d++) { cells.push([d,0],[-d,0],[0,d],[0,-d]); } return cells.filter(([dx,dy]) => { const x = ux+dx, y = uy+dy; return x >= 0 && x < 6 && y >= 0 && y < 8; }).map(([dx,dy]) => ({ x: ux+dx, y: uy+dy })); } },
@@ -2175,7 +2176,7 @@
             checker7: { name: '市松断絶', type: 'damage', mult: 1.25, desc: '周囲7×7の市松模様マスを攻撃', getCells: (ux, uy) => { const arr = []; for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) { if ((dx + dy) % 2 === 0 && !(dx === 0 && dy === 0)) arr.push({ x: ux + dx, y: uy + dy }); } return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             curse_cross: { name: '魂縛十字', type: 'damage', mult: 1.35, desc: '自分中心の十字2マスに呪縛の魔力を放つ', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (const [dx, dy] of [[-1, 0], [-2, 0], [1, 0], [2, 0], [0, -1], [0, -2], [0, 1], [0, 2]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             checker3: { name: '小さな市松断絶', type: 'damage', mult: 0.75, hits: 2, desc: '自分中心の3×3市松模様マスを2連続で攻撃', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            swim_chrono: { name: '潮騒の時断', type: 'damage', mult: 0.75, hits: 2, desc: '気ままに2マス歩き、射程3以内の敵1体に小さな時断を放ち、時を遅らせる', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            swim_chrono: { name: '潮騒の時断', type: 'damage', mult: 1.3, desc: '気ままに2マス歩き、射程3以内の敵1体に小さな時断を放ち、時を遅らせる', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             knight_leap: { name: '竜騎士の跳躍', type: 'damage', mult: 1.5, desc: '桂馬跳びの8マスを攻撃', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             tenha_dive: { name: '天覇ダイブ', type: 'damage', mult: 1.5, desc: '最も手強い敵（ボス優先）へ最大4マス跳躍して叩き込む。着地の衝撃は周りの敵にも届く', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             holy_cross_hybrid: { name: '聖なる十字', type: 'hybrid', mult: 1.1, desc: '十字2マスの敵に攻撃・味方に回復', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
@@ -2189,7 +2190,7 @@
             copycat_skill: {
                 name: 'ものまね',
                 type: 'damage',
-                mult: 1.6,
+                mult: 0.75,
                 desc: '仲間の誰かの攻撃スキルをランダムで真似て放つ',
                 getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 3; d++) { if (ux - d >= 0) arr.push({x: ux - d, y: uy}); if (ux + d < COLS) arr.push({x: ux + d, y: uy}); if (uy - d >= 0) arr.push({x: ux, y: uy - d}); if (uy + d < ROWS) arr.push({x: ux, y: uy + d}); } return arr; }
             },
@@ -2243,7 +2244,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             suika_wari: {
                 name: 'スイカ割り',
                 type: 'damage',
-                mult: 1.45,
+                mult: 5.0,
                 desc: '目隠しで気ままに歩き回り、隣り合った敵を木剣で叩く（70%で空振り、当たれば絶大）。ターンごとに敵へ寄っていく確率が上がる',
                 getCells: (ux, uy) => [
                     {x: ux, y: uy-1}, {x: ux, y: uy+1}, {x: ux-1, y: uy}, {x: ux+1, y: uy}
@@ -2252,7 +2253,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             cat_scratch: {
                 name: '猫乱舞',
                 type: 'damage',
-                mult: 1.45,
+                mult: 0.55, hits: 3,
                 desc: '気まぐれに歩き回り、近くの敵を3回引っ掻く',
                 getCells: (ux, uy) => [
                     {x: ux, y: uy-1}, {x: ux, y: uy+1}, {x: ux-1, y: uy}, {x: ux+1, y: uy}
@@ -2619,7 +2620,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             earth_crash: {
                 name: '大地砕き',
                 type: 'damage',
-                mult: 1.35,
+                mult: 1.2,
                 desc: '最寄りの敵を大斧で薙ぎ払い、隣り合った敵も巻き込む',
                 getCells: (ux, uy) => {
                     const arr = [];
@@ -2644,7 +2645,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             holy_fang: {
                 name: '聖牙',
                 type: 'damage',
-                mult: 1.4,
+                mult: 1.6,
                 desc: '最寄りの敵へ一直線に駆け寄り、聖なる牙で噛み付く',
                 getCells: (ux, uy) => [
                     {x: ux-1, y: uy-1}, {x: ux+1, y: uy-1}, {x: ux-1, y: uy+1}, {x: ux+1, y: uy+1},
@@ -2740,7 +2741,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             boss_snipe: {
                 name: '必中の矢',
                 type: 'damage',
-                mult: 1.35,
+                mult: 1.3,
                 desc: '最も手強い敵（ボス優先）を狙い撃つ。ボスには追加ダメージ',
                 getCells: (ux, uy) => {
                     const arr = [];
@@ -4007,7 +4008,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.78.616361';
+        const GAME_VERSION = '3.79.342149';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5462,7 +5463,14 @@ const SE_AUDIO = {
                     if (f && f.hp > 0 && f.ownerId) { const o = units.find(u => u.id === f.ownerId); if (!o || o.hp <= 0) continue; }
                     if (f && f.hp > 0 && ((k !== 'spirit' && k !== 'babySpirit') || (f.turnsLeft || 0) > 0)) return false;
                 }
-                for (const k of ['decoys', 'spirits', 'train']) if ((fol[k] || []).some(f => f && f.hp > 0)) return false;
+                for (const k of ['decoys', 'spirits', 'train']) {
+                    for (const f of (fol[k] || [])) {
+                        if (!f || f.hp <= 0) continue;
+                        if (k === 'spirits' && (f.acts || 0) <= 0) continue;
+                        if (f.ownerId) { const o = units.find(u => u.id === f.ownerId); if (!o || o.hp <= 0) continue; }
+                        return false;
+                    }
+                }
             }
             return true;
         }
@@ -7792,8 +7800,10 @@ const SE_AUDIO = {
             }
         }
 
+        // 【契約】放浪者の一撃。参加者スキルと同じ着弾手順を踏む：死霊の刻印は着弾前、命中時特性は着弾後（第4段で共通化。ジョブ特性フラグの無い放浪者は従来どおり素の一撃）。
         async function freeHit(ally, enemy, mult, label, elemOverride) {
             if (!enemy || enemy.hp <= 0) return false;
+            applyDeathMark(ally, enemy);
             const el = elemOverride || ally.element;
             const color = (ELEMENTS[el] || {}).color || '#fcd34d';
             const cells = [];
@@ -7807,6 +7817,7 @@ const SE_AUDIO = {
             dmg = Math.max(1, dmg);
             const wasAlive = enemy.hp > 0;
             enemy.hp = Math.max(0, enemy.hp - dmg);
+            applyOnHitTraits(ally, enemy);
             queueHitReaction(enemy, ['slash', 'blunt', 'shot'].includes(ek) ? ek : 'magic', color);
             if (wasAlive && enemy.hp <= 0) addCombo(1);
             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.1, `${label} -${dmg}${crit ? ' CRIT!' : ''}`, '#fcd34d', '15px');
@@ -8026,7 +8037,6 @@ const SE_AUDIO = {
                     if (foes.length) {
                         const t = foes[Math.floor(Math.random() * foes.length)];
                         await freeCutinGate(a, a.skillName, 0.3);
-                        applyDeathMark(a, t);
                         await freeHit(a, t, 1.35, '呪縛連鎖');
                     }
                 } else if (a.id === 'f13') {
@@ -8046,7 +8056,6 @@ const SE_AUDIO = {
                         const t = foes14[Math.floor(Math.random() * foes14.length)];
                         await freeCutinGate(a, a.skillName, 0.3);
                         await freeHit(a, t, 1.3, '潮騒の時断');
-                        if (t.hp > 0) applyOnHitTraits(a, t);
                     }
                 } else if (a.id === 'f15') {
                     // 水着モルガナ: 敵の2マス手前まで近づき、隣接したら1マス離れる + 周囲2マスへ魔法陣 (上限なし・ウェーブ中持続)
@@ -8103,7 +8112,6 @@ const SE_AUDIO = {
                         for (const t of foes16) {
                             if (t.hp <= 0) continue;
                             await freeHit(a, t, 1.6, '水遁・渦影襲');
-                            if (t.hp > 0 && !isBossEnemy(t) && Math.random() < 0.3 && tryApplyStatus(t, 'freeze', t.x + (t.size || 1) / 2)) { t.stunT = 1; t.stunKind = 'freeze'; addResBonus(t, 'freeze'); showFloatingText(t.x + (t.size || 1) / 2, t.y + 1.45, '凍結!', '#93c5fd', '12px'); }
                         }
                     }
                 } else if (a.id === 'f17') {
@@ -8518,7 +8526,7 @@ const SE_AUDIO = {
             if ((state.train || []).length >= 4) return false;
             const snap = JSON.parse(JSON.stringify(enemy));
             enemy.hp = 0; enemy.charmedGone = true;
-            state.train.push({ conv: 'train', name: enemy.name, presetArt: enemy.presetArt, imgSrc: enemy._imgSrc || '', power: Math.round(enemy.atk * 0.8), hp: snap.hp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y, _snap: snap });
+            state.train.push({ conv: 'train', ownerId: 'n24', name: enemy.name, presetArt: enemy.presetArt, imgSrc: enemy._imgSrc || '', power: Math.round(enemy.atk * 0.8), hp: snap.hp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y, _snap: snap });
             showFloatingText(enemy.x + 0.5, enemy.y, `騙された! ${enemy.name}が列に加わった`, '#c4b5fd', '13px');
             return true;
         }
