@@ -4008,7 +4008,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.85.409276';
+        const GAME_VERSION = '3.86.582913';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5435,7 +5435,7 @@ const SE_AUDIO = {
             const evalCand = (mv, path) => {
                 const pos = foeApplyDrag(mv, path);
                 pos.forEach((p, a2) => { a2.x = p.x; a2.y = p.y; });
-                const sc = foeEvalBoard(style);
+                const sc = foeEvalBoard(style); const parts = foeEvalParts ? { dmg: foeEvalParts.dmg, kill: foeEvalParts.kill, ctrl: foeEvalParts.ctrl, heal: foeEvalParts.heal } : { dmg: 0, kill: 0, ctrl: 0, heal: 0 };
                 const ap = foeApproachValue(pos);
                 const rk = foeSuicideRisk(mv, pos);
                 const ch = (style === 'expert' || style === 'sage') ? foeChainPotential(pos) : 0;
@@ -5447,7 +5447,7 @@ const SE_AUDIO = {
                 let carried = 0;
                 snap.forEach(([a2, x, y]) => { if (a2 !== mv && a2.hp > 0 && !a2.free) { const p = pos.get(a2); if (p && (p.x !== x || p.y !== y)) carried++; } });
                 restore();
-                return { mover: mv, path: path, score: sc, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, carried: carried, conv: foeConvergence(pos), trio: foeTrioConvergence(pos), proj: style === 'casual' ? null : foeProjectedEval(pos, style) };
+                return { mover: mv, path: path, score: sc, parts: parts, approach: ap, risk: rk, chain: ch, iso: iso, adj: adj, form: fm, carried: carried, conv: foeConvergence(pos), trio: foeTrioConvergence(pos), proj: style === 'casual' ? null : foeProjectedEval(pos, style) };
             };
             for (const mover of movers) {
                 const reach = foeDragReach(mover);
@@ -5512,15 +5512,15 @@ const SE_AUDIO = {
                 return pick;
             };
             // (1) 実害のある手（挟撃の完成・スキル・回復）: スタイルの流儀で選ぶ
-            const dmgCands = pool.filter(c => c.score > baseScore + 0.5);
+            const dmgCands = pool.filter(c => c.score > baseScore + 0.5 && (c.parts.dmg + c.parts.kill + c.parts.ctrl + c.parts.heal > 1));
             if (dmgCands.length) {
                 if (style === 'casual') {
                     const vals = dmgCands.map(c => ({ c: c, v: (c.score + c.approach) * (0.6 + Math.random() * 0.8) + Math.random() * 20 - c.risk * 60 })).sort((x, y) => y.v - x.v);
                     if (Math.random() < 0.25 && vals[1]) return vals[1].c;
                     return vals[0].c;
                 }
-                if (style === 'expert' || style === 'sage') return stylePick(dmgCands, c => c.score + (c.chain || 0) * 10 - c.risk * (style === 'sage' ? 45 : 80) * pw2.risk, false);
-                return stylePick(dmgCands, c => c.score - c.risk * 60, false);
+                if (style === 'expert' || style === 'sage') return stylePick(dmgCands, c => c.score + (c.chain || 0) * 10 + c.approach * 2 * pw2.appr + (c.proj || 0) * 0.5 - c.risk * (style === 'sage' ? 45 : 80) * pw2.risk, false);
+                return stylePick(dmgCands, c => c.score + c.approach * pw2.appr - c.risk * 60 * pw2.risk, false);
             }
             // (2) 布石: 味方の支えの届く範囲（iso<=4）で、相方が届く挟みを作る/強める手。敵に隣接する着地は自滅リスク0のみ
             const setCands = pool.filter(c => c.approach > baseAp && c.approach >= (style === 'casual' ? 40 : 28) && c.iso <= 4 && (c.adj === 0 || c.risk <= 1));
