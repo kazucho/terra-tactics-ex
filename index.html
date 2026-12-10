@@ -271,6 +271,16 @@
         .unit-hp > div { height: 100%; }
         .unit-badges { font-size: 8px; font-size: 1.35cqw; }
         .status-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+        /* 行動不能（感電・魅了・足止め）の小刻みな震え。凍結は静止で区別する。transformのみで再描画を増やさない */
+        .status-overlay-shiver { animation: statusShiver 0.22s linear infinite; }
+        @keyframes statusShiver {
+            0% { transform: translate(0, 0); }
+            20% { transform: translate(1px, -1px); }
+            40% { transform: translate(-1px, 0); }
+            60% { transform: translate(1px, 1px); }
+            80% { transform: translate(-1px, -1px); }
+            100% { transform: translate(0, 0); }
+        }
         .unit.chain-active .unit-inner {
             border-color: #7dd3fc !important;
             animation: chainFramePulse 0.45s ease-in-out infinite alternate;
@@ -4021,7 +4031,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.92.731905';
+        const GAME_VERSION = '3.93.962564';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4800,14 +4810,14 @@ const SE_AUDIO = {
         // 【契約】statusOverlayHtml
         // 役割：行動制限ステータス（凍結・感電・魅了・足止め）を盤面タイルへ絵で重ねるHTMLを返す。♥とピンクは魅了（停止型）専用（2026-12-10ユーザー決定・案2）。
         // 入力：u＝対象ユニット（stunT／stunKind／charmedStopT／rootT と、消費済み表示マーカー _fxStop／_fxRoot を読むだけ。マーカーは消費側が立て、効果の続くターンの間はカウンタが0でも絵を出し続ける）
-        // 副作用：なし（表示専用・状態を変えない・乱数を消費しない）／戻り値：imgタグの連結文字列（該当なしは空文字）
+        // 副作用：なし（表示専用・状態を変えない・乱数を消費しない）／戻り値：imgタグの連結文字列（該当なしは空文字）。感電・魅了・足止めには震えクラス status-overlay-shiver を付け、凍結は静止（区別）
         // 呼び出し元：renderUnits の味方タイル・敵タイル
         function statusOverlayHtml(u) {
             let h = '';
-            if ((u.charmedStopT || 0) > 0 || u._fxStop === 'charm') h += `<img src="${STATUS_ART.charm}" class="status-overlay" alt="">`;
+            if ((u.charmedStopT || 0) > 0 || u._fxStop === 'charm') h += `<img src="${STATUS_ART.charm}" class="status-overlay status-overlay-shiver" alt="">`;
             const sk = (u.stunT || 0) > 0 ? (u.stunKind === 'shock' ? 'shock' : 'freeze') : (u._fxStop === 'shock' ? 'shock' : (u._fxStop === 'freeze' ? 'freeze' : null));
-            if (sk) h += `<img src="${STATUS_ART[sk]}" class="status-overlay" alt="">`;
-            if ((u.rootT || 0) > 0 || u._fxRoot) h += `<img src="${STATUS_ART.root}" class="status-overlay" alt="">`;
+            if (sk) h += `<img src="${STATUS_ART[sk]}" class="status-overlay${sk === 'shock' ? ' status-overlay-shiver' : ''}" alt="">`;
+            if ((u.rootT || 0) > 0 || u._fxRoot) h += `<img src="${STATUS_ART.root}" class="status-overlay status-overlay-shiver" alt="">`;
             return h;
         }
         function folPresent(kind, f, owner) {
