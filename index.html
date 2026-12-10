@@ -4008,7 +4008,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.79.342149';
+        const GAME_VERSION = '3.80.213483';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4926,8 +4926,8 @@ const SE_AUDIO = {
                     boom = true;
                     playSkillEffect([{ x: c.x, y: c.y }], 'frost', '#c084fc');
                     const srcUnit = srcUnits.find(u => u.id === (c.src || 'f15') && u.hp > 0) || { id: c.src || 'f15', element: c.el || 'ice', job: c.job || 'swimmage', atk: c.atk, x: c.x, y: c.y };
-                    for (const v of onIt) { await freeHit(srcUnit, v, c.mult !== undefined ? c.mult : 2.0, '魔法陣発動'); if (!c.noSplash && v.hp > 0 && Math.random() < 0.5 && tryApplyStatus(v, 'freeze', v.x + 0.5)) { v.stunT = 1; v.stunKind = 'freeze'; addResBonus(v, 'freeze'); showFloatingText(v.x + 0.5, v.y + 1.45, '凍結!', '#93c5fd', '12px'); } }
-                    for (const v of around) { if (v.hp > 0) await freeHit(srcUnit, v, (c.mult !== undefined ? c.mult : 2.0) * 0.5, '魔法陣の余波'); }
+                    for (const v of onIt) { await freeHit(srcUnit, v, c.mult !== undefined ? c.mult : 2.0, '魔法陣発動', undefined, 'trap'); if (!c.noSplash && v.hp > 0 && Math.random() < 0.5 && tryApplyStatus(v, 'freeze', v.x + 0.5)) { v.stunT = 1; v.stunKind = 'freeze'; addResBonus(v, 'freeze'); showFloatingText(v.x + 0.5, v.y + 1.45, '凍結!', '#93c5fd', '12px'); } }
+                    for (const v of around) { if (v.hp > 0) await freeHit(srcUnit, v, (c.mult !== undefined ? c.mult : 2.0) * 0.5, '魔法陣の余波', undefined, 'trap'); }
                 }
                 traps.circles = remain;
                 if (boom) { renderFieldMarks(); renderUnits(); await sleep(380); await waitBoardFx(); }
@@ -7800,10 +7800,10 @@ const SE_AUDIO = {
             }
         }
 
-        // 【契約】放浪者の一撃。参加者スキルと同じ着弾手順を踏む：死霊の刻印は着弾前、命中時特性は着弾後（第4段で共通化。ジョブ特性フラグの無い放浪者は従来どおり素の一撃）。
-        async function freeHit(ally, enemy, mult, label, elemOverride) {
+        // 【契約】放浪者の一撃。参加者スキルと同じ着弾手順を踏む：死霊の刻印は着弾前、着弾は landHit 経由（VSでは防御側反応の対象。2026-12-10ユーザー決定）、命中時特性は着弾後で回避時は付かない。cause='trap'（魔法陣の起爆）は攻撃者不在の罠として反応・刻印・特性の対象外。
+        async function freeHit(ally, enemy, mult, label, elemOverride, cause) {
             if (!enemy || enemy.hp <= 0) return false;
-            applyDeathMark(ally, enemy);
+            if (cause !== 'trap') applyDeathMark(ally, enemy);
             const el = elemOverride || ally.element;
             const color = (ELEMENTS[el] || {}).color || '#fcd34d';
             const cells = [];
@@ -7816,11 +7816,11 @@ const SE_AUDIO = {
             let dmg = Math.round(ally.atk * mult * 2 * getElementMultiplier(el, enemy.element) * (crit ? 1.5 : 1) * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * swingMult(ally));
             dmg = Math.max(1, dmg);
             const wasAlive = enemy.hp > 0;
-            enemy.hp = Math.max(0, enemy.hp - dmg);
-            applyOnHitTraits(ally, enemy);
+            const lhF = landHit(enemy, ally, dmg, cause || 'free');
+            if (cause !== 'trap' && !lhF.evaded) applyOnHitTraits(ally, enemy);
             queueHitReaction(enemy, ['slash', 'blunt', 'shot'].includes(ek) ? ek : 'magic', color);
             if (wasAlive && enemy.hp <= 0) addCombo(1);
-            showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.1, `${label} -${dmg}${crit ? ' CRIT!' : ''}`, '#fcd34d', '15px');
+            if (!lhF.evaded) showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.1, `${label} -${lhF.reacted ? lhF.dealt : dmg}${crit ? ' CRIT!' : ''}`, '#fcd34d', '15px');
             showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, el, enemy.element);
             renderUnits();
             renderPartyBar();
@@ -8946,7 +8946,7 @@ const SE_AUDIO = {
          * 呼び出し元：resolvePincerAttacks 内の着弾13か所。
          * 第2増分：VS では攻撃側の暗闇（_vsBlind）も着弾口で判定する。抽選は解決（resolvePincerAttacks 呼び出し）ごとに攻撃側1回だけ（_pincerSeq でメモ化）で、外れればその解決中の全着弾が不発となり、evaded:true＋blindMiss:true で返す。ストーリー敵フェイズの「攻撃行動ごとに1回抽選・行動全体が外れる」と同粒度。対象 cause は反応対象と同じ（bomb／crash は含めない）。
          */
-        const REACTION_CAUSES = new Set(['direct', 'pierce', 'skill', 'skill_hybrid', 'skill_gamble', 'skill_terrain', 'skill_omni', 'dive_splash', 'trick']);
+        const REACTION_CAUSES = new Set(['direct', 'pierce', 'skill', 'skill_hybrid', 'skill_gamble', 'skill_terrain', 'skill_omni', 'dive_splash', 'trick', 'free']);
         function landHit(target, attacker, amount, cause) {
             if (attacker && target && target.hp > 0 && isVsBattle() && REACTION_CAUSES.has(cause)) {
                 if (attacker._vsBlind) {
@@ -10807,13 +10807,13 @@ const SE_AUDIO = {
                     playSkillEffect([{ x: c.x, y: c.y }], 'frost', '#c084fc');
                     const srcUnit = state.allies.find(u => u.id === (c.src || 'f15') && u.hp > 0) || { id: c.src || 'f15', element: c.el || 'ice', job: c.job || 'swimmage', atk: c.atk, x: c.x, y: c.y };
                     for (const v of onIt) {
-                        await freeHit(srcUnit, v, c.mult !== undefined ? c.mult : 2.0, '魔法陣発動');
+                        await freeHit(srcUnit, v, c.mult !== undefined ? c.mult : 2.0, '魔法陣発動', undefined, 'trap');
                         if (!c.noSplash && v.hp > 0 && !isBossEnemy(v) && Math.random() < 0.5 && tryApplyStatus(v, 'freeze', v.x + (v.size || 1) / 2)) {
                             v.stunT = 1; v.stunKind = 'freeze'; addResBonus(v, 'freeze');
                             showFloatingText(v.x + (v.size || 1) / 2, v.y + 1.45, '凍結!', '#93c5fd', '12px');
                         }
                     }
-                    for (const v of around) { if (v.hp > 0) await freeHit(srcUnit, v, (c.mult !== undefined ? c.mult : 2.0) * 0.5, '魔法陣の余波'); }
+                    for (const v of around) { if (v.hp > 0) await freeHit(srcUnit, v, (c.mult !== undefined ? c.mult : 2.0) * 0.5, '魔法陣の余波', undefined, 'trap'); }
                 }
                 state.circles = remainCircles;
                 if (boomCircle) { renderFieldMarks(); renderUnits(); await sleep(380); await waitBoardFx(); }
