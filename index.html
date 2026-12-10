@@ -4008,7 +4008,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.83.264819';
+        const GAME_VERSION = '3.84.731905';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4943,6 +4943,7 @@ const SE_AUDIO = {
             const foeUnits = state.enemies.slice();
             state.foeCamp = { units: foeUnits, fol: buildFollowersFor(foeUnits) };
             state.foeStyle = ['casual', 'greedy', 'expert'][Math.floor(Math.random() * 3)];
+            state.foePersonality = ['aoe', 'focus', 'hunter', 'guardian', 'strategist'][Math.floor(Math.random() * 5)];
             state._mirrorFoeTurn = false;
             state.enemies = foeUnits.concat(buildFolViews(state.foeCamp.fol, foeUnits));
             renderUnits(); // マーク付け（_mirror/_camp）の後に描き直し、盤面要素のIDを unitElId と一致させる（初回ドラッグで絵が指に付いてこない不具合の根治）
@@ -5046,6 +5047,17 @@ const SE_AUDIO = {
          * 約束：戦闘の実行結果には影響しない（判断専用）。乱数は消費しない。陣営は呼び出し側の入替で対称。
          * 呼び出し元：planFoeMoveInner（evalCand／baseScore）、foeProjectedEval。 */
         function foeUnitVal(u) { return (u.atk || 0) * 1.6 + (u.maxHp || 0) * 0.15; }
+        // 性格（第3段）：共通評価の成分重み。dmg/kill/ctrl/heal/react は foeEvalBoard 成分、appr/form は布石・整地の重み倍率
+        const AI_PERSONALITIES = {
+            standard:   { name: '標準', dmg: 1.0, kill: 1.0, ctrl: 1.0, heal: 1.0, react: 1.0, appr: 1.0, form: 1.0, risk: 1.0 },
+            aoe:        { name: '範囲最適化', dmg: 1.25, kill: 0.7, ctrl: 1.1, heal: 0.6, react: 0.9, appr: 1.1, form: 1.2, risk: 0.9 },
+            focus:      { name: '各個撃破', dmg: 1.0, kill: 1.9, ctrl: 0.7, heal: 0.7, react: 1.0, appr: 0.9, form: 0.8, risk: 1.0 },
+            hunter:     { name: '強敵優先', dmg: 1.1, kill: 1.3, ctrl: 1.2, heal: 0.4, react: 0.7, appr: 1.0, form: 0.7, risk: 0.7 },
+            guardian:   { name: '守備・回復', dmg: 0.7, kill: 0.8, ctrl: 1.2, heal: 1.9, react: 1.3, appr: 0.8, form: 1.3, risk: 1.6 },
+            strategist: { name: '挟撃回避・布石', dmg: 0.85, kill: 0.9, ctrl: 1.0, heal: 0.9, react: 1.2, appr: 1.7, form: 1.2, risk: 1.4 }
+        };
+        let AI_PERSONALITY = 'standard';
+        let foeEvalParts = null;
         function foeEvadeProb(t) {
             if ((t.bunshin || 0) > 0) return 1;
             if ((JOB_TRAITS[t.job] || {}).sungrace && sunMultOf(t) >= 1.8) return 1;
@@ -5176,7 +5188,9 @@ const SE_AUDIO = {
                 const pKill = Math.max(0, Math.min(1, exp / Math.max(1, foe.hp)));
                 killVal += pKill * pKill * foeUnitVal(foe) * 0.55;
             });
-            let score = dmg + killVal + ctrlVal + healVal * (style === 'casual' ? 0.5 : 1.1) - reactCost;
+            foeEvalParts = { dmg: dmg, kill: killVal, ctrl: ctrlVal, heal: healVal, react: reactCost };
+            const pw = AI_PERSONALITIES[AI_PERSONALITY] || AI_PERSONALITIES.standard;
+            let score = dmg * pw.dmg + killVal * pw.kill + ctrlVal * pw.ctrl + healVal * (style === 'casual' ? 0.5 : 1.1) * pw.heal - reactCost * pw.react;
             if (style === 'expert') {
                 let risk = 0;
                 state.allies.forEach(a => {
@@ -5490,6 +5504,7 @@ const SE_AUDIO = {
             const pool = safe.length ? safe : cands.slice().sort((x, y) => x.risk - y.risk).slice(0, 1);
             const curPos = new Map(state.allies.map(a => [a, { x: a.x, y: a.y }]));
             const baseAp = foeApproachValue(curPos);
+            const pw2 = AI_PERSONALITIES[AI_PERSONALITY] || AI_PERSONALITIES.standard;
             const stylePick = (list, valFn, noisy) => {
                 let pick = null, pickVal = -Infinity;
                 for (const c of list) { const v = valFn(c) * (noisy ? (0.6 + Math.random() * 0.8) : 1) + (noisy ? Math.random() * 20 : 0); if (v > pickVal) { pickVal = v; pick = c; } }
@@ -5509,17 +5524,17 @@ const SE_AUDIO = {
             // (2) 布石: 味方の支えの届く範囲（iso<=4）で、相方が届く挟みを作る/強める手。敵に隣接する着地は自滅リスク0のみ
             const setCands = pool.filter(c => c.approach > baseAp && c.approach >= (style === 'casual' ? 40 : 28) && c.iso <= 4 && (c.adj === 0 || c.risk <= 1));
             if (setCands.length) {
-                if (style === 'casual') return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60 + (c.carried || 0) * 14, true);
-                if (style === 'greedy') return stylePick(setCands, c => c.approach * 2 + c.score + (c.proj || 0) * 0.5 - c.risk * 60 + (c.carried || 0) * 14, false);
-                if (style === 'expert') return stylePick(setCands, c => c.approach * 3 + (c.chain || 0) * 10 + c.score + (c.proj || 0) * 0.8 - c.risk * 80 + (c.carried || 0) * 18, false);
-                return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60 + (c.carried || 0) * 14, false);
+                if (style === 'casual') return stylePick(setCands, c => c.approach * 2 * pw2.appr + c.score - c.risk * 60 * pw2.risk + (c.carried || 0) * 14, true);
+                if (style === 'greedy') return stylePick(setCands, c => c.approach * 2 * pw2.appr + c.score + (c.proj || 0) * 0.5 - c.risk * 60 * pw2.risk + (c.carried || 0) * 14, false);
+                if (style === 'expert') return stylePick(setCands, c => c.approach * 3 * pw2.appr + (c.chain || 0) * 10 + c.score + (c.proj || 0) * 0.8 - c.risk * 80 * pw2.risk + (c.carried || 0) * 18, false);
+                return stylePick(setCands, c => c.approach * 2 * pw2.appr + c.score - c.risk * 60 * pw2.risk + (c.carried || 0) * 14, false);
             }
             // (3) 整地: 挟みが作れない局面では、陣形を整えて集団で前へ出る（1人で深くは入らない）
             const nearPool = pool.filter(c => c.iso <= 3);
             const formPool = nearPool.length ? nearPool : pool;
-            if (style === 'casual') return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 3 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, true);
-            if (style === 'expert') return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 6 + (c.proj || 0) * 0.25 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, false);
-            return stylePick(formPool, c => c.form * 10 + c.approach + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 3 + (c.proj || 0) * 0.25 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, false);
+            if (style === 'casual') return stylePick(formPool, c => c.form * 10 * pw2.form + c.approach * pw2.appr + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 3 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, true);
+            if (style === 'expert') return stylePick(formPool, c => c.form * 10 * pw2.form + c.approach * pw2.appr + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 6 + (c.proj || 0) * 0.25 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, false);
+            return stylePick(formPool, c => c.form * 10 * pw2.form + c.approach * pw2.appr + (baseConv - c.conv) * 12 + (baseTrio - c.trio) * 3 + (c.proj || 0) * 0.25 - Math.max(0, c.iso - 2) * 25 - c.risk * 60 + (c.carried || 0) * 8, false);
         }
         async function animateFoeDrag(plan) {
             // 実行はプレイヤーのドラッグと同じ stepMoveUnit（入れ替え・トゲ・着地判定まで共通処理）で1マスずつ進める
@@ -5609,7 +5624,7 @@ const SE_AUDIO = {
                 restoreFolLive(state.foeCamp.fol);
                 state.enemies = playerUnits.concat(buildFolViews(playerFol, playerUnits));
                 calculateEnemyDangerZones();
-                const foePlan = planFoeMove(state.foeStyle);
+                AI_PERSONALITY = state.foePersonality || 'standard'; const foePlan = planFoeMove(state.foeStyle); AI_PERSONALITY = 'standard';
                 if (foePlan && foePlan.path.length) await animateFoeDrag(foePlan);
                 else state.lastMovedId = null;
                 renderUnits();
