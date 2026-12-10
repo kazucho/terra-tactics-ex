@@ -4008,7 +4008,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.82.517204';
+        const GAME_VERSION = '3.83.264819';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5478,14 +5478,15 @@ const SE_AUDIO = {
                         const pos = foeApplyDrag(mover, path);
                         prelim.push({ path: path, ap: foeApproachValue(pos) });
                     });
-                    prelim.sort((p, q2) => q2.ap - p.ap);
-                    for (const pr of prelim.slice(0, 14)) cands.push(evalCand(mover, pr.path));
+                    prelim.forEach(pr => { const pos2 = foeApplyDrag(mover, pr.path); pos2.forEach((p, a2) => { a2.x = p.x; a2.y = p.y; }); pr.pin = detectPincers().length; restore(); });
+                    prelim.sort((p, q2) => (q2.pin * 10000 + q2.ap) - (p.pin * 10000 + p.ap));
+                    for (const pr of prelim.slice(0, 20)) cands.push(evalCand(mover, pr.path));
                 }
             }
             if (!cands.length) return null;
             // 自滅フィルター（全スタイル共通）: 着地したマスで両側を敵に挟まれる手は却下する。
             // ただし挟撃を完成させる手（実害のある手）は例外: ダメージと引き換えの着地は自滅ではなくトレードとして、実害ティアのリスク減点で判断する
-            const safe = cands.filter(c => c.risk < 2 || c.score > baseScore + 0.5);
+            const safe = cands.filter(c => c.risk < 2 || c.score > baseScore - 40);
             const pool = safe.length ? safe : cands.slice().sort((x, y) => x.risk - y.risk).slice(0, 1);
             const curPos = new Map(state.allies.map(a => [a, { x: a.x, y: a.y }]));
             const baseAp = foeApproachValue(curPos);
@@ -5506,7 +5507,7 @@ const SE_AUDIO = {
                 return stylePick(dmgCands, c => c.score - c.risk * 60, false);
             }
             // (2) 布石: 味方の支えの届く範囲（iso<=4）で、相方が届く挟みを作る/強める手。敵に隣接する着地は自滅リスク0のみ
-            const setCands = pool.filter(c => c.approach > baseAp && c.approach >= 40 && c.iso <= 4 && (c.adj === 0 || c.risk === 0));
+            const setCands = pool.filter(c => c.approach > baseAp && c.approach >= (style === 'casual' ? 40 : 28) && c.iso <= 4 && (c.adj === 0 || c.risk <= 1));
             if (setCands.length) {
                 if (style === 'casual') return stylePick(setCands, c => c.approach * 2 + c.score - c.risk * 60 + (c.carried || 0) * 14, true);
                 if (style === 'greedy') return stylePick(setCands, c => c.approach * 2 + c.score + (c.proj || 0) * 0.5 - c.risk * 60 + (c.carried || 0) * 14, false);
