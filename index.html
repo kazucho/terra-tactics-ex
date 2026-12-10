@@ -4007,7 +4007,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.75.398428';
+        const GAME_VERSION = '3.76.130364';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5482,6 +5482,10 @@ const SE_AUDIO = {
             phaseLabel.textContent = tt('ENEMY TURN - 敵の行動');
             phaseLabel.className = 'font-bold text-rose-400 truncate';
             await showTurnBanner('敵のターン', true);
+            // 状態の減算（H2棚卸し・3.76）：自軍の攻撃ダウン／防御ダウンは自軍の攻撃フェイズ終了時＝ここで減らす（敵軍分はラウンド終了時に減算）。
+            // 敵軍の防御バフ・壁・挑発・ジャンプ回避・フルカウンター構えは、自軍の解決で被弾した後＝ここで減らす（自軍分は setPlayerReady とラウンド終了時）。どちらも「相手の解決1回分」ずつ対称に消費される。
+            state.allies.forEach(u => { if ((u.atkDownT || 0) > 0) u.atkDownT--; if ((u.defDownT || 0) > 0) u.defDownT--; });
+            state.foeCamp.units.forEach(u => { if ((u.buffDefT || 0) > 0) u.buffDefT--; if ((u.wallT || 0) > 0) u.wallT--; if ((u.wallTauntT || 0) > 0) u.wallTauntT--; if ((u.jumpEvaT || 0) > 0) u.jumpEvaT--; if ((u._fullCounterT || 0) > 0) u._fullCounterT--; });
             // (a) 敵軍のターン開始時効果（スリップ・呪縛・自軍の罠）
             const myTraps = { mines: state.mines, circles: state.circles };
             await mirrorCampStartFx(state.foeCamp.units, state.allies, myTraps);
@@ -5542,7 +5546,7 @@ const SE_AUDIO = {
             if (!state.noTurnIncrement) {
                 // VS：敵陣営が自陣営の解決中に張った軽減（guardTurn＝現ラウンド）は、このままではラウンドが進んだ直後の自軍の攻撃に一致せず一度も効かない。
                 // ストーリーの意味論（張った後の相手の攻撃で効く）に揃え、敵陣営ユニットの軽減だけ有効ラウンドを次へ送る。自軍の軽減は従来どおり現ラウンドで切れる。
-                if (isVsBattle()) state.foeCamp.units.forEach(u => { if ((u.guardTurn || 0) === state.turn) u.guardTurn = state.turn + 1; });
+                if (isVsBattle()) state.foeCamp.units.forEach(u => { if ((u.guardTurn || 0) === state.turn && !u._guardCarried) { u.guardTurn = state.turn + 1; u._guardCarried = true; } });
                 state.turn += 1; expireDecoys(); expireRisenRocks(); expireTempSprings();
             }
             state.noTurnIncrement = false;
@@ -8942,10 +8946,12 @@ const SE_AUDIO = {
                     }
                     if (attacker._blindMiss) return { dealt: 0, killed: false, evaded: true, absorbed: 0, reacted: true, blindMiss: true };
                 }
+                if (attacker.hp <= 0) return { dealt: 0, killed: false, evaded: true, absorbed: 0, reacted: false, attackerDown: true };
                 if (!target._folView) {
                     const ctx = buildDefenderCtx(target);
-                    const dmg = Math.round(amount * defenderMitigationMult(target, ctx));
-                    return resolveDefenderReaction(target, attacker, dmg, ctx, cause);
+                    const mit = defenderMitigationMult(target, ctx);
+                    const dmg = Math.round(amount * mit);
+                    return resolveDefenderReaction(target, attacker, dmg, ctx, cause, amount, mit);
                 }
             }
             const before = target.hp;
@@ -9005,6 +9011,22 @@ const SE_AUDIO = {
         // コア（resolveDefenderReaction）は共通の実行順序だけを担い、固有処理はここのハンドラが持つ（2026-12-10 ユーザー提示の設計イメージ）。
         // ハンドラの形：{ id, preDraw?(target, attacker, ctx, rs), tryEvade?(target, attacker, ctx, rs) -> true で回避成立, react?(target, attacker, ctx, rs) }。
         // rs = { dmg: 軽減後の確定ダメージ（反射・反撃の基準値）, fcRoll, trRoll }。反応ダメージは landHit を通さず直接適用する（反応の連鎖を作らない）。
+        /* 【契約】reactionDamage（反応ダメージの適用／3.76・ユーザー決定B）
+         * 役割：カウンター・反射・撃ち返し等の反応ダメージを、攻撃者側の防御（軽減→無敵→シールド）を通して適用する。
+         * 順序：ザ・ワン無敵なら0→シールドが素の量を吸収→残りに攻撃者側の乗算軽減と guardRate を適用（着弾側の新順序と同一）。
+         * 約束：landHit を通さない（反応が反応を呼ばない）。回避チェーンも通さない。戻り値は実際に減ったHP。
+         * 呼び出し元：DEF_EVADE_HANDLERS／DEF_REACT_HANDLERS の各ダメージ適用箇所。 */
+        function reactionDamage(a, amount) {
+            if (!a || a.hp <= 0 || amount <= 0) return 0;
+            if ((JOB_TRAITS[a.job] || {}).sungrace && sunMultOf(a) >= 1.8) return 0;
+            let rest = amount;
+            if ((a.shieldHp || 0) > 0) { const ab = Math.min(a.shieldHp, rest); a.shieldHp -= ab; rest -= ab; }
+            const mit = defenderMitigationMult(a, { defenders: state.allies.filter(u => !u._folView), turn: state.turn });
+            let dealt = Math.round(rest * mit);
+            if ((a.guardTurn || 0) === state.turn && a.guardRate && dealt > 0) dealt = Math.max(1, Math.round(dealt * (1 - a.guardRate)));
+            a.hp = Math.max(0, a.hp - dealt);
+            return dealt;
+        }
         const DEF_PREDRAW_HANDLERS = [
             // メリオダスの抽選（構え時フルカウンター／特性リベンジ）：回避より前に先引きし、回避成立時は結果ごと破棄される（乱数消費順は resolveHitOnAlly の実態どおり）。
             { id: 'meliodasLottery', preDraw(target, attacker, ctx, rs) {
@@ -9016,7 +9038,7 @@ const SE_AUDIO = {
             // 回避チェーン：登録順＝resolveHitOnAlly の else-if 連鎖の順序。最初に成立したものだけが有効。
             { id: 'bunshinCharges', tryEvade(t, a, ctx, rs) { if ((t.bunshin || 0) > 0) { t.bunshin--; showFloatingText(t.x + 0.5, t.y + 0.3, '分身！ 回避', '#a5f3fc', '16px'); return true; } return false; } },
             { id: 'bunshinTrait', tryEvade(t, a, ctx, rs) { if ((JOB_TRAITS[t.job] || {}).bunshin && Math.random() < 0.5) { showFloatingText(t.x + 0.5, t.y + 0.3, 'かわした!', '#fcd34d', '16px'); return true; } return false; } },
-            { id: 'blackcatEvade', tryEvade(t, a, ctx, rs) { if (t.job === 'blackcat' && Math.random() < 0.4) { showFloatingText(t.x + 0.5, t.y + 0.3, 'かわした!', '#fcd34d', '16px'); if (t.id === 'f7' && a && a.hp > 0) { const ct = Math.max(1, Math.round(t.atk * 1.1)); a.hp = Math.max(0, a.hp - ct); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `引っ掻き返し! -${ct}`, '#4ade80', '13px'); } return true; } return false; } },
+            { id: 'blackcatEvade', tryEvade(t, a, ctx, rs) { if (t.job === 'blackcat' && Math.random() < 0.4) { showFloatingText(t.x + 0.5, t.y + 0.3, 'かわした!', '#fcd34d', '16px'); if (t.id === 'f7' && a && a.hp > 0) { const ct = reactionDamage(a, Math.max(1, Math.round(t.atk * 1.1))); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `引っ掻き返し! -${ct}`, '#4ade80', '13px'); } return true; } return false; } },
             { id: 'swimVargasEvade', tryEvade(t, a, ctx, rs) { if (t.id === 'f9' && Math.random() < 0.3) { showFloatingText(t.x + 0.5, t.y + 0.3, 'かわした!', '#fcd34d', '16px'); return true; } return false; } },
             { id: 'oyabinEvade', tryEvade(t, a, ctx, rs) { if (t.id === 'n18' && Math.random() < 0.7) { showFloatingText(t.x + 0.5, t.y + 0.3, 'かわした!', '#fde047', '16px'); return true; } return false; } },
             { id: 'mikotoSubstitute', tryEvade(t, a, ctx, rs) { if (t.id === 'n10' && ctx.spirit && (ctx.turn - (ctx.spirit.summonTurn ?? -99)) <= 1) { showFloatingText(t.x + 0.5, t.y + 0.3, '白狐の身代わり!', '#fcd34d', '14px'); return true; } return false; } },
@@ -9027,19 +9049,19 @@ const SE_AUDIO = {
             { id: 'mireilleTalk', tryEvade(t, a, ctx, rs) { if (t.id === 'n17' && Math.random() < 0.3) { if (a) a.atkDownT = Math.max(a.atkDownT || 0, 2); showFloatingText(t.x + 0.5, t.y + 0.3, '言いくるめた!', '#fcd34d', '16px'); return true; } return false; } },
             { id: 'percivalJump', tryEvade(t, a, ctx, rs) { if (t.id === 'n2' && (t.jumpEvaT || 0) > 0 && Math.random() < 0.5) { showFloatingText(t.x + 0.5, t.y + 0.3, 'ジャンプ! 回避', '#7dd3fc', '16px'); return true; } return false; } },
             { id: 'meliodasBanish', tryEvade(t, a, ctx, rs) { if (rs.fcRoll === 4 || rs.trRoll === 4) { showFloatingText(t.x + 0.5, t.y + 0.3, 'カウンターバニッシュ! 消失', '#e9d5ff', '16px'); return true; } return false; } },
-            { id: 'meliodasFullCounter', tryEvade(t, a, ctx, rs) { if (rs.fcRoll === 1) { const ref = Math.max(1, Math.round(rs.dmg * 1.0)); showFloatingText(t.x + 0.5, t.y + 0.3, 'フルカウンター! 無効', '#fda4af', '16px'); if (a && a.hp > 0) { a.hp = Math.max(0, a.hp - ref); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `反射! -${ref}`, '#fda4af', '13px'); } return true; } return false; } },
+            { id: 'meliodasFullCounter', tryEvade(t, a, ctx, rs) { if (rs.fcRoll === 1) { const aWasAlive = a && a.hp > 0; const ref = reactionDamage(a, Math.max(1, Math.round(rs.dmg * 1.0))); showFloatingText(t.x + 0.5, t.y + 0.3, 'フルカウンター! 無効', '#fda4af', '16px'); if (aWasAlive) { showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `反射! -${ref}`, '#fda4af', '13px'); } return true; } return false; } },
             { id: 'escanorOne', tryEvade(t, a, ctx, rs) { if ((JOB_TRAITS[t.job] || {}).sungrace && sunMultOf(t) >= 1.8) { showFloatingText(t.x + 0.5, t.y + 0.3, 'ザ・ワン! 無敵', '#fbbf24', '16px'); return true; } return false; } },
-            { id: 'vargasRead', tryEvade(t, a, ctx, rs) { if (t.id === 'p1' && Math.random() < (isEvolved(t) ? 0.35 : 0.25)) { const mkg = Math.max(1, Math.round(t.atk * getElementMultiplier(t.element, a.element))); if (a && a.hp > 0) a.hp = Math.max(0, a.hp - mkg); showFloatingText(t.x + 0.5, t.y + 0.3, '見切り!', '#a5f3fc', '14px'); if (a) showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `反撃! -${mkg}`, '#4ade80', '13px'); return true; } return false; } },
+            { id: 'vargasRead', tryEvade(t, a, ctx, rs) { if (t.id === 'p1' && Math.random() < (isEvolved(t) ? 0.35 : 0.25)) { const mkg = reactionDamage(a, Math.max(1, Math.round(t.atk * getElementMultiplier(t.element, a.element)))); showFloatingText(t.x + 0.5, t.y + 0.3, '見切り!', '#a5f3fc', '14px'); if (a) showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `反撃! -${mkg}`, '#4ade80', '13px'); return true; } return false; } },
         ];
         const DEF_REACT_HANDLERS = [
             // 着弾後の反応：登録順＝resolveHitOnAlly の反応順（シールドバッシュ→カウンター→重力反発→リベンジ→魅了→幻獣の反撃→撃ち返し）。
-            { id: 'shieldbash', react(t, a, ctx, rs) { const sbRate = (t.id === 'k1' && (t.wallTauntT || 0) > 0) ? 0.8 : (t._shieldbashRate !== undefined ? t._shieldbashRate : (JOB_TRAITS[t.job] || {}).shieldbash); if (sbRate && rs.dmg > 0 && a && a.hp > 0) { const reflect = Math.max(1, Math.round(rs.dmg * sbRate)); a.hp = Math.max(0, a.hp - reflect); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.3, `${sbRate >= 0.8 ? '鉄壁反射' : 'シールドバッシュ'}! -${reflect}`, '#fcd34d', '13px'); } } },
-            { id: 'counter', react(t, a, ctx, rs) { const ctRate = t._counterRate !== undefined ? t._counterRate : (JOB_TRAITS[t.job] || {}).counter; if (ctRate && rs.dmg > 0 && a && a.hp > 0 && t.hp > 0 && (!t._counterAdj || (() => { const es = a.size || 1; for (let ex = a.x; ex < a.x + es; ex++) for (let ey = a.y; ey < a.y + es; ey++) { if (Math.abs(ex - t.x) + Math.abs(ey - t.y) === 1) return true; } return false; })())) { const ct = Math.max(1, Math.round(t.atk * ctRate * getElementMultiplier(t.element, a.element))); a.hp = Math.max(0, a.hp - ct); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `カウンター! -${ct}`, '#4ade80', '13px'); } } },
-            { id: 'noaRepel', react(t, a, ctx, rs) { if ((JOB_TRAITS[t.job] || {}).repelKb && rs.dmg > 0 && a && a.hp > 0 && (a.size || 1) <= 1 && Math.random() < 0.5) { let kx = Math.sign(a.x - t.x), ky = Math.sign(a.y - t.y); if (kx === 0 && ky === 0) ky = -1; if (kx !== 0 && ky !== 0) { if (Math.abs(a.x - t.x) >= Math.abs(a.y - t.y)) ky = 0; else kx = 0; } let movedKb = 0; for (let stepKb = 0; stepKb < 2; stepKb++) { const nx = a.x + kx, ny = a.y + ky; const terrKb = getTerrainAt(nx, ny); const blockedKb = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || (terrKb && terrKb.type === 'rock') || !!getUnitAt(nx, ny) || !!followerAt(nx, ny); if (blockedKb) break; a.x = nx; a.y = ny; movedKb++; } updateUnitElementPosition(a); showFloatingText(t.x + 0.5, t.y + 0.3, '重力反発!', '#a78bfa', '13px'); if (movedKb < 2) { const crashKb = Math.max(1, Math.round(t.atk * 0.4)); a.hp = Math.max(0, a.hp - crashKb); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `激突! -${crashKb}`, '#fb923c', '13px'); } } } },
-            { id: 'meliodasRevenge', react(t, a, ctx, rs) { if ((rs.fcRoll === 2 || rs.trRoll === 2) && t.hp > 0 && a && a.hp > 0) { const rev = Math.max(1, Math.round(rs.dmg * 2)); a.hp = Math.max(0, a.hp - rev); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `リベンジカウンター! -${rev}`, '#fb7185', '14px'); } } },
+            { id: 'shieldbash', react(t, a, ctx, rs) { const sbRate = (t.id === 'k1' && (t.wallTauntT || 0) > 0) ? 0.8 : (t._shieldbashRate !== undefined ? t._shieldbashRate : (JOB_TRAITS[t.job] || {}).shieldbash); if (sbRate && rs.dmg > 0 && a && a.hp > 0) { const reflect = reactionDamage(a, Math.max(1, Math.round(rs.dmg * sbRate))); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.3, `${sbRate >= 0.8 ? '鉄壁反射' : 'シールドバッシュ'}! -${reflect}`, '#fcd34d', '13px'); } } },
+            { id: 'counter', react(t, a, ctx, rs) { const ctRate = t._counterRate !== undefined ? t._counterRate : (JOB_TRAITS[t.job] || {}).counter; if (ctRate && rs.dmg > 0 && a && a.hp > 0 && t.hp > 0 && (!t._counterAdj || (() => { const es = a.size || 1; for (let ex = a.x; ex < a.x + es; ex++) for (let ey = a.y; ey < a.y + es; ey++) { if (Math.abs(ex - t.x) + Math.abs(ey - t.y) === 1) return true; } return false; })())) { const ct = reactionDamage(a, Math.max(1, Math.round(t.atk * ctRate * getElementMultiplier(t.element, a.element)))); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `カウンター! -${ct}`, '#4ade80', '13px'); } } },
+            { id: 'noaRepel', react(t, a, ctx, rs) { if ((JOB_TRAITS[t.job] || {}).repelKb && rs.dmg > 0 && a && a.hp > 0 && (a.size || 1) <= 1 && Math.random() < 0.5) { let kx = Math.sign(a.x - t.x), ky = Math.sign(a.y - t.y); if (kx === 0 && ky === 0) ky = -1; if (kx !== 0 && ky !== 0) { if (Math.abs(a.x - t.x) >= Math.abs(a.y - t.y)) ky = 0; else kx = 0; } let movedKb = 0; for (let stepKb = 0; stepKb < 2; stepKb++) { const nx = a.x + kx, ny = a.y + ky; const terrKb = getTerrainAt(nx, ny); const blockedKb = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || (terrKb && terrKb.type === 'rock') || !!getUnitAt(nx, ny) || !!followerAt(nx, ny); if (blockedKb) break; a.x = nx; a.y = ny; movedKb++; } updateUnitElementPosition(a); showFloatingText(t.x + 0.5, t.y + 0.3, '重力反発!', '#a78bfa', '13px'); if (movedKb < 2) { const crashKb = reactionDamage(a, Math.max(1, Math.round(t.atk * 0.4))); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `激突! -${crashKb}`, '#fb923c', '13px'); } } } },
+            { id: 'meliodasRevenge', react(t, a, ctx, rs) { if ((rs.fcRoll === 2 || rs.trRoll === 2) && t.hp > 0 && a && a.hp > 0) { const rev = reactionDamage(a, Math.max(1, Math.round(rs.dmg * 2))); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `リベンジカウンター! -${rev}`, '#fb7185', '14px'); } } },
             { id: 'yuugiriCharm', react(t, a, ctx, rs) { if (t.id === 'f5' && a && a.hp > 0 && Math.random() < 0.35 && tryApplyStatus(a, 'charm')) { a.charmedStopT = Math.max(a.charmedStopT || 0, 1); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, '色香に魅了!', '#f9a8d4', '13px'); } } },
-            { id: 'rielEsper', react(t, a, ctx, rs) { if (t.id === 'f1' && ctx.esper && a && a.hp > 0) { const ep = Math.max(1, Math.round(ctx.esper.power * 0.5)); a.hp = Math.max(0, a.hp - ep); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `幻獣の反撃! -${ep}`, '#4ade80', '13px'); } } },
-            { id: 'shootback', react(t, a, ctx, rs) { if (t.id === 's4' && a && a.hp > 0 && t.hp > 0 && Math.random() < 0.4) { const ct2 = Math.max(1, Math.round(t.atk * getElementMultiplier(t.element, a.element))); a.hp = Math.max(0, a.hp - ct2); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `撃ち返し! -${ct2}`, '#4ade80', '13px'); } } },
+            { id: 'rielEsper', react(t, a, ctx, rs) { if (t.id === 'f1' && ctx.esper && a && a.hp > 0) { const ep = reactionDamage(a, Math.max(1, Math.round(ctx.esper.power * 0.5))); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `幻獣の反撃! -${ep}`, '#4ade80', '13px'); } } },
+            { id: 'shootback', react(t, a, ctx, rs) { if (t.id === 's4' && a && a.hp > 0 && t.hp > 0 && Math.random() < 0.4) { const ct2 = reactionDamage(a, Math.max(1, Math.round(t.atk * getElementMultiplier(t.element, a.element)))); showFloatingText(a.x + (a.size || 1) / 2, a.y + 0.85, `撃ち返し! -${ct2}`, '#4ade80', '13px'); } } },
         ];
         /* 【契約】resolveDefenderReaction（防御側の反応コア／第2段フェーズB第1増分）
          * 役割：着弾1件について、防御側の反応を共通の実行順序で解決する。順序＝抽選の先引き→回避チェーン→guardRate→シールド吸収→HP減算→着弾後反応。固有処理は DEF_*_HANDLERS のハンドラが持ち、コア自体は順序と共通手順（guardRate・シールド・HP減算）だけを担う。
@@ -9049,19 +9071,26 @@ const SE_AUDIO = {
          * 戻り値：{ dealt: 実際に減ったHP, killed: この着弾で倒れたか, evaded: 回避・無効化したか, absorbed: シールド吸収量, reacted: true }。
          * 約束：反応は着弾ごとに判定する（ユーザー決定1）。分身・残像の消費も着弾ごと（決定2）。回避はその1発だけを無効化する（決定3）。抽選の先引きと乱数消費順は resolveHitOnAlly の実態どおりで、最適化しない。反射・反撃の基準値はガード／シールド前の dmg。反応ダメージは landHit を再帰しない。姉妹カウント・双星の集計はコアに入れない。
          * 死亡時の扱い：カウンター・リベンジ・撃ち返しは防御側が倒れたら発動しない。シールドバッシュ・重力反発・魅了・幻獣の反撃は防御側が倒れても発動する（resolveHitOnAlly の現行仕様どおり）。
-         * 既知の逸脱：guardTurn の照合は ctx.turn（＝state.turn の全陣営共通ラウンド数）で行う。VSでは両陣営の解決が同じラウンド数の中で起きるため、ストーリーの「自ターンに付与→敵ターンに消費」と消費タイミングがずれる場合がある（次増分で要検証）。
+         * 既知の逸脱：guardTurn の照合は ctx.turn（＝state.turn の全陣営共通ラウンド数）で行う。VSの後手陣営が張った軽減は、ミラーのラウンド終了時に guardTurn を次ラウンドへ1回だけ送ることで「張った後の相手の攻撃で効く」に統一した（3.75／延長は _guardCarried で1回限定＝3.76、無限延長の防止）。シールドは素のダメージを先に吸収し残りに軽減を適用する（3.76 ユーザー決定B、ストーリー側も同順序）。反応ダメージは reactionDamage 経由で攻撃者側の防御を通す（3.76 ユーザー決定B）。
          * 未対応範囲：ストーリー側の接続（resolveHitOnAlly は当面そのまま）、随行ビューへの着弾、bomb／crash の固定値着弾。
          * 対応するテスト：check570（VS対称性・シャドウテスト）、check565、sim_mirror 30戦。
          * 呼び出し元：landHit（VS・反応対象 cause のみ）。
          */
-        function resolveDefenderReaction(target, attacker, dmg, ctx, cause) {
+        function resolveDefenderReaction(target, attacker, dmg, ctx, cause, rawAmount, mit) {
             const rs = { dmg, fcRoll: 0, trRoll: 0 };
             for (const h of DEF_PREDRAW_HANDLERS) { if (h.preDraw) h.preDraw(target, attacker, ctx, rs); }
             for (const h of DEF_EVADE_HANDLERS) { if (h.tryEvade && h.tryEvade(target, attacker, ctx, rs)) return { dealt: 0, killed: false, evaded: true, absorbed: 0, reacted: true }; }
             let hpDmg = dmg;
-            if ((target.guardTurn || 0) === ctx.turn && target.guardRate) hpDmg = Math.max(1, Math.round(hpDmg * (1 - target.guardRate)));
             let absorbed = 0;
-            if ((target.shieldHp || 0) > 0) { absorbed = Math.min(target.shieldHp, hpDmg); target.shieldHp -= absorbed; hpDmg -= absorbed; if (target.shieldHp <= 0) showFloatingText(target.x + 0.5, target.y + 0.55, 'シールド消滅', '#93c5fd', '11px'); }
+            if (typeof rawAmount === 'number' && (target.shieldHp || 0) > 0) {
+                // 3.76 ユーザー決定B：シールドは素のダメージを先に吸収し、残りにだけ軽減を適用する（シールドの価値がカット率に依存しない）。
+                absorbed = Math.min(target.shieldHp, rawAmount);
+                target.shieldHp -= absorbed;
+                if (target.shieldHp <= 0) showFloatingText(target.x + 0.5, target.y + 0.55, 'シールド消滅', '#93c5fd', '11px');
+                hpDmg = Math.round((rawAmount - absorbed) * mit);
+            }
+            if ((target.guardTurn || 0) === ctx.turn && target.guardRate) hpDmg = hpDmg > 0 ? Math.max(1, Math.round(hpDmg * (1 - target.guardRate))) : hpDmg;
+            if (typeof rawAmount !== 'number' && (target.shieldHp || 0) > 0) { absorbed = Math.min(target.shieldHp, hpDmg); target.shieldHp -= absorbed; hpDmg -= absorbed; if (target.shieldHp <= 0) showFloatingText(target.x + 0.5, target.y + 0.55, 'シールド消滅', '#93c5fd', '11px'); }
             const before = target.hp;
             target.hp = Math.max(0, target.hp - hpDmg);
             if (ctx.guarded) showFloatingText(target.x + 0.5, target.y + 0.85, '守護!', '#fcd34d', '12px');
@@ -9376,7 +9405,7 @@ const SE_AUDIO = {
                                 occ.unit.hp = Math.min(occ.unit.maxHp, occ.unit.hp + healVal);
                                 showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.2, `+${healVal}`, '#4ade80', '16px');
                                 applyHealShield(ally, occ.unit);
-                                if (skillInfo.guard) { occ.unit.guardRate = skillInfo.guard; occ.unit.guardTurn = state.turn; showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.85, '聖女の守り!', '#fcd34d', '12px'); }
+                                if (skillInfo.guard) { occ.unit.guardRate = skillInfo.guard; occ.unit.guardTurn = state.turn; occ.unit._guardCarried = false; showFloatingText(occ.unit.x + 0.5, occ.unit.y + 0.85, '聖女の守り!', '#fcd34d', '12px'); }
                             }
                         });
                         if (skillInfo.cleanse) { state.allies.forEach(u => { if (u.hp <= 0) return; const _cl = ['frozenT', 'shockT', 'stunT', 'slipT', 'poisonT', 'rootT', 'blindT', 'atkDownT', 'defDownT', 'charmedStopT']; let _cd = false; _cl.forEach(k => { if ((u[k] || 0) > 0) { u[k] = 0; _cd = true; } }); if (_cd) showFloatingText(u.x + 0.5, u.y + 0.85, '浄化!', '#fef9c3', '12px'); }); }
@@ -9398,7 +9427,7 @@ const SE_AUDIO = {
                     } else if (skillInfo.type === 'pull') {
                         playSE('skill_slash', 0.8);
                         playSkillEffect(targetCells, 'dark', '#a78bfa');
-                        if (skillInfo.guard) { ally.guardRate = skillInfo.guard; ally.guardTurn = state.turn; showFloatingText(ally.x + 0.5, ally.y + 0.85, '重力シールド!', '#a78bfa', '12px'); }
+                        if (skillInfo.guard) { ally.guardRate = skillInfo.guard; ally.guardTurn = state.turn; ally._guardCarried = false; showFloatingText(ally.x + 0.5, ally.y + 0.85, '重力シールド!', '#a78bfa', '12px'); }
                         const pullTargets = [];
                         targetCells.forEach(cell => {
                             const occ = getUnitAt(cell.x, cell.y);
@@ -10604,7 +10633,17 @@ const SE_AUDIO = {
                             } else {
                                 let hpDmg = dmg;
                                 if ((ally.guardTurn || 0) === state.turn && ally.guardRate) hpDmg = Math.max(1, Math.round(hpDmg * (1 - ally.guardRate)));
-                                if ((ally.shieldHp || 0) > 0) { const absorbed = Math.min(ally.shieldHp, hpDmg); ally.shieldHp -= absorbed; hpDmg -= absorbed; if (ally.shieldHp <= 0) showFloatingText(ally.x + 0.5, ally.y + 0.55, 'シールド消滅', '#93c5fd', '11px'); }
+                                if ((ally.shieldHp || 0) > 0) {
+                                    // 3.76 ユーザー決定B：シールドは素のダメージ（防御側軽減の前）を先に吸収し、残りにだけ軽減を適用する。
+                                    const rawDmg = Math.round(enemyAtkOf(enemy) * twinSisterMult(enemy, ally) * elemMult * weapMult * ((enemy.atkDownT || 0) > 0 ? 0.75 : 1));
+                                    const absorbedRaw = Math.min(ally.shieldHp, rawDmg);
+                                    ally.shieldHp -= absorbedRaw;
+                                    if (ally.shieldHp <= 0) showFloatingText(ally.x + 0.5, ally.y + 0.55, 'シールド消滅', '#93c5fd', '11px');
+                                    if (absorbedRaw > 0) {
+                                        hpDmg = Math.round((rawDmg - absorbedRaw) * jobMitigation * guardMult * toughMult(ally) * ((ally.wallT || 0) > 0 ? 0.5 : 1) * ((ally.buffDefT || 0) > 0 ? 0.8 : 1));
+                                        if ((ally.guardTurn || 0) === state.turn && ally.guardRate) hpDmg = hpDmg > 0 ? Math.max(1, Math.round(hpDmg * (1 - ally.guardRate))) : hpDmg;
+                                    }
+                                }
                                 ally.hp = Math.max(0, ally.hp - hpDmg);
                                 if (guarded) showFloatingText(ally.x + 0.5, ally.y + 0.85, '守護!', '#fcd34d', '12px');
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, hpDmg > 0 ? `-${hpDmg}` : 'シールドで無効!', '#f87171', '18px');
