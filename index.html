@@ -3998,7 +3998,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.71.972290';
+        const GAME_VERSION = '3.72.402691';
 
         let openingDone = false;
         function dismissOpening() {
@@ -8475,7 +8475,7 @@ const SE_AUDIO = {
                 const wasAlive = e.hp > 0;
                 e.hp = Math.max(0, e.hp - dmg);
                 if (wasAlive && e.hp <= 0) addCombo(1);
-                e.slipT = 2; e.slipPct = 0.1;
+                e.slipT = 2; e.slipPct = 0.5;
                 queueHitReaction(e, 'magic', '#e879f9');
                 showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.1, `針爆発 -${dmg}`, '#e879f9', '14px');
             });
