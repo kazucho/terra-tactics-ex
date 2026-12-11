@@ -3974,14 +3974,24 @@ const SE_AUDIO = {
             if (!state.extra) return 'battle';
             return EXTRA_BGM_KEYS[state.extra.catIdx] || 'battle';
         }
+        // 【契約】isSettingsOpen(): Settingsモーダルが開いているか。試聴（previewKey）が
+        // 有効なのは開いている間だけ、という判定の正（閉じているのに残ったpreviewKeyは残留として破棄）。
+        function isSettingsOpen() {
+            const m = document.getElementById('settings-modal');
+            return !!(m && !m.classList.contains('hidden'));
+        }
         // 【契約】startBGM(key): BGM切替の唯一の入口。入力=場面キー。約束：pendingは常に更新（復帰先）。
         // その場面のスロットに挿入曲があればそれを、無ければ既定曲を再生する（v616場面別）。
-        // Settings試聴中は試聴を止めずpending更新のみ（閉じた時に場面曲へ復帰）。同一場面の再startで頭出しし直さない。
-        // 呼び出し元=各画面遷移・toggleBGM・ensureBGM。
+        // Settings試聴中（モーダル開）は試聴を止めずpending更新のみ（閉じた時に場面曲へ復帰）。
+        // モーダルが閉じているのにpreviewKeyが残っていたら残留として破棄し場面曲へ切り替える（v619）。
+        // 同一場面の再startで頭出しし直さない。呼び出し元=各画面遷移・toggleBGM・ensureBGM。
         function startBGM(key) {
             bgm.pending = key;
             if (!bgm.enabled) return;
-            if (typeof customBgmActive === 'function' && customBgm.previewKey) { pauseBuiltinBgm(); return; }
+            if (typeof customBgmActive === 'function' && customBgm.previewKey) {
+                if (isSettingsOpen()) { pauseBuiltinBgm(); return; }
+                customBgm.previewKey = null;
+            }
             if (typeof customBgmActive === 'function' && customBgmActive(key)) { pauseBuiltinBgm(); playCustomBgm(key); return; }
             if (customBgm.el) customBgm.el.pause();
             customBgm.playingKey = null;
@@ -4012,7 +4022,10 @@ const SE_AUDIO = {
         // 試聴中は試聴曲、場面スロットに挿入曲があればそれ、無ければ既定曲。一時停止中の既定曲は頭出しせず再開。
         function ensureBGM() {
             if (!bgm.enabled) return;
-            if (typeof customBgmActive === 'function' && customBgm.previewKey) { previewCustomBgm(customBgm.previewKey); return; }
+            if (typeof customBgmActive === 'function' && customBgm.previewKey) {
+                if (isSettingsOpen()) { previewCustomBgm(customBgm.previewKey); return; }
+                customBgm.previewKey = null;
+            }
             const key = bgm.pending || 'title';
             if (typeof customBgmActive === 'function' && customBgmActive(key)) { pauseBuiltinBgm(); playCustomBgm(key); }
             else if (bgm.playing && bgm.el && bgm.el.paused) { const p = bgm.el.play(); if (p && p.catch) p.catch(() => { bgm.playing = false; }); }
@@ -4104,7 +4117,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.10.955337';
+        const GAME_VERSION = '4.11.366229';
 
         let openingDone = false;
         function dismissOpening() {
@@ -13078,16 +13091,26 @@ const SE_AUDIO = {
             if (!customBgm.el) { customBgm.el = new Audio(); customBgm.el.loop = true; customBgm.el.preload = 'auto'; }
             return customBgm.el;
         }
+        // 【契約】switchCustomBgmSrc(el,url): 挿入曲要素のsrcをurlへ切り替えたらtrue。
+        // 約束：src差し替えだけでは再生中の旧曲が止まらず新曲も始まらない（pausedも同期では
+        // 変わらない）ため、差し替え時は必ず load() まで行う。呼び出し側はtrueなら無条件にplay()する。
+        function switchCustomBgmSrc(el, url) {
+            if (el.src === url) return false;
+            el.src = url;
+            el.load();
+            return true;
+        }
         // 【契約】playCustomBgm(key): 場面keyの挿入曲をループ再生。同一曲が再生中なら頭出しし直さない。
+        // 曲が変わる時はload+playで必ず切り替える（v619：paused判定だけでは旧曲が鳴り続けた）。
         // 自動再生制限で拒否されたら黙って諦める（次のユーザー操作でensureBGMが再試行）。
         function playCustomBgm(key) {
             if (!customBgmActive(key) || !bgm.enabled) return;
             const el = customBgmEl();
-            if (el.src !== customBgmSlot(key).url) el.src = customBgmSlot(key).url;
+            const changed = switchCustomBgmSrc(el, customBgmSlot(key).url);
             el.volume = customBgm.volume;
             customBgm.playingKey = key;
             customBgm.previewKey = null;
-            if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => {}); }
+            if (changed || el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => {}); }
         }
         // 【契約】previewCustomBgm(key): Settings試聴。場面曲を止めてその場面の挿入曲を再生する
         // （全体トグルOFFでも試聴可）。Settingsを閉じる／削除／トグル操作で場面曲へ復帰する。
@@ -13096,11 +13119,11 @@ const SE_AUDIO = {
             if (!s || !s.loaded || !s.url || !bgm.enabled) return;
             pauseBuiltinBgm();
             const el = customBgmEl();
-            if (el.src !== s.url) el.src = s.url;
+            const changed = switchCustomBgmSrc(el, s.url);
             el.volume = customBgm.volume;
             customBgm.previewKey = key;
             customBgm.playingKey = null;
-            if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => {}); }
+            if (changed || el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => {}); }
         }
         // 【契約】resumeSceneBgm(): 試聴終了・削除・全体トグル変更時に、現在の場面（pending）で
         // 鳴るべき曲へ復帰する。既定曲が一時停止中なら頭出しせず再開する。
@@ -13226,6 +13249,7 @@ const SE_AUDIO = {
                 pauseBuiltinBgm();
                 const el = customBgmEl();
                 el.src = s.url;
+                el.load();
                 el.volume = customBgm.volume;
                 customBgm.previewKey = key;
                 customBgm.playingKey = null;
@@ -13269,7 +13293,7 @@ const SE_AUDIO = {
             const s = customBgm.slots[key];
             if (!s) return;
             const wasSounding = customBgm.playingKey === key || customBgm.previewKey === key;
-            if (wasSounding && customBgm.el) { customBgm.el.pause(); customBgm.el.removeAttribute('src'); }
+            if (wasSounding && customBgm.el) { customBgm.el.pause(); customBgm.el.removeAttribute('src'); customBgm.el.load(); }
             if (s.url) URL.revokeObjectURL(s.url);
             s.url = null; s.loaded = false; s.name = '';
             customBgm.status = tk('s2116');
@@ -13376,6 +13400,7 @@ const SE_AUDIO = {
             openFormation();
         }
         function openFormation() {
+            startBGM('pop'); // 編成画面はpop場面（タイトル曲を持ち込まない。v619）
             restoreBattleBg();
             if (state.splashEnabled) state.pendingWave = state.waveIndex;
             if (state.partyIds && state.partyIds.length && state.partyConfig.some(c => c.id === state.partyIds[0])) {
@@ -13399,6 +13424,7 @@ const SE_AUDIO = {
             state._extraCarryHp = null;
             closeFormation();
             document.getElementById('title-screen').classList.remove('hidden');
+            startBGM('title');
         }
         function autoFormParty() {
             const pool = state.ownedIds.filter(id => !RETIRED_IDS.includes(id) && state.partyConfig.some(c => c.id === id));
