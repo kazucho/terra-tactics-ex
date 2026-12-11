@@ -666,7 +666,7 @@
         <div id="party-bar" class="grid gap-1.5"></div>
         <div id="vs-booth" class="hidden relative overflow-hidden rounded-lg" style="height:208px; background:#0a0f1e">
             <img id="vs-booth-img" alt="" class="absolute inset-0 w-full h-full object-cover" style="image-rendering:pixelated">
-            <div id="vs-booth-flow" class="absolute inset-x-0 top-0 overflow-hidden pointer-events-none" style="height:88px"></div>
+            <div id="vs-booth-flow" class="absolute inset-x-0 top-0 pointer-events-none" style="height:88px; clip-path: inset(-12px 0 -60px 0)"></div>
             <div id="vs-booth-type" class="absolute pointer-events-none" style="right:6px;bottom:6px;background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,0.6)"></div>
         </div>
     </footer>
@@ -4095,7 +4095,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.08.502449';
+        const GAME_VERSION = '4.09.644928';
 
         let openingDone = false;
         function dismissOpening() {
@@ -14602,6 +14602,8 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
         //       (3) 開始演出ゲート（introGate/コイントス/イントロ/スプラッシュ）で覆われている間だけ
         //           保留し、ゲート明けに即出す。保留は最新4件だけ残し古いものは捨てる（鮮度優先）。
         //       (4) 流速は実時間固定（演出倍率に依らない）。文言・トリガーは呼び出し側のまま変えない。
+        //       (5) 縦方向はクリップしない（v617）。big(24px)は下のレーンやフロー枠(88px)の下へ
+        //           普通に重なって表示される。横方向だけ clip-path で切り、実況席の外へは出さない。
         // 呼び出し元: vsSaySkill / vsSayIdle / vsGiveUpFx / showGameOver / loadWaveラッパ / 撃破・蘇生等の各所。
         //             vsPumpFlow は開始演出ゲート開放時（runBattleStartSequence）と保留タイマーから。
         function vsFlowCovered() {
@@ -14644,9 +14646,9 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             const el = document.createElement('div');
             el.className = 'vs-line';
             el.textContent = tf(item.text);
-            el.style.top = (lane * 22 + 1) + 'px';
+            el.style.top = (lane * 22 + 1 - (item.big ? 4 : 0)) + 'px'; // big(24px)は中心をレーンに合わせる。縦クリップは無いので下へ重なってよい
             el.style.color = item.color;
-            if (item.big) el.style.fontSize = '24px';
+            if (item.big) { el.style.fontSize = '24px'; el.style.zIndex = '2'; }
             const dur = Math.max(2.4, (450 + item.text.length * 16) / 190);
             el.style.animationDuration = dur + 's';
             const head = Math.min(L.depth * 0.55, dur * 0.5); // 同一レーン重なり時は少し進めた位置から
