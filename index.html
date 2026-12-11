@@ -4158,7 +4158,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.26.484177';
+        const GAME_VERSION = '4.27.933666';
 
         let openingDone = false;
         function dismissOpening() {
@@ -13465,16 +13465,18 @@ const SE_AUDIO = {
         };
         const EVO_CUTIN_ART = { s1: 'assets/1042d489a8f7f0f2.webp', s2: 'assets/fe8efc7b66d90928.webp', s3: 'assets/f9a8c32c62b6357c.webp', s4: 'assets/520e4005cca5c4f4.webp' , p1: 'assets/47b574fc9c0bdbf8.webp' };
         // 【契約】SKIN_PACKS / artEntryOf(c) / cutinArtOf(c) / applySkinNames(pack,on) / setSkinPack(name)
-        // 役割：スキンパック共通機構（2026-12-11ユーザー発案、v630で複数パックへ正規化）。
-        //       カイト名がパックのキーワード（「シンフォギア」「このすば」）と一致すると有効化し、
-        //       対象キャラの絵・名前・肩書き・説明・技名を差し替える。性能・数値は元のまま。
-        //       同時に有効なのは1パックのみ。切替時は旧パックを原文へ戻してから新パックを適用する。
+        // 役割：スキンパック共通機構（2026-12-11ユーザー発案、v630で複数パックへ正規化、v631で共存化）。
+        //       カイト名をパックのキーワード（「シンフォギア」「このすば」「フェアリーテイル」「転スラ」）に
+        //       改名するとそのパックをトグルし、対象キャラの絵・名前・肩書き・説明・技名を差し替える。
+        //       性能・数値は元のまま。複数パック同時有効可。重複キャラは後から有効化した方を優先し、
+        //       解除すると残りのパック（無ければ原文）へ戻る。キーワード以外の改名ではスキン状態を変えない
+        //       （v635: 編集途中の空欄・「カイト」への戻し改名で全パックが解除され共存できない不具合の修正）。
         // 入力：c は id/presetArt を持つオブジェクト（編成定義・盤上ユニット・敵側ユニットいずれも可）。
         // 約束：陣営に依存しない（VS敵側も同じ絵になる）。スキンOFF時は従来の PRESET_ART/CUTIN_ART をそのまま返す。
         //       名前等の差し替えはID基準で DEFAULT_PARTY/partyConfig/CHAR_PROFILES へ適用し、OFFで原文へ戻す。
         //       dev（実名表示）・リセット/reset の各コマンドとは競合しない（それらではスキン状態を変えない）。
         // 呼び出し元：fullArtOf/iconArtOf/iconSrcOf/fullSrcOf/isAwakened/awCutinSrcOf/盤面・図鑑・編成描画ほか
-        // 依存：state.skinPack（セーブに保持。state.symphoSkin は旧セーブ互換の同期フラグ）、PRESET_ART、CUTIN_ART
+        // 依存：state.skinPacks（有効パックの配列、セーブに保持。state.skinPack/symphoSkin は旧セーブ互換の同期フラグ）、PRESET_ART、CUTIN_ART
         // 副作用：applySkinNames は名前等の文字列フィールドのみ書き換える（数値・乱数に触れない）
         const SYMPHO_SKIN = {
             n7: { orig: { name: 'サクラ', title: '道場の看板娘', skillName: '旋風連脚' }, name: '立花響', title: '歌う拳の装者', skillName: '剛力旋風', profile: '拳一つで戦う装者の少女。誰かと手を取り合いたいという想いが力の源で、敵対する相手にさえ真っ直ぐ向き合う。', art: { full: 'assets/5a3bf7c691298f5c.webp', awFull: 'assets/b10767528de4ac59.webp', icon: 'assets/6af8e7395798f886.webp', awIcon: 'assets/7fcf449f0a729d39.webp', cutin: 'assets/8cf276dc35efe51e.webp' } },
@@ -13515,13 +13517,13 @@ const SE_AUDIO = {
         const VANIR_ESPER = { name: 'バニル', art: { full: 'assets/81007edd5cbe7733.webp', awFull: 'assets/ecd3ece28fada3ae.webp', icon: 'assets/5d7845e436cc1635.webp', awIcon: 'assets/bcbfd56d642392da.webp', cutin: 'assets/b7baecee8eb27f26.webp' } };
         const TENSURA_SKIN = {
             f6: { orig: { name: 'ミミル', title: '千の仮面のものまね師', skillName: 'ものまね' }, name: 'リムル', title: '魔物の国の主', skillName: '暴食之王', profile: 'スライムから魔物の国の主へと成り上がった存在。仲間を大切にし、敵には容赦なく、すべてを喰らって力に変える。', art: { full: 'assets/b16ebbabf7450aee.webp', awFull: 'assets/3c5305febd1b1538.webp', icon: 'assets/3316899f0137b221.webp', awIcon: 'assets/69d05c0391b0f6f3.webp', cutin: 'assets/ed032ae4ad8b0ca4.webp' } },
-            f2: { orig: { name: 'フェンリル', title: '古の盟約の聖獣', skillName: '聖牙・天駆け' }, name: 'ランガ', title: '嵐牙狼', skillName: '黒雷嵐', profile: '影に潜み主と共に駆ける嵐牙狼。黒い雷を纏い、その牙は敵を一瞬で引き裂く。', art: { full: 'assets/dccb9534b3ce7917.webp', awFull: 'assets/541f7de9b6910e7e.webp', icon: 'assets/a48717494ff78253.webp', awIcon: 'assets/497773240e49299d.webp', cutin: 'assets/02f565315be23f06.webp' } },
+            f2: { orig: { name: 'フェンリル', title: '古の盟約の聖獣', skillName: '聖牙・天駆け' }, name: 'ランガ', title: '嵐牙狼', skillName: '黒雷嵐', profile: '影に潜み主と共に駆ける嵐牙狼。黒い雷を纏い、その牙は敵を一瞬で引き裂く。', art: { full: 'assets/5115262610311194.webp', awFull: 'assets/97b246459a3cc78e.webp', icon: 'assets/0955fb4ce3b06f70.webp', awIcon: 'assets/81c5dfba25dd70bd.webp', cutin: 'assets/02f565315be23f06.webp' } },
             f11: { orig: { name: 'ヴァルハルト', title: '緋の竜騎士', skillName: '天覇ダイブ' }, name: 'ヴェルドラ', title: '暴風竜', skillName: '暴風竜の咆哮', profile: '世界に名を轟かせる暴風竜。豪快で自由奔放、その咆哮は嵐そのものである。', art: { full: 'assets/cd3098a0d8194fc2.webp', awFull: 'assets/a5d6fc8aee2a9ef5.webp', icon: 'assets/78e8f2ba2137794a.webp', awIcon: 'assets/f3ab557fc7468674.webp', cutin: 'assets/1ab04d8997d319d1.webp' } },
             n21: { orig: { name: 'ルアナ', title: '巡りの薬師', skillName: '再生薬の霧' }, name: 'シュナ', title: '巫女姫', skillName: '聖なる結界', profile: '巫女姫として皆を癒す存在。優しい笑顔と聖なる結界で、仲間を守り抜く。', art: { full: 'assets/6219e31845f4c028.webp', awFull: 'assets/91c78440eeafbb8d.webp', icon: 'assets/b4e4fbf26e679db5.webp', awIcon: 'assets/74c12d8f60f69f90.webp', cutin: 'assets/f2c56c5d6ab62332.webp' } },
             f5: { orig: { name: 'ユウギリ', title: '夢幻の花魁', skillName: '魅惑の舞' }, name: 'シオン', title: '秘書', skillName: '料理', profile: '主への忠誠は誰にも負けない秘書。その料理は破壊的だが、腕力と気合いは本物である。', art: { full: 'assets/4380ba8c20c09e30.webp', awFull: 'assets/87f3bcb250281f23.webp', icon: 'assets/16f9f9c1ecc9ec71.webp', awIcon: 'assets/cbbaaf596c44507c.webp', cutin: 'assets/1c369aab5686bbb0.webp' } },
             n17: { orig: { name: 'ミレーユ', title: '銀舌の調停者', skillName: '懐柔の弁舌・ゴールデントーク' }, name: 'ディアブロ', title: '原初の魔人', skillName: '原初の魔人', profile: '原初の魔人の一人。優雅な執事として仕えながら、主を害する者には冷酷な笑みで応える。', art: { full: 'assets/6a5ad37d44c61b30.webp', awFull: 'assets/bf20f61c751380c5.webp', icon: 'assets/f503236934fafe87.webp', awIcon: 'assets/066f30462927be2e.webp', cutin: 'assets/727817f97d10f284.webp' } },
             p4: { orig: { name: 'ライデン', title: '紫電の雷魔導士', skillName: 'クロス・サンダーボルト' }, name: 'ミリム', title: '破壊の暴君', skillName: '竜星拡散爆', profile: '破壊の暴君と呼ばれる魔王。無邪気な笑顔のまま、星をも砕く力を振るう。', art: { full: 'assets/7d3276a6f5b02574.webp', awFull: 'assets/210d016b3c939909.webp', icon: 'assets/31d7d4ee4397b532.webp', awIcon: 'assets/0a4ce7050ed53557.webp', cutin: 'assets/edf46ba181c93b3b.webp' } },
-            p17: { orig: { name: 'コジロウ', title: '燕返しの剣士', skillName: '燕返し・縦一閃' }, name: 'ベニマル', title: '大将軍', skillName: '黒炎獄', profile: '魔物の国を率いる大将軍。黒い炎を操る刀の使い手で、冷静な采配と熱い忠義を併せ持つ。', art: { full: 'assets/228aef235eb56fd6.webp', awFull: 'assets/88669e5a0deb96a0.webp', icon: 'assets/860fef5245e4bd7d.webp', awIcon: 'assets/cdd7ffaa9b6414c5.webp', cutin: 'assets/cba4f0f9761eda52.webp' } },
+            p17: { orig: { name: 'コジロウ', title: '燕返しの剣士', skillName: '燕返し・縦一閃' }, name: 'ベニマル', title: '大将軍', skillName: '黒炎獄', profile: '魔物の国を率いる大将軍。黒い炎を操る刀の使い手で、冷静な采配と熱い忠義を併せ持つ。', art: { full: 'assets/228aef235eb56fd6.webp', awFull: 'assets/98211699f55b9b27.webp', icon: 'assets/860fef5245e4bd7d.webp', awIcon: 'assets/c5e009d38bbff1a3.webp', cutin: 'assets/cba4f0f9761eda52.webp' } },
         };
         const SKIN_PACKS = {
             sympho: { keyword: 'シンフォギア', chars: SYMPHO_SKIN, modalOn: ['s2141', 's2142'], modalOff: ['s2143', 's2144'] },
@@ -14434,6 +14436,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 if (kw) {
                     // キーワードはコマンドとして処理し、カイトの表示名は変えない（dev/resetと同じ扱い）
                     if (!ch.name || !String(ch.name).trim() || Object.values(SKIN_PACKS).some(p => p.keyword === ch.name)) ch.name = 'カイト';
+                    const _ae = document.activeElement; if (_ae) _ae.onchange = null;
                     const nowOn = setSkinPack(kw);
                     renderPartyEditor();
                     closePartyEditor();
@@ -14442,15 +14445,10 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                     return;
                 }
             }
-            if (field === 'name' && ch && ch.id === 's1' && state.skinPacks && state.skinPacks.length) {
-                // スキン有効中の改名は解除コマンドとして処理し、カイトの表示名は変えない（dev/all/reset等は上で処理済み）
-                const offPack = state.skinPack;
+            if (field === 'name' && ch && ch.id === 's1' && !String(value).trim()) {
+                // 空欄改名（編集途中含む）は名前もスキン状態も変えない（v635共存修正）
                 if (!ch.name || !String(ch.name).trim() || Object.values(SKIN_PACKS).some(p => p.keyword === ch.name)) ch.name = 'カイト';
-                setSkinPack('');
                 renderPartyEditor();
-                closePartyEditor();
-                renderAll();
-                skinPackModal(offPack, false);
                 return;
             }
             if (field === 'name' && ch && ch.id === 's1') {
