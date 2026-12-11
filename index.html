@@ -271,8 +271,10 @@
         .unit-hp > div { height: 100%; }
         .unit-badges { font-size: 8px; font-size: 1.35cqw; }
         .status-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
-        /* 行動不能（感電・魅了・足止め）の小刻みな震え。凍結は静止で区別する。transformのみで再描画を増やさない */
-        .status-overlay-shiver { animation: statusShiver 0.22s linear infinite; }
+        /* 行動不能（感電・魅了・足止め）の小刻みな震えはユニットアイコン側（オーバーレイは静止。2026-12-11ユーザー訂正）。
+           凍結・暗闇・遅延は静止で区別する。transformのみで再描画を増やさない。
+           ドラッグ中（指に付いてくる）と被弾演出中は震えを止め、既存演出を優先する */
+        .unit.status-shiver:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot) .unit-avatar { animation: statusShiver 0.22s linear infinite; }
         @keyframes statusShiver {
             0% { transform: translate(0, 0); }
             20% { transform: translate(1px, -1px); }
@@ -4115,7 +4117,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.14.609731';
+        const GAME_VERSION = '4.15.806001';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4897,17 +4899,28 @@ const SE_AUDIO = {
         // 【契約】statusOverlayHtml
         // 役割：行動制限ステータス（凍結・感電・魅了・足止め）を盤面タイルへ絵で重ねるHTMLを返す。♥とピンクは魅了（停止型）専用（2026-12-10ユーザー決定・案2）。
         // 入力：u＝対象ユニット（stunT／stunKind／charmedStopT／rootT と、消費済み表示マーカー _fxStop／_fxRoot を読むだけ。マーカーは消費側が立て、効果の続くターンの間はカウンタが0でも絵を出し続ける）
-        // 副作用：なし（表示専用・状態を変えない・乱数を消費しない）／戻り値：imgタグの連結文字列（該当なしは空文字）。感電・魅了・足止めには震えクラス status-overlay-shiver を付け、凍結は静止（区別）
+        // 副作用：なし（表示専用・状態を変えない・乱数を消費しない）／戻り値：imgタグの連結文字列（該当なしは空文字）。オーバーレイ自体は全て静止（震えはアイコン側＝statusShiver）
         // 呼び出し元：renderUnits の味方タイル・敵タイル
         function statusOverlayHtml(u) {
             let h = '';
-            if ((u.charmedStopT || 0) > 0 || u._fxStop === 'charm') h += `<img src="${STATUS_ART.charm}" class="status-overlay status-overlay-shiver" alt="">`;
+            if ((u.charmedStopT || 0) > 0 || u._fxStop === 'charm') h += `<img src="${STATUS_ART.charm}" class="status-overlay" alt="">`;
             const sk = (u.stunT || 0) > 0 ? (u.stunKind === 'shock' ? 'shock' : 'freeze') : (u._fxStop === 'shock' ? 'shock' : (u._fxStop === 'freeze' ? 'freeze' : null));
-            if (sk) h += `<img src="${STATUS_ART[sk]}" class="status-overlay${sk === 'shock' ? ' status-overlay-shiver' : ''}" alt="">`;
-            if ((u.rootT || 0) > 0 || u._fxRoot) h += `<img src="${STATUS_ART.root}" class="status-overlay status-overlay-shiver" alt="">`;
+            if (sk) h += `<img src="${STATUS_ART[sk]}" class="status-overlay" alt="">`;
+            if ((u.rootT || 0) > 0 || u._fxRoot) h += `<img src="${STATUS_ART.root}" class="status-overlay" alt="">`;
             if ((u.blindT || 0) > 0 || u._fxBlind) h += `<img src="${STATUS_ART.blind}" class="status-overlay" alt="">`;
             if ((u.delayT || 0) > 0 || u._fxDelay) h += `<img src="${STATUS_ART.delay}" class="status-overlay" alt="">`;
             return h;
+        }
+        // 【契約】statusShiver
+        // 役割：感電・魅了・足止めでユニットアイコンを震わせるべきか判定する（オーバーレイは静止）。
+        // 入力：u＝対象ユニット（statusOverlayHtml と同じフィールドを読むだけ）
+        // 約束：凍結・暗闇・遅延では震えない。複数重なっても真偽値1つ（震えは1つだけ）。副作用なし・乱数を消費しない。
+        // 呼び出し元：renderUnits の味方タイル・敵タイル（.status-shiver クラス付与）
+        function statusShiver(u) {
+            if ((u.charmedStopT || 0) > 0 || u._fxStop === 'charm') return true;
+            if (((u.stunT || 0) > 0 && u.stunKind === 'shock') || u._fxStop === 'shock') return true;
+            if ((u.rootT || 0) > 0 || u._fxRoot) return true;
+            return false;
         }
         function folPresent(kind, f, owner) {
             const aw = !!(owner && isAwakened(owner));
@@ -14451,9 +14464,10 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 el.style.top = `${(ally.y / ROWS) * 100}%`;
 
                 const unitIconSrc = iconSrcOf(ally);
+                if (statusShiver(ally)) el.classList.add('status-shiver');
                 const avatarHtml = unitIconSrc
-                    ? `<img src="${unitIconSrc}" class="absolute inset-0 w-full h-full object-cover">`
-                    : `<div class="absolute inset-0 flex items-center justify-center text-4xl leading-none drop-shadow">${ally.iconEmoji}</div>`;
+                    ? `<img src="${unitIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover">`
+                    : `<div class="unit-avatar absolute inset-0 flex items-center justify-center text-4xl leading-none drop-shadow">${ally.iconEmoji}</div>`;
 
                 el.innerHTML = `
                     <div class="unit-inner">
@@ -14508,11 +14522,12 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 ].filter(Boolean).map(s => `<span class="bg-black/70 text-purple-200 px-1 rounded mr-0.5">${s}</span>`).join('');
                 const ePreset = PRESET_ART[enemy.presetArt];
                 const tintStyle = enemy.tint ? ` style="filter:${enemy.tint}"` : '';
+                if (statusShiver(enemy)) el.classList.add('status-shiver');
                 const enemyAvatar = enemy._imgSrc
-                    ? `<img src="${enemy._imgSrc}" class="absolute inset-0 w-full h-full object-cover"${tintStyle}>`
+                    ? `<img src="${enemy._imgSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
                     : (ePreset
-                        ? `<img src="${ePreset.icon}" class="absolute inset-0 w-full h-full object-cover"${tintStyle}>`
-                        : `<div class="absolute inset-0 flex items-center justify-center ${enemy.isBoss ? 'text-6xl' : 'text-4xl'} leading-none">${enemy.icon}</div>`);
+                        ? `<img src="${ePreset.icon}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
+                        : `<div class="unit-avatar absolute inset-0 flex items-center justify-center ${enemy.isBoss ? 'text-6xl' : 'text-4xl'} leading-none">${enemy.icon}</div>`);
 
                 el.innerHTML = `
                     <div class="unit-inner">
