@@ -4037,7 +4037,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.05.190510';
+        const GAME_VERSION = '4.06.133872';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5796,7 +5796,7 @@ const SE_AUDIO = {
             if (lone) showFloatingText(lone.x + 0.5, lone.y, 'ギブアップ！', '#fbbf24', '18px');
             vsSay('ギブアップだー！', '#fbbf24', true);
             vsSay(isPlayer ? '味方は残り1人！もう挟み撃ちができない！' : '敵軍は残り1人！もう挟み撃ちができない！', '#fda4af');
-            await sleep(1100);
+            await sleep(2600); // 実況は即時表示（v614）。2行が読める長さだけ盤面で余韻を置いてから結果へ
         }
         async function mirrorFoeTurn() {
             await awaitPresentations();
@@ -14295,44 +14295,71 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
         }
 
         // ===== VS BATTLE 実況席（v466）: ステータス欄の代わりにドット絵実況席を表示し、実況文が席の上を流れる =====
-        let vsFlowQueue = [], vsFlowBusy = [0, 0], vsSnapMap = null, vsSnapDepth = 0;
+        let vsFlowHeld = [], vsFlowLane = [0,1,2,3].map(() => ({ at: 0, until: 0, depth: 0 })), vsSnapMap = null, vsSnapDepth = 0;
         let vsMemo = { pinch: {}, said: {}, lastPick: {}, lastSkillUser: '', skillCount: {}, phaseAttacker: '', phaseSkill: null };
         function isVsBattle() { return !!(state.extra && state.extra.vsRandom); }
-        function vsSay(text, color, big) {
-            if (!isVsBattle() || !text) return;
-            vsMemo.lastSayAt = Date.now();
-            if (vsFlowQueue.length < 6) vsFlowQueue.push({ text: String(text), color: color || '#ffffff', big: !!big });
-            vsPumpFlow();
-        }
-        function vsPumpFlow() {
-            const layer = document.getElementById('vs-booth-flow');
-            if (!layer) return;
-            // 開始演出（コイントス・イントロ・スプラッシュ）の裏では流さない。演出が終わってから実況開始
+        // 【契約】vsSay / vsPumpFlow / vsRenderFlow（v614 実況フロー再設計：キュー廃止・即時表示）
+        // 役割: 実況文を呼ばれた瞬間に実況席上へ流し始める。順番待ちキューは持たない。
+        // 入力: text=実況文（JP原文、表示時に tf で英訳）, color, big=大文字（24px）。
+        // 約束: (1) 通常時は呼び出しと同一tickでDOM生成し表示開始する（レーン占有待ちをしない）。
+        //       (2) レーンは4本。最後に使った時刻が最も古いレーンを選ぶ。全レーン使用中なら
+        //           最も古い行のレーンへ重ねてよい（ユーザー許容）。同一レーンで重なる場合は
+        //           アニメーションを少し進めた位置から出して完全一致の重なりを避ける。
+        //       (3) 開始演出ゲート（introGate/コイントス/イントロ/スプラッシュ）で覆われている間だけ
+        //           保留し、ゲート明けに即出す。保留は最新4件だけ残し古いものは捨てる（鮮度優先）。
+        //       (4) 流速は実時間固定（演出倍率に依らない）。文言・トリガーは呼び出し側のまま変えない。
+        // 呼び出し元: vsSaySkill / vsSayIdle / vsGiveUpFx / showGameOver / loadWaveラッパ / 撃破・蘇生等の各所。
+        //             vsPumpFlow は開始演出ゲート開放時（runBattleStartSequence）と保留タイマーから。
+        function vsFlowCovered() {
             const coinOv = document.getElementById('coin-overlay');
             const introOv = document.getElementById('extra-intro');
             const splashOv = document.getElementById('wave-splash');
             if (vsMemo && vsMemo.introGate && vsMemo.gateAt && Date.now() - vsMemo.gateAt > 30000) vsMemo.introGate = false;
-            const covered = (vsMemo && vsMemo.introGate) || state.phase === 'COIN_TOSS' || (coinOv && !coinOv.classList.contains('hidden')) || (introOv && !introOv.classList.contains('hidden')) || (splashOv && !splashOv.classList.contains('hidden'));
-            if (covered) {
-                if (!vsMemo.pumpHeld) { vsMemo.pumpHeld = true; setTimeout(() => { vsMemo.pumpHeld = false; vsPumpFlow(); }, 500); }
+            return !!((vsMemo && vsMemo.introGate) || state.phase === 'COIN_TOSS' || (coinOv && !coinOv.classList.contains('hidden')) || (introOv && !introOv.classList.contains('hidden')) || (splashOv && !splashOv.classList.contains('hidden')));
+        }
+        function vsSay(text, color, big) {
+            if (!isVsBattle() || !text) return;
+            vsMemo.lastSayAt = Date.now();
+            const item = { text: String(text), color: color || '#ffffff', big: !!big };
+            if (vsFlowCovered()) {
+                vsFlowHeld.push(item);
+                if (vsFlowHeld.length > 4) vsFlowHeld.splice(0, vsFlowHeld.length - 4); // 古い保留は捨てて鮮度を保つ
+                if (!vsMemo.pumpHeld) { vsMemo.pumpHeld = true; setTimeout(() => { vsMemo.pumpHeld = false; vsPumpFlow(); }, 300); }
                 return;
             }
-            for (let lane = 0; lane < 2; lane++) {
-                if (vsFlowBusy[lane] > Date.now()) continue;
-                const item = vsFlowQueue.shift();
-                if (!item) return;
-                const el = document.createElement('div');
-                el.className = 'vs-line';
-                el.textContent = tf(item.text);
-                el.style.top = (lane * 31 + 4) + 'px';
-                el.style.color = item.color;
-                if (item.big) el.style.fontSize = '24px';
-                const dur = Math.max(3.8, (450 + item.text.length * 16) / 135);
-                el.style.animationDuration = dur + 's';
-                layer.appendChild(el);
-                vsFlowBusy[lane] = Date.now() + dur * 1000;
-                setTimeout(() => { try { el.remove(); } catch (e) {} vsPumpFlow(); }, dur * 1000);
+            vsRenderFlow(item);
+        }
+        function vsPumpFlow() {
+            // ゲート明けに保留分を即時表示する（順番待ちには戻さない）
+            if (!vsFlowHeld.length) return;
+            if (vsFlowCovered()) {
+                if (!vsMemo.pumpHeld) { vsMemo.pumpHeld = true; setTimeout(() => { vsMemo.pumpHeld = false; vsPumpFlow(); }, 300); }
+                return;
             }
+            const held = vsFlowHeld; vsFlowHeld = [];
+            held.forEach(item => vsRenderFlow(item));
+        }
+        function vsRenderFlow(item) {
+            const layer = document.getElementById('vs-booth-flow');
+            if (!layer) return;
+            const now = Date.now();
+            let lane = 0;
+            for (let i = 1; i < vsFlowLane.length; i++) if (vsFlowLane[i].at < vsFlowLane[lane].at) lane = i;
+            const L = vsFlowLane[lane];
+            L.depth = (now < L.until) ? L.depth + 1 : 0;
+            const el = document.createElement('div');
+            el.className = 'vs-line';
+            el.textContent = tf(item.text);
+            el.style.top = (lane * 22 + 1) + 'px';
+            el.style.color = item.color;
+            if (item.big) el.style.fontSize = '24px';
+            const dur = Math.max(2.4, (450 + item.text.length * 16) / 190);
+            el.style.animationDuration = dur + 's';
+            const head = Math.min(L.depth * 0.55, dur * 0.5); // 同一レーン重なり時は少し進めた位置から
+            if (head > 0) el.style.animationDelay = (-head) + 's';
+            layer.appendChild(el);
+            L.at = now; L.until = now + (dur - head) * 1000;
+            setTimeout(() => { try { el.remove(); } catch (e) {} }, Math.max(100, (dur - head) * 1000));
         }
         function vsPick(key, arr) {
             let i = Math.floor(Math.random() * arr.length);
@@ -14424,7 +14451,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
         function vsIdleTick() {
             if (!isVsBattle()) return;
             const now = Date.now();
-            const busy = vsFlowQueue.length > 0 || vsFlowBusy[0] > now || vsFlowBusy[1] > now;
+            const busy = vsFlowHeld.length > 0 || vsFlowLane.some(L => L.until > now);
             if (busy) { vsMemo.lastBusyAt = now; return; }
             if (state.phase !== 'PLAYER_IDLE' && state.phase !== 'PLAYER_DRAGGING') return;
             const booth = document.getElementById('vs-booth');
@@ -14620,7 +14647,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                         if (idx === 0) {
                             vsMemo = { pinch: {}, said: {}, lastPick: {}, lastSkillUser: '', skillCount: {}, phaseAttacker: '', phaseSkill: null, introGate: true, gateAt: Date.now() };
                             vsSnapDepth = 0; vsSnapMap = null;
-                            vsFlowQueue = []; vsFlowBusy = [0, 0];
+                            vsFlowHeld = []; vsFlowLane = [0,1,2,3].map(() => ({ at: 0, until: 0, depth: 0 }));
                             const bf = document.getElementById('vs-booth-flow'); if (bf) bf.innerHTML = '';
                             vsSay('修練所へようこそ！対戦相手の入場です！', '#7dd3fc');
                             if ((state.vsStreakWins || 0) > 0) vsSay(`${state.vsStreakWins}連勝中ーっ！挑戦者の勢いが止まらないーっ！`, '#fcd34d', true);
