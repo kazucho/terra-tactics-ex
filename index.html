@@ -970,7 +970,6 @@
     <div id="coin-overlay" class="fixed inset-0 z-[96] hidden flex-col items-center justify-center gap-6">
         <div id="coin" class="coin3d"><div class="coin-face coin-front"><img id="coin-img-heads" alt="竜の金貨"></div><div class="coin-face coin-back"><img id="coin-img-tails" alt="星と月の銀貨"></div></div>
         <div id="coin-result" class="h-10 flex items-center justify-center text-3xl font-black tracking-[0.35em] text-amber-300" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9)"></div>
-        <div class="text-xs text-slate-300" style="text-shadow: 0 1px 8px rgba(0,0,0,0.9)" data-i18n="h0066">コイントスで先攻を決める…</div>
     </div>
 
     <!-- 敗北スプラッシュ -->
@@ -4117,7 +4116,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.12.299002';
+        const GAME_VERSION = '4.13.584725';
 
         let openingDone = false;
         function dismissOpening() {
@@ -7311,19 +7310,28 @@ const SE_AUDIO = {
                 const terr = getTerrainAt(x, y);
                 if (terr && terr.type === 'rock') return true;
                 const occ = getUnitAt(x, y);
+                if (occ && occ.unit.free) return true; // 放浪者は陣営によらず線を切る
                 if (occ && occ.side === 'enemy') return true;
-                if (occ && occ.side === 'ally' && occ.unit.free) return true;
                 if (followerAt(x, y)) return true;
                 x += dx; y += dy;
             }
             return false;
         }
 
-        // 直線上の2点間に敵が居たらチェーンは繋がらない
+        // 【契約】detectPincers(): 現在の盤面 (state.allies=攻撃側 / state.enemies=防御側) から
+        // 挟撃・角L字・追込のグループを検出し、チェーン参加者を付けて返す。副作用なし。
+        // 約束: 放浪者 (free) は陣営によらず挟撃の線を切る。区間に放浪者が混ざる挟撃は不成立
+        // (2026-12-08ユーザー決定、2026-12-11に敵側放浪者の穴を修正)。ただし放浪者単体が
+        // 両端の味方に挟まれる場合は対象として成立する (対象と遮断は別)。
+        // VSミラーでは陣営を入れ替えて同じ関数を使うため、両軍に同じ判定が効く。
+        // 呼び出し元: 挟撃解決・AI評価・チュートリアル判定。
         function detectPincers() {
             // VSで行動不可の印が付いたユニットは、挟撃の端・追込・チェーンのいずれにも参加しない（ストーリーでは印は付かない）
             const vsOut = (u) => isVsBattle() && !!u._vsStopped;
             const pincerGroups = [];
+            // 挟撃区間 (両端の味方の間に連続する敵側ユニット) が有効か。
+            // 放浪者が混ざったら不成立。放浪者単体だけなら対象として有効。
+            const segmentValid = (mids) => mids.length > 0 && (mids.every(u => !u.free) || (mids.length === 1 && mids[0].free));
 
             // 横方向スキャン
             for (let y = 0; y < ROWS; y++) {
@@ -7332,15 +7340,16 @@ const SE_AUDIO = {
                     const left = getUnitAt(x, y);
                     if (left && left.side === 'ally' && !left.unit.free && !vsOut(left.unit)) {
                         let scanX = x + 1;
-                        const enemies = new Set();
+                        const mids = [];
                         while (scanX < COLS) {
                             const mid = getUnitAt(scanX, y);
                             if (mid && mid.side === 'enemy') {
-                                enemies.add(mid.unit.id);
+                                mids.push(mid.unit);
                                 scanX++;
-                            } else break; // 放浪者はただのオブジェクト：間にいたら挟撃は不成立（チェーンと同じ）
+                            } else break; // 味方側放浪者・空き・味方で区間終了
                         }
-                        if (enemies.size > 0 && scanX < COLS) {
+                        if (segmentValid(mids) && scanX < COLS) {
+                            const enemies = new Set(mids.map(u => u.id));
                             const right = getUnitAt(scanX, y);
                             if (right && right.side === 'ally' && !right.unit.free && !vsOut(right.unit)) {
                                 pincerGroups.push({
@@ -7362,15 +7371,16 @@ const SE_AUDIO = {
                     const top = getUnitAt(x, y);
                     if (top && top.side === 'ally' && !top.unit.free && !vsOut(top.unit)) {
                         let scanY = y + 1;
-                        const enemies = new Set();
+                        const mids = [];
                         while (scanY < ROWS) {
                             const mid = getUnitAt(x, scanY);
                             if (mid && mid.side === 'enemy') {
-                                enemies.add(mid.unit.id);
+                                mids.push(mid.unit);
                                 scanY++;
-                            } else break; // 放浪者はただのオブジェクト：間にいたら挟撃は不成立（チェーンと同じ）
+                            } else break; // 味方側放浪者・空き・味方で区間終了
                         }
-                        if (enemies.size > 0 && scanY < ROWS) {
+                        if (segmentValid(mids) && scanY < ROWS) {
+                            const enemies = new Set(mids.map(u => u.id));
                             const bottom = getUnitAt(x, scanY);
                             if (bottom && bottom.side === 'ally' && !bottom.unit.free && !vsOut(bottom.unit)) {
                                 pincerGroups.push({
@@ -7417,6 +7427,7 @@ const SE_AUDIO = {
                 if (followerAt(x, y)) return true;
                 const occ = getUnitAt(x, y);
                 if (!occ) return false;
+                if (occ.unit.free && occ.unit !== selfEnemy) return true; // 放浪者は陣営によらず塞ぎ
                 if (occ.side === 'enemy') return false;
                 return occ.unit !== selfEnemy;
             };
