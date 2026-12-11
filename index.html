@@ -4117,7 +4117,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.15.806001';
+        const GAME_VERSION = '4.16.472915';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6128,6 +6128,17 @@ const SE_AUDIO = {
                 modal.classList.remove('hidden');
                 return;
             }
+            // VS勝利は敗北時と同じ余韻（ゴング＋終了実況＋盤面固定5秒）を魔導書演出の前に置く（2026-12-11ユーザー要望）。
+            // 連戦の途中勝利・敵ギブアップ勝利も同じ経路（handleWaveClear→ここ）を通るため全経路で余韻が入る。
+            let vsWins = 0, vsNewTitle = null;
+            if (ex.vsRandom) {
+                state.vsStreakWins = (state.vsStreakWins || 0) + 1;
+                vsWins = state.vsStreakWins;
+                vsNewTitle = vsRecordUpdate(vsWins);
+                const endLines = [{ text: '決着ーっ！見事な勝利です！', color: '#fcd34d' }];
+                if (vsNewTitle) endLines.push({ text: `なんとーっ！${vsWins}連勝で称号『${vsNewTitle}』とチャンピオンベルトを獲得だーっ！`, color: '#fcd34d', big: true });
+                await vsMatchEndFx(endLines);
+            }
             let dropped = null;
             const stageDef457 = EXTRA_CATS[ex.catIdx].stages[ex.stageIdx];
             if (stageDef457.firstReward && !state.ownedIds.includes(stageDef457.firstReward)) dropped = stageDef457.firstReward;
@@ -6152,11 +6163,8 @@ const SE_AUDIO = {
                 }
             }
             if (ex.vsRandom) {
-                state.vsStreakWins = (state.vsStreakWins || 0) + 1;
-                const wins = state.vsStreakWins;
-                const newTitle = vsRecordUpdate(wins);
-                vsSay('決着ーっ！見事な勝利です！', '#fcd34d');
-                if (newTitle) vsSay(`なんとーっ！${wins}連勝で称号『${newTitle}』とチャンピオンベルトを獲得だーっ！`, '#fcd34d', true);
+                const wins = vsWins;
+                const newTitle = vsNewTitle;
                 startBGM('victory');
                 const modalV = document.getElementById('overlay-modal');
                 document.getElementById('modal-title').textContent = tkf('s2085', wins);
@@ -11812,15 +11820,25 @@ const SE_AUDIO = {
             loadWave(state.waveIndex + 1);
         }
 
+        // 【契約】vsMatchEndFx(lines)
+        // 役割：VS試合終了の余韻。試合終了ゴング（3連打）＋終了実況を流し、盤面のまま固定5秒置く。
+        // 入力：lines＝終了実況の追加行 [{text, color, big}]（先頭の「試合終了ーっ！」行は共通で出す）
+        // 約束：勝利・敗北で同時間（演出倍率に依らない固定5秒。実況フローとゴングは実時間のため）。
+        //       結果モーダル・魔導書演出・勝利/敗北BGMは呼び出し側がこの後に行う（余韻中は盤面のまま）。
+        // 呼び出し元：handleExtraClear（VS勝利・魔導書演出の前）／showGameOver（VS敗北）
+        async function vsMatchEndFx(lines) {
+            vsSay('試合終了ーっ！ゴングが打ち鳴らされたーっ！', '#fcd34d', true);
+            (lines || []).forEach(l => vsSay(l.text, l.color, l.big));
+            playSE('gong');
+            await sleep(5000);
+        }
+
         async function showGameOver(lone, reason) {
             state.phase = 'MODAL';
             if (state.extra && state.extra.vsRandom) {
                 // VS敗北は全滅スプラッシュでなく、試合終了ゴング＋実況の余韻（約5秒）→結果モーダル
                 const wins = state.vsStreakWins || 0;
-                vsSay('試合終了ーっ！ゴングが打ち鳴らされたーっ！', '#fcd34d', true);
-                vsSay(wins > 0 ? `挑戦者の連勝は${wins}でストップ…！無念の敗北だーっ！` : '挑戦者、無念の敗北だーっ…！', '#fca5a5');
-                playSE('gong');
-                await sleep(5000); // 実況フローとゴングは実時間なので、演出倍率に依らない固定5秒
+                await vsMatchEndFx([{ text: wins > 0 ? `挑戦者の連勝は${wins}でストップ…！無念の敗北だーっ！` : '挑戦者、無念の敗北だーっ…！', color: '#fca5a5' }]);
                 startBGM('gameover');
                 showGameOverModal(lone);
                 return;
