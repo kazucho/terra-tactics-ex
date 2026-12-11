@@ -4158,7 +4158,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.27.933666';
+        const GAME_VERSION = '4.28.414324';
 
         let openingDone = false;
         function dismissOpening() {
@@ -13471,6 +13471,8 @@ const SE_AUDIO = {
         //       性能・数値は元のまま。複数パック同時有効可。重複キャラは後から有効化した方を優先し、
         //       解除すると残りのパック（無ければ原文）へ戻る。キーワード以外の改名ではスキン状態を変えない
         //       （v635: 編集途中の空欄・「カイト」への戻し改名で全パックが解除され共存できない不具合の修正）。
+        //       キーワードコマンドは編集セッション単位で冪等（v636: 再描画で入力欄が外れる際の二重changeで
+        //       トグルが戻り、対象全員が未変更に見える不具合の修正。解除は編集画面を開き直して再入力）。
         // 入力：c は id/presetArt を持つオブジェクト（編成定義・盤上ユニット・敵側ユニットいずれも可）。
         // 約束：陣営に依存しない（VS敵側も同じ絵になる）。スキンOFF時は従来の PRESET_ART/CUTIN_ART をそのまま返す。
         //       名前等の差し替えはID基準で DEFAULT_PARTY/partyConfig/CHAR_PROFILES へ適用し、OFFで原文へ戻す。
@@ -13590,6 +13592,19 @@ const SE_AUDIO = {
             return activeSkinPacks().includes(name);
         }
         function setSymphoSkin(on) { setSkinPack('sympho', !!on); }
+        // 【契約】skinKeywordCommand(kw) / resetSkinKeywordGuard()
+        // 役割：改名欄のキーワードコマンドを編集セッション単位で冪等にする共通ガード。
+        // 入力：kw＝SKIN_PACKSのキー。約束：同一セッション内の同一キーワード再送（再描画で入力欄が
+        //       外れる際の二重change等）は無視し、トグルを戻さない。編集画面を開き直すとガード解除され、
+        //       同じキーワードの再入力で解除できる。パックごとの分岐は持たない。
+        // 呼び出し元：updateCharField（キーワード分岐）、openPartyEditor/openPartyEditorFor（ガード解除）
+        let _skinKeywordGuard = null;
+        function resetSkinKeywordGuard() { _skinKeywordGuard = null; }
+        function skinKeywordCommand(kw) {
+            if (_skinKeywordGuard === kw) return null;
+            _skinKeywordGuard = kw;
+            return setSkinPack(kw);
+        }
         function skinPackModal(packName, on) {
             const pack = SKIN_PACKS[packName] || SKIN_PACKS.sympho;
             const keys = on ? pack.modalOn : pack.modalOff;
@@ -13927,6 +13942,7 @@ const SE_AUDIO = {
 
         function openPartyEditor() {
             if (state.phase === 'PLAYER_DRAGGING' || state.phase === 'BATTLE_RESOLVING') return;
+            resetSkinKeywordGuard();
             startBGM('pop');
             const firstOwned = state.partyConfig.findIndex(c => state.ownedIds.includes(c.id));
             state.editingIndex = firstOwned >= 0 ? firstOwned : 0;
@@ -13936,6 +13952,7 @@ const SE_AUDIO = {
         function openPartyEditorFor(id) {
             const idx = state.partyConfig.findIndex(c => c.id === id);
             if (idx < 0 || !state.ownedIds.includes(id)) return;
+            resetSkinKeywordGuard();
             startBGM('pop');
             state.editingIndex = idx;
             renderPartyEditor();
@@ -14436,8 +14453,9 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
                 if (kw) {
                     // キーワードはコマンドとして処理し、カイトの表示名は変えない（dev/resetと同じ扱い）
                     if (!ch.name || !String(ch.name).trim() || Object.values(SKIN_PACKS).some(p => p.keyword === ch.name)) ch.name = 'カイト';
-                    const _ae = document.activeElement; if (_ae) _ae.onchange = null;
-                    const nowOn = setSkinPack(kw);
+                    const nowOn = skinKeywordCommand(kw);
+                    if (nowOn === null) return;
+                    try { document.querySelectorAll('#party-modal input').forEach(el => { el.onchange = null; }); } catch (e) {}
                     renderPartyEditor();
                     closePartyEditor();
                     renderAll();
