@@ -4037,7 +4037,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.01.609001';
+        const GAME_VERSION = '4.03.979734';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4811,7 +4811,9 @@ const SE_AUDIO = {
             freeze: 'assets/68e5df30825d90a2.webp',
             shock: 'assets/b7deba9074598258.webp',
             root: 'assets/d3070d19b8298b54.webp',
-            charm: 'assets/2b276312eb6e18e8.webp'
+            charm: 'assets/2b276312eb6e18e8.webp',
+            delay: 'assets/98f643bcc2866ffd.webp',
+            blind: 'assets/4db3e67791234c32.webp'
         };
         // 【契約】statusOverlayHtml
         // 役割：行動制限ステータス（凍結・感電・魅了・足止め）を盤面タイルへ絵で重ねるHTMLを返す。♥とピンクは魅了（停止型）専用（2026-12-10ユーザー決定・案2）。
@@ -4824,6 +4826,8 @@ const SE_AUDIO = {
             const sk = (u.stunT || 0) > 0 ? (u.stunKind === 'shock' ? 'shock' : 'freeze') : (u._fxStop === 'shock' ? 'shock' : (u._fxStop === 'freeze' ? 'freeze' : null));
             if (sk) h += `<img src="${STATUS_ART[sk]}" class="status-overlay${sk === 'shock' ? ' status-overlay-shiver' : ''}" alt="">`;
             if ((u.rootT || 0) > 0 || u._fxRoot) h += `<img src="${STATUS_ART.root}" class="status-overlay status-overlay-shiver" alt="">`;
+            if ((u.blindT || 0) > 0 || u._fxBlind) h += `<img src="${STATUS_ART.blind}" class="status-overlay" alt="">`;
+            if ((u.delayT || 0) > 0 || u._fxDelay) h += `<img src="${STATUS_ART.delay}" class="status-overlay" alt="">`;
             return h;
         }
         function folPresent(kind, f, owner) {
@@ -4900,10 +4904,10 @@ const SE_AUDIO = {
             // VS：行動制限ステータスの消費（自陣営ターン開始時）。ストーリーの敵フェイズ判定（proceedToEnemyTurn）と同義：
             // 暗闇はそのターンの攻撃が外れる印（_vsBlind。抽選は着弾口 landHit で解決ごとに1回）、遅延はドラッグ不可（_vsDelayed。足止めと同格で、入れ替え対象と挟撃・チェーン参加は可）として同じく消費する。
             // 凍結・感電・魅了はそのターンの行動不可（_vsStopped）、足止めはドラッグ不可（_vsRooted）として印を付け、カウンタを1減らす。
-            for (const o of (srcUnits || [])) { o._fxStop = null; o._fxRoot = false; o._fxBlind = false; }
+            for (const o of (srcUnits || [])) { o._fxStop = null; o._fxRoot = false; o._fxBlind = false; o._fxDelay = false; }
             let stoppedAny = false;
             for (const e of targets) {
-                e._vsStopped = null; e._vsRooted = false; e._fxStop = null; e._fxRoot = false; e._fxBlind = false; e._vsBlind = false; e._vsDelayed = false;
+                e._vsStopped = null; e._vsRooted = false; e._fxStop = null; e._fxRoot = false; e._fxBlind = false; e._fxDelay = false; e._vsBlind = false; e._vsDelayed = false;
                 if (e.hp <= 0) continue;
                 if ((e.stunT || 0) > 0) {
                     e.stunT--; e._vsStopped = 'stun'; e._fxStop = e.stunKind === 'shock' ? 'shock' : 'freeze'; stoppedAny = true;
@@ -4920,7 +4924,7 @@ const SE_AUDIO = {
                     e.blindT--; e._vsBlind = true; e._fxBlind = true;
                 }
                 if ((e.delayT || 0) > 0) {
-                    e.delayT--; e._vsDelayed = true; stoppedAny = true;
+                    e.delayT--; e._vsDelayed = true; e._fxDelay = true; stoppedAny = true;
                     showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, '遅延で動けない!', '#a5b4fc', '13px');
                 }
             }
@@ -4985,8 +4989,8 @@ const SE_AUDIO = {
   }
 // ===== ミラーVS 敵軍AI（案1・実探索）: 1ターンに動かせるのは1キャラだけ（プレイヤーと同じルール）。
         // 全スタイル共通で「動かす候補×到達マス」を実際に盤面へ当てはめ、detectPincersで採点する。深さとノイズでスタイル差を付ける。
-        const FOE_STEPS_PER_SEC = 5; // 移動時間1秒 = 5マス（人間の配置換えの実感に合わせる）
-        let FOE_PLAN_PER_SEC = FOE_STEPS_PER_SEC; // 計画中の陣営の操作速度（マス/秒）: 全スタイル0.2s/マス=5（ルーキー/ベテラン/チャンピオン/レジェンド共通、2026-12-11ユーザー決定、実時間アニメと一致）
+        const FOE_STEPS_PER_SEC = 10; // 移動時間1秒 = 10マス（0.1s/マス、2026-12-11ユーザー決定：0.2は動かな過ぎ）
+        let FOE_PLAN_PER_SEC = FOE_STEPS_PER_SEC; // 計画中の陣営の操作速度（マス/秒）: 全スタイル0.1s/マス=10（ルーキー/ベテラン/チャンピオン/レジェンド共通、2026-12-11ユーザー決定、実時間アニメと一致）
         function foeDragBudget(a, perSec) {
             const ji = JOB_CLASSES[a.job] || JOB_CLASSES.warrior;
             return Math.max(2, Math.round((ji.moveTime || 4.5) * (perSec || FOE_PLAN_PER_SEC)));
@@ -5492,7 +5496,7 @@ const SE_AUDIO = {
         }
         function planFoeMove(style) {
             const prevPerSec = FOE_PLAN_PER_SEC;
-            FOE_PLAN_PER_SEC = 5; // 全スタイル0.2秒/マス（アニメ200ms/マスと一致、案2・2026-12-11ユーザー決定）
+            FOE_PLAN_PER_SEC = 10; // 全スタイル0.1秒/マス（アニメ100ms/マスと一致、2026-12-11ユーザー決定）
             try { return planFoeMoveInner(style); } finally { FOE_PLAN_PER_SEC = prevPerSec; }
         }
         function planFoeMoveInner(style) {
@@ -5754,10 +5758,10 @@ const SE_AUDIO = {
                     el.style.transform = `translate(${(p.x - u.x) * 100}%, ${(p.y - u.y) * 100}%)`;
                     if (u === mover) el.style.zIndex = 30;
                     void el.offsetWidth;
-                    el.style.transition = 'transform 200ms linear'; // 0.2s/マス=実時間と一致
+                    el.style.transition = 'transform 100ms linear'; // 0.1s/マス=実時間と一致
                     el.style.transform = '';
                 });
-                await sleepFx(200);
+                await sleep(100); // ドラッグは操作の実時間。演出倍率(fxScale)の対象外とし、予算10マス/秒と実時間を一致させる（sleepFxだと高速×0.5で実待ち50ms/マスになる）
             }
             state.lastMovedId = mover.id;
         }
@@ -10387,7 +10391,7 @@ const SE_AUDIO = {
                         if (c.crit) showFloatingText(cx, cy - 0.55, 'CRITICAL!', '#fbbf24', '15px');
                         showAffinityTag(cx, cy - 1.05, ally.element, enemy.element);
                         if (enemy.hp > 0 && ally.hp > 0 && anyLandedD) applyOnHitTraits(ally, enemy);
-                        if (ally.weapon === 'spear' || (JOB_TRAITS[ally.job] || {}).pierce) {
+                        if (anyLandedD && (ally.weapon === 'spear' || (JOB_TRAITS[ally.job] || {}).pierce)) { // H3: 回避・暗闇ミス時は貫通も不発
                             const dx = Math.sign(enemy.x - ally.x), dy = Math.sign(enemy.y - ally.y);
                             if (dx !== 0 || dy !== 0) {
                                 const sz = enemy.size || 1;
@@ -11376,7 +11380,7 @@ const SE_AUDIO = {
             }
 
             state.enemies.forEach(e => {
-                e._fxStop = null; e._fxRoot = false;
+                e._fxStop = null; e._fxRoot = false; e._fxBlind = (e.blindT || 0) > 1;
                 if ((e.atkDownT || 0) > 0) e.atkDownT -= 1;
                 if ((e.defDownT || 0) > 0) e.defDownT -= 1;
                 if ((e.blindT || 0) > 0) e.blindT -= 1;
@@ -14717,7 +14721,7 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             location.reload();
         }
         function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-        function fxScale() { return state.cutinSpeedMode === 0 ? 2 : 1; }
+        function fxScale() { return state.cutinSpeedMode === 1 ? 0.5 : 1; } // 標準(0)=値どおり×1、高速(1)=半分×0.5、OFF(2)=×1（2026-12-11修正：標準×2は誤りだった）
         function sleepFx(ms) { return sleep(ms * fxScale()); }
 
                 // 戻るジェスチャー対策（履歴トラップ）: 誤スワイプで画面を離れないようにする
