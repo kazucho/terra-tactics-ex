@@ -4037,7 +4037,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.04.148886';
+        const GAME_VERSION = '4.05.190510';
 
         let openingDone = false;
         function dismissOpening() {
@@ -8258,7 +8258,7 @@ const SE_AUDIO = {
                             }
                             if (!fired && a.hp > 0 && nearest.hp > 0 && followerDist(a, nearest) <= 1) {
                                 await playFreeCutin(a, `ものまね：${src.skillName}`);
-                                await freeHit(a, nearest, MIMIC_COPY * spm, src.skillName, src.element);
+                                await freeHit(a, nearest, MIMIC_COPY * spm / 2, src.skillName, src.element); // freeHitの放浪者2倍を相殺し、実効 atk×0.75×spm の劣化コピー基準に揃える（2026-12-11）
                             }
                         }
                     } else {
@@ -9462,7 +9462,7 @@ const SE_AUDIO = {
          * 戻り値：スキルが実行されたら true、発動しなかったら false（参加者ループは戻り値を使わない。ミミルのフォールバック判定に使う）。途中終了は return（旧参加者ループの continue と等価）。
          * 約束：発動順・乱数消費順序・回数を変えない。倍率（チェーン・属性・武器）は解決の中心で計算した値をそのまま使う。防御側の反応は landHit／反応コア側の責務で、ここでは再計算しない。
          * 既知の逸脱：なし（v584 の参加者ループ本体の逐語移設＋continue→return 変換5か所のみ）。
-         * 対応範囲：ミミル（第3段B）は multScale=MIMIC_COPY(0.75) と opts.mimic で接続。mimic 時は召喚系（summon／persuade／soul_offer）と summonClone を失敗扱いにし、呼び出し側が隣接一撃へフォールバックする。
+         * 対応範囲：ミミル（第3段B）は multScale=MIMIC_COPY(0.75) と opts.mimic で接続。mimic 時は召喚・懐柔系（summon／persuade／soul_offer／obedience付きdamage）と summonClone を失敗扱いにし、呼び出し側が隣接一撃へフォールバックする。
          * 対応するテスト：check576（シード付き挟撃バッテリ・移設前後でバイト一致）、check564、repro_magic。
          * 呼び出し元：resolvePincerAttacks の参加者ループ。
          */
@@ -9470,7 +9470,7 @@ const SE_AUDIO = {
                     // 敵が既に全滅していれば攻撃スキルはスキップ（回復は実行）
                     const baseSkillInfo = SKILL_PATTERNS[ally.skillPattern] || SKILL_PATTERNS.cross_slash;
                     const anyEnemyAlive = state.enemies.some(e => e.hp > 0);
-                    if (opts && opts.mimic && (baseSkillInfo.type === 'summon' || baseSkillInfo.type === 'persuade' || baseSkillInfo.type === 'soul_offer')) return false;
+                    if (opts && opts.mimic && (baseSkillInfo.type === 'summon' || baseSkillInfo.type === 'persuade' || baseSkillInfo.type === 'soul_offer' || baseSkillInfo.obedience)) return false; // 服従（damage型+obedience）も懐柔系として失敗（2026-12-11ユーザー決定）
                     if (baseSkillInfo.type === 'damage' && !anyEnemyAlive) return false;
 
                     const isPincer = p.pincerAllyIds.has(ally.id);
