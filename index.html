@@ -4032,7 +4032,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '3.94.583839';
+        const GAME_VERSION = '3.95.333796';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4981,7 +4981,7 @@ const SE_AUDIO = {
 // ===== ミラーVS 敵軍AI（案1・実探索）: 1ターンに動かせるのは1キャラだけ（プレイヤーと同じルール）。
         // 全スタイル共通で「動かす候補×到達マス」を実際に盤面へ当てはめ、detectPincersで採点する。深さとノイズでスタイル差を付ける。
         const FOE_STEPS_PER_SEC = 5; // 移動時間1秒 = 5マス（人間の配置換えの実感に合わせる）
-        let FOE_PLAN_PER_SEC = FOE_STEPS_PER_SEC; // 計画中の陣営の操作速度（マス/秒）: 下手0.15s/マス=約6.7、上手い0.1s/マス=10、達人0.1s/マス=10
+        let FOE_PLAN_PER_SEC = FOE_STEPS_PER_SEC; // 計画中の陣営の操作速度（マス/秒）: 下手0.3s/マス=約3.33、上手い・達人・仙人0.2s/マス=5（2026-12-11ユーザー決定、実時間アニメと一致）
         function foeDragBudget(a, perSec) {
             const ji = JOB_CLASSES[a.job] || JOB_CLASSES.warrior;
             return Math.max(2, Math.round((ji.moveTime || 4.5) * (perSec || FOE_PLAN_PER_SEC)));
@@ -5485,7 +5485,7 @@ const SE_AUDIO = {
         }
         function planFoeMove(style) {
             const prevPerSec = FOE_PLAN_PER_SEC;
-            FOE_PLAN_PER_SEC = style === 'casual' ? 6.67 : 10;
+            FOE_PLAN_PER_SEC = style === 'casual' ? 3.33 : 5;
             try { return planFoeMoveInner(style); } finally { FOE_PLAN_PER_SEC = prevPerSec; }
         }
         function planFoeMoveInner(style) {
@@ -5747,10 +5747,10 @@ const SE_AUDIO = {
                     el.style.transform = `translate(${(p.x - u.x) * 100}%, ${(p.y - u.y) * 100}%)`;
                     if (u === mover) el.style.zIndex = 30;
                     void el.offsetWidth;
-                    el.style.transition = 'transform 65ms linear';
+                    el.style.transition = 'transform 200ms linear'; // 0.2s/マス=実時間と一致
                     el.style.transform = '';
                 });
-                await sleepFx(65);
+                await sleepFx(200);
             }
             state.lastMovedId = mover.id;
         }
