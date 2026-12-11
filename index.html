@@ -3183,7 +3183,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             { id: 'n6', name: 'ティア', title: '時を紡ぐ魔道士', job: 'timemage', element: 'light', weapon: 'staff', maxHp: 360, atk: 105, skillName: '時空断絶・クロノブレイク', skillPattern: 'checker7', cutinTheme: 'holy', iconEmoji: '⏳', presetArt: 'timemage' },
             { id: 'n30', name: '幼ティア', title: '小さな時紡ぎ', job: 'apprenticetimemage', element: 'light', weapon: 'staff', maxHp: 290, atk: 60, skillName: 'ちいさな時断・クロノタップ', skillPattern: 'checker3', cutinTheme: 'holy', iconEmoji: '⏳', presetArt: 'apprenticetimemage' },
             { id: 'n31', name: 'レオナール', title: '積呪の赤魔道士', job: 'redmage', element: 'dark', weapon: 'sword', maxHp: 430, atk: 105, skillName: 'アクチュムレーション', skillPattern: 'curse_cross_bind', cutinTheme: 'crimson', iconEmoji: '', presetArt: 'redmage' },
-            { id: 'n7', name: 'サクラ', title: '道場の看板娘', job: 'monk', element: 'light', weapon: 'fist', maxHp: 560, atk: 118, skillName: '旋風連脚', skillPattern: 'spin_ring1', cutinTheme: 'golden', iconEmoji: '', presetArt: 'monk' },             { id: 'n32', name: 'ケヤキ', title: '鬼の師範', job: 'karatemaster', element: 'earth', weapon: 'fist', maxHp: 620, atk: 126, skillName: '連烈拳', skillPattern: 'fist_barrage', cutinTheme: 'golden', iconEmoji: '', presetArt: 'karatemaster' },
+            { id: 'n7', name: 'サクラ', title: '道場の看板娘', job: 'monk', element: 'light', weapon: 'fist', maxHp: 480, atk: 118, skillName: '旋風連脚', skillPattern: 'spin_ring1', cutinTheme: 'golden', iconEmoji: '', presetArt: 'monk' },             { id: 'n32', name: 'ケヤキ', title: '鬼の師範', job: 'karatemaster', element: 'earth', weapon: 'fist', maxHp: 620, atk: 126, skillName: '連烈拳', skillPattern: 'fist_barrage', cutinTheme: 'golden', iconEmoji: '', presetArt: 'karatemaster' },
             { id: 'n8', name: 'セラ', title: '暁の聖騎士', job: 'paladin', element: 'light', weapon: 'sword', maxHp: 540, atk: 100, skillName: '聖十字・ホーリークロス', skillPattern: 'holy_cross_hybrid', cutinTheme: 'holy', iconEmoji: '', presetArt: 'paladin' },
             { id: 'n9', name: 'リュカ', title: '蒼空の竜騎士', job: 'dragoon', element: 'wind', weapon: 'spear', maxHp: 500, atk: 115, skillName: '蒼竜跳躍・ドラゴンダイブ', skillPattern: 'knight_leap', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'dragoon' },
             { id: 'n10', name: 'ミコト', title: '精霊を呼ぶ巫女', job: 'summoner', element: 'light', weapon: 'staff', maxHp: 350, atk: 125, skillName: '精霊召喚・コンジュア', skillPattern: 'summon_spirit', cutinTheme: 'holy', iconEmoji: '', presetArt: 'summoner' },
@@ -4117,7 +4117,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.18.230963';
+        const GAME_VERSION = '4.19.166779';
 
         let openingDone = false;
         function dismissOpening() {
