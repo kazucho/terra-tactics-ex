@@ -4037,7 +4037,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.03.979734';
+        const GAME_VERSION = '4.04.148886';
 
         let openingDone = false;
         function dismissOpening() {
@@ -8116,7 +8116,7 @@ const SE_AUDIO = {
 
         // 【契約】放浪者の一撃。参加者スキルと同じ着弾手順を踏む：死霊の刻印は着弾前、着弾は landHit 経由（VSでは防御側反応の対象。2026-12-10ユーザー決定）、命中時特性は着弾後で回避時は付かない。cause='trap'（魔法陣の起爆）は攻撃者不在の罠として反応・刻印・特性の対象外。
         async function freeHit(ally, enemy, mult, label, elemOverride, cause) {
-            if (!enemy || enemy.hp <= 0) return false;
+            if (!ally || ally.hp <= 0 || !enemy || enemy.hp <= 0) return false;
             if (cause !== 'trap') applyDeathMark(ally, enemy);
             const el = elemOverride || ally.element;
             const color = (ELEMENTS[el] || {}).color || '#fcd34d';
@@ -8131,7 +8131,7 @@ const SE_AUDIO = {
             dmg = Math.max(1, dmg);
             const wasAlive = enemy.hp > 0;
             const lhF = landHit(enemy, ally, dmg, cause || 'free');
-            if (cause !== 'trap' && !lhF.evaded) applyOnHitTraits(ally, enemy);
+            if (cause !== 'trap' && !lhF.evaded && ally.hp > 0) applyOnHitTraits(ally, enemy); // 反応で倒れた放浪者の命中時特性は発動しない
             queueHitReaction(enemy, ['slash', 'blunt', 'shot'].includes(ek) ? ek : 'magic', color);
             if (wasAlive && enemy.hp <= 0) addCombo(1);
             if (!lhF.evaded) showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.1, `${label} -${lhF.reacted ? lhF.dealt : dmg}${crit ? ' CRIT!' : ''}`, '#fcd34d', '15px');
@@ -8253,10 +8253,10 @@ const SE_AUDIO = {
                                 try {
                                     const focusIds = pat.focusGroup ? new Set([nearest.id]) : new Set(state.enemies.filter(e => e.hp > 0).map(e => e.id));
                                     fired = await executeParticipantSkill(a, { enemyIds: focusIds, pincerAllyIds: new Set([a.id]) }, 1, [], async () => {}, MIMIC_COPY, { mimic: true });
-                                } catch (e) { console.warn('mimic copy error', e); }
-                                a.job = saved.job; a.skillPattern = saved.skillPattern; a.element = saved.element; a.weapon = saved.weapon; a.skillName = saved.skillName;
+                                } catch (e) { console.warn('mimic copy error', e); fired = true; /* 部分実行済みの可能性があるためフォールバック一撃の二重発動を禁止 */ }
+                                finally { a.job = saved.job; a.skillPattern = saved.skillPattern; a.element = saved.element; a.weapon = saved.weapon; a.skillName = saved.skillName; }
                             }
-                            if (!fired && nearest.hp > 0 && followerDist(a, nearest) <= 1) {
+                            if (!fired && a.hp > 0 && nearest.hp > 0 && followerDist(a, nearest) <= 1) {
                                 await playFreeCutin(a, `ものまね：${src.skillName}`);
                                 await freeHit(a, nearest, MIMIC_COPY * spm, src.skillName, src.element);
                             }
@@ -8601,6 +8601,9 @@ const SE_AUDIO = {
                 px = c.x; py = c.y;
             }
             e.x = px; e.y = py;
+            delete e.charmedGone;
+            // 味方化時に残した旧個体（charmedGone）を除去し、同IDの生存個体を最大1体に保つ（find がHP0旧個体を拾う事故防止）
+            state.enemies = state.enemies.filter(x => !(x.id === e.id && x.charmedGone));
             state.enemies.push(e);
             showFloatingText(px + 0.5, py, m.conv === 'obedience' ? '服従が解けた!' : '懐柔が解けた!', '#fca5a5', '13px');
         }
@@ -8864,6 +8867,7 @@ const SE_AUDIO = {
             renderUnits(); renderPartyBar();
         }
         function deceiveEnemy(enemy) {
+            if (!enemy || enemy._folView) return false; // 随行ビューは実体でないため味方化対象にしない
             const snap = JSON.parse(JSON.stringify(enemy));
             enemy.hp = 0; enemy.charmedGone = true;
             state.train.push({ conv: 'train', ownerId: 'n24', name: enemy.name, presetArt: enemy.presetArt, imgSrc: enemy._imgSrc || '', power: Math.round(enemy.atk * 0.8), hp: snap.hp, maxHp: enemy.maxHp, element: enemy.element, x: enemy.x, y: enemy.y, _snap: snap });
@@ -8884,6 +8888,8 @@ const SE_AUDIO = {
                     px = c.x; py = c.y;
                 }
                 e.x = px; e.y = py;
+                delete e.charmedGone;
+                state.enemies = state.enemies.filter(x => !(x.id === e.id && x.charmedGone));
                 state.enemies.push(e);
                 showFloatingText(px + 0.5, py, '騙しが解けた!', '#fca5a5', '13px');
             }
@@ -8904,7 +8910,7 @@ const SE_AUDIO = {
             checkTrainRelease();
             for (const m of [...(state.train || [])]) {
                 
-                const adj = state.enemies.filter(e => e.hp > 0 && (e.size || 1) <= 1 && !isBossEnemy(e) && followerDist(m, e) <= 1);
+                const adj = state.enemies.filter(e => e.hp > 0 && !e._folView && (e.size || 1) <= 1 && !isBossEnemy(e) && followerDist(m, e) <= 1);
                 for (const e of adj) {
                     
                     if (Math.random() < 0.3) deceiveEnemy(e);
@@ -9157,7 +9163,7 @@ const SE_AUDIO = {
         // 死霊の刻印で既に蘇生済み（_markRaised）の者は対象外（刻印の死霊化を優先する）。
         async function sweepRevivesCamp(camp, foes) {
             for (const a of camp) {
-                if (a.hp <= 0 && !a._markRaised && (JOB_TRAITS[a.job] || {}).phoenix && !a._phoenixUsed) {
+                if (a.hp <= 0 && !a.charmedGone && !a._markRaised && (JOB_TRAITS[a.job] || {}).phoenix && !a._phoenixUsed) {
                     a._phoenixUsed = true;
                     const spotP = findRewindSpot(a.x, a.y);
                     if (spotP) { a.x = spotP.x; a.y = spotP.y; }
@@ -9191,7 +9197,7 @@ const SE_AUDIO = {
                 }
             }
                                     for (const a of camp) {
-                if (a.hp <= 0 && !a._markRaised && (JOB_TRAITS[a.job] || {}).undying && !a._undyingUsed) {
+                if (a.hp <= 0 && !a.charmedGone && !a._markRaised && (JOB_TRAITS[a.job] || {}).undying && !a._undyingUsed) {
                     a._undyingUsed = true;
                     const spotU = findRewindSpot(a.x, a.y);
                     if (spotU) { a.x = spotU.x; a.y = spotU.y; }
@@ -9204,7 +9210,7 @@ const SE_AUDIO = {
                 }
             }
             for (const a of camp) {
-                if (a.hp <= 0 && !a._markRaised && (JOB_TRAITS[a.job] || {}).trueBody && !a._trueBodyUsed) {
+                if (a.hp <= 0 && !a.charmedGone && !a._markRaised && (JOB_TRAITS[a.job] || {}).trueBody && !a._trueBodyUsed) {
                     a._trueBodyUsed = true;
                     if (state.clone && state.clone.ownerId === a.id) killFollower(state.clone);
                     if (state.foeCamp && state.foeCamp.fol && state.foeCamp.fol.clone && state.foeCamp.fol.clone.ownerId === a.id) state.foeCamp.fol.clone = null;
@@ -9227,7 +9233,7 @@ const SE_AUDIO = {
                 }
             }
             for (const a of camp) {
-                if (a.hp <= 0 && !a._markRaised && !(JOB_TRAITS[a.job] || {}).archRevive) {
+                if (a.hp <= 0 && !a.charmedGone && !a._markRaised && !(JOB_TRAITS[a.job] || {}).archRevive) {
                     const reviver = camp.find(x => x.hp > 0 && !x._archReviveUsed && (JOB_TRAITS[x.job] || {}).archRevive);
                     if (reviver) {
                         reviver._archReviveUsed = true;
@@ -9501,7 +9507,7 @@ const SE_AUDIO = {
                         case 'regen': case 'buff': case 'guard_buff':
                             skillUseful = allyInCells; break;
                         case 'revive':
-                            skillUseful = state.allies.some(a => a.hp <= 0 && a._fellTurn === state.turn - 1 && targetCells.some(c => c.x === a.x && c.y === a.y)) || hurtAllyInCells; break;
+                            skillUseful = state.allies.some(a => a.hp <= 0 && !a.charmedGone && a._fellTurn === state.turn - 1 && targetCells.some(c => c.x === a.x && c.y === a.y)) || hurtAllyInCells; break;
                         case 'trap':
                             skillUseful = targetCells.some(cell => !getUnitAt(cell.x, cell.y) && !(state.mines || []).some(m => m.x === cell.x && m.y === cell.y)); break;
                         case 'create':
@@ -9880,7 +9886,7 @@ const SE_AUDIO = {
                         for (const cell of targetCells) {
                             if (offered) break;
                             const occ = getUnitAt(cell.x, cell.y);
-                            if (!occ || occ.side !== 'enemy' || occ.unit.hp <= 0 || seenS.has(occ.unit.id)) continue;
+                            if (!occ || occ.side !== 'enemy' || occ.unit.hp <= 0 || occ.unit._folView || seenS.has(occ.unit.id)) continue;
                             seenS.add(occ.unit.id);
                             const enemy = occ.unit;
                             if (isBossEnemy(enemy) || (enemy.size || 1) > 1) { showFloatingText(enemy.x + 0.5, enemy.y, 'ボスには効かない！', '#f87171', '13px'); continue; }
@@ -9901,7 +9907,7 @@ const SE_AUDIO = {
                         const seenP = new Set();
                         for (const cell of targetCells) {
                             const occ = getUnitAt(cell.x, cell.y);
-                            if (!occ || occ.side !== 'enemy' || occ.unit.hp <= 0 || seenP.has(occ.unit.id)) continue;
+                            if (!occ || occ.side !== 'enemy' || occ.unit.hp <= 0 || occ.unit._folView || seenP.has(occ.unit.id)) continue;
                             seenP.add(occ.unit.id);
                             const enemy = occ.unit;
                             if ((enemy.size || 1) > 1 || enemy.presetArt === 'en_bahamut') {
@@ -9946,7 +9952,7 @@ const SE_AUDIO = {
                         if (walledCount > 0) showFloatingText(ally.x + 0.5, ally.y, '絶対守護!', '#fcd34d', '13px');
                         if (ally.id === 'k1') { ally.wallTauntT = 2; ally.shieldHp = Math.max(ally.shieldHp || 0, Math.round(ally.maxHp * 0.25)); showFloatingText(ally.x + 0.5, ally.y + 0.62, '挑発＆シールド!', '#93c5fd', '12px'); }
                     } else if (skillInfo.type === 'revive') {
-                        const dead = state.allies.filter(a => a.hp <= 0 && a._fellTurn === state.turn - 1 && targetCells.some(c => c.x === a.x && c.y === a.y));
+                        const dead = state.allies.filter(a => a.hp <= 0 && !a.charmedGone && a._fellTurn === state.turn - 1 && targetCells.some(c => c.x === a.x && c.y === a.y));
                         if (dead.length) {
                             const target = dead.reduce((m, a) => a.maxHp > m.maxHp ? a : m, dead[0]);
                             const spotR = findRewindSpot(target.x, target.y);
@@ -10152,7 +10158,7 @@ const SE_AUDIO = {
                                     showFloatingText(cx, cy + 0.55, '攻撃ダウン!', '#93c5fd', '13px');
                                 }
                             }
-                            if (enemy.hp > 0 && !lhS.evaded && skillInfo.obedience && !isBossEnemy(enemy) && (enemy.size || 1) <= 1 && enemy.presetArt !== 'en_bahamut') {
+                            if (enemy.hp > 0 && !enemy._folView && !lhS.evaded && skillInfo.obedience && !isBossEnemy(enemy) && (enemy.size || 1) <= 1 && enemy.presetArt !== 'en_bahamut') {
                                 const obChance = (enemy.hp / enemy.maxHp) <= 0.5 ? 0.65 : 0.3;
                                 if (Math.random() < obChance) {
                                     const keepHp = enemy.hp;
@@ -10885,7 +10891,7 @@ const SE_AUDIO = {
         // 倒れたターン番号と位置を刻む。敵攻撃・トゲ・スリップ・反射など死因を問わず拾える。
         function stampFallenAllies() {
             for (const a of state.allies) {
-                if (a.hp <= 0 && a._fellTurn === undefined) {
+                if (a.hp <= 0 && !a.charmedGone && a._fellTurn === undefined) {
                     a._fellTurn = state.turn;
                     a._fellX = a.x; a._fellY = a.y;
                 }
@@ -10921,7 +10927,7 @@ const SE_AUDIO = {
         }
         // 時戻し所持者のスキル発動後に呼ばれる。対象がいれば必ず蘇生する（発動がスキル依存のため抽選は無し・ユーザー決定）。
         async function tryRewind(user) {
-            const eligible = state.allies.filter(a => a.hp <= 0 && a._fellTurn === state.turn - 1);
+            const eligible = state.allies.filter(a => a.hp <= 0 && !a.charmedGone && a._fellTurn === state.turn - 1);
             if (!eligible.length) return null;
             const target = eligible[Math.floor(Math.random() * eligible.length)];
             const spot = findRewindSpot(target._fellX !== undefined ? target._fellX : target.x, target._fellY !== undefined ? target._fellY : target.y);
