@@ -4117,7 +4117,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.16.472915';
+        const GAME_VERSION = '4.17.459284';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5068,11 +5068,12 @@ const SE_AUDIO = {
             const foeUnits = state.enemies.slice();
             state.foeCamp = { units: foeUnits, fol: buildFollowersFor(foeUnits) };
             state.foeStyle = ['casual', 'greedy', 'expert'][Math.floor(Math.random() * 3)];
-            state.foePersonality = ['aoe', 'focus', 'hunter', 'guardian', 'strategist'][Math.floor(Math.random() * 5)];
+            state.foePersonality = ['standard', 'aoe', 'focus', 'hunter', 'guardian', 'strategist'][Math.floor(Math.random() * 6)]; // 性格6種均等（性格6×深度4=24種、2026-12-11設計）
             if ((state.vsStreakWins || 0) > 5 && Math.random() < Math.min(0.05, 0.005 * ((state.vsStreakWins || 0) - 5))) state.foeStyle = 'sage';
             state._mirrorFoeTurn = false;
             state.enemies = foeUnits.concat(buildFolViews(state.foeCamp.fol, foeUnits));
             renderUnits(); // マーク付け（_mirror/_camp）の後に描き直し、盤面要素のIDを unitElId と一致させる（初回ドラッグで絵が指に付いてこない不具合の根治）
+            renderPartyBar(); // foeStyle/foePersonality 抽選の確定後に実況席バッジを更新（loadWave の renderAll は抽選前で、放置すると前試合/フォールバック表示が残る）
         }
   function foeStallK() {
     const hasHeal = state.allies.some(a => a.hp > 0 && (() => { const p = SKILL_PATTERNS[a.skillPattern]; return p && (p.type === 'heal' || p.type === 'regen'); })());
@@ -14627,12 +14628,26 @@ if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オー�
             }
         }
 
+        // 【契約】updateVsBoothBadge()
+        // 役割：実況席バッジ（性格・深度）を現在の state.foePersonality / state.foeStyle と一致させる。
+        // 入力：なし（state を読む）。約束：未確定（抽選前）なら誤った名前を出さずバッジを隠す。
+        // 呼び出し元：renderPartyBar（通常描画）／setupMirrorVs 経由の renderPartyBar（抽選確定直後）
+        function updateVsBoothBadge() {
+            const bt = document.getElementById('vs-booth-type');
+            if (!bt) return;
+            const pp = AI_PERSONALITIES[state.foePersonality];
+            const sn = AI_STYLE_NAMES[state.foeStyle];
+            if (!pp || !sn) { bt.textContent = ''; bt.style.display = 'none'; return; }
+            bt.style.display = '';
+            bt.textContent = tt(pp.name) + '・' + tt(sn);
+        }
+
         function renderPartyBar() {
             const partyBar = document.getElementById('party-bar');
             partyBar.innerHTML = '';
             const vsB466 = isVsBattle();
             const booth466 = document.getElementById('vs-booth');
-            if (booth466) { booth466.classList.toggle('hidden', !vsB466); if (vsB466) { const bimg = document.getElementById('vs-booth-img'); if (bimg && !bimg.getAttribute('src')) bimg.src = VS_BOOTH_ART; const bt466 = document.getElementById('vs-booth-type'); if (bt466) { const pp466 = AI_PERSONALITIES[state.foePersonality || 'standard'] || AI_PERSONALITIES.standard; bt466.textContent = tt(pp466.name) + '・' + tt(AI_STYLE_NAMES[state.foeStyle] || 'ベテラン'); } } }
+            if (booth466) { booth466.classList.toggle('hidden', !vsB466); if (vsB466) { const bimg = document.getElementById('vs-booth-img'); if (bimg && !bimg.getAttribute('src')) bimg.src = VS_BOOTH_ART; updateVsBoothBadge(); } }
             partyBar.style.display = vsB466 ? 'none' : '';
             if (vsB466) return;
             const barAllies = state.allies.filter(a => !a._support && !a._imperial);
