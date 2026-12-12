@@ -4193,7 +4193,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.50.923850';
+        const GAME_VERSION = '4.51.860091';
 
         let openingDone = false;
         function dismissOpening() {
@@ -4772,7 +4772,8 @@ const SE_AUDIO = {
                         { c: 'f9', m: 6.0, p: 'around', cd: 2, x: 1, y: 1 },
                         { c: 'f10', m: 6.0, p: 'around', cd: 2, x: 2, y: 2 },
                         { c: 'f12', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1 },
-                        { c: 'f18', m: 6.0, p: 'around', cd: 2, x: 4, y: 1 }
+                        { c: 'f18', m: 6.0, p: 'around', cd: 2, x: 4, y: 1 },
+                        { c: 'f16', m: 6.0, p: 'cross', cd: 2, x: 7, y: 2 }
                     ] }
                 ] },
                 { title: '砂浜の魔法陣', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.3, pool: ['f13', 'f14', 'f15', 'f17', 'f19'], waves: [
@@ -4780,7 +4781,8 @@ const SE_AUDIO = {
                         { c: 'f13', m: 6.0, p: 'around', cd: 2, x: 1, y: 1 },
                         { c: 'f14', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1 },
                         { c: 'f15', m: 6.0, p: 'cross', cd: 2, x: 4, y: 2 },
-                        { c: 'f19', m: 6.0, p: 'cross', cd: 2, x: 2, y: 2 }
+                        { c: 'f19', m: 6.0, p: 'cross', cd: 2, x: 2, y: 2 },
+                        { c: 'f17', m: 6.0, p: 'cross', cd: 2, x: 7, y: 2, healer: true }
                     ] }
                 ] },
                 { title: '夏休みへの乱入者', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.35, pool: ['p14', 'n23', 'n28', 'n29', 'n30', 'k11'], waves: [
