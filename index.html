@@ -20,7 +20,7 @@
             --panel-bg: #13151d;
             --tile-dark: rgba(0, 0, 0, 0.10);
             --tile-light: rgba(255, 255, 255, 0.045);
-            --cutin-art-h: 62vh; /* 覚醒カットイン絵と編集プレビューの共通の高さ（v656） */
+            --cutin-art-h: 62vh; /* 編集画面の立ち絵プレビュー専用の高さ（横長カットインには使わない、v671） */
         }
 
         body {
@@ -496,14 +496,16 @@
         #cutin-overlay.active.aw-cutin .cutin-art-wrapper { animation: awArtFade var(--cutin-dur, 0.9s) cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes awArtFade { 0% { opacity: 0; } 14% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
         #cutin-overlay.active.aw-cutin .cutin-art-wrapper img { animation: awImgZoom var(--cutin-dur, 0.9s) cubic-bezier(0.3, 0.5, 0.4, 1) forwards; }
-        @keyframes awImgZoom { from { transform: translateX(2.4%) scale(1.07); } to { transform: translateX(-2.4%) scale(1.13); } }
-        /* 【契約】カットイン絵の表示サイズ統一（v656）
-           役割：覚醒カットイン絵（横長）と編集画面プレビュー（全身／カットイン）の高さを --cutin-art-h に揃える。
-           約束：横長絵は幅100%指定だと縦画面で高さが約15vhまで縮むため、高さを基準に cover で大きく見せる。
+        @keyframes awImgZoom { from { transform: scale(0.96); } to { transform: scale(1.0); } }
+        /* 【契約】カットイン絵の表示（v671、v656のcover方式を廃止）
+           役割：覚醒カットイン絵（1600×533の横長バナー）は横幅100%・比率1600/533で全体を表示する（切り抜きなし）。
+           約束：cover中央切り抜きは縦長画面で左右が切れ、顔が端寄りの絵で顔が見えなくなるため使わない。
+                 拡大アニメーションも scale<=1.0 の範囲に留め、絵の端を画面外へ出さない。
+                 --cutin-art-h は縦長の立ち絵プレビュー専用の高さで、横長カットインには使わない（混ぜない）。
            呼び出し元：playFullScreenCutinImpl / playFreeCutinImpl / playFollowerCutin / renderPartyEditor。 */
-        #cutin-overlay.aw-cutin .cutin-art-wrapper img.aw-cutin-art { width: 100%; height: var(--cutin-art-h); max-height: var(--cutin-art-h); max-width: none; object-fit: cover; object-position: center; }
+        #cutin-overlay.aw-cutin .cutin-art-wrapper img.aw-cutin-art { width: 100%; height: auto; aspect-ratio: 1600 / 533; max-height: 100%; max-width: 100%; object-fit: contain; }
         .char-art-preview-img { height: var(--cutin-art-h); width: auto; max-width: 100%; object-fit: contain; margin: 0 auto; display: block; }
-        .char-cutin-preview-img { width: 100%; height: var(--cutin-art-h); object-fit: cover; object-position: center; display: block; }
+        .char-cutin-preview-img { width: 100%; height: auto; aspect-ratio: 1600 / 533; object-fit: contain; display: block; }
         #cutin-overlay.aw-cutin .cutin-text-box { left: 0; right: 0; bottom: 21%; max-width: none; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,0.55) 32%, rgba(0,0,0,0.55) 68%, transparent); padding: 20px 10px; }
         #cutin-skill-title { white-space: nowrap; }
         #cutin-overlay.aw-cutin #cutin-skill-title { font-size: clamp(34px, 9.5vw, 58px); }
@@ -4278,7 +4280,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.62.750040';
+        const GAME_VERSION = '4.63.386539';
 
         let openingDone = false;
         function dismissOpening() {
