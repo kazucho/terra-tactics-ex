@@ -4173,7 +4173,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.40.565100';
+        const GAME_VERSION = '4.41.744486';
 
         let openingDone = false;
         function dismissOpening() {
@@ -12338,7 +12338,7 @@ const SE_AUDIO = {
             modal.classList.remove('hidden');
         }
 
-        // 開発者用デバッグ（隠し）：カイトの名前を「ALL」にすると、全キャラを演出なしでまとめて取得する（テストプレイ用）。
+        // 開発者用デバッグ（隠し）：Settingsコード「ALL」で全キャラを演出なしでまとめて取得する（テストプレイ用）。
         // 取得演出（playSummonSequence）は呼ばず、所持リストへの追加とセーブ、結果モーダルだけを行う。カイトの名前は変わらない。
         function debugGrantAllChars() {
             const before = state.ownedIds.length;
@@ -12354,7 +12354,7 @@ const SE_AUDIO = {
             modal.classList.remove('hidden');
         }
 
-        // 開発者用デバッグ（隠し）：改名欄に数字のみを入力すると、そのキャラのレベルを指定値にする（1〜75）。名前自体は変わらない。
+        // 開発者用デバッグ（隠し）：Settingsコードの数字（カイト）／「キャラ名＋数字」でレベルを指定値にする（1〜75）。
         // レベル適用は通常のレベルアップ経路（宝箱・重複取得と同じ state.levels 更新＋savePartyToStorage＋playSummonSequence）に合わせ、
         // 覚醒（Lv6）・進化（Lv20）のクロッシング演出も before/after から自動で判定される。
         // 進化フラグ state.evolved はレベル由来に同期させる（Lv20未満へ下げたら進化も解除される）。
@@ -13320,7 +13320,7 @@ const SE_AUDIO = {
             }).join('');
         }
         // 【契約】openSettings()/closeSettings(): モーダル開閉。閉じる時に試聴中なら現在の場面曲へ復帰する。
-        // コード入力（applyCode）がスキン・リセット・devの唯一の入口。改名欄では発動しない。
+        // コード入力（applyCode）が隠しコマンド全ての唯一の入口。改名欄では発動しない。
         function openSettings() {
             renderSettings();
             const m = document.getElementById('settings-modal');
@@ -13482,9 +13482,9 @@ const SE_AUDIO = {
         // 【契約】SKIN_PACKS / artEntryOf(c) / cutinArtOf(c) / applySkinNames(pack,on) / setSkinPack(name)
         // 役割：スキンパック共通機構（2026-12-11ユーザー発案、v630で複数パックへ正規化、v631で共存化）。
         //       カイト名をパックのキーワード（「シンフォギア」「このすば」「フェアリーテイル」「転スラ」）に
-        //       改名するとそのパックをトグルし、対象キャラの絵・名前・肩書き・説明・技名を差し替える。
+        //       コード入力するとそのパックをトグルし、対象キャラの絵・名前・肩書き・説明・技名を差し替える。
         //       性能・数値は元のまま。複数パック同時有効可。重複キャラは後から有効化した方を優先し、
-        //       解除すると残りのパック（無ければ原文）へ戻る。キーワード以外の改名ではスキン状態を変えない
+        //       解除すると残りのパック（無ければ原文）へ戻る。改名ではスキン状態を変えない
         //       （v635: 編集途中の空欄・「カイト」への戻し改名で全パックが解除され共存できない不具合の修正）。
         //       キーワードコマンドは編集セッション単位で冪等（v636: 再描画で入力欄が外れる際の二重changeで
         //       トグルが戻り、対象全員が未変更に見える不具合の修正。解除は編集画面を開き直して再入力）。
@@ -13617,13 +13617,29 @@ const SE_AUDIO = {
         }
         function setSymphoSkin(on) { setSkinPack('sympho', !!on); }
         // 【契約】applyCode(raw) / applyCodeFromSettings()
-        // 役割：Settingsのコード入力を一本化して処理する共通関数。コードはスキンパックの
-        //       キーワード（SKIN_PACKSのkeyword、トグル・複数同時有効・重複は後優先・解除で残りへ戻る）、
-        //       「リセット」/「reset」（確認モーダル経由のセーブリセット）、「dev」（原作名表示トグル）。
-        // 入力：raw＝入力文字列（前後空白可、reset/devは大文字小文字不問）。
-        // 約束：カイトの表示名は変えない。改名欄ではコードは発動しない（改名は通常の名前変更のみ）。
-        //       戻り値は 'skin:<pack>:on|off' / 'reset' / 'dev' / 'invalid' / 'empty'。
+        // 役割：Settingsのコード入力を一本化して処理する共通関数。旧・改名欄コマンドは全てここへ移設済み。
+        //       コードはスキンパック5種（SKIN_PACKSのkeyword、トグル・複数同時有効・重複は後優先・解除で残りへ戻る）、
+        //       「リセット」/「reset」、「dev」、「ALL」（全キャラ取得）、隠しキャラ解放コード表 CODE_GRANTS、
+        //       実在キャラの正式名（そのキャラ解放）、パズルコード、数字（カイトのレベル指定）、
+        //       「キャラ名＋数字」（そのキャラのレベル指定）。
+        // 入力：raw＝入力文字列（前後空白可、reset/dev/ALL/tanaka/johnnyは大文字小文字不問）。
+        // 約束：改名欄では一切発動しない（改名は通常の名前変更のみ）。カイトの表示名は変えない。
+        //       戻り値は 'skin:<pack>:on|off' / 'reset' / 'dev' / 'all' / 'grant:<id>' / 'puzzle' /
+        //       'level:<id>:<lv>' / 'invalid' / 'empty'。
         // 呼び出し元：applyCodeFromSettings（Settingsの適用ボタン・Enterキー）
+        const CODE_GRANTS = {
+            'のばら': 'k10', 'tanaka': 'f4', 'ドバイ': 'f4', 'johnny': 'k8', 'ストラテジスト': 'k8',
+            '水着バルガス': 'f9', '水着プリム': 'f10', '水着リリム': 'f12', '水着ミコト': 'f13',
+            '水着ティア': 'f14', '水着モルガナ': 'f15', '水着シノブ': 'f16', '水着セラ': 'f17',
+            'ルディ': 'k1', 'クリス': 'k2', 'デロンズ': 'k3', 'スパイク': 'k4', 'ジェイブ': 'k5',
+            'レイチェル': 'k6', 'アイリーン': 'k7', 'シャントット': 'k11', 'オーッホッホッホ': 'k11',
+            'フリーレン': 'k12', 'フェルン': 'k13', 'シュタルク': 'k14', 'ザイン': 'k15',
+            'ヒンメル': 'k16', 'ハイター': 'k17', 'アイゼン': 'k18', 'アウラ': 'k19',
+            'ユーベル': 'k20', 'デンケン': 'k21', 'メトーデ': 'k22', 'ゲナウ': 'k23',
+            'ゼンゼ': 'k24', 'ラント': 'k25', 'リオ': 'p16', 'ブラックジャック': 'p16',
+            'ロリバルガス': 'p14', 'ロリモルガナ': 'n23', 'ロリリリム': 'n28',
+            'ロリミコト': 'n29', 'ロリティア': 'n30'
+        };
         function applyCode(raw) {
             const code = String(raw || '').trim();
             if (!code) return 'empty';
@@ -13636,6 +13652,20 @@ const SE_AUDIO = {
             }
             if (code === 'リセット' || code.toLowerCase() === 'reset') { confirmDataReset(); return 'reset'; }
             if (code.toLowerCase() === 'dev') { toggleDevNames(); return 'dev'; }
+            if (code.toLowerCase() === 'all') { debugGrantAllChars(); return 'all'; }
+            if (['とくれせんたぼーび', 'とくせれんたぼーび'].includes(code)) { openPuzzle(); return 'puzzle'; }
+            const grantId = CODE_GRANTS[code] || CODE_GRANTS[code.toLowerCase()];
+            if (grantId) { grantHiddenChar(grantId); return 'grant:' + grantId; }
+            const nameTarget = DEFAULT_PARTY.find(c => c.id !== 's1' && c.name === code);
+            if (nameTarget) { grantHiddenChar(nameTarget.id); return 'grant:' + nameTarget.id; }
+            const lvMatch = code.match(/^(.*?)(\d+)$/);
+            if (lvMatch) {
+                const lv = Math.max(1, Math.min(75, parseInt(lvMatch[2], 10) || 1));
+                const target = lvMatch[1]
+                    ? DEFAULT_PARTY.find(c => c.name === lvMatch[1].trim() || c.id === lvMatch[1].trim())
+                    : DEFAULT_PARTY.find(c => c.id === 's1');
+                if (target) { debugSetCharLevel(target, lv); return 'level:' + target.id + ':' + lv; }
+            }
             return 'invalid';
         }
         function applyCodeFromSettings() {
@@ -14178,316 +14208,11 @@ const SE_AUDIO = {
 
         function updateCharField(field, value) {
             const ch = state.partyConfig[state.editingIndex];
-            if (field === 'name' && ch && /^\d+$/.test(String(value).trim())) {
-                const dbgLv = Math.max(1, Math.min(75, parseInt(String(value).trim(), 10) || 1));
-                renderPartyEditor();
-                closePartyEditor();
-                debugSetCharLevel(ch, dbgLv);
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim().toLowerCase() === 'all') {
-                renderPartyEditor();
-                closePartyEditor();
-                debugGrantAllChars();
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'n16' && String(value).trim() === '水着プリム') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f10');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'p1' && String(value).trim() === '水着バルガス') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f9');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'n15' && String(value).trim() === '水着リリム') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f12');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'n4' && String(value).trim() === '水着モルガナ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f15');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'p7' && String(value).trim() === '水着シノブ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f16');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'n8' && String(value).trim() === '水着セラ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f17');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'n10' && String(value).trim() === '水着ミコト') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f13');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 'n6' && String(value).trim() === '水着ティア') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f14');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'のばら') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k10');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim().toLowerCase() === 'tanaka') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f4');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim().toLowerCase() === 'johnny') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k8');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ストラテジスト') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k8');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ドバイ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f4');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着バルガス') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f9');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着プリム') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f10');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着リリム') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f12');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着ミコト') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f13');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === '水着ティア') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('f14');
-                return;
-            }
-                        if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ルディ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k1');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'クリス') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k2');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'デロンズ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k3');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'スパイク') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k4');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ジェイブ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k5');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'レイチェル') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k6');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'アイリーン') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k7');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'フリーレン') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k12');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'フェルン') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k13');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'シュタルク') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k14');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ザイン') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k15');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ヒンメル') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k16');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ハイター') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k17');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'アイゼン') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k18');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'アウラ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k19');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ユーベル') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k20');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'デンケン') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k21');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'メトーデ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k22');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ゲナウ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k23');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ゼンゼ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k24');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ラント') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k25');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && ['リオ', 'ブラックジャック'].includes(String(value).trim())) {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('p16');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ロリバルガス') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('p14');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ロリモルガナ') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('n23');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ロリリリム') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('n28');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ロリミコト') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('n29');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && String(value).trim() === 'ロリティア') {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('n30');
-                return;
-            }
-if (field === 'name' && ch && ch.id === 's1' && ['シャントット', 'オーッホッホッホ'].includes(String(value).trim())) {
-                renderPartyEditor();
-                closePartyEditor();
-                grantHiddenChar('k11');
-                return;
-            }
-            if (field === 'name' && ch && ch.id === 's1' && ['とくれせんたぼーび', 'とくせれんたぼーび'].includes(String(value).trim())) {
-                renderPartyEditor();
-                closePartyEditor();
-                openPuzzle();
-                return;
-            }
             if (field === 'name' && ch && ch.id === 's1' && !String(value).trim()) {
                 // 空欄改名（編集途中含む）は名前もスキン状態も変えない（v635共存修正）
                 if (!ch.name || !String(ch.name).trim()) ch.name = 'カイト';
                 renderPartyEditor();
                 return;
-            }
-            if (field === 'name' && ch && ch.id === 's1') {
-                // 全キャラ共通：カイトの名前を実在キャラの正式名に変えると、そのキャラが出現する（名前被り防止を兼ねる）
-                const nameTarget = DEFAULT_PARTY.find(c => c.id !== 's1' && c.name === String(value).trim());
-                if (nameTarget) {
-                    renderPartyEditor();
-                    closePartyEditor();
-                    grantHiddenChar(nameTarget.id);
-                    return;
-                }
             }
             state.partyConfig[state.editingIndex][field] = value;
             renderPartyEditor();
