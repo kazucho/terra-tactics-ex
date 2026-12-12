@@ -4193,7 +4193,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.48.314502';
+        const GAME_VERSION = '4.49.805480';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5108,6 +5108,17 @@ const SE_AUDIO = {
             }
             return { remain, boom };
         }
+        // 【契約】vsActionStopped(u)／vsDragBlocked(u)
+        // 役割：VSの行動制限の共通判定。vsActionStopped＝凍結・感電・魅了でそのターン行動不可
+        //       （消費済み印 _vsStopped、または未消費カウンタ stunT／charmedStopT が残る場合も含む。
+        //        ターン開始時の魔法陣で凍結した直後など、消費前に付いた状態を取りこぼさないため）。
+        //       vsDragBlocked＝ドラッグ開始不可（行動不可＋足止め＋遅延）。
+        // 約束：行動不可ユニットはドラッグ対象にも入れ替え（クルクル運び）対象にもならない。
+        //       足止め・遅延はドラッグ不可だが入れ替え対象にはなる（既存仕様）。判定は読むだけで状態を変えない。
+        // 呼び出し元：mirrorCampStartFx／planFoeMoveInner（movers）／canDragEnter／foeApplyDrag／
+        //       executeSwapOrMove／onPointerDown（プレイヤーのドラッグ開始）
+        function vsActionStopped(u) { return !!u && (!!u._vsStopped || (u.stunT || 0) > 0 || (u.charmedStopT || 0) > 0); }
+        function vsDragBlocked(u) { return !!u && (vsActionStopped(u) || !!u._vsRooted || !!u._vsDelayed); }
         async function mirrorCampStartFx(targets, srcUnits, traps) {
             // VS：行動制限ステータスの消費（自陣営ターン開始時）。ストーリーの敵フェイズ判定（proceedToEnemyTurn）と同義：
             // 暗闇はそのターンの攻撃が外れる印（_vsBlind。抽選は着弾口 landHit で解決ごとに1回）、遅延はドラッグ不可（_vsDelayed。足止めと同格で、入れ替え対象と挟撃・チェーン参加は可）として同じく消費する。
@@ -5162,6 +5173,17 @@ const SE_AUDIO = {
                 traps.circles = rc.remain;
                 if (rc.boom) { renderFieldMarks(); renderUnits(); await sleep(380); await waitBoardFx(); }
             }
+            // 罠（魔法陣）でこのターン開始時に付いた凍結は、状態消費の後付けのため未消費のまま残る。
+            // そのまま進むと凍結アイコン付きでドラッグできてしまう（2026-12-12実機報告）ので、
+            // ここで同じターンの行動不可として消費する（翌ターンまで持ち越して2ターン止めない）。
+            let trapStopped = false;
+            for (const e of targets) {
+                if (e.hp > 0 && !e._vsStopped && (e.stunT || 0) > 0) {
+                    e.stunT--; e._vsStopped = 'stun'; e._fxStop = e.stunKind === 'shock' ? 'shock' : 'freeze'; trapStopped = true;
+                    showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.3, e.stunKind === 'shock' ? '感電で動けない!' : '凍結で動けない!', '#93c5fd', '13px');
+                }
+            }
+            if (trapStopped) { renderUnits(); await sleep(350); }
         }
         function setupMirrorVs() {
             state.allies = state.allies.map(u => JSON.parse(JSON.stringify(u))); // partyConfig共有オブジェクトを直接書き換えないため複製に差し替え
@@ -5236,6 +5258,9 @@ const SE_AUDIO = {
             for (const step of path) {
                 let occupant = null;
                 pos.forEach((p, a) => { if (a !== mover && a.hp > 0 && p.x === step.x && p.y === step.y) occupant = a; });
+                // 行動不可（凍結等）のマスへは入れない（canDragEnter／executeSwapOrMove と同じ規則）。
+                // 経路がそこへ踏み込む場合は実行時と同じくその手前で止まる。
+                if (occupant && vsActionStopped(occupant)) break;
                 if (occupant && !occupant.free) {
                     let curLandable = true;
                     if (flying) {
@@ -5700,7 +5725,7 @@ const SE_AUDIO = {
             try { return planFoeMoveInner(style); } finally { FOE_PLAN_PER_SEC = prevPerSec; }
         }
         function planFoeMoveInner(style) {
-            const movers = state.allies.filter(a => a.hp > 0 && !a.free && !a._vsStopped && !a._vsRooted && !a._vsDelayed);
+            const movers = state.allies.filter(a => a.hp > 0 && !a.free && !vsDragBlocked(a));
             const foesAlive = state.enemies.filter(e => e.hp > 0 && !e._folView);
             if (!movers.length || !foesAlive.length) return null;
             const snap = state.allies.map(a => [a, a.x, a.y]);
@@ -5790,7 +5815,7 @@ const SE_AUDIO = {
                 if (!goalKeys.size) continue;
                 for (const B of movers) {
                     if (B === mover) continue;
-                    const fixed = new Set(movers.filter(u => u !== mover && u !== B).map(u => u.x + ',' + u.y));
+                    const fixed = new Set(state.allies.filter(u => u.hp > 0 && u !== mover && u !== B && (movers.includes(u) || u.free || vsActionStopped(u))).map(u => u.x + ',' + u.y));
                     const startK = mover.x + ',' + mover.y + '|' + B.x + ',' + B.y;
                     const prevS = new Map([[startK, null]]);
                     const queue = [{ mx: mover.x, my: mover.y, bx: B.x, by: B.y, d: 0 }];
@@ -7054,8 +7079,15 @@ const SE_AUDIO = {
                 if (ally.free) return;
                 // チュートリアル: ロック中の味方はドラッグ開始不可（グレー表示と対のゲート）
                 if (state.tutorial && !tutorialCanDrag(ally)) return;
-                // VS：遅延中の味方はドラッグ開始不可（他キャラのドラッグによる入れ替えの対象にはなる。挟撃・チェーン参加も妨げない）
-                if (ally._vsDelayed) { showFloatingText(ally.x + 0.5, ally.y + 0.3, '遅延で動けない!', '#a5b4fc', '13px'); return; }
+                // VS：行動不可（凍結・感電・魅了）・足止め・遅延中の味方はドラッグ開始不可（敵AIの movers と同じ共通判定）。
+                // 足止め・遅延は他キャラのドラッグによる入れ替えの対象にはなる。行動不可は入れ替え対象にもならない。
+                if (vsDragBlocked(ally)) {
+                    const stopLabel = ally._vsDelayed ? '遅延で動けない!' : ally._vsRooted ? '足止めで動けない!'
+                        : (ally._vsStopped === 'charm' || (ally.charmedStopT || 0) > 0) ? '魅了されて動けない!♥'
+                        : ally.stunKind === 'shock' ? '感電で動けない!' : '凍結で動けない!';
+                    showFloatingText(ally.x + 0.5, ally.y + 0.3, stopLabel, '#93c5fd', '13px');
+                    return;
+                }
 
                 const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
                 state.phase = 'PLAYER_DRAGGING';
@@ -7253,6 +7285,10 @@ const SE_AUDIO = {
         }
         function canDragEnter(unit, x, y) {
             if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
+            // 行動不可（凍結・感電・魅了）の味方のマスへは入れない＝入れ替えで運べない（飛行も同じ）。
+            // 足止め・遅延の味方は入れ替え対象になるためここでは止めない。
+            const occ0 = getUnitAt(x, y);
+            if (occ0 && occ0.side === 'ally' && vsActionStopped(occ0.unit)) return false;
             if ((JOB_TRAITS[unit.job] || {}).flying) return true;
             const terr = getTerrainAt(x, y);
             if (terr && terr.type === 'rock') return false;
@@ -7291,6 +7327,8 @@ const SE_AUDIO = {
 
         function executeSwapOrMove(activeUnit, nextX, nextY) {
             const occupant = getUnitAt(nextX, nextY);
+            // 行動不可（凍結等）の味方は入れ替えで動かせない（canDragEnter と同じ共通判定の最終ゲート）
+            if (occupant && occupant.side === 'ally' && vsActionStopped(occupant.unit)) return;
             const destTerr = getTerrainAt(nextX, nextY);
             const seNow = performance.now();
             const seOk = !state._lastStepSeAt || seNow - state._lastStepSeAt > 90;
