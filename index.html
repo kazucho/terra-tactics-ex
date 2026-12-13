@@ -3056,8 +3056,8 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             'assets/0294d5f0471d018c.webp'
         ];
                 const TERRAIN_ART = {
-            rock: ['assets/e23eafa528935773.webp', 'assets/bf694454637f32e9.webp', 'assets/b7662495607ef1f6.webp'],
-            spike: 'assets/18fbd5148a9fc886.webp',
+            rock: ['assets/64dc458038334a8a.webp', 'assets/20d096fa44ff0cd9.webp', 'assets/cf6731568291819d.webp'],
+            spike: 'assets/9677d1b6dfb66c27.webp',
             spring: 'assets/8c51793d84d9ee49.webp'
         };
 
@@ -4281,7 +4281,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.70.453002';
+        const GAME_VERSION = '4.71.208979';
 
         let openingDone = false;
         function dismissOpening() {
@@ -7177,6 +7177,28 @@ const SE_AUDIO = {
             return state.terrain.find(t => t.x === x && t.y === y) || null;
         }
 
+        /* 【契約】canPlaceCircle(x, y)
+           役割：魔法陣を置けるマスかの共通判定（残滓・設置型の陣など、盤面に置かれる全ての魔法陣配置で使う）。
+           入力：x, y＝配置候補マス。
+           約束：盤外・地形オブジェクト（岩／瓦礫／柱／トゲ／泉など state.terrain のあるマス）・既に魔法陣のあるマスには置けない。ユニットの有無は判定しない（呼び出し側の従来条件を維持する）。state.terrain は盤面共通のため陣営・ターンの向きに依存せず、VS敵側でも同じ判定になる。乱数は消費しない。
+           呼び出し元：layCircles 配置（executeParticipantSkill）、水着モルガナの魔法陣配置（freeUnitsAct）。 */
+        function canPlaceCircle(x, y) {
+            if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
+            if (getTerrainAt(x, y)) return false;
+            if ((state.circles || []).some(c => c.x === x && c.y === y)) return false;
+            return true;
+        }
+
+        /* 【契約】removeCircleAt(x, y)
+           役割：指定マスの魔法陣を取り除く（地形が後から置かれたマスに魔法陣を残さないため）。
+           入力：x, y＝地形が置かれたマス。
+           約束：そのマスの魔法陣だけを消し、他の陣・地形・ユニットには触れない。再描画は呼び出し側が行う。
+           呼び出し元：泉生成（create）、大地隆起（sin_envy の岩生成）。 */
+        function removeCircleAt(x, y) {
+            if (!state.circles) return;
+            state.circles = state.circles.filter(c => !(c.x === x && c.y === y));
+        }
+
         function getUnitAt(x, y) {
             for (const a of state.allies) {
                 if (a.hp > 0 && a.x === x && a.y === y) return { unit: a, side: 'ally' };
@@ -8808,8 +8830,7 @@ const SE_AUDIO = {
                             const x = a.x + dx, y = a.y + dy;
                             if (x < 0 || x >= COLS || y < 0 || y >= ROWS) continue;
                             if (getUnitAt(x, y)) continue;
-                            if ((state.terrain || []).some(t => t.x === x && t.y === y && t.type === 'rock')) continue;
-                            if (state.circles.some(c => c.x === x && c.y === y)) continue;
+                            if (!canPlaceCircle(x, y)) continue;
                             cells15.push({ x, y });
                         }
                         if (cells15.length) {
@@ -10032,7 +10053,7 @@ const SE_AUDIO = {
                     flashSkillTiles(targetCells, theme.tileColor);
                     zoomSkillUser(ally);
                     if (skillInfo.type !== 'omni') playSkillEffect(targetCells, effectKindFor(ally, skillInfo), (ELEMENTS[ally.element] || {}).color);
-                        if (skillInfo.layCircles) { if (!state.circles) state.circles = []; const seenLC = new Set(); for (const lc of targetCells) { const lk = lc.x + ',' + lc.y; if (seenLC.has(lk)) continue; seenLC.add(lk); if (state.circles.some(c => c.x === lc.x && c.y === lc.y)) continue; state.circles.push({ x: lc.x, y: lc.y, atk: ally.atk, src: ally.id, el: ally.element, job: ally.job, mult: 1.0, noSplash: true, ttl: 1 }); } renderFieldMarks(); }
+                        if (skillInfo.layCircles) { if (!state.circles) state.circles = []; const seenLC = new Set(); for (const lc of targetCells) { const lk = lc.x + ',' + lc.y; if (seenLC.has(lk)) continue; seenLC.add(lk); if (!canPlaceCircle(lc.x, lc.y)) continue; state.circles.push({ x: lc.x, y: lc.y, atk: ally.atk, src: ally.id, el: ally.element, job: ally.job, mult: 1.0, noSplash: true, ttl: 1 }); } renderFieldMarks(); }
 
                     const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
                     const boost = (1 + (ally.powerBoost || 0)) * (ally.buffAtk || 1);
@@ -10293,10 +10314,11 @@ const SE_AUDIO = {
                             if (getUnitAt(cell.x, cell.y)) return;
                             if (getTerrainAt(cell.x, cell.y)) return;
                             state.terrain.push({ x: cell.x, y: cell.y, type: 'spring', temp: true, ttl: 2, camp: ally._camp || 'P' });
+                            removeCircleAt(cell.x, cell.y);
                             made++;
                             showFloatingText(cell.x + 0.5, cell.y + 0.3, '泉生成!', '#34d399', '12px');
                         });
-                        if (made) renderTerrain();
+                        if (made) { renderTerrain(); renderFieldMarks(); }
                         await sleepFx(320);
                     } else if (skillInfo.type === 'trap') {
                         playSE('skill_blast', 0.8);
@@ -10656,10 +10678,11 @@ const SE_AUDIO = {
                                 if (madeR >= 2) break;
                                 if (getUnitAt(cell.x, cell.y) || getTerrainAt(cell.x, cell.y) || followerAt(cell.x, cell.y)) continue;
                                 state.terrain.push({ x: cell.x, y: cell.y, type: 'rock', ttl: 1 });
+                                removeCircleAt(cell.x, cell.y);
                                 showFloatingText(cell.x + 0.5, cell.y + 0.3, '大地隆起!', '#d6a35c', '12px');
                                 madeR++;
                             }
-                            if (madeR) renderTerrain();
+                            if (madeR) { renderTerrain(); renderFieldMarks(); }
                         }
                         if (ally.id === 'n26' && hitEnemyMap.size > 0) {
                             const spot = [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]].map(([dx, dy]) => ({ x: ally.x + dx, y: ally.y + dy })).find(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS && !followerBlocked(c.x, c.y, null));
