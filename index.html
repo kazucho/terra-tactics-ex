@@ -465,15 +465,25 @@
         }
 
         /* 全身立ち絵イラストのスライドイン */
+        /* 【契約】攻撃カットイン立ち絵の表示サイズ（v691で高さ基準へ統一）
+           役割：通常カットインの立ち絵は高さ92vhを基準に表示し、横幅の広い絵（髪・ケープが広がる構図）でも
+           縦方向の大きさがキャラごとに極端に変わらないようにする。
+           入力：.cutin-art-wrapper内のimg（立ち絵）／svg（代替絵）。
+           約束：横幅は画面幅98vwを上限とし、それを超える横長の絵だけが横幅基準で縮む（2人並びの絵等）。
+           覚醒カットイン（.aw-cutin-art、横長バナー）の表示には影響しない（後段の専用ルールが優先）。
+           呼び出し元：showCutinCore（#cutin-art）。 */
         .cutin-art-wrapper {
             position: absolute;
-            right: 2%;
+            right: 0;
             bottom: -5%;
             height: 92vh;
-            max-width: 78vw;
+            width: 100vw;
+            max-width: none;
             display: flex;
             align-items: flex-end;
-            justify-content: center;
+            justify-content: flex-end;
+            padding-right: 2vw;
+            box-sizing: border-box;
             filter: drop-shadow(-12px 8px 20px rgba(0,0,0,0.95));
         }
         @keyframes artSlideIn {
@@ -484,8 +494,10 @@
         }
 
         .cutin-art-wrapper img, .cutin-art-wrapper svg {
+            height: 100%;
+            width: auto;
             max-height: 100%;
-            max-width: 100%;
+            max-width: 98vw;
             object-fit: contain;
         }
 
@@ -1588,26 +1600,26 @@
             prelati: { full: 'assets/e73d382dc445f6dc.webp', awFull: 'assets/59285ee9664f3466.webp', icon: 'assets/d360dc285bded666.webp', awIcon: 'assets/c892342c167a99ac.webp' },
             sinwrath: { full: 'assets/82105b94eb2cdb7b.webp', awFull: 'assets/e8015babd3cb040d.webp', icon: 'assets/de583a3f8d6f5a3a.webp', awIcon: 'assets/cfc895caabf0c56d.webp' },
             singreed: { full: 'assets/f0db7fab4bdc398e.webp', awFull: 'assets/5c0cade6448e080c.webp', icon: 'assets/da33098b736e3ce5.webp', awIcon: 'assets/49f027c6ccee8d81.webp' },
-            sinsloth: { full: 'assets/e469af4320447836.webp', awFull: 'assets/cdfb8609b8688319.webp', icon: 'assets/f1d6db726152e825.webp', awIcon: 'assets/a6874758d1abac1e.webp' },
-            sinenvy: { full: 'assets/516a1fee290a90d8.webp', awFull: 'assets/9771f2cf6c576ac7.webp', icon: 'assets/d66711a0f9dd3ac0.webp', awIcon: 'assets/59f4659f4ec2d6cb.webp' },
+            sinsloth: { full: 'assets/a54a377ce7d6e810.webp', awFull: 'assets/1dc232893f9ac245.webp', icon: 'assets/f1d6db726152e825.webp', awIcon: 'assets/a6874758d1abac1e.webp' },
+            sinenvy: { full: 'assets/516a1fee290a90d8.webp', awFull: 'assets/debe41be630409ea.webp', icon: 'assets/d66711a0f9dd3ac0.webp', awIcon: 'assets/59f4659f4ec2d6cb.webp' },
             sinlust: { full: 'assets/f2749d1c06a5bb09.webp', awFull: 'assets/c26fbf7b8bf13ca6.webp', icon: 'assets/04c7e29070d46bbe.webp', awIcon: 'assets/000673b842bf579f.webp' },
             singlut: { full: 'assets/4ffd6aadb0495fe2.webp', awFull: 'assets/94bd79302913b183.webp', icon: 'assets/3a05c91522ca8254.webp', awIcon: 'assets/64a75966cf498df2.webp' },
             sinpride: { full: 'assets/7e34a0cbc5382b4f.webp', awFull: 'assets/2ba8560daaaa92d2.webp', icon: 'assets/9269be2c6d7600a5.webp', awIcon: 'assets/85512aa85b2dd26d.webp' },
             elizabeth: { full: 'assets/7e786ace1be3e62d.webp', awFull: 'assets/eac5cc236a928a47.webp', icon: 'assets/f8febd545f9bf635.webp', awIcon: 'assets/459783df9b955143.webp' },
             redmage: { full: 'assets/7d853917b90ce2c0.webp', icon: 'assets/4d916cc90412246d.webp', awFull: 'assets/556edd4941bb5aaa.webp', awIcon: 'assets/0f7e8bfb72433ad5.webp' },
-            imperial_soldier: { full: 'assets/b11e7d4bc0e8d8e9.webp', icon: 'assets/09d4371856ad930d.webp' },
-            espercaller: { full: 'assets/20fea7bb6c8aa480.webp', icon: 'assets/787b82266b526b9e.webp', awFull: 'assets/1dd1ba95605652ba.webp', awIcon: 'assets/a5f97c551c703042.webp' },
+            imperial_soldier: { full: 'assets/17a5a36450e8f99e.webp', icon: 'assets/09d4371856ad930d.webp' },
+            espercaller: { full: 'assets/459f2fde3fbf1c24.webp', icon: 'assets/787b82266b526b9e.webp', awFull: 'assets/a76d0b3e26714cc2.webp', awIcon: 'assets/a5f97c551c703042.webp' },
             holybeast: { full: 'assets/9f8126b2612ae95b.webp', icon: 'assets/9ab95cd52e3dff46.webp', awFull: 'assets/2827f8e949c9c838.webp', awIcon: 'assets/cb138bfce896ab9b.webp' },
             berserker: { full: 'assets/454b6213e14a33a7.webp', icon: 'assets/e94ec46ac0af0fb1.webp', awFull: 'assets/1331df8801a9a524.webp', awIcon: 'assets/2284b6067d4c44e9.webp' },
             tourist: { full: 'assets/675582bae26817eb.webp', icon: 'assets/a8c60fea01960965.webp', awFull: 'assets/b660a566b2b89c03.webp', awIcon: 'assets/9c46ef00d9346ab4.webp' },
             oiran: { full: 'assets/326c2a5c6f7a6efc.webp', icon: 'assets/f2a29de9c702ba82.webp', awFull: 'assets/b4e8ea6a5ac9d8e9.webp', awIcon: 'assets/d546204695768494.webp' },
             copycat: { full: 'assets/b33d769b6fdeef59.webp', icon: 'assets/6a40317a7ec808bd.webp', awFull: 'assets/7e604dce3f78b547.webp', awIcon: 'assets/10a6c98a7995bbc7.webp' },
-            blackcat: { full: 'assets/c1807ab379120712.webp', icon: 'assets/e440ae6d81bc6b10.webp', awFull: 'assets/9ed202b5a8642885.webp', awIcon: 'assets/3a7268fab2770e75.webp' },
+            blackcat: { full: 'assets/c1807ab379120712.webp', icon: 'assets/e440ae6d81bc6b10.webp', awFull: 'assets/e91bf52a88ce0585.webp', awIcon: 'assets/3a7268fab2770e75.webp' },
             bountyhunter: { full: 'assets/ff2ebacaab92eb25.webp', icon: 'assets/e9a62b52490d6f7b.webp', awFull: 'assets/dbccf6b33de24800.webp', awIcon: 'assets/b071a490fd43a503.webp' },
             swimknight: { full: 'assets/607cf067b5fbbe38.webp', icon: 'assets/93b4a70a638bfc62.webp', awFull: 'assets/47e215f769f84486.webp', awIcon: 'assets/caa36e7a4c46f8e1.webp' },
-            fireworker: { full: 'assets/b4b7e0f17f368992.webp', icon: 'assets/4452802b0572fc4d.webp', awFull: 'assets/fd93ed3ecdd9e1d4.webp', awIcon: 'assets/869ed97ffa83e8f5.webp' },
-            swimninja: { full: 'assets/0ee532650e377484.webp', icon: 'assets/9cd17b6ea40116b2.webp', awFull: 'assets/5e0a4b84e5c2be45.webp', awIcon: 'assets/b89ceccb2a8f9f85.webp' },
-            swimhealer: { full: 'assets/5603a170d62a4954.webp', icon: 'assets/e95aed9081c25e31.webp', awFull: 'assets/d5053856adaadc63.webp', awIcon: 'assets/00fc74388bb4ecc7.webp' },
+            fireworker: { full: 'assets/030cb9a6390ca21f.webp', icon: 'assets/4452802b0572fc4d.webp', awFull: 'assets/d0f145c373d5ab8f.webp', awIcon: 'assets/869ed97ffa83e8f5.webp' },
+            swimninja: { full: 'assets/092d182bd94790d7.webp', icon: 'assets/9cd17b6ea40116b2.webp', awFull: 'assets/5e0a4b84e5c2be45.webp', awIcon: 'assets/b89ceccb2a8f9f85.webp' },
+            swimhealer: { full: 'assets/b1feb813b305b54e.webp', icon: 'assets/e95aed9081c25e31.webp', awFull: 'assets/b5ab5325db8120ba.webp', awIcon: 'assets/00fc74388bb4ecc7.webp' },
             swimcecil: { full: 'assets/50bfb05910f31a57.webp', icon: 'assets/0d1500e658254319.webp', awFull: 'assets/ee020a82a3c39644.webp', awIcon: 'assets/43f557e73b34dfc6.webp' },
             swimnoir: { full: 'assets/c3292a07494ef08e.webp', icon: 'assets/84733aae4f5f37f4.webp', awFull: 'assets/a0309cef78df53f7.webp', awIcon: 'assets/c6989b3addbb0512.webp' },
         en_wraith: {
@@ -1767,7 +1779,7 @@
             karakuri: {
                 full: 'assets/66722a8b70469350.webp',
                 icon: 'assets/f4da495ed3a0f3b1.webp',
-                awFull: 'assets/5960b81cb725120e.webp',
+                awFull: 'assets/b963aa28e23af801.webp',
                 awIcon: 'assets/e9ece7777ae7fddb.webp'
             },
             warper: {
@@ -1801,9 +1813,9 @@
                 awIcon: 'assets/af619e082a6372a2.webp'
             },
             developer: {
-                full: 'assets/604620e86d11f066.webp',
+                full: 'assets/66978f8db9a2d2e2.webp',
                 icon: 'assets/437278f23bdc8867.webp',
-                awFull: 'assets/b26d6c9d8ba01d08.webp',
+                awFull: 'assets/4db704aced1aeed7.webp',
                 awIcon: 'assets/235fd4f075f4b0dc.webp'
             },
             salaryman: {
@@ -1833,17 +1845,17 @@
             spike: {
                 full: 'assets/fec8da84d735e2d0.webp',
                 icon: 'assets/9cdd35da0ddd475d.webp',
-                awFull: 'assets/3b3957f3345c20fc.webp',
+                awFull: 'assets/10ddf1836acc361d.webp',
                 awIcon: 'assets/f941e48ff462d0e1.webp'
             },
             dellons: {
                 full: 'assets/557e0dc925a5ce32.webp',
                 icon: 'assets/9621a2552780dfec.webp',
-                awFull: 'assets/83d335237df3d6e3.webp',
+                awFull: 'assets/3e8b85013b9f435b.webp',
                 awIcon: 'assets/94276a2c35c01bab.webp'
             },
             kris: {
-                full: 'assets/435a2f329f1a7bfe.webp',
+                full: 'assets/1097a0a6722df4be.webp',
                 icon: 'assets/3f5f20b45c79c245.webp',
                 awFull: 'assets/18b4fc5bf5e5acfc.webp',
                 awIcon: 'assets/b54da1eb4778b289.webp'
@@ -1851,7 +1863,7 @@
             rudy: {
                 full: 'assets/b234f6f8b019355b.webp',
                 icon: 'assets/387abb3de21fb0ca.webp',
-                awFull: 'assets/437eff83a0067358.webp',
+                awFull: 'assets/b7c0c2f460f3af60.webp',
                 awIcon: 'assets/07b78ed1979edbe2.webp'
             },
             en_demon: {
@@ -1937,9 +1949,9 @@
             rookie_warrior: {
                 full: 'assets/4a3bac6b9352c603.webp',
                 icon: 'assets/201dd685a4a39343.webp',
-                awFull: 'assets/b890dec7a319eba6.webp',
+                awFull: 'assets/e70275ae31d50e8b.webp',
                 awIcon: 'assets/82e2d57d1fa9192d.webp',
-                evoFull: 'assets/1c9446e133c01797.webp',
+                evoFull: 'assets/bf0664bd586a624d.webp',
                 evoIcon: 'assets/e0b07866dce1b8dd.webp',
             },
             rookie_scout: {
@@ -1947,7 +1959,7 @@
                 icon: 'assets/16972b70612aba90.webp',
                 awFull: 'assets/e5d18083e12bb23e.webp',
                 awIcon: 'assets/43391427db1f187c.webp',
-                evoFull: 'assets/e28a105917d6dae9.webp',
+                evoFull: 'assets/0896b234ad32d7d1.webp',
                 evoIcon: 'assets/2406cff3b00fb6a7.webp',
             },
             rookie_healer: {
@@ -2041,7 +2053,7 @@
                 awIcon: 'assets/a8728466d480a367.webp'
             },
             warrior: {
-                full: 'assets/2e2f479a6371a202.webp',
+                full: 'assets/787afabb1e5f27f5.webp',
                 icon: 'assets/e433c50f9da77e81.webp',
                 awFull: 'assets/289d47d268824398.webp',
                 awIcon: 'assets/c47380105222fa6d.webp'
@@ -2049,7 +2061,7 @@
             ninja: {
                 full: 'assets/0bbede5c726135e0.webp',
                 icon: 'assets/a173009a7be93ef0.webp',
-                awFull: 'assets/89d21ce286c6c395.webp',
+                awFull: 'assets/972ddf6f41035089.webp',
                 awIcon: 'assets/3a295c60d7bfee0c.webp'
             },
             kojiro: { full: 'assets/6c4e3dea5452351a.webp', awFull: 'assets/ff51d2d02fe8cbaa.webp', icon: 'assets/fc247f30372bf22b.webp', awIcon: 'assets/49383d96e422a6ef.webp' },
@@ -2119,7 +2131,7 @@
                 awIcon: 'assets/5ed803e362473203.webp'
             },
             eisen: {
-                full: 'assets/0b345f407d6b4452.webp',
+                full: 'assets/4153438d58271e22.webp',
                 icon: 'assets/b0f396296a66f792.webp',
                 awFull: 'assets/2816c3e525a1553b.webp',
                 awIcon: 'assets/5af8f4712e7272b3.webp'
@@ -2127,7 +2139,7 @@
             fern: {
                 full: 'assets/6f081b21dc18443b.webp',
                 icon: 'assets/1e893b48e5ff8e35.webp',
-                awFull: 'assets/668cda118c3e5aaf.webp',
+                awFull: 'assets/5bcb75ecca7dfb7b.webp',
                 awIcon: 'assets/3194ec4c05b77c74.webp'
             },
             frieren: {
@@ -2137,7 +2149,7 @@
                 awIcon: 'assets/b695de2155b838c0.webp'
             },
             heiter: {
-                full: 'assets/d5f74e646b396346.webp',
+                full: 'assets/06c9030f0ca6f652.webp',
                 icon: 'assets/1ef2c986df82cf7e.webp',
                 awFull: 'assets/2ca66ea933045096.webp',
                 awIcon: 'assets/4dd9fe1dab3d61d2.webp'
@@ -2163,19 +2175,19 @@
             aura: {
                 full: 'assets/3426a6150b1e2db2.webp',
                 icon: 'assets/3c7315b9b9252d07.webp',
-                awFull: 'assets/23a22069d7c559e9.webp',
+                awFull: 'assets/31be12a61f703433.webp',
                 awIcon: 'assets/a4905552d16c4d22.webp'
             },
             youngknight: {
-                full: 'assets/c527f52bbc6e566d.webp',
+                full: 'assets/98e6930fcb84a3e9.webp',
                 icon: 'assets/ae2b507f538a934c.webp',
-                awFull: 'assets/9d5efb3a10df6131.webp',
+                awFull: 'assets/681860779e8f407b.webp',
                 awIcon: 'assets/07479ee1f4771996.webp'
             },
             youngmorgana: {
-                full: 'assets/c5da2f583e099af7.webp',
+                full: 'assets/60c64947293a6529.webp',
                 icon: 'assets/641ee273446aa256.webp',
-                awFull: 'assets/93899bc96821f477.webp',
+                awFull: 'assets/a2136057f4faca9a.webp',
                 awIcon: 'assets/453f2941fd0c3d75.webp'
             },
             valhart: {
@@ -2191,51 +2203,51 @@
                 awIcon: 'assets/87a31d6eb5a3a820.webp'
             },
             mage_earth: {
-                full: 'assets/e2583b7cd72623a5.webp',
+                full: 'assets/bc78b3aa86925a23.webp',
                 icon: 'assets/e3f25bc2766ef09b.webp',
-                awFull: 'assets/c4b4673327c1c46f.webp',
+                awFull: 'assets/30692cca93c0512b.webp',
                 awIcon: 'assets/f1b1c08b8d0b328f.webp'
             },
             gambler: {
-                full: 'assets/9715b22e54df6a7d.webp',
+                full: 'assets/e800d3d02aa2871d.webp',
                 icon: 'assets/8f272166302d9d15.webp',
-                awFull: 'assets/3f1503b0d231242a.webp',
+                awFull: 'assets/923f7f9a094e46e1.webp',
                 awIcon: 'assets/14e31e28caab72d6.webp'
             },
             ubel: {
-                full: 'assets/9ca65a955ad07660.webp',
+                full: 'assets/9e3613c17930093e.webp',
                 icon: 'assets/fe13620a9e470f61.webp',
                 awFull: 'assets/41553edb6ca444af.webp',
                 awIcon: 'assets/2c446ef175c8ef0f.webp'
             },
             denken: {
-                full: 'assets/1c87a88b63c4baad.webp',
+                full: 'assets/c446290af41a7c22.webp',
                 icon: 'assets/cf83fed9cf5cc5b7.webp',
                 awFull: 'assets/620141d9919d3855.webp',
                 awIcon: 'assets/abf07088e546b187.webp'
             },
             methode: {
-                full: 'assets/82d8d53597d39473.webp',
+                full: 'assets/99a58e3b3709a6d7.webp',
                 icon: 'assets/59b3203ff1c620de.webp',
                 awFull: 'assets/e73133495fae743b.webp',
                 awIcon: 'assets/22f75bf299d404c2.webp'
             },
             genau: {
-                full: 'assets/b92c489521bed1d8.webp',
+                full: 'assets/18b8704cd275090c.webp',
                 icon: 'assets/f03c6dd51b8d9a32.webp',
                 awFull: 'assets/22d0ddfcd5eee0f2.webp',
                 awIcon: 'assets/0dc9eba74f3b7a9c.webp'
             },
             sense: {
-                full: 'assets/299ca5afc7b4f59f.webp',
+                full: 'assets/65598cd4b766cb48.webp',
                 icon: 'assets/2cac20300d2621aa.webp',
                 awFull: 'assets/03811c57a14db00c.webp',
                 awIcon: 'assets/7502b796a13cf296.webp'
             },
             luntz: {
-                full: 'assets/2454f51598fa6520.webp',
+                full: 'assets/8d6c983967754758.webp',
                 icon: 'assets/a5a5727d07d719ec.webp',
-                awFull: 'assets/502ed35806516490.webp',
+                awFull: 'assets/a44fab50b955b913.webp',
                 awIcon: 'assets/2c3648dbb466ebb2.webp'
             },
             soulguide: {
@@ -2245,9 +2257,9 @@
                 awIcon: 'assets/e7d48b6f95e5108b.webp'
             },
             twinmage: {
-                full: 'assets/84635365f3f8112c.webp',
+                full: 'assets/f260e4ec7ffb173a.webp',
                 icon: 'assets/4c11e8bb46a35561.webp',
-                awFull: 'assets/25a77939c1114ca2.webp',
+                awFull: 'assets/20e9d2645b51944a.webp',
                 awIcon: 'assets/27f8f19f355bb976.webp'
             },
             dollmaker: {
@@ -2281,7 +2293,7 @@
                 awIcon: 'assets/0b8cdcc83370529e.webp'
             },
             youngshrine: {
-                full: 'assets/47372b2566d22c71.webp',
+                full: 'assets/2a7ea070ed182251.webp',
                 icon: 'assets/54886db4ea396554.webp',
                 awFull: 'assets/4ee38451e0eb3483.webp',
                 awIcon: 'assets/9ea80d70335a551f.webp'
@@ -2289,29 +2301,29 @@
             swimnecro: {
                 full: 'assets/cb495308ea034348.webp',
                 icon: 'assets/b0c5958ed13ad743.webp',
-                awFull: 'assets/e95448b3202baecd.webp',
+                awFull: 'assets/26cb304cdd10d03d.webp',
                 awIcon: 'assets/469d3fe3b59b1dcd.webp'
             },
             swimmorgana: {
-                full: 'assets/442ad97d28477d31.webp',
+                full: 'assets/f2c449929e10c00b.webp',
                 icon: 'assets/c06d91ec98bb4c67.webp',
                 awFull: 'assets/eda3d043ede4d7da.webp',
                 awIcon: 'assets/f5f3cd8c0b4af8c5.webp'
             },
             swimshrine: {
-                full: 'assets/29434689818838ca.webp',
+                full: 'assets/aa33b8414c1c24d6.webp',
                 icon: 'assets/a4810dfdd971d9d4.webp',
-                awFull: 'assets/bfd7dd941006cf03.webp',
+                awFull: 'assets/cf7a23f4f859b671.webp',
                 awIcon: 'assets/33c961ff612c8d5a.webp'
             },
             apprenticetimemage: {
-                full: 'assets/413d18910b1847f1.webp',
+                full: 'assets/00fb9a2489393b1f.webp',
                 icon: 'assets/70015ff1f38bc8f0.webp',
-                awFull: 'assets/693f7731ffe2816d.webp',
+                awFull: 'assets/001574c93de8704a.webp',
                 awIcon: 'assets/d5e03d2c9772eca6.webp'
             },
             swimtia: {
-                full: 'assets/03e3fffe3ca6fb99.webp',
+                full: 'assets/33d66430d0b3f743.webp',
                 icon: 'assets/be540bb8646065b9.webp',
                 awFull: 'assets/7266dd8850310497.webp',
                 awIcon: 'assets/6ba4a15bdf5957a1.webp'
@@ -4394,7 +4406,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.82.572712';
+        const GAME_VERSION = '4.83.691517';
 
         let openingDone = false;
         function dismissOpening() {
@@ -14503,7 +14515,7 @@ const SE_AUDIO = {
         const SYMPHO_SKIN = {
             n7: { orig: { name: 'サクラ', title: '道場の看板娘', skillName: '旋風連脚' }, name: '立花響', title: '歌う拳の装者', skillName: '剛力旋風', profile: '拳一つで戦う装者の少女。誰かと手を取り合いたいという想いが力の源で、敵対する相手にさえ真っ直ぐ向き合う。', art: { full: 'assets/bc1500b08605b7ba.webp', awFull: 'assets/ec10c764616fba27.webp', icon: 'assets/6960560e2946867e.webp', awIcon: 'assets/664e951ca5c46b80.webp', cutin: 'assets/2941a389644ad4a8.webp' } },
             p8: { orig: { name: 'ムサシ', title: '浪人の侍', skillName: '居合・横一文字' }, name: '風鳴翼', title: '蒼き剣の防人', skillName: '蒼ノ一閃', profile: '剣に生きる防人の装者。ストイックに己を律し、蒼い一閃で戦線を断つ。歌うことは、彼女にとって生きることそのもの。', art: { full: 'assets/2216bdc375e308db.webp', awFull: 'assets/1d06c40ccce136a8.webp', icon: 'assets/5baa115d7afce28d.webp', awIcon: 'assets/9a2d9fc57d47d0e7.webp', cutin: 'assets/9b32c83295078bf1.webp' } },
-            p11: { orig: { name: 'ロビン', title: '森のレンジャー', skillName: 'ホークアイ・狙撃' }, name: '雪音クリス', title: '重火器の射手', skillName: 'BILLION MAIDEN', profile: '重火器を操る装者。口は悪いが仲間思いで、弾幕の雨で敵を薙ぎ払う。素直になれないのが玉に瑕。', art: { full: 'assets/ecb6a8531ee3d92d.webp', awFull: 'assets/93e5e0082b3f8f48.webp', icon: 'assets/28bfdae1117d7a56.webp', awIcon: 'assets/fb930193b648e141.webp', cutin: 'assets/8746d9ac8f27df70.webp' } },
+            p11: { orig: { name: 'ロビン', title: '森のレンジャー', skillName: 'ホークアイ・狙撃' }, name: '雪音クリス', title: '重火器の射手', skillName: 'BILLION MAIDEN', profile: '重火器を操る装者。口は悪いが仲間思いで、弾幕の雨で敵を薙ぎ払う。素直になれないのが玉に瑕。', art: { full: 'assets/ecb6a8531ee3d92d.webp', awFull: 'assets/93e5e0082b3f8f48.webp', icon: 'assets/05c317a28a96aa52.webp', awIcon: 'assets/47f3d9e8f9f55746.webp', cutin: 'assets/8746d9ac8f27df70.webp' } },
             p13: { orig: { name: 'ケイ', title: '疾駆の騎兵', skillName: 'チャージ・ランス' }, name: 'マリア', title: '銀槍の姉御', skillName: 'HORIZON‡SPEAR', profile: '装者たちを率いる姉御肌の槍使い。凛とした佇まいで皆を支え、銀の槍で道を切り開く。', art: { full: 'assets/a8cd0a79a4488ae4.webp', awFull: 'assets/27616d032cf09f6f.webp', icon: 'assets/8ccffe23b0709e8b.webp', awIcon: 'assets/6f284528e0a6204e.webp', cutin: 'assets/ec8b93af5a9e1d3d.webp' } },
             p7: { orig: { name: 'シノブ', title: '影の忍者', skillName: '影牙・菱襲' }, name: '月読調', title: '円鋸の静寂', skillName: '非常Σ式・禁月輪', profile: '無表情で静かな装者。大きな円鋸を自在に操り、切歌との連携は息ぴったり。', art: { full: 'assets/ddd02401ee14560a.webp', awFull: 'assets/109d8eb4183c15d5.webp', icon: 'assets/5e7e46cdd2642d69.webp', awIcon: 'assets/f3a6498285008452.webp', cutin: 'assets/32f80a904d808fa1.webp' } },
             p18: { orig: { name: 'セリナ', title: '緑鎌の風騎士', skillName: '翠嵐・大鎌旋舞' }, name: '暁切歌', title: '大鎌の元気娘', skillName: '封伐・Pino裂斬', profile: '明るく元気な装者。巨大な鎌を振り回し、場の空気を一気に明るくするムードメーカー。', art: { full: 'assets/62cff1bea9828cad.webp', awFull: 'assets/77e8bd79ba2b4e19.webp', icon: 'assets/890eca946d34327c.webp', awIcon: 'assets/688b6d9d6d642bfa.webp', cutin: 'assets/9071d5817c7ae8d2.webp' } },
