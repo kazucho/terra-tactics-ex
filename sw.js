@@ -1,4 +1,4 @@
-const CACHE = 'terra-tactics-ex-v841875';
+const CACHE = 'terra-tactics-ex-v962745';
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
   './manifest.json',
