@@ -4454,7 +4454,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.710120';
+        const GAME_VERSION = '4.99.712120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -10277,13 +10277,14 @@ const SE_AUDIO = {
             const sands = pairSandwichedEnemies(owner, follower).filter(e => e.hp > 0);
             if (!sands.length) return [];
             if (!state._pairPresentDone) state._pairPresentDone = new Set();
-            setDotPair(owner, kind === 'twin' ? 'twin' : 'luce'); setDotAttacker(owner); renderUnits();
+            setDotPair(owner, kind === 'twin' ? 'twin' : 'luce'); renderUnits();
+            await awaitPresentations(); // ペア召喚ゲート完了を待つ
+            await dotGlowDwell(owner); // 本体の発光を1秒見せてからプレゼンテーション（v711）
             if (!state._pairPresentDone.has(owner.id)) {
                 state._pairPresentDone.add(owner.id);
                 try { await playPairPresentation(owner, kind, label); } catch (e) {}
             }
-            await awaitPresentations(); // ペア召喚ゲート完了後にダメージ数字を出す
-            await dotGlowDwell(owner); // 本体の発光を1秒見せてからダメージ（v710）
+            await awaitPresentations(); // プレゼンテーション完了後にダメージ数字を出す
             const strikeMult = owner.id === 'n25' ? 4.4 : 2.2;
             for (const sand of sands) {
                 const dmg = Math.round(follower.power * strikeMult * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
@@ -10875,6 +10876,7 @@ const SE_AUDIO = {
                     if (ally.job === 'sin_sloth') ally._lanceForm = ((ally._lanceForm || 0) + 1) % 3;
                     if ((JOB_TRAITS[ally.job] || {}).infinityCast && baseSkillInfo.type === 'damage') { let _n = 1; const _r = getSkillRate(ally); while (_n < 30 && Math.random() * 100 < _r) _n++; skillInfo.hits = _n; if (_n > 1) showFloatingText(ally.x + 0.5, ally.y - 0.7, `インフィニティ ×${_n}`, '#e9d5ff', '13px'); }
 
+                    await dotGlowDwell(ally); // 発光を1秒見せてからカットイン（v711：発光→保持→カットイン→ダメージ）
                     // 全画面立ち絵カットイン再生！
                     try { await playFullScreenCutin(ally); } catch (e) {}
                     // リオのスロットは、演出が終わるまで自分の直接打撃・スキル解決を一切始めない
@@ -10890,7 +10892,7 @@ const SE_AUDIO = {
                     // 盤面フラッシュ演出
 
                     const theme = CUTIN_THEMES[ally.cutinTheme] || CUTIN_THEMES.crimson;
-                    await dotGlowDwell(ally); // スキル効果・数字の前に発光を1秒見せる（直接打撃で済んでいれば省略。v710）
+                    await dotGlowDwell(ally); // 保険：カットイン前で済んでいれば省略（v711）
                     flashSkillTiles(targetCells, theme.tileColor);
                     zoomSkillUser(ally);
                     if (skillInfo.type !== 'omni') playSkillEffect(targetCells, effectKindFor(ally, skillInfo), (ELEMENTS[ally.element] || {}).color);
@@ -11779,7 +11781,7 @@ const SE_AUDIO = {
                     return hitAny;
                 };
 
-                // ドット召喚（1000msゲート）完了後にダメージ数字を出す：全員出現→攻撃順に発光を1秒見せてからダメージ（v710）
+                // ドット召喚（1000msゲート）完了後にダメージ数字を出す：全員出現→攻撃順に発光を1秒見せてからカットイン→ダメージ（v711）
                 await awaitPresentations();
                 // 2. 参加キャラ（挟撃＋チェーン）が順番に全身カットイン＆広範囲ユニークスキル発動！
                 for (const ally of participants) {
@@ -11794,8 +11796,8 @@ const SE_AUDIO = {
                         const sataTarget = findSataTarget(oya);
                         if (sataTarget && p.enemyIds.has(sataTarget.id) && sataTarget.hp > 0) {
                             state._physSkillUsed.add('n18'); setDotAttacker(oya); renderUnits();
+                            await dotGlowDwell(oya); // 発光を1秒見せてからカットイン（v711）
                             try { await playFullScreenCutin(oya); } catch (e) {}
-                            await dotGlowDwell(oya); // 発光を1秒見せてから着弾（v710）
                             const jobInfoS = JOB_CLASSES[oya.job] || JOB_CLASSES.warrior;
                             const boostS = (1 + (oya.powerBoost || 0)) * (oya.buffAtk || 1);
                             const eCellsS = [{ x: sataTarget.x, y: sataTarget.y }];
@@ -13822,7 +13824,7 @@ const SE_AUDIO = {
                 await playSummonSequence(dev, { type: 'new' });
                 return;
             }
-            const unowned = state.partyConfig.filter(c => !state.ownedIds.includes(c.id) && !LEGEND_IDS.includes(c.id) && !RETIRED_IDS.includes(c.id) && !PUZZLE_EXCLUDE_IDS.includes(c.id));
+            const unowned = state.partyConfig.filter(c => !state.ownedIds.includes(c.id) && !LEGEND_IDS.includes(c.id) && !RETIRED_IDS.includes(c.id) && !PUZZLE_EXCLUDE_IDS.includes(c.id) && !EXTRA2_ONLY_IDS.includes(c.id));
             if (unowned.length) {
                 const picked = unowned[Math.floor(Math.random() * unowned.length)];
                 state.ownedIds.push(picked.id);
@@ -13838,11 +13840,17 @@ const SE_AUDIO = {
         }
 
         const RETIRED_IDS = ['n9', 'n13'];
+        // 【契約】EXTRA2_ONLY_IDS（v712）
+        // 役割：EXTRA2シンフォギアステージでのみ入手できるキャラ（オートスコアラー：レイア／ファラ／ミカ／ガリィ、パヴァリア光明結社：カリオストロ／プレラーティ）のID一覧。
+        // 入力：なし（定数）。入手経路を判定する側が includes で照合する。
+        // 約束：汎用プール（ストーリー召喚 getSummonPool／15パズル報酬 onPuzzleSolved の未所持抽選）には絶対に入れない。EXTRA2のステージプール（EXTRA_CATS側の pool）と正式名コードでの解放は従来どおり許可する。新たなEXTRA2専用キャラを足す時はここへIDを追加すれば汎用プール側へ自動で反映される（各プールへの個別追記はしない）。
+        // 呼び出し元：getSummonPool（ストーリー召喚・援軍参戦の抽選元）／onPuzzleSolved（15パズル再クリア報酬の未所持抽選）。
+        const EXTRA2_ONLY_IDS = ['f20', 'f21', 'f22', 'f23', 'f24', 'f25'];
         const PUZZLE_EXCLUDE_IDS = ['f9', 'f10', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', 'f18', 'f19', 'p14', 'n23', 'n28', 'n29', 'n30'];
         const CODEX_SECRET_IDS = ['k1','k2','k3','k4','k5','k6','k7','k8','k9','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20','k21','k22','k23','k24','k25','f4','f9','f10','f12','f13','f14','f15','f16','f17','f18','f19','p14','n9','n13','n23','n28','n29','n30', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8'];
         const LEGEND_IDS = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18', 'k19', 'k20', 'k21', 'k22', 'k23', 'k24', 'k25', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8'];
         function getSummonPool() {
-            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && !RETIRED_IDS.includes(c.id) && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'f12' && c.id !== 'f13' && c.id !== 'f14' && c.id !== 'f15' && c.id !== 'f16' && c.id !== 'f17' && c.id !== 'f18' && c.id !== 'f19' && c.id !== 'p14' && c.id !== 'n23' && c.id !== 'n28' && c.id !== 'n29' && c.id !== 'n30' && c.id !== 'p16' && !LEGEND_IDS.includes(c.id));
+            return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && !RETIRED_IDS.includes(c.id) && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'f12' && c.id !== 'f13' && c.id !== 'f14' && c.id !== 'f15' && c.id !== 'f16' && c.id !== 'f17' && c.id !== 'f18' && c.id !== 'f19' && c.id !== 'p14' && c.id !== 'n23' && c.id !== 'n28' && c.id !== 'n29' && c.id !== 'n30' && c.id !== 'p16' && !LEGEND_IDS.includes(c.id) && !EXTRA2_ONLY_IDS.includes(c.id));
         }
         function getLevel(id) { return (state.levels && state.levels[id]) || 1; }
         function levelMult(id) { return 1 + 0.05 * (getLevel(id) - 1); }
@@ -14962,7 +14970,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         // 入力：participants＝そのグループの参加ユニット配列。
         // 約束：差し替え対象は参加者のみ（fxKey 単位。VS両陣営共通）。HPバー・状態バッジ・チップ・
         //       状態オーバーレイには触れない（renderUnits がアバター画像だけ差し替える）。
-        //       召喚出現は全参加者同時で演出ゲート（trackPresentation、DOT_SUMMON_MS=1000ms）に登録し、ゲート完了後に攻撃順の発光（各攻撃者1秒の保持つき、v710）＋ダメージ数字が続く。
+        //       召喚出現は全参加者同時で演出ゲート（trackPresentation、DOT_SUMMON_MS=1000ms）に登録し、ゲート完了後に攻撃順の発光（各攻撃者は発光を1秒見せてからカットイン、v711）＋ダメージ数字が続く。
         //       終了時は退場演出（縮小＋フェード）の状態を残し、乱数・ダメージ計算には影響しない。
         // 呼び出し元：挟撃グループ解決（chainGlow 設定箇所と finally の後片付け）／renderUnits 両ブランチ。
         function setDotChain(participants) {
@@ -15028,14 +15036,14 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         // 【契約】setDotAttacker(u) / dotAttackerActive(u)
         // 役割：チェーン攻撃中、「今まさに攻撃している参加者」だけに発光アウトラインを付けるための状態管理（2026-12-14ユーザー承認モック）。
         // 入力：u＝攻撃解決中の参加ユニット。
-        // 約束：発光（.dot-attacker の暖色アウトライン）は「今まさにダメージを与えている攻撃者」1人だけに付く。順序は全員召喚（DOT_SUMMON_MS=1000ms、召喚中は _dotAttacker=null で誰も発光しない）→攻撃順に setDotAttacker で発光が移り（前任者は再描画で消える）→各攻撃者は dotGlowDwell で発光を約1秒（DOT_GLOW_DWELL_MS）見せてからダメージ数字・エフェクトを出す（v710）→グループ終了（clearDotChain）で消える。ドット表示中は挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出さず、発光は攻撃者アウトラインだけにする（ドットOFF時は従来の枠光のまま）。表示のみで演出時間・乱数・ダメージに影響しない。
+        // 約束：発光（.dot-attacker の暖色アウトライン）は「今まさにダメージを与えている攻撃者」1人だけに付く。順序は全員召喚（DOT_SUMMON_MS=1000ms、召喚中は _dotAttacker=null で誰も発光しない）→攻撃順に setDotAttacker で発光が移り（前任者は再描画で消える）→各攻撃者は dotGlowDwell で発光を約1秒（DOT_GLOW_DWELL_MS）見せてからカットイン（無ければダメージ数字・エフェクト）を出す（v711）→グループ終了（clearDotChain）で消える。ドット表示中は挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出さず、発光は攻撃者アウトラインだけにする（ドットOFF時は従来の枠光のまま）。表示のみで演出時間・乱数・ダメージに影響しない。
         // 呼び出し元：executeParticipantSkill／applyDirectHit（攻撃開始時）／pairStrikeResolve（ペア一撃の本体）／オヤビンの騙し討ち／renderUnits 両ブランチ（クラス付与）。
         function setDotAttacker(u) { state._dotAttacker = u ? fxKey(u) : null; }
         // 【契約】dotGlowDwell(u)
-        // 役割：攻撃者の番が来たら発光を付け、ダメージ数字・エフェクトの前に約1秒保持して「誰の攻撃か」を見せる（v710）。
+        // 役割：攻撃者の番が来たら発光を付け、カットイン（スキル／ペア／騙し討ち）の前に約1秒保持して「誰の攻撃か」を見せる（v711：発光→保持→カットイン→ダメージ）。カットインの無い直接打撃では着弾前に保持する。
         // 入力：u＝これからダメージを与える攻撃者。
         // 約束：発光は setDotAttacker で付け替え（前任者は再描画で消える）、保持は trackPresentation の共通ゲートに登録して await する（DOT_GLOW_DWELL_MS=1000ms、fxScale 比例＝標準1秒・高速0.5秒）。同じ攻撃者への保持は1グループ1回だけ（直接打撃→スキルで二重に待たない。state._dotDwelled で管理し setDotChain／setDotPair でリセット）。ドットOFF・ドット表示外のユニットでは何もしない（従来の間合いのまま）。乱数は消費しない。ダメージ計算には触れない。
-        // 呼び出し元：applyDirectHit（最初の着弾前）／executeParticipantSkill（スキル効果前）／pairStrikeResolve（ダメージ前）／オヤビンの騙し討ち（カットイン後・着弾前）。
+        // 呼び出し元：executeParticipantSkill（カットイン前。スキル効果前は保険で再呼び出し）／applyDirectHit（最初の着弾前）／pairStrikeResolve（プレゼンテーション前）／オヤビンの騙し討ち（カットイン前）。
         async function dotGlowDwell(u) {
             if (!dotEnabled() || !u) return;
             if (!(dotChainActive(u) || dotPairOwnerActive(u))) return;
