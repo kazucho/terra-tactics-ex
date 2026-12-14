@@ -4419,7 +4419,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.94.271815';
+        const GAME_VERSION = '4.95.288237';
 
         let openingDone = false;
         function dismissOpening() {
@@ -15733,7 +15733,7 @@ const SE_AUDIO = {
         /* 【契約】statusBadgesHtml(u, isFoe)
            役割：ユニットアイコン上端の状態バッジ（攻↓・防↓・目潰し・スリップ・死の刻印・攻↑等）の共通描画。味方・敵の両ブランチで同じ文言・配置を使う。
            入力：u＝対象ユニット／isFoe＝敵側として描くか（絶唱・放浪者・オーラATK+30%は敵側のみ）。
-           約束：バッジはアイコン上端の帯に横並びで折り返し、最大でも上端38%までに収めて顔の中心を覆わない。HPバー（下端）・チップ（下部）とは重ならない。乱数は消費しない。状態が無ければ空文字を返す。
+           約束：バッジはアイコン上端の帯に横並びで折り返す。個数と文字総幅で文字と余白を縮小し（4個以上・総幅10em以上・単体6em以上で1.05cqw＋横余白2px・縦余白0、7個以上・総幅16em以上で0.85cqw）、最大でも上端62%までに収めて全バッジを表示する（切り捨てない。小さい盤面幅・EN表記でも収まる段組み）。HPバー（下端）・チップ（下部）とは重ならない。乱数は消費しない。状態が無ければ空文字を返す。
            呼び出し元：renderUnits（味方ブランチ／敵ブランチ）。 */
         function statusBadgesHtml(u, isFoe) {
             const list = [
@@ -15741,15 +15741,25 @@ const SE_AUDIO = {
                 (u.atkDownT || 0) > 0 ? tk('s1294') : '',
                 (u.defDownT || 0) > 0 ? tk('s1295') : '',
                 ((u.blindT || 0) > 0 || u._fxBlind) ? tk('s2057') : '',
-                (u.slipT || 0) > 0 ? tk('s2056') : '',
+                (u.slipT || 0) > 0 && !(u.curseStacks > 0) ? tk('s2056') : '',
                 (u.curseStacks || 0) > 0 ? tk('s2056') + '×' + u.curseStacks : '',
                 u.deathMark ? tk('s1299') : '',
                 isFoe ? (u._auraOn ? 'ATK+30%' : '') : ((u.buffAtk || 1) > 1 ? tk('s2600') : ''),
                 isFoe && u.wanderer ? tk('s2029') : ''
             ].filter(Boolean);
             if (!list.length) return '';
-            const spans = list.map(s => `<span class="bg-black/70 text-purple-200 px-1 py-[1px] rounded whitespace-nowrap">${s}</span>`).join('');
-            return `<div class="unit-badges absolute top-[2%] left-[2%] right-[2%] z-10 flex flex-row flex-wrap items-start gap-[2px] leading-none pointer-events-none" style="max-height:38%;overflow:hidden">${spans}</div>`;
+            // 文字幅の見積もり（全角=1em、矢印・×も全角扱い、英数=0.6em）で縮小段を選ぶ。
+            // 個数だけでは EN の長いバッジ（Swan Song +50% 等）が横にはみ出すため総幅でも判定する。
+            const emOf = (t) => [...t].reduce((acc, ch) => acc + ((ch.codePointAt(0) >= 0x2E80 || '↓↑×'.includes(ch)) ? 1 : (ch === ' ' ? 0.3 : 0.6)), 0);
+            const ems = list.map(emOf);
+            const totalEm = ems.reduce((x, y) => x + y, 0);
+            const maxEm = Math.max(...ems);
+            let fs = '1.35cqw', compact = false;
+            if (list.length >= 7 || totalEm >= 16) { fs = '0.85cqw'; compact = true; }
+            else if (list.length >= 4 || totalEm >= 10 || maxEm >= 6) { fs = '1.05cqw'; compact = true; }
+            const spanCls = compact ? 'bg-black/70 text-purple-200 px-[2px] py-0 rounded whitespace-nowrap' : 'bg-black/70 text-purple-200 px-1 py-[1px] rounded whitespace-nowrap';
+            const spans = list.map(s => `<span class="${spanCls}">${s}</span>`).join('');
+            return `<div class="unit-badges absolute top-[2%] left-[2%] right-[2%] z-10 flex flex-row flex-wrap items-start gap-[2px] leading-none pointer-events-none" style="max-height:62%;overflow:hidden;font-size:${fs}">${spans}</div>`;
         }
 
         function renderUnits() {
