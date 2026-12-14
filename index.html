@@ -524,31 +524,31 @@
         /* 【契約】ドット絵の飛び出し表示（v708）
            役割：チェーン攻撃時のドット絵差し替えを、アイコンマス内表示から「マスから飛び出す」表示にする（2026-12-14ユーザー承認モック chain_mock_board）。
            入力：.unit.dot-pop 配下の img.dot-chain-sprite（renderUnits の味方・敵・随行3ブランチが付ける）。
-           約束：スプライトは高さ150%・幅auto・最大幅120%の箱を scale(1.25) で実効150%（キャラ高≒1.43マス）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。
+           約束：スプライトは高さ150%・幅auto・最大幅120%の箱を scale(1.25) で実効150%（キャラ高≒1.43マス）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。ドット表示中の発光は攻撃者（.dot-attacker）のみで、挟撃／チェーン枠光は付けない（v709）。
                  重なり順はユニット要素の z-index で決める：下の行ほど手前、同じ行では左ほど手前（dotPopZIndex）。スプライト自体は z-index:1 で状態バッジ・チップ・HPバー（z-index:10）と状態オーバーレイ（6）より下に置き、ダメージポップアップ（z-index:100）より上には出さない。
                  HPバー・チップ・バッジの位置は従来どおり（マス内下部・上部）。表示のみで演出時間・乱数・ダメージ・判定に影響しない。
            呼び出し元：renderUnits（味方／敵／随行ブランチ）。 */
         .unit.dot-pop .unit-inner { overflow: visible; }
         .unit img.unit-avatar.dot-chain-sprite { position: absolute; left: 50%; bottom: 0; height: 150%; width: auto; max-width: 120%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; z-index: 1; transform: translateX(-50%) scale(1.25); transform-origin: 50% 100%; pointer-events: none; }
-        /* 召喚出現（v708）：足元アンカーから拡大＋わずかに上昇、足元に光のバースト。約0.5秒で演出ゲートに直列化し、ダメージ数字はその後に続く */
-        .unit.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummon 0.5s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
+        /* 召喚出現（v708、v709で1秒化）：全参加者が足元アンカーから拡大＋わずかに上昇して同時出現し、足元に光のバースト。約1秒で演出ゲートに直列化し、召喚完了後に攻撃順の発光＋ダメージ数字が続く（召喚中は誰も発光しない） */
+        .unit.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummon 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummon { 0% { transform: translateX(-50%) translateY(7%) scale(0.5); opacity: 0.2; filter: brightness(2.6) saturate(1.4); } 45% { transform: translateX(-50%) translateY(-2.5%) scale(1.34); opacity: 1; filter: brightness(1.5) saturate(1.15); } 72% { transform: translateX(-50%) translateY(0.8%) scale(1.21); filter: brightness(1.12); } 100% { transform: translateX(-50%) translateY(0) scale(1.25); opacity: 1; filter: brightness(1); } }
         .unit.skill-zoom img.unit-avatar.dot-chain-sprite { transform: translateX(-50%) scale(1.0); }
-        .unit.skill-zoom.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummonZoom 0.5s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
+        .unit.skill-zoom.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummonZoom 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummonZoom { 0% { transform: translateX(-50%) translateY(7%) scale(0.4); opacity: 0.2; filter: brightness(2.6) saturate(1.4); } 45% { transform: translateX(-50%) translateY(-2.5%) scale(1.07); opacity: 1; filter: brightness(1.5) saturate(1.15); } 72% { transform: translateX(-50%) translateY(0.8%) scale(0.97); filter: brightness(1.12); } 100% { transform: translateX(-50%) translateY(0) scale(1.0); opacity: 1; filter: brightness(1); } }
         .unit.dot-pop .unit-inner::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 135%; height: 30%; transform: translateX(-50%) scale(0.4, 0.5); transform-origin: 50% 100%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.9) 0%, rgba(250, 204, 21, 0.38) 42%, rgba(250, 204, 21, 0) 70%); opacity: 0; z-index: 2; pointer-events: none; }
-        .unit.dot-summoning .unit-inner::after { animation: dotSummonGlow 0.5s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
+        .unit.dot-summoning .unit-inner::after { animation: dotSummonGlow 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummonGlow { 0% { opacity: 0; transform: translateX(-50%) scale(0.35, 0.45); } 22% { opacity: 0.95; transform: translateX(-50%) scale(1.05, 0.9); } 55% { opacity: 0.55; transform: translateX(-50%) scale(1.2, 1); } 100% { opacity: 0; transform: translateX(-50%) scale(1.3, 1.05); } }
         /* 攻撃終了時の退場：素早く縮小＋フェード */
-        .unit img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOut 0.22s ease-in forwards; }
+        .unit img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOut 0.35s ease-in forwards; }
         @keyframes dotSummonOut { 0% { transform: translateX(-50%) translateY(0) scale(1.25); opacity: 1; } 100% { transform: translateX(-50%) translateY(5%) scale(0.55); opacity: 0; } }
-        .unit.skill-zoom img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOutZoom 0.22s ease-in forwards; }
+        .unit.skill-zoom img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOutZoom 0.35s ease-in forwards; }
         @keyframes dotSummonOutZoom { 0% { transform: translateX(-50%) translateY(0) scale(1.0); opacity: 1; } 100% { transform: translateX(-50%) translateY(5%) scale(0.44); opacity: 0; } }
-        .unit.dot-exiting .unit-inner::after { animation: dotSummonGlowOut 0.22s ease-in forwards; }
+        .unit.dot-exiting .unit-inner::after { animation: dotSummonGlowOut 0.35s ease-in forwards; }
         @keyframes dotSummonGlowOut { 0% { opacity: 0.5; transform: translateX(-50%) scale(1, 0.9); } 100% { opacity: 0; transform: translateX(-50%) scale(0.5, 0.5); } }
         .unit.status-shiver:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot) img.unit-avatar.dot-chain-sprite { animation: dotChainShiver 0.22s linear infinite; }
-        .unit.status-shiver:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot).dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummon 0.5s ease-out var(--dot-summon-delay, 0s), dotChainShiver 0.22s linear calc(0.5s + var(--dot-summon-delay, 0s)) infinite; }
-        .unit.status-shiver:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot) img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOut 0.22s ease-in forwards; }
+        .unit.status-shiver:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot).dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummon 1s ease-out var(--dot-summon-delay, 0s), dotChainShiver 0.22s linear calc(1s + var(--dot-summon-delay, 0s)) infinite; }
+        .unit.status-shiver:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot) img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOut 0.35s ease-in forwards; }
         @keyframes dotChainShiver { 0% { transform: translateX(-50%) scale(1.25) translate(0, 0); } 20% { transform: translateX(-50%) scale(1.25) translate(1px, -1px); } 40% { transform: translateX(-50%) scale(1.25) translate(-1px, 0); } 60% { transform: translateX(-50%) scale(1.25) translate(1px, 1px); } 80% { transform: translateX(-50%) scale(1.25) translate(-1px, -1px); } 100% { transform: translateX(-50%) scale(1.25) translate(0, 0); } }
         .unit img.unit-avatar.dot-chain-sprite.dot-attacker { filter: drop-shadow(0 0 3px #fde047) drop-shadow(0 0 7px #facc15) drop-shadow(0 0 12px rgba(250, 204, 21, 0.75)); }
         #btn-dot3d.dot3d-off { opacity: 0.55; }
@@ -4454,7 +4454,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.708120';
+        const GAME_VERSION = '4.99.709120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -9111,6 +9111,7 @@ const SE_AUDIO = {
             participants.forEach((ally, idx) => {
                 const isPincer = pincerIds.has(ally.id);
                 if (!isPincer) chainCount++;
+                if (dotChainActive(ally)) return; // ドット表示中は枠光セル・威圧オーラを出さない（発光は攻撃者アウトラインのみ。v709）
                 const glow = document.createElement('div');
                 glow.className = 'chain-glow-cell' + (isPincer ? '' : ' chain');
                 glow.style.left = `calc(${ally.x * cw}% + 1px)`;
@@ -10276,7 +10277,7 @@ const SE_AUDIO = {
             const sands = pairSandwichedEnemies(owner, follower).filter(e => e.hp > 0);
             if (!sands.length) return [];
             if (!state._pairPresentDone) state._pairPresentDone = new Set();
-            setDotPair(owner, kind === 'twin' ? 'twin' : 'luce'); renderUnits();
+            setDotPair(owner, kind === 'twin' ? 'twin' : 'luce'); setDotAttacker(owner); renderUnits();
             if (!state._pairPresentDone.has(owner.id)) {
                 state._pairPresentDone.add(owner.id);
                 try { await playPairPresentation(owner, kind, label); } catch (e) {}
@@ -11662,7 +11663,7 @@ const SE_AUDIO = {
                 participants.forEach(ally => {
                     state.chainGlow[fxKey(ally)] = p.pincerAllyIds.has(ally.id) ? 'pincer' : 'chain';
                     const el = document.getElementById(unitElId(ally));
-                    if (el) el.classList.add(p.pincerAllyIds.has(ally.id) ? 'pincer-active' : 'chain-active');
+                    if (el && !dotChainActive(ally)) el.classList.add(p.pincerAllyIds.has(ally.id) ? 'pincer-active' : 'chain-active'); // ドット表示中は枠光なし（v709）
                 });
                 playChainEffects(participants, p.pincerAllyIds);
                 showChainBeams(participants, livingEnemies, p);
@@ -11775,7 +11776,7 @@ const SE_AUDIO = {
                     return hitAny;
                 };
 
-                // ドット召喚（500msゲート）完了後にダメージ数字を出す
+                // ドット召喚（1000msゲート）完了後にダメージ数字を出す：全員出現→攻撃順に発光＋ダメージ
                 await awaitPresentations();
                 // 2. 参加キャラ（挟撃＋チェーン）が順番に全身カットイン＆広範囲ユニークスキル発動！
                 for (const ally of participants) {
@@ -11789,7 +11790,7 @@ const SE_AUDIO = {
                     if (oya && state._physSkillUsed && !state._physSkillUsed.has('n18')) {
                         const sataTarget = findSataTarget(oya);
                         if (sataTarget && p.enemyIds.has(sataTarget.id) && sataTarget.hp > 0) {
-                            state._physSkillUsed.add('n18');
+                            state._physSkillUsed.add('n18'); setDotAttacker(oya); renderUnits();
                             try { await playFullScreenCutin(oya); } catch (e) {}
                             const jobInfoS = JOB_CLASSES[oya.job] || JOB_CLASSES.warrior;
                             const boostS = (1 + (oya.powerBoost || 0)) * (oya.buffAtk || 1);
@@ -14951,13 +14952,13 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             b.setAttribute('aria-pressed', state.dot3d === false ? 'false' : 'true');
             b.classList.toggle('dot3d-off', state.dot3d === false);
         }
-        const DOT_SUMMON_MS = 500, DOT_EXIT_MS = 220;
+        const DOT_SUMMON_MS = 1000, DOT_EXIT_MS = 350;
         // 【契約】setDotChain(participants) / clearDotChain() / dotChainActive(u)
         // 役割：チェーン攻撃の演出中だけ、参加者の盤面アバターをドット絵へ差し替えるための状態管理。
         // 入力：participants＝そのグループの参加ユニット配列。
         // 約束：差し替え対象は参加者のみ（fxKey 単位。VS両陣営共通）。HPバー・状態バッジ・チップ・
         //       状態オーバーレイには触れない（renderUnits がアバター画像だけ差し替える）。
-        //       召喚出現は演出ゲート（trackPresentation）に登録し、ダメージ数字はゲート完了後に続く。
+        //       召喚出現は全参加者同時で演出ゲート（trackPresentation、DOT_SUMMON_MS=1000ms）に登録し、ゲート完了後に攻撃順の発光＋ダメージ数字が続く。
         //       終了時は退場演出（縮小＋フェード）の状態を残し、乱数・ダメージ計算には影響しない。
         // 呼び出し元：挟撃グループ解決（chainGlow 設定箇所と finally の後片付け）／renderUnits 両ブランチ。
         function setDotChain(participants) {
@@ -15022,8 +15023,8 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         // 【契約】setDotAttacker(u) / dotAttackerActive(u)
         // 役割：チェーン攻撃中、「今まさに攻撃している参加者」だけに発光アウトラインを付けるための状態管理（2026-12-14ユーザー承認モック）。
         // 入力：u＝攻撃解決中の参加ユニット。
-        // 約束：発光は攻撃順に移動し、グループ終了（clearDotChain）で必ず消える。表示のみで演出時間・乱数・ダメージに影響しない。
-        // 呼び出し元：executeParticipantSkill／applyDirectHit（攻撃開始時）／renderUnits 両ブランチ（クラス付与）。
+        // 約束：発光（.dot-attacker の暖色アウトライン）は「今まさにダメージを与えている攻撃者」1人だけに付く。順序は全員召喚（DOT_SUMMON_MS=1000ms、召喚中は _dotAttacker=null で誰も発光しない）→攻撃順に setDotAttacker で発光が移り（前任者は再描画で消える）→グループ終了（clearDotChain）で消える。ドット表示中は挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出さず、発光は攻撃者アウトラインだけにする（ドットOFF時は従来の枠光のまま）。表示のみで演出時間・乱数・ダメージに影響しない。
+        // 呼び出し元：executeParticipantSkill／applyDirectHit（攻撃開始時）／pairStrikeResolve（ペア一撃の本体）／オヤビンの騙し討ち／renderUnits 両ブランチ（クラス付与）。
         function setDotAttacker(u) { state._dotAttacker = u ? fxKey(u) : null; }
         // follower dot helpers: DOT_FOLLOWER_ART keyed by follower art key (sara/luce/spirit/pet/knight/golem/decoy/babyfox)
         function dotFollowerEntry(kind) {
@@ -15040,11 +15041,12 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             } else {
                 startDotExit();
                 state._dotPair = null;
+                state._dotAttacker = null;
             }
         }
         function dotPairOwnerActive(u) { return dotEnabled() && !!(state._dotPair && u && state._dotPair.owner === fxKey(u)); }
         function dotPairFolActive(kind) { return dotEnabled() && !!(state._dotPair && state._dotPair.folKind === kind); }
-        function dotAttackerActive(u) { return !!(state._dotAttacker && u && state._dotAttacker === fxKey(u) && dotChainActive(u)); }
+        function dotAttackerActive(u) { return !!(state._dotAttacker && u && state._dotAttacker === fxKey(u) && (dotChainActive(u) || dotPairOwnerActive(u))); }
         // 【契約】dotPopZIndex(x, y)
         // 役割：ドット絵飛び出し時のユニット要素 z-index を決める。
         // 入力：x＝列、y＝行（盤面座標）。
@@ -15981,7 +15983,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 el.id = unitElId(ally);
                 el.dataset.id = ally.id;
                 el.className = `unit ${ally._camp === 'F' ? 'enemy' : 'ally'} elem-${ally.element}`;
-                if (state.chainGlow && state.chainGlow[fxKey(ally)]) el.classList.add(state.chainGlow[fxKey(ally)] === 'pincer' ? 'pincer-active' : 'chain-active');
+                if (state.chainGlow && state.chainGlow[fxKey(ally)] && !(dotChainActive(ally) || dotPairOwnerActive(ally))) el.classList.add(state.chainGlow[fxKey(ally)] === 'pincer' ? 'pincer-active' : 'chain-active'); // ドット表示中は枠光を出さない（発光は攻撃者アウトラインのみ。v709）
                 if (recentRevives.has(fxKey(ally))) { el.classList.add('revive-descend'); recentRevives.delete(fxKey(ally)); }
                 if (ally.free && ally._camp !== 'F') el.classList.add('free-unit');
                 el.style.width = `${100 / COLS}%`;
@@ -15996,7 +15998,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const dotChainSrc = (dotActiveA || dotExitA) ? dotFullOf(ally) : '';
                 if (dotChainSrc) { el.classList.add('dot-pop'); el.style.zIndex = dotPopZIndex(ally.x, ally.y); if (dotExitA) el.classList.add('dot-exiting'); else if (dotSummoning()) { el.classList.add('dot-summoning'); el.style.setProperty('--dot-summon-delay', `-${Math.min(DOT_SUMMON_MS, dotSummonElapsed())}ms`); } }
                 const avatarHtml = dotChainSrc
-                    ? `<img src="${dotChainSrc}" class="unit-avatar dot-chain-sprite${dotExitA ? ' dot-exit' : ''}${(dotAttackerActive(ally) || dotPairOwnerActive(ally)) ? ' dot-attacker' : ''}">`
+                    ? `<img src="${dotChainSrc}" class="unit-avatar dot-chain-sprite${dotExitA ? ' dot-exit' : ''}${dotAttackerActive(ally) ? ' dot-attacker' : ''}">`
                     : (unitIconSrc
                     ? `<img src="${unitIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover">`
                     : `<div class="unit-avatar absolute inset-0 flex items-center justify-center text-4xl leading-none drop-shadow">${ally.iconEmoji}</div>`);
