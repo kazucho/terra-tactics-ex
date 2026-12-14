@@ -4419,7 +4419,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.92.775866';
+        const GAME_VERSION = '4.93.857772';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5120,7 +5120,7 @@ const SE_AUDIO = {
                         { c: 'n22', m: 6.5, p: 'around', cd: 2, x: 3, y: 1, boss: true, resist: 0.3, atkM: 1.2, enrage: true, summoner: 'en_noise', summonName: 'ノイズ' },
                         { c: 'f24', m: 5.5, p: 'cross', cd: 2, x: 2, y: 2, atkM: 1.15, summoner: 'en_noise', summonName: 'ノイズ' }, { c: 'f25', m: 5.5, p: 'cross', cd: 2, x: 5, y: 2, atkM: 1.15 }, { mob: 'noise', x: 1, y: 3 }, { mob: 'noise', x: 6, y: 3 }
                     ] },
-                    { title: '装者たちとの決戦', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
+                    { title: '装者たちとの決戦', shadowFoes: true, board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
                         { c: 'n7', m: 6, p: 'around', cd: 2, x: 3, y: 1, boss: true, enrage: true },
                         { c: 'p8', m: 5, p: 'row', cd: 2, x: 1, y: 2 },
                         { c: 'p11', m: 5, p: 'col', cd: 2, x: 6, y: 2 },
@@ -6624,7 +6624,7 @@ const SE_AUDIO = {
                 catIdx, stageIdx, catName: cat.name, title: st.title, bg: st.bg || null, tile: st.tile || null, pool: st.pool.slice(),
                 extra2Pack: cat.extra2Pack || null, gimmick: st.gimmick || null,
                 waves: st.waves.map(w => ({
-                    title: w.title, board: w.board || null,
+                    title: w.title, board: w.board || null, shadowFoes: !!w.shadowFoes,
                     terrain: JSON.parse(JSON.stringify(w.terrain || [])),
                     enemies: w.foes.map((f, i) => buildExtraEnemy(f, i, stageIdx, st.atkM))
                 }))
@@ -6912,6 +6912,20 @@ const SE_AUDIO = {
             }
             await trackPresentation(sleepFx(700));
         }
+        const SHADOW_FOE_FILTER = 'brightness(0.2) saturate(0.35)';
+        /* 【契約】isShadowFoeUnit(u) / shadowFoeFilterOf(u)
+           役割：影表示の対象判定（EXTRA2シンフォギア最終戦の敵装者のみ）。判定はこの1箇所に集約し、盤面描画（renderUnits敵ブランチ）とスキルカットイン（playEnemyCutin経由）の両方が同じ判定を使う。
+           入力：u＝ユニット（カットイン用に作る疑似オブジェクトの場合は _shadowFoe フラグで引き継ぐ）。
+           約束：対象は現在のウェーブ定義に shadowFoes がある場合の敵側ユニット（state.enemies）だけ。味方・他ウェーブ・VS（vsRandomのウェーブにはフラグなし）には掛けない。絵だけを影にし、名前・HPバー等のUIは通常表示のまま。乱数は消費しない。
+           呼び出し元：renderUnits／playEnemyCutin。 */
+        function isShadowFoeUnit(u) {
+            const ex = state.extra;
+            if (!ex || !u || !ex.waves) return false;
+            const w = ex.waves[state.waveIndex];
+            if (!w || !w.shadowFoes) return false;
+            return state.enemies.includes(u) || !!u._shadowFoe;
+        }
+        function shadowFoeFilterOf(u) { return isShadowFoeUnit(u) ? SHADOW_FOE_FILTER : ''; }
         /* 【契約】extra2ZesshoPct()
            役割：絶唱カウントの現在値（%）。シンフォギア最終決戦でのみ、ターン経過で敵ATKが毎ターン+10%（上限+50%）。
            約束：ATK参照（enemyAtkOf）と盤面バッジはこの一つの値を共有する。乱数は消費しない。
@@ -8922,6 +8936,7 @@ const SE_AUDIO = {
                 const cutinSrc = fullSrcOf(ally);
                 artHtml = cutinSrc ? `<img src="${cutinSrc}" alt="${ally.name}">` : getBuiltInFullBodySVG(ally.presetArt || 'knight');
             }
+            if (ally._shadowFoe) artHtml = artHtml.replace(/<(img|svg)\b/, `<$1 style="filter:${SHADOW_FOE_FILTER}"`);
             await showCutinCore({
                 themeKey: ally.cutinTheme, durSec, fullscreen: isAwCutin,
                 subHtml: `${ally._subLabel || jobInfo.name} ・ ${ally.name} ${wInfo.icon}${kindLabel ? ' ・ ' + kindLabel : ''}`,
@@ -12134,6 +12149,7 @@ const SE_AUDIO = {
                 weapon: enemy.weapon,
                 srcId: enemy.srcId || '',
                 _foe: true,
+                _shadowFoe: isShadowFoeUnit(enemy),
                 _subLabel: 'ENEMY',
                 customFullArtData: ''
             });
@@ -15780,7 +15796,7 @@ const SE_AUDIO = {
 
                 if (enemy._folView) {
                     el.className = `unit ${enemy._camp === 'P' ? 'ally' : 'enemy'}`;
-                    el.innerHTML = `<div class="unit-inner"><img src="${enemy._imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="${enemy._objPos || ''}border-radius:10px; outline:2px solid ${enemy._ring || '#fcd34d'}; outline-offset:-2px;"><div class="unit-chip">${enemy._chip || enemy.name}</div><div class="unit-hp"><div class="${enemy._camp === 'P' ? 'bg-emerald-400/90' : 'bg-gradient-to-r from-rose-600/90 to-red-400/90'} transition-all" style="width:${hpPct}%"></div></div></div>`;
+                    el.innerHTML = `<div class="unit-inner"><img src="${enemy._imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="${shadowFoeFilterOf(enemy) ? 'filter:' + shadowFoeFilterOf(enemy) + ';' : ''}${enemy._objPos || ''}border-radius:10px; outline:2px solid ${enemy._ring || '#fcd34d'}; outline-offset:-2px;"><div class="unit-chip">${enemy._chip || enemy.name}</div><div class="unit-hp"><div class="${enemy._camp === 'P' ? 'bg-emerald-400/90' : 'bg-gradient-to-r from-rose-600/90 to-red-400/90'} transition-all" style="width:${hpPct}%"></div></div></div>`;
                     applyPendingHitFx(el, enemy);
                     unitLayer.appendChild(el);
                     return;
@@ -15800,7 +15816,9 @@ const SE_AUDIO = {
                     extra2ZesshoPct() > 0 ? tkf('s2505', extra2ZesshoPct()) : ''
                 ].filter(Boolean).map(s => `<span class="bg-black/70 text-purple-200 px-1 rounded mr-0.5">${s}</span>`).join('');
                 const ePreset = artEntryOf(enemy);
-                const tintStyle = enemy.tint ? ` style="filter:${enemy.tint}"` : '';
+                const _sf = shadowFoeFilterOf(enemy);
+                if (_sf) el.classList.add('shadow-foe');
+                const tintStyle = (_sf || enemy.tint) ? ` style="filter:${[_sf, enemy.tint].filter(Boolean).join(' ')}"` : '';
                 if (statusShiver(enemy)) el.classList.add('status-shiver');
                 const enemyAvatar = enemy._imgSrc
                     ? `<img src="${enemy._imgSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
