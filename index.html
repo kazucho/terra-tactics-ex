@@ -4414,7 +4414,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.89.339985';
+        const GAME_VERSION = '4.90.196499';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6707,7 +6707,7 @@ const SE_AUDIO = {
         /* 【契約】extra2GuestSupport()
            役割：EXTRA2のウェーブ開始イベント2種。
                  (1) シンフォギア：各ウェーブ開始時にエルフナインの要請文（ウェーブの相手ごとに文面を変える）をアイコン＋名前の幅広ウィンドウで最低3秒表示する。要請のみで、回復支援は行わない。
-                 (2) このすば：W2開始時にアクア（アイコン＋名前バナー）がセイクリッドヒール（s2584）でデュラハンを浄化し、デュラハンは叫んで（s2585）退場する。戦闘中もアクアの攻撃がデュラハンに当たると浄化で撃破する（extra2AquaPurify、landHit経由）。めぐみんはウェーブ開始時には出さず ex._megIntruder に伏せ、戦闘途中（敵ターン開始時、turn>=2）に乱入させる（extra2MeguminIntrusion）。ゆんゆんは乱入に合わせて味方ゲスト（放浪者）として参戦し、ライト・オブ・セイバーで攻撃する（freeUnitsActの_guestYunyun分岐）。W1開始時はスティール事件（カズマがクリスのパンツを盗み、クリスは退場して敵リストから除く。ドロップ・勝敗判定には含めない）。
+                 (2) このすば：W2開始時にアクア（アイコン＋名前バナー）がセイクリッドヒール（s2584）でデュラハンを浄化し、デュラハンは叫んで（s2585）退場する。戦闘中もアクアの攻撃がデュラハンに当たると浄化で撃破する（extra2AquaPurify、landHit経由）。めぐみんはウェーブ開始時には出さず ex._megIntruder に伏せ、戦闘途中（敵ターン開始時、turn>=2）に乱入させる（extra2MeguminIntrusion）。ゆんゆんはめぐみんの仲間側として敵陣営の放浪者として参戦し、ライト・オブ・セイバーで味方を攻撃する（extra2YunyunJoin／extra2YunyunAct、敵ターン側で行動）。デュラハンが浄化退場した分の敵側の穴埋めとして、倒すべき敵に数える。W1開始時はスティール事件（カズマがクリスのパンツを盗み、クリスは退場して敵リストから除く。ドロップ・勝敗判定には含めない）。
            約束：乱数は消費しない。名前は partyConfig（スキン適用済み）／敵の表示名から取る。演出はフローティングテキスト＋SEのみ（軽量）。
            呼び出し元：runBattleStartSequence（酒バフの後）。 */
         /* 【契約】showEventLine(x, y, text, color, fontSize)
@@ -6789,36 +6789,56 @@ const SE_AUDIO = {
                 }
             }
         }
-        /* 【契約】extra2YunyunJoin(meg)
-           役割：めぐみん乱入に合わせてゆんゆんを味方ゲスト（放浪者）として参戦させ、ライト・オブ・セイバーで攻撃させる。
-           入力：乱入しためぐみん（配置の基準）。
-           約束：味方にゆんゆん（p10）が既にいる場合は何もしない。乱数は消費しない。参戦後の行動は freeUnitsAct の _guestYunyun 分岐が担う。
-           呼び出し元：extra2MeguminIntrusion。 */
+        /* 【契約】extra2YunyunJoin(meg) / extra2YunyunAct(yu)
+           役割：めぐみん乱入に合わせてゆんゆんを敵陣営の放浪者として参戦させ、ライト・オブ・セイバーで味方を攻撃させる。ゆんゆんはめぐみんの仲間側であり、デュラハンが浄化退場した分の敵側の穴埋めとして、倒すべき敵（foesAliveCount）に数える（wanderer フラグは付けない）。
+           入力：meg＝乱入しためぐみん（配置の基準）。yu＝敵側ゆんゆんユニット（_guestYunyun）。
+           約束：味方にゆんゆん（p10）が既にいる場合は参戦させない。敵ユニットの構築は buildExtraEnemy の共通経路を通す（srcId/_foe/スキン解決は通常の敵と同じ）。攻撃対象は HP最大の味方（挑発中は挑発者を優先）。射程（距離3）に入るまで移動してから攻撃し、参戦時の空振りを防ぐ。被弾解決は resolveHitOnAlly の共通経路。参戦ターンに行動済みとして記録し、同じ敵ターンのループでは二重行動しない。乱数は消費しない（被弾解決側の抽選を除く）。
+           呼び出し元：extra2MeguminIntrusion（参戦）／proceedToEnemyTurn の敵ループ（以降の敵フェイズ）。 */
         async function extra2YunyunJoin(meg) {
             const nm = (id) => { const c = state.partyConfig.find(p => p.id === id); return c ? c.name : ''; };
             if (state.allies.some(a => a.id === 'p10')) return;
-            const _yc = state.partyConfig.find(p => p.id === 'p10');
-            const _ydef = _yc ? effChar(_yc) : null;
-            if (!_ydef) return;
-            const _ym = levelMult('p10');
+            if (state.enemies.some(e => e._guestYunyun)) return;
+            const ex = state.extra;
+            const _st = (ex && EXTRA_CATS[ex.catIdx] && EXTRA_CATS[ex.catIdx].stages[ex.stageIdx]) || {};
             const _cell = freeCellNear(meg.x, meg.y + 2, null);
-            const _yu = { ...JSON.parse(JSON.stringify(_ydef)), maxHp: Math.round(_ydef.maxHp * _ym), atk: Math.round(_ydef.atk * _ym), level: getLevel('p10'), hp: Math.round(_ydef.maxHp * _ym), sb: 0, powerBoost: 0, buffAtk: 1, buffTurns: 0, x: _cell.x, y: _cell.y, free: true, _support: true, _guestYunyun: true };
-            state.allies.push(_yu);
+            const _yu = buildExtraEnemy({ c: 'p10', m: 3.5, p: 'saber3', cd: 2, x: _cell.x, y: _cell.y, atkM: 1.5 }, 90, ex ? ex.stageIdx : 0, _st.atkM);
+            _yu._guestYunyun = true;
+            _yu._yunyunActedTurn = state.turn;
+            state.enemies.push(_yu);
             renderUnits(); renderPartyBar();
             playSE('cutin');
             const _ms1 = showEventLine(_yu.x, _yu.y - 0.6, tkf('s2538', nm('p10')), '#fda4af', '18px');
             await sleepFx(_ms1);
-            const _tgt = state.enemies.filter(e => e.hp > 0).sort((a, b) => b.hp - a.hp)[0];
-            if (_tgt) {
-                await freeMoveToward(_yu, _tgt, 2, 3);
-                if (_tgt.hp > 0 && _yu.hp > 0 && followerDist(_yu, _tgt) <= 3) {
-                    await freeCutinGate(_yu, _yu.skillName, 0.3);
-                    await freeHit(_yu, _tgt, 1.5, tt(_yu.skillName));
-                }
+            await extra2YunyunAct(_yu);
+        }
+        async function extra2YunyunAct(yu) {
+            if (!yu || yu.hp <= 0) return;
+            const living = state.allies.filter(a => a.hp > 0);
+            if (!living.length) return;
+            const tgt = tauntPreferredTarget(living, yu) || living.slice().sort((p, q) => q.hp - p.hp)[0];
+            if (!tgt) return;
+            if (!yu._noMove) await freeMoveToward(yu, tgt, 12, 3);
+            if (yu.hp <= 0 || tgt.hp <= 0 || followerDist(yu, tgt) > 3) return;
+            if ((yu.blindT || 0) > 0 && Math.random() < 0.5) {
+                showFloatingText(yu.x + (yu.size || 1) / 2, yu.y + 0.3, '目潰しで攻撃が外れた!', '#fef08a', '13px');
+                renderUnits();
+                await sleepFx(320);
+                return;
             }
+            await playEnemyCutin(yu);
+            playSE('skill_blast', 0.65);
+            showFloatingText(yu.x + (yu.size || 1) / 2, yu.y, `${yu.name}の攻撃！`, '#fda4af', '13px');
+            flashSkillTiles([{ x: tgt.x, y: tgt.y }], 'rgba(225, 29, 72, 0.75)');
+            zoomSkillUser(yu);
+            playSkillEffect([{ x: tgt.x, y: tgt.y }], effectKindForEnemy(yu), (ELEMENTS[yu.element] || {}).color);
+            resolveHitOnAlly(tgt, yu, []);
+            renderUnits();
+            renderPartyBar();
+            await sleepFx(520);
+            await waitBoardFx();
         }
         /* 【契約】extra2MeguminIntrusion()
-           役割：このすばで、ウェーブ開始時に伏せためぐみん（ex._megIntruder）を戦闘途中に乱入させる。ゆんゆんも同じタイミングで参戦する。
+           役割：このすばで、ウェーブ開始時に伏せためぐみん（ex._megIntruder）を戦闘途中に乱入させる。ゆんゆんも同じタイミングで敵側に参戦する。
            入力：state.turn が2以上（プレイヤーターン2回目以降の敵ターン開始時）。
            約束：乱入は1ウェーブ1回だけ。めぐみんは cd=0 で出て、その敵ターンにエクスプロージョンを放ち倒れて退場する（既存の explodeOnce 経路）。乱入前は foesAliveCount が未乱入分を数えるため、ウェーブが先にクリアにならない。
            呼び出し元：proceedToEnemyTurn（敵ターンバナーの直後）。 */
@@ -9592,16 +9612,6 @@ const SE_AUDIO = {
                         const bounce19 = living.filter(e => e.hp > 0 && e !== t19 && followerDist(t19, e) <= 3)
                             .sort((p, q) => followerDist(t19, p) - followerDist(t19, q))[0];
                         if (bounce19 && a.hp > 0) await freeHit(a, bounce19, 0.8, 'バウンド');
-                    }
-                } else if (a._guestYunyun) {
-                    // ゆんゆん（ゲスト）：HP最大の敵へ接近しライト・オブ・セイバーで攻撃する
-                    const _yt = living.slice().sort((p, q) => q.hp - p.hp)[0];
-                    if (_yt) {
-                        await freeMoveToward(a, _yt, 2, 3);
-                        if (_yt.hp > 0 && a.hp > 0 && followerDist(a, _yt) <= 3) {
-                            await freeCutinGate(a, a.skillName, 0.3);
-                            await freeHit(a, _yt, 1.5, tt(a.skillName));
-                        }
                     }
                 } else if (['f20', 'f21', 'f22', 'f23', 'f24', 'f25'].includes(a.id)) {
                     // オートスコアラー／パヴァリア放浪者：最寄りの敵へ接近し、固有技で攻撃する（性能はスキル倍率に寄せる）
@@ -12497,6 +12507,19 @@ const SE_AUDIO = {
                 }
                 renderUnits();
 
+                if (enemy._guestYunyun) {
+                    // ゆんゆん（敵側放浪者）：参戦ターン（参戦時に行動済み）は二重行動しない
+                    if (enemy._yunyunActedTurn !== state.turn) {
+                        enemy._yunyunActedTurn = state.turn;
+                        await extra2YunyunAct(enemy);
+                        renderUnits();
+                        renderPartyBar();
+                        await sleepFx(340);
+                        await waitBoardFx();
+                    }
+                    continue;
+                }
+
                 if (enemy.cd <= 0) {
                     if (enemy.healer) {
                         const wounded = state.enemies.filter(e => e.hp > 0 && e.id !== enemy.id && e.hp < e.maxHp).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
@@ -12925,6 +12948,14 @@ const SE_AUDIO = {
                         if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) cells.push({ x: cx, y: cy });
                     }
                 }
+            } else if (enemy.pattern === 'saber3') {
+                for (let dy = -3; dy <= 3; dy++) {
+                    for (let dx = -3; dx <= 3; dx++) {
+                        if (Math.abs(dx) + Math.abs(dy) === 0 || Math.abs(dx) + Math.abs(dy) > 3) continue;
+                        const cx = enemy.x + dx, cy = enemy.y + dy;
+                        if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) cells.push({ x: cx, y: cy });
+                    }
+                }
             } else if (enemy.pattern === 'boss_nova') {
                 for (let dy = -1; dy <= size; dy++) {
                     for (let dx = -1; dx <= size; dx++) {
@@ -12940,7 +12971,7 @@ const SE_AUDIO = {
         function calculateEnemyDangerZones() {
             state.dangerCells = [];
             state.enemies.forEach(e => {
-                if (e.hp > 0 && e.cd === 1) {
+                if (e.hp > 0 && (e.cd === 1 || e._guestYunyun)) {
                     getEnemyAttackCells(e).forEach(t => state.dangerCells.push(t));
                 }
             });
