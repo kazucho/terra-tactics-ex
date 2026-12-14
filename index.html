@@ -4454,7 +4454,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.709120';
+        const GAME_VERSION = '4.99.710120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -10283,6 +10283,7 @@ const SE_AUDIO = {
                 try { await playPairPresentation(owner, kind, label); } catch (e) {}
             }
             await awaitPresentations(); // ペア召喚ゲート完了後にダメージ数字を出す
+            await dotGlowDwell(owner); // 本体の発光を1秒見せてからダメージ（v710）
             const strikeMult = owner.id === 'n25' ? 4.4 : 2.2;
             for (const sand of sands) {
                 const dmg = Math.round(follower.power * strikeMult * ((sand.defDownT || 0) > 0 ? 1.25 : 1));
@@ -10889,6 +10890,7 @@ const SE_AUDIO = {
                     // 盤面フラッシュ演出
 
                     const theme = CUTIN_THEMES[ally.cutinTheme] || CUTIN_THEMES.crimson;
+                    await dotGlowDwell(ally); // スキル効果・数字の前に発光を1秒見せる（直接打撃で済んでいれば省略。v710）
                     flashSkillTiles(targetCells, theme.tileColor);
                     zoomSkillUser(ally);
                     if (skillInfo.type !== 'omni') playSkillEffect(targetCells, effectKindFor(ally, skillInfo), (ELEMENTS[ally.element] || {}).color);
@@ -11709,6 +11711,7 @@ const SE_AUDIO = {
                         if (!c) continue;
                         plan.done.add(ally.id);
                         hitAny = true;
+                        await dotGlowDwell(ally); // 発光を1秒見せてから着弾（v710）
                         const eCellsD = [];
                         for (let ex = 0; ex < (enemy.size || 1); ex++) for (let ey = 0; ey < (enemy.size || 1); ey++) eCellsD.push({ x: enemy.x + ex, y: enemy.y + ey });
                         playSkillEffect(eCellsD, boardFxKindFor(ally, false), (ELEMENTS[ally.element] || {}).color);
@@ -11776,7 +11779,7 @@ const SE_AUDIO = {
                     return hitAny;
                 };
 
-                // ドット召喚（1000msゲート）完了後にダメージ数字を出す：全員出現→攻撃順に発光＋ダメージ
+                // ドット召喚（1000msゲート）完了後にダメージ数字を出す：全員出現→攻撃順に発光を1秒見せてからダメージ（v710）
                 await awaitPresentations();
                 // 2. 参加キャラ（挟撃＋チェーン）が順番に全身カットイン＆広範囲ユニークスキル発動！
                 for (const ally of participants) {
@@ -11792,6 +11795,7 @@ const SE_AUDIO = {
                         if (sataTarget && p.enemyIds.has(sataTarget.id) && sataTarget.hp > 0) {
                             state._physSkillUsed.add('n18'); setDotAttacker(oya); renderUnits();
                             try { await playFullScreenCutin(oya); } catch (e) {}
+                            await dotGlowDwell(oya); // 発光を1秒見せてから着弾（v710）
                             const jobInfoS = JOB_CLASSES[oya.job] || JOB_CLASSES.warrior;
                             const boostS = (1 + (oya.powerBoost || 0)) * (oya.buffAtk || 1);
                             const eCellsS = [{ x: sataTarget.x, y: sataTarget.y }];
@@ -14952,22 +14956,23 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             b.setAttribute('aria-pressed', state.dot3d === false ? 'false' : 'true');
             b.classList.toggle('dot3d-off', state.dot3d === false);
         }
-        const DOT_SUMMON_MS = 1000, DOT_EXIT_MS = 350;
+        const DOT_SUMMON_MS = 1000, DOT_EXIT_MS = 350, DOT_GLOW_DWELL_MS = 1000;
         // 【契約】setDotChain(participants) / clearDotChain() / dotChainActive(u)
         // 役割：チェーン攻撃の演出中だけ、参加者の盤面アバターをドット絵へ差し替えるための状態管理。
         // 入力：participants＝そのグループの参加ユニット配列。
         // 約束：差し替え対象は参加者のみ（fxKey 単位。VS両陣営共通）。HPバー・状態バッジ・チップ・
         //       状態オーバーレイには触れない（renderUnits がアバター画像だけ差し替える）。
-        //       召喚出現は全参加者同時で演出ゲート（trackPresentation、DOT_SUMMON_MS=1000ms）に登録し、ゲート完了後に攻撃順の発光＋ダメージ数字が続く。
+        //       召喚出現は全参加者同時で演出ゲート（trackPresentation、DOT_SUMMON_MS=1000ms）に登録し、ゲート完了後に攻撃順の発光（各攻撃者1秒の保持つき、v710）＋ダメージ数字が続く。
         //       終了時は退場演出（縮小＋フェード）の状態を残し、乱数・ダメージ計算には影響しない。
         // 呼び出し元：挟撃グループ解決（chainGlow 設定箇所と finally の後片付け）／renderUnits 両ブランチ。
         function setDotChain(participants) {
             state._dotChain = new Set((participants || []).map(u => fxKey(u)));
             state._dotAttacker = null;
+            state._dotDwelled = new Set();
             state._dotExit = null;
             if (dotEnabled() && state._dotChain.size) { state._dotSummonAt = performance.now(); trackPresentation(sleepFx(DOT_SUMMON_MS)); }
         }
-        function clearDotChain() { startDotExit(); state._dotChain = null; state._dotAttacker = null; state._dotPair = null; }
+        function clearDotChain() { startDotExit(); state._dotChain = null; state._dotAttacker = null; state._dotPair = null; state._dotDwelled = null; }
         function dotChainActive(u) { return dotEnabled() && !!(state._dotChain && u && state._dotChain.has(fxKey(u))); }
         // 【契約】startDotExit() / dotExitActive(u) / dotExitFolActive(kind) / dotSummoning() / dotSummonElapsed()
         // 役割：攻撃終了時の退場演出（縮小＋フェード）と、召喚出現の経過管理（再描画でアニメーションを再開させない）。
@@ -15023,9 +15028,25 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         // 【契約】setDotAttacker(u) / dotAttackerActive(u)
         // 役割：チェーン攻撃中、「今まさに攻撃している参加者」だけに発光アウトラインを付けるための状態管理（2026-12-14ユーザー承認モック）。
         // 入力：u＝攻撃解決中の参加ユニット。
-        // 約束：発光（.dot-attacker の暖色アウトライン）は「今まさにダメージを与えている攻撃者」1人だけに付く。順序は全員召喚（DOT_SUMMON_MS=1000ms、召喚中は _dotAttacker=null で誰も発光しない）→攻撃順に setDotAttacker で発光が移り（前任者は再描画で消える）→グループ終了（clearDotChain）で消える。ドット表示中は挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出さず、発光は攻撃者アウトラインだけにする（ドットOFF時は従来の枠光のまま）。表示のみで演出時間・乱数・ダメージに影響しない。
+        // 約束：発光（.dot-attacker の暖色アウトライン）は「今まさにダメージを与えている攻撃者」1人だけに付く。順序は全員召喚（DOT_SUMMON_MS=1000ms、召喚中は _dotAttacker=null で誰も発光しない）→攻撃順に setDotAttacker で発光が移り（前任者は再描画で消える）→各攻撃者は dotGlowDwell で発光を約1秒（DOT_GLOW_DWELL_MS）見せてからダメージ数字・エフェクトを出す（v710）→グループ終了（clearDotChain）で消える。ドット表示中は挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出さず、発光は攻撃者アウトラインだけにする（ドットOFF時は従来の枠光のまま）。表示のみで演出時間・乱数・ダメージに影響しない。
         // 呼び出し元：executeParticipantSkill／applyDirectHit（攻撃開始時）／pairStrikeResolve（ペア一撃の本体）／オヤビンの騙し討ち／renderUnits 両ブランチ（クラス付与）。
         function setDotAttacker(u) { state._dotAttacker = u ? fxKey(u) : null; }
+        // 【契約】dotGlowDwell(u)
+        // 役割：攻撃者の番が来たら発光を付け、ダメージ数字・エフェクトの前に約1秒保持して「誰の攻撃か」を見せる（v710）。
+        // 入力：u＝これからダメージを与える攻撃者。
+        // 約束：発光は setDotAttacker で付け替え（前任者は再描画で消える）、保持は trackPresentation の共通ゲートに登録して await する（DOT_GLOW_DWELL_MS=1000ms、fxScale 比例＝標準1秒・高速0.5秒）。同じ攻撃者への保持は1グループ1回だけ（直接打撃→スキルで二重に待たない。state._dotDwelled で管理し setDotChain／setDotPair でリセット）。ドットOFF・ドット表示外のユニットでは何もしない（従来の間合いのまま）。乱数は消費しない。ダメージ計算には触れない。
+        // 呼び出し元：applyDirectHit（最初の着弾前）／executeParticipantSkill（スキル効果前）／pairStrikeResolve（ダメージ前）／オヤビンの騙し討ち（カットイン後・着弾前）。
+        async function dotGlowDwell(u) {
+            if (!dotEnabled() || !u) return;
+            if (!(dotChainActive(u) || dotPairOwnerActive(u))) return;
+            setDotAttacker(u); renderUnits();
+            if (!state._dotDwelled) state._dotDwelled = new Set();
+            const k = fxKey(u);
+            if (state._dotDwelled.has(k)) return;
+            state._dotDwelled.add(k);
+            trackPresentation(sleepFx(DOT_GLOW_DWELL_MS));
+            await awaitPresentations();
+        }
         // follower dot helpers: DOT_FOLLOWER_ART keyed by follower art key (sara/luce/spirit/pet/knight/golem/decoy/babyfox)
         function dotFollowerEntry(kind) {
             const key = { twin: 'sara', luce: 'luce' }[kind] || kind;
@@ -15036,6 +15057,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         function setDotPair(owner, folKind) {
             if (owner) {
                 state._dotPair = { owner: fxKey(owner), folKind };
+                state._dotDwelled = new Set();
                 state._dotExit = null;
                 if (dotEnabled()) { state._dotSummonAt = performance.now(); trackPresentation(sleepFx(DOT_SUMMON_MS)); }
             } else {
