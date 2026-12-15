@@ -78,7 +78,7 @@
             border: 2px solid #6b5523;
             border-radius: 10px;
             box-shadow: 0 12px 35px rgba(0,0,0,0.95), 0 0 18px rgba(212, 175, 55, 0.18), inset 0 0 0 1px rgba(0,0,0,0.7), inset 0 0 0 2px rgba(212, 175, 55, 0.28);
-            overflow: hidden;
+            overflow: visible;
         }
         /* 床の絵が強くて地形（岩・瓦礫）が埋もれるため、床だけを薄めるベールをユニットや地形より下に敷く */
         #board-container::before {
@@ -524,19 +524,29 @@
         /* 【契約】ドット絵の飛び出し表示（v708）
            役割：チェーン攻撃時のドット絵差し替えを、アイコンマス内表示から「マスから飛び出す」表示にする（2026-12-14ユーザー承認モック chain_mock_board）。
            入力：.unit.dot-pop 配下の img.dot-chain-sprite（renderUnits の味方・敵・随行3ブランチが付ける）。
-           約束：スプライトは高さ200%・幅auto・最大幅160%の箱を scale(1.25) で実効200%（正方形スプライトは最大幅160%で律速され実効キャンバス2.0マス・キャラ高≒1.9マス、v714で1.5マスから拡大）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。ドット表示中の発光は攻撃者（.dot-attacker）のみで、挟撃／チェーン枠光は付けない（v709）。
+           約束：スプライトは高さ175%・幅auto・最大幅140%の箱を scale(1.25) で実効175%（正方形スプライトは最大幅140%で律速され実効キャンバス1.75マス・キャラ高≒1.66マス、v715で2.0マスから縮小）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。ドット表示中の発光は攻撃者（.dot-attacker）のみで、挟撃／チェーン枠光は付けない（v709）。
                  重なり順はユニット要素の z-index で決める：下の行ほど手前、同じ行では左ほど手前（dotPopZIndex）。スプライト自体は z-index:1 で状態バッジ・チップ・HPバー（z-index:10）と状態オーバーレイ（6）より下に置き、ダメージポップアップ（z-index:100）より上には出さない。
                  HPバー・チップ・バッジの位置は従来どおり（マス内下部・上部）。表示のみで演出時間・乱数・ダメージ・判定に影響しない。
            呼び出し元：renderUnits（味方／敵／随行ブランチ）。 */
         .unit.dot-pop .unit-inner { overflow: visible; }
-        .unit img.unit-avatar.dot-chain-sprite { position: absolute; left: 50%; bottom: 0; height: 200%; width: auto; max-width: 160%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; z-index: 1; transform: translateX(-50%) scale(1.25); transform-origin: 50% 100%; pointer-events: none; }
+        /* 【契約】盤面のはみ出し表示（v715）
+           役割：ドット絵スプライトとダメージ数字を盤面の上端より上へはみ出させて全身・数字を見せる（2026-12-15ユーザー決定：最上段の縮小はせず、はみ出し表示）。
+           約束：#board-container は overflow:visible とし、床・地形・危険表示・チュートリアル枠・環境光だけを各レイヤーの overflow:hidden＋角丸で盤面矩形に切り抜く。ユニット・FX・数字レイヤーは切り抜かない。スプライトは攻撃解決中のみ表示されるため、はみ出しは攻撃ターン中だけ現れる。盤面上部（ヘッダー等）より手前に描くが、モーダル・カットイン（fixed・z150以上）より下に留まる。
+                 HPバー・チップ・状態バッジは従来どおりユニット内に置く（v714と同じ。2026-12-15ユーザー判断で前面化は行わない）。表示のみで判定・乱数・ダメージに影響しない。
+           呼び出し元：renderUnits／showFloatingText（数字アンカーは dotFloatAnchorY）。 */
+        #board-container::before, #board-container::after { border-radius: inherit; }
+        #grid-layer, #terrain-layer, #danger-layer, #tutorial-layer { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+        #ambience-layer { overflow: hidden; border-radius: inherit; }
+        #fx-svg { overflow: visible; }
+        body { overflow-x: clip; }
+        .unit img.unit-avatar.dot-chain-sprite { position: absolute; left: 50%; bottom: 0; height: 175%; width: auto; max-width: 140%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; z-index: 1; transform: translateX(-50%) scale(1.25); transform-origin: 50% 100%; pointer-events: none; }
         /* 召喚出現（v708、v709で1秒化）：全参加者が足元アンカーから拡大＋わずかに上昇して同時出現し、足元に光のバースト。約1秒で演出ゲートに直列化し、召喚完了後に攻撃順の発光＋ダメージ数字が続く（召喚中は誰も発光しない） */
         .unit.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummon 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummon { 0% { transform: translateX(-50%) translateY(7%) scale(0.5); opacity: 0.2; filter: brightness(2.6) saturate(1.4); } 45% { transform: translateX(-50%) translateY(-2.5%) scale(1.34); opacity: 1; filter: brightness(1.5) saturate(1.15); } 72% { transform: translateX(-50%) translateY(0.8%) scale(1.21); filter: brightness(1.12); } 100% { transform: translateX(-50%) translateY(0) scale(1.25); opacity: 1; filter: brightness(1); } }
         .unit.skill-zoom img.unit-avatar.dot-chain-sprite { transform: translateX(-50%) scale(1.0); }
         .unit.skill-zoom.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummonZoom 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummonZoom { 0% { transform: translateX(-50%) translateY(7%) scale(0.4); opacity: 0.2; filter: brightness(2.6) saturate(1.4); } 45% { transform: translateX(-50%) translateY(-2.5%) scale(1.07); opacity: 1; filter: brightness(1.5) saturate(1.15); } 72% { transform: translateX(-50%) translateY(0.8%) scale(0.97); filter: brightness(1.12); } 100% { transform: translateX(-50%) translateY(0) scale(1.0); opacity: 1; filter: brightness(1); } }
-        .unit.dot-pop .unit-inner::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 180%; height: 30%; transform: translateX(-50%) scale(0.4, 0.5); transform-origin: 50% 100%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.9) 0%, rgba(250, 204, 21, 0.38) 42%, rgba(250, 204, 21, 0) 70%); opacity: 0; z-index: 2; pointer-events: none; }
+        .unit.dot-pop .unit-inner::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 160%; height: 30%; transform: translateX(-50%) scale(0.4, 0.5); transform-origin: 50% 100%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.9) 0%, rgba(250, 204, 21, 0.38) 42%, rgba(250, 204, 21, 0) 70%); opacity: 0; z-index: 2; pointer-events: none; }
         .unit.dot-summoning .unit-inner::after { animation: dotSummonGlow 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummonGlow { 0% { opacity: 0; transform: translateX(-50%) scale(0.35, 0.45); } 22% { opacity: 0.95; transform: translateX(-50%) scale(1.05, 0.9); } 55% { opacity: 0.55; transform: translateX(-50%) scale(1.2, 1); } 100% { opacity: 0; transform: translateX(-50%) scale(1.3, 1.05); } }
         /* 攻撃終了時の退場：素早く縮小＋フェード */
@@ -4454,7 +4464,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.714120';
+        const GAME_VERSION = '4.99.715120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5697,11 +5707,11 @@ const SE_AUDIO = {
   }
 // ===== ミラーVS 敵軍AI（案1・実探索）: 1ターンに動かせるのは1キャラだけ（プレイヤーと同じルール）。
         // 全スタイル共通で「動かす候補×到達マス」を実際に盤面へ当てはめ、detectPincersで採点する。深さとノイズでスタイル差を付ける。
-        const FOE_STEPS_PER_SEC = 5; // 移動時間1秒 = 5マス（0.2s/マス、2026-12-15ユーザー決定：描画等の実効ステップ時間に移動コスト計算を合わせる。予算（foeDragBudget）とアニメの両方がこの定数を使う）
-        let FOE_PLAN_PER_SEC = FOE_STEPS_PER_SEC; // 計画中の陣営の操作速度（マス/秒）: 全スタイル0.2s/マス=5（ルーキー/ベテラン/チャンピオン/レジェンド共通、実時間アニメと一致）
-        function foeDragBudget(a, perSec) {
+        const FOE_COST_SEC_PER_STEP = 0.15; // 移動コスト：1マス = 操作時間0.15秒（2026-12-15ユーザー決定。予算 foeDragBudget は moveTime / この値）
+        const FOE_ANIM_MS = 100; // 移動アニメ：1マス100ms（0.1s/マス。経過時間補償で実効100msに一致させる。コスト0.15とは意図的に別値）
+        function foeDragBudget(a) {
             const ji = JOB_CLASSES[a.job] || JOB_CLASSES.warrior;
-            return Math.max(2, Math.round((ji.moveTime || 4.5) * (perSec || FOE_PLAN_PER_SEC)));
+            return Math.max(2, Math.round((ji.moveTime || 4.5) / FOE_COST_SEC_PER_STEP));
         }
         function foeLandable(x, y) {
             if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
@@ -6077,7 +6087,7 @@ const SE_AUDIO = {
                 if (e1 || e2) {
                     const open = e1 ? ax[1] : ax[0];
                     const holder = e1 || e2;
-                    const canFill = foes.some(e => e !== holder && Math.abs(e.x - open[0]) + Math.abs(e.y - open[1]) <= foeDragBudget(e, FOE_STEPS_PER_SEC));
+                    const canFill = foes.some(e => e !== holder && Math.abs(e.x - open[0]) + Math.abs(e.y - open[1]) <= foeDragBudget(e));
                     if (canFill) worst = Math.max(worst, 1);
                 }
             }
@@ -6216,9 +6226,7 @@ const SE_AUDIO = {
             return -iso * 2 - nearest * 2;
         }
         function planFoeMove(style) {
-            const prevPerSec = FOE_PLAN_PER_SEC;
-            FOE_PLAN_PER_SEC = FOE_STEPS_PER_SEC; // 全スタイル0.2秒/マス（アニメ200ms/マスと一致、予算とアニメで同一の定数を使う）
-            try { return planFoeMoveInner(style); } finally { FOE_PLAN_PER_SEC = prevPerSec; }
+            return planFoeMoveInner(style); // 予算は foeDragBudget（コスト0.15s/マス）が全スタイル共通で決める
         }
         function planFoeMoveInner(style) {
             const movers = state.allies.filter(a => a.hp > 0 && !a.free && !vsDragBlocked(a));
@@ -6465,10 +6473,17 @@ const SE_AUDIO = {
         async function animateFoeDrag(plan) {
             // 実行はプレイヤーのドラッグと同じ stepMoveUnit（入れ替え・トゲ・着地判定まで共通処理）で1マスずつ進める
             // 見た目はFLIPで補間する：再描画の直前に位置を控え、動いたユニットだけ旧位置から滑らせる（ワープ見え対策）
+            // ペーシング（v715）：sleepの積み上げではなく、アニメ開始時刻 t0 を起点に FOE_ANIM_MS（100ms）刻みのマークへ各ステップを置く（rAFでマーク到達を待つ）。描画コストはマーク間の隙間で吸収され、総時間は経路長×100msに一致する（描画が1ステップ分を超えた場合のみその分だけ後ろへずれる）。予算コスト（0.15s/マス）とは別値。
             const mover = plan.mover;
-            const stepMs = 1000 / FOE_STEPS_PER_SEC; // 1マスの公称間隔（予算と同一の定数から導く）
-            for (const step of plan.path) {
-                const stepStart = performance.now(); // ステップ開始時刻：描画・FLIP準備の所要分を差し引いて公称間隔に一致させる
+            const stepMs = FOE_ANIM_MS; // 1マスのアニメ間隔（0.1s/マス）
+            const waitUntilMark = (mark) => new Promise(resolve => {
+                const tick = () => { if (performance.now() >= mark) resolve(); else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick); else setTimeout(tick, 4); };
+                tick();
+            });
+            const t0 = performance.now();
+            for (let i = 0; i < plan.path.length; i++) {
+                await waitUntilMark(t0 + i * stepMs);
+                const step = plan.path[i];
                 const pre = new Map();
                 state.allies.forEach(u => { if (u.hp > 0) pre.set(u, { x: u.x, y: u.y }); });
                 stepMoveUnit(mover, step.x, step.y);
@@ -6481,11 +6496,11 @@ const SE_AUDIO = {
                     el.style.transform = `translate(${(p.x - u.x) * 100}%, ${(p.y - u.y) * 100}%)`;
                     if (u === mover) el.style.zIndex = 30;
                     void el.offsetWidth;
-                    el.style.transition = `transform ${stepMs}ms linear`; // 公称間隔（0.2s/マス）と一致
+                    el.style.transition = `transform ${stepMs}ms linear`; // スライドは次のマークで完了する
                     el.style.transform = '';
                 });
-                await sleep(Math.max(0, stepMs - (performance.now() - stepStart))); // 経過時間補償：描画・準備の所要分を差し引き、実効ステップ周期を公称間隔に一致させる（演出倍率fxScaleの対象外）
             }
+            await waitUntilMark(t0 + plan.path.length * stepMs); // 最後のスライド完了まで
             state.lastMovedId = mover.id;
         }
 
@@ -15031,7 +15046,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         // 役割：ドット絵表示中のユニットへの数字・ヒットFXを、スプライト上部（頭付近）へ寄せる。
         // 入力：gridX/gridY＝showFloatingText の盤面座標、cells＝FX対象セル配列。
         // 約束：対象ユニットがドット表示中でなければ入力をそのまま返す。数字は頭上バンド（セル上端より上）へ
-        //       圧縮写像し、呼び出し側の上下の相対順序を保つ。最上段では盤面外へ出ないよう下限を掛ける。
+        //       圧縮写像し、呼び出し側の上下の相対順序を保つ。最上段では盤面より上（負の座標）へ出して頭上に表示する（v715：盤面・数字レイヤーともはみ出し可。下限で潰さない）。
         //       数字（z100）とFX（z98）はスプライト（z<=96）より常に上に描く。表示のみで判定・乱数に影響しない。
         // 呼び出し元：showFloatingText／playSkillEffect／playSkillEffectSvg。
         function dotFloatAnchorY(gridX, gridY) {
@@ -15041,8 +15056,8 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             if (state.luce) units.push(state.luce);
             const u = units.find(u => u && u.x !== undefined && dotSpriteShown(u) && Math.abs(gridX - (u.x + (u.size || 1) / 2)) <= 0.75 && gridY >= u.y - 1.8 && gridY <= u.y + 1.3);
             if (!u) return gridY;
-            const anchored = u.y - 0.85 + (gridY - (u.y + 0.3)) * 0.45;
-            return Math.max(anchored, 0.02);
+            const anchored = u.y - 0.61 + (gridY - (u.y + 0.3)) * 0.45;
+            return anchored; // v715: 下限なし（最上段でも頭上＝盤面より上へ出す）
         }
         function dotUnitAtCell(x, y) {
             const units = [...(state.allies || []), ...(state.enemies || [])];
@@ -15050,7 +15065,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             if (state.luce) units.push(state.luce);
             return units.find(u => u && u.x === x && u.y === y && dotSpriteShown(u)) || null;
         }
-        function dotFxShift(cells) { return (cells || []).some(c => dotUnitAtCell(c.x, c.y)) ? 0.8 : 0; }
+        function dotFxShift(cells) { return (cells || []).some(c => dotUnitAtCell(c.x, c.y)) ? 0.7 : 0; }
         // 【契約】setDotAttacker(u) / dotAttackerActive(u)
         // 役割：チェーン攻撃中、「今まさに攻撃している参加者」だけに発光アウトラインを付けるための状態管理（2026-12-14ユーザー承認モック）。
         // 入力：u＝攻撃解決中の参加ユニット。
@@ -15249,6 +15264,11 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         function fullArtOf(c) { const a = artEntryOf(c); return (isEvolved(c) && a.evoFull) || (isAwakened(c) && a.awFull) || a.full || ''; }
         function iconArtOf(c) { const a = artEntryOf(c); return (isEvolved(c) && a.evoIcon) || (isAwakened(c) && a.awIcon) || a.icon || ''; }
         function iconSrcOf(c) { const a = artEntryOf(c); return c.customIconData || (isEvolved(c) && a.evoIcon) || (isAwakened(c) && c.customAwIconData) || iconArtOf(c) || ''; }
+        // 【契約】enemyIconSrcOf(enemy)
+        // 役割：敵ブランチ描画のアイコン画像を決める共通判定（表示専用）。
+        // 約束：本物の敵（_foe）は従来どおり _imgSrc 優先で、覚醒・進化絵にはしない。VS両陣営のキャラユニット（_foeなし）は iconSrcOf でレベル覚醒・進化を反映し、敵ターンの陣営入替で敵ブランチ描画になっても覚醒アイコンを保つ。ゲーム判定側の isAwakened（_foe除外）は変更しない。乱数を消費しない。
+        // 呼び出し元：renderUnits（敵ブランチ）。
+        function enemyIconSrcOf(enemy) { return enemy._foe ? (enemy._imgSrc || '') : (iconSrcOf(enemy) || enemy._imgSrc || ''); }
         function fullSrcOf(c) { const a = artEntryOf(c); return c.customFullArtData || (isEvolved(c) && a.evoFull) || (isAwakened(c) && c.customAwFullArtData) || fullArtOf(c) || ''; }
         const SILHOUETTE_FILTER = 'brightness(0) invert(0.3)';
         function silhouetteImgHtml(c, imgClass) {
@@ -15951,8 +15971,8 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             if (!p) return `<div class="text-3xl">${u.icon || ''}</div>`;
             const tint = u.tint ? ` style="filter:${u.tint}"` : '';
             return u.isBoss
-                ? `<img src="${p.full}" class="h-20 sm:h-28 w-auto object-contain"${tint}>`
-                : `<img src="${p.icon}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);"${tint}>`;
+                ? `<img src="${u._foe ? p.full : (fullArtOf(u) || p.full)}" class="h-20 sm:h-28 w-auto object-contain"${tint}>`
+                : `<img src="${u._foe ? p.icon : (iconArtOf(u) || p.icon)}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);"${tint}>`;
         }
 
         function hitSeOf(ally, isSkill) {
@@ -16104,10 +16124,11 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const dotExitE = !dotActiveE && dotExitActive(enemy);
                 const dotChainSrcE = (dotActiveE || dotExitE) ? dotFullOf(enemy) : '';
                 if (dotChainSrcE) { el.classList.add('dot-pop'); el.style.zIndex = dotPopZIndex(enemy.x, enemy.y); if (dotExitE) el.classList.add('dot-exiting'); else if (dotSummoning()) { el.classList.add('dot-summoning'); el.style.setProperty('--dot-summon-delay', `-${Math.min(DOT_SUMMON_MS, dotSummonElapsed())}ms`); } }
+                const enemyIconSrc = enemyIconSrcOf(enemy);
                 const enemyAvatar = dotChainSrcE
                     ? `<img src="${dotChainSrcE}" class="unit-avatar dot-chain-sprite${dotExitE ? ' dot-exit' : ''}${dotAttackerActive(enemy) ? ' dot-attacker' : ''}"${tintStyle}>`
-                    : (enemy._imgSrc
-                    ? `<img src="${enemy._imgSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
+                    : (enemyIconSrc
+                    ? `<img src="${enemyIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
                     : (ePreset
                         ? `<img src="${ePreset.icon}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
                         : `<div class="unit-avatar absolute inset-0 flex items-center justify-center ${enemy.isBoss ? 'text-6xl' : 'text-4xl'} leading-none">${enemy.icon}</div>`));
@@ -16189,11 +16210,16 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         }
 
         function unitElId(u) { return u && u._mirror ? `unit-${u._camp}-${u.id}` : `unit-${u ? u.id : ''}`; }
+        // 【契約】updateUnitElementPosition(unit)
+        // 役割：ユニット要素を現在セルへ寄せる共通処理（ドラッグ確定・吹き飛ばし・重力反発などの移動全般）。
+        // 約束：スプライトは .unit 要素の中にあるため要素と一緒に動く。ドット表示中（参加者・ペア所有者・退場中）は新しいセルで z 順（dotPopZIndex）も引き直し、移動前のセルの重なり順を残さない。ドット非表示時は z に触れない（従来どおり）。表示のみで判定・乱数に影響しない。
+        // 呼び出し元：stepMoveUnit／ドラッグ確定／吹き飛ばし（knockbackAll・敵effect・重力反発）／転送系スキル。
         function updateUnitElementPosition(unit) {
             const el = document.getElementById(unitElId(unit));
             if (el) {
                 el.style.left = `${(unit.x / COLS) * 100}%`;
                 el.style.top = `${(unit.y / ROWS) * 100}%`;
+                if (dotChainActive(unit) || dotExitActive(unit) || dotPairOwnerActive(unit)) el.style.zIndex = dotPopZIndex(unit.x, unit.y);
             }
         }
 
