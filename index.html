@@ -253,7 +253,7 @@
 
         /* 盤面チップ＆体力バー（マス比スケーリング） */
         .unit-chip {
-            position: absolute; right: 2.5%; bottom: 13.5%; z-index: 10;
+            position: absolute; right: 2.5%; bottom: 0.75cqw; z-index: 10;
             display: flex; align-items: center;
             gap: 1px; gap: 0.18cqw;
             background: rgba(2, 6, 23, 0.78);
@@ -264,10 +264,14 @@
             white-space: nowrap;
         }
         .unit-chip img { width: 1em !important; height: 1em !important; margin-top: 0 !important; }
+        .unit-avatar.dot-board-icon { image-rendering: pixelated; }
+        /* 【契約】盤面ユニットの下部スタック（.unit-hp / .unit-chip）
+           役割：HPバーはマス最下端に全幅で置き、チップ（属性＋武器アイコン＋操作時間）はHPバーの真上に隙間なく積む。
+           約束：HPバーの高さ（0.75cqw）とチップの bottom（0.75cqw）は必ず一致させる（隙間ゼロ）。状態バッジ（.unit-badges）は左上のまま変えない。ドットポップ時は従来どおり全て非表示。 */
         .unit-hp {
-            position: absolute; left: 4%; right: 4%; bottom: 4%; z-index: 10;
+            position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
             height: 3px; height: 0.75cqw;
-            background: rgba(0, 0, 0, 0.5); border-radius: 9999px; overflow: hidden;
+            background: rgba(0, 0, 0, 0.5); overflow: hidden;
         }
         .unit-hp > div { height: 100%; }
         .unit-badges { font-size: 8px; font-size: 1.35cqw; }
@@ -4514,7 +4518,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.733120';
+        const GAME_VERSION = '4.99.734120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -15704,6 +15708,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             try { localStorage.setItem('tt_dexdot', state.dexDotIcon ? '1' : '0'); } catch (e) {}
             renderCollection();
             try { renderFormation(); } catch (e) {}
+            try { renderUnits(); } catch (e) {}
         }
         function updateDexIconButton() {
             const b = document.getElementById('btn-dex-icon');
@@ -15990,9 +15995,16 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         function iconSrcOf(c) { const a = artEntryOf(c); return c.customIconData || (isEvolved(c) && a.evoIcon) || (isAwakened(c) && c.customAwIconData) || iconArtOf(c) || ''; }
         // 【契約】enemyIconSrcOf(enemy)
         // 役割：敵ブランチ描画のアイコン画像を決める共通判定（表示専用）。
-        // 約束：敵ブランチはドット表示（tt_dexdot）の影響を受けず常に通常アイコン（v727）。VSのミラーユニットも通常アイコンで描く。本物の敵（_foe）は従来どおり _imgSrc 優先で、覚醒・進化絵にはしない。VS両陣営のキャラユニット（_foeなし）は iconSrcOf でレベル覚醒・進化を反映し、敵ターンの陣営入替で敵ブランチ描画になっても覚醒アイコンを保つ。ゲーム判定側の isAwakened（_foe除外）は変更しない。乱数を消費しない。
+        // 約束：本物の敵（_foe）はドット表示（tt_dexdot）の影響を受けず常に通常アイコン。VSのキャラユニットは boardIconSrcOf 経由で tt_dexdot に従う（v734：盤面ドットアイコン試行）。VSのミラーユニットも同じ判定で描く。本物の敵（_foe）は従来どおり _imgSrc 優先で、覚醒・進化絵にはしない。VS両陣営のキャラユニット（_foeなし）は iconSrcOf でレベル覚醒・進化を反映し、敵ターンの陣営入替で敵ブランチ描画になっても覚醒アイコンを保つ。ゲーム判定側の isAwakened（_foe除外）は変更しない。乱数を消費しない。
         // 呼び出し元：renderUnits（敵ブランチ）。
-        function enemyIconSrcOf(enemy) { return enemy._foe ? (enemy._imgSrc || '') : (iconSrcOf(enemy) || enemy._imgSrc || ''); }
+        function enemyIconSrcOf(enemy) { return enemy._foe ? (enemy._imgSrc || '') : (boardIconSrcOf(enemy) || enemy._imgSrc || ''); }
+        // 【契約】boardIconSrcOf(c) / boardDotIconShown(c)
+        // 役割：盤面ユニットアイコンの画像を決める共通判定（表示専用）。ドットアイコン切替（tt_dexdot）がONなら図鑑・編成と同じ顔クロップのドットアイコン、OFFなら通常アイコン。
+        // 入力：キャラユニット（味方／VSのキャラユニット）。本物の敵（_foe）は enemyIconSrcOf 側で除外され、常に通常アイコン。
+        // 約束：既定は通常アイコン（tt_dexdot既定OFF）。ドットアイコンが無いキャラは通常アイコンへフォールバック。判定・乱数・ダメージには影響しない。ドットポップ演出（dotFullOf）とは独立。
+        // 呼び出し元：renderUnits（味方ブランチ）／enemyIconSrcOf（敵ブランチのVSキャラユニット）。
+        function boardIconSrcOf(c) { return state.dexDotIcon ? (dotIconOf(c) || iconSrcOf(c)) : iconSrcOf(c); }
+        function boardDotIconShown(c) { return !!(state.dexDotIcon && c && dotIconOf(c)); }
         function fullSrcOf(c) { const a = artEntryOf(c); return c.customFullArtData || (isEvolved(c) && a.evoFull) || (isAwakened(c) && c.customAwFullArtData) || fullArtOf(c) || ''; }
         const SILHOUETTE_FILTER = 'brightness(0) invert(0.3)';
         function silhouetteImgHtml(c, imgClass) {
@@ -16819,7 +16831,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 el.style.left = `${(ally.x / COLS) * 100}%`;
                 el.style.top = `${(ally.y / ROWS) * 100}%`;
 
-                const unitIconSrc = iconSrcOf(ally);
+                const unitIconSrc = boardIconSrcOf(ally);
                 if (statusShiver(ally)) el.classList.add('status-shiver');
                 const dotActiveA = dotChainActive(ally) || dotPairOwnerActive(ally);
                 const dotExitA = !dotActiveA && dotExitActive(ally);
@@ -16828,7 +16840,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const avatarHtml = dotChainSrc
                     ? `<img src="${dotChainSrc}" class="unit-avatar dot-chain-sprite${dotExitA ? ' dot-exit' : ''}${dotAttackerActive(ally) ? ' dot-attacker' : ''}">`
                     : (unitIconSrc
-                    ? `<img src="${unitIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover">`
+                    ? `<img src="${unitIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover${boardDotIconShown(ally) ? ' dot-board-icon' : ''}">`
                     : `<div class="unit-avatar absolute inset-0 flex items-center justify-center text-4xl leading-none drop-shadow">${ally.iconEmoji}</div>`);
 
                 el.innerHTML = `
@@ -16889,7 +16901,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const enemyAvatar = dotChainSrcE
                     ? `<img src="${dotChainSrcE}" class="unit-avatar dot-chain-sprite${dotExitE ? ' dot-exit' : ''}${dotAttackerActive(enemy) ? ' dot-attacker' : ''}"${tintStyle}>`
                     : (enemyIconSrc
-                    ? `<img src="${enemyIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
+                    ? `<img src="${enemyIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover${(!enemy._foe && boardDotIconShown(enemy)) ? ' dot-board-icon' : ''}"${tintStyle}>`
                     : (ePreset
                         ? `<img src="${ePreset.icon}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
                         : `<div class="unit-avatar absolute inset-0 flex items-center justify-center ${enemy.isBoss ? 'text-6xl' : 'text-4xl'} leading-none">${enemy.icon}</div>`));
