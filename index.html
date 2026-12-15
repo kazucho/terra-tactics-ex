@@ -4514,7 +4514,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.732120';
+        const GAME_VERSION = '4.99.733120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5832,7 +5832,7 @@ const SE_AUDIO = {
             let cx = mover.x, cy = mover.y;
             for (const step of path) {
                 let occupant = null;
-                pos.forEach((p, a) => { if (a !== mover && a.hp > 0 && p.x === step.x && p.y === step.y) occupant = a; });
+                for (const a of state.allies) { if (a === mover || a.hp <= 0) continue; const p = pos.get(a); if (p && p.x === step.x && p.y === step.y) { occupant = a; break; } } // 占有者は executeSwapOrMove の getUnitAt と同じ先頭一致で選ぶ（重なり占有時の末尾一致だと入れ替え相手がずれる。v732監査で修正）
                 // 行動不可（凍結等）のマスへは入れない（canDragEnter／executeSwapOrMove と同じ規則）。
                 // 経路がそこへ踏み込む場合は実行時と同じくその手前で止まる。
                 if (occupant && vsActionStopped(occupant)) break;
