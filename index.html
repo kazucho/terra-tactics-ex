@@ -4482,7 +4482,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.723120';
+        const GAME_VERSION = '4.99.724120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6002,20 +6002,22 @@ const SE_AUDIO = {
             return { pattern: 'line-fallback', cells };
         }
         // 【契約】generateVsWalls(cols, rows)
-        // 役割：VS BATTLE用の土壁ちょうど3枚を中央帯（y=中央-1／中央）へランダム配置する共通生成。
-        // 約束：盤面は両陣営で共有のため点対称は不要で、経路の公平（wallLayoutPathOk）だけを保証する。出現行（敵は上部、味方は下部）には置かない。属性は土（無地）。乱数はマス抽選のみ。
+        // 役割：VS BATTLE用の壁ちょうど3枚を中央帯（y=中央-1／中央）へランダム配置する共通生成。種類は壁ごとに火・氷・土・雷・魔法障壁の5種からランダムに選ぶ。
+        // 約束：盤面は両陣営で共有のため点対称は不要で、経路の公平（wallLayoutPathOk）だけを保証する。出現行（敵は上部、味方は下部）には置かない。乱数はマス抽選と種類抽選のみ。
         // 呼び出し元：generateVsStage。
         function generateVsWalls(cols, rows) {
             const bandY = [Math.floor(rows / 2) - 1, Math.floor(rows / 2)];
             const spots = [];
             bandY.forEach(y => { for (let x = 0; x < cols; x++) spots.push({ x, y }); });
+            const kinds = ['fire', 'ice', 'earth', 'thunder', 'barrier'];
+            const mk = (x, y) => { const k = kinds[Math.floor(Math.random() * kinds.length)]; return k === 'barrier' ? { x, y, type: 'barrier', element: 'none', hp: 3 } : { x, y, type: 'wall', element: k, hp: 3 }; };
             for (let t = 0; t < 20; t++) {
                 const pool = spots.slice();
                 const cells = [];
-                while (cells.length < 3) { const i = Math.floor(Math.random() * pool.length); const s = pool.splice(i, 1)[0]; cells.push({ x: s.x, y: s.y, type: 'wall', element: 'earth', hp: 3 }); }
+                while (cells.length < 3) { const i = Math.floor(Math.random() * pool.length); const s = pool.splice(i, 1)[0]; cells.push(mk(s.x, s.y)); }
                 if (wallLayoutPathOk(cells, cols, rows, [])) return cells;
             }
-            return [{ x: 1, y: bandY[0], type: 'wall', element: 'earth', hp: 3 }, { x: Math.floor(cols / 2), y: bandY[1], type: 'wall', element: 'earth', hp: 3 }, { x: cols - 2, y: bandY[0], type: 'wall', element: 'earth', hp: 3 }];
+            return [mk(1, bandY[0]), mk(Math.floor(cols / 2), bandY[1]), mk(cols - 2, bandY[0])];
         }
         function wallPathExists() {
             const seen = new Set();
@@ -6817,7 +6819,7 @@ const SE_AUDIO = {
             const appeared = [];
             const waves = [6].map((n, wi) => {
                 const used = new Set();
-                const terrain = generateVsWalls(8, 10); // v723: VSは中央帯に土壁3枚をランダム配置（BFS検証済み・両陣営共有・出現行回避）
+                const terrain = generateVsWalls(8, 10); // v724: VSは中央帯にランダムな種類の壁3枚をランダム配置（BFS検証済み・両陣営共有・出現行回避）
                 const foes = [];
                 for (let t = 0; t < n; t++) {
                     const id = shuffled[ptr++ % shuffled.length];
@@ -8298,18 +8300,21 @@ const SE_AUDIO = {
             renderTerrain();
             return false;
         }
-        // 【契約】applySkillWallDamage(ally, skillInfo, targetCells)
-        // 役割：スキル範囲内の壁へ wallSkillDamage 分の耐久ダメージを与える共通処理。
-        // 約束：1回のスキルで各壁へ1回だけ。乱数を消費しない。
-        // 呼び出し元：スキル解決（damage/omni/hybrid 分岐）。
-        function applySkillWallDamage(ally, skillInfo, targetCells) {
+        // 【契約】applySkillWallDamage(ally, skillInfo, areaCells)
+        // 役割：スキルの有効範囲（areaCells＝getCells の範囲マス）内にある全ての壁へ wallSkillDamage 分の耐久ダメージを与える共通処理。敵の居ない範囲マスの壁も対象（範囲・引き寄せ・複合スキルでも壁が削れる）。
+        // 約束：1回のスキルで各壁へ1回だけ。手前に別の壁があり skillCrossesWall で越えられない壁は対象外（障壁の遮断は維持）。preWalls（発動前の壁集合）に無い壁＝スキル中に生えた壁は対象外。乱数を消費しない。
+        // 呼び出し元：スキル解決の共通点（全分岐の後、演出ゲート排出前）。
+        function applySkillWallDamage(ally, skillInfo, areaCells, preWalls) {
             const seen = new Set();
-            (targetCells || []).forEach(cell => {
+            (areaCells || []).forEach(cell => {
                 const w = wallAt(cell.x, cell.y);
                 if (!w) return;
+                if (preWalls && !preWalls.has(w)) return; // スキル中に生えた壁（ディアンヌの隆起等）は対象外
                 const k = w.x + ',' + w.y;
                 if (seen.has(k)) return;
                 seen.add(k);
+                const bw = wallBetween(ally.x, ally.y, w.x, w.y);
+                if (bw && !skillCrossesWall(ally, skillInfo, bw)) return;
                 damageWall(w, wallSkillDamage(ally, skillInfo, w), ally);
             });
         }
@@ -11305,6 +11310,7 @@ const SE_AUDIO = {
                         return false;
                     }
                     if (PHYS_ONCE_TYPES.includes(skillInfo.type) && !isMagicUser && state._physSkillUsed) state._physSkillUsed.add(ally.id);
+                    const preSkillWalls = new Set(state.terrain.filter(t => isWallTerrain(t))); // スキル中に生える壁（隆起）を自傷しないための発動前スナップショット
                     applyBunshinRefresh(ally, skillInfo);
                     // フリーレンの魔力解放：4ターン目以降の初回発動時だけ表示（ミミルのコピーでは出さない）
                     if (ally.skillPattern === 'zoltraak' && (state.turn || 1) > 3 && !ally._manaUnleashedShown && !(opts && opts.mimic)) { ally._manaUnleashedShown = true; showFloatingText(ally.x + 0.5, ally.y - 0.7, tk('s2140'), '#a5f3fc', '15px'); }
@@ -11794,7 +11800,6 @@ const SE_AUDIO = {
                                 applyOmniElement(el, 0);
                             }
                         }
-                        applySkillWallDamage(ally, skillInfo, targetCells);
                         omniCtx.forEach((c) => { if (c.enemy.hp > 0) applyOnHitTraits(ally, c.enemy, c.critS, 'skill'); });
                         await sleepFx(480);
                     } else {
@@ -11818,7 +11823,6 @@ const SE_AUDIO = {
                             const w0 = wallBetween(ally.x, ally.y, enemy0.x, enemy0.y);
                             if (w0 && !skillCrossesWall(ally, skillInfo, w0)) hitEnemyMap.delete(enemyId);
                         });
-                        applySkillWallDamage(ally, skillInfo, targetCells);
                         hitEnemyMap.forEach((hitTiles, enemyId) => {
                             const enemy = state.enemies.find(e => e.id === enemyId);
                             if (!enemy || enemy.hp <= 0 || ally.hp <= 0) return;
@@ -11987,6 +11991,12 @@ const SE_AUDIO = {
 
                         renderUnits();
                         await sleepFx(480);
+                    }
+                    // 壁への耐久ダメージ（共通点）：攻撃系スキルは範囲内の全ての壁を削る（敵の居ない範囲マスの壁も対象。障壁の遮断は skillCrossesWall で維持）
+                    if (['damage', 'omni', 'pull', 'hybrid', 'bomb', 'gamble', 'debug_death'].includes(skillInfo.type)) {
+                        let areaCells = targetCells;
+                        try { areaCells = skillInfo.getCells(ally.x, ally.y); } catch (e) { }
+                        applySkillWallDamage(ally, skillInfo, areaCells, preSkillWalls);
                     }
                     // 演出ゲート排出（v338）：連続魔（omni）のように登録だけされる演出も、完全に終わるまで次の参加者へ進まない。
                     // 演出は進行に伴い盤面FXを登録するため、演出→盤面の順に待つ（敵ターン移行・クリア時と同じ対）。
@@ -16378,7 +16388,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const wallKey = isWallTerrain(t) ? (t.type === 'barrier' ? 'wall_barrier' : 'wall_' + (t.element || 'earth')) + '_hp' + Math.max(1, Math.min(3, t.hp == null ? 3 : t.hp)) : null;
                 const tArt = wallKey ? TERRAIN_ART[wallKey] : TERRAIN_ART[t.type];
                 const tSrc = Array.isArray(tArt) ? tArt[(t.x * 7 + t.y * 13) % tArt.length] : tArt;
-                if (tSrc) { el.style.alignItems = 'flex-end'; el.innerHTML = `<img src="${tSrc}" class="w-full h-full object-contain block" style="padding: 2px; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));">` + (isWallTerrain(t) ? `<div style="position:absolute;left:50%;transform:translateX(-50%);bottom:1px;display:flex;gap:2px;">${[1, 2, 3].map(i => `<span style="width:5px;height:5px;border-radius:50%;background:${i <= (t.hp == null ? 3 : t.hp) ? '#fbbf24' : 'rgba(255,255,255,0.25)'};box-shadow:0 0 2px rgba(0,0,0,0.6);"></span>`).join('')}</div>` : ''); }
+                if (tSrc) { el.style.alignItems = 'flex-end'; el.innerHTML = `<img src="${tSrc}" class="w-full h-full object-contain block" style="padding: 2px; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));">`; }
                 else if (t.type === 'rock') el.innerHTML = '<span class="text-xl sm:text-2xl drop-shadow"></span>';
                 else if (t.type === 'spike') el.innerHTML = '<span class="text-sm sm:text-base opacity-80"></span>';
                 else if (t.type === 'spring') el.innerHTML = '<span class="text-base sm:text-lg animate-pulse"></span>';
