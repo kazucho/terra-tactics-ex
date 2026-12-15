@@ -2136,7 +2136,7 @@
                 awIcon: 'assets/3a295c60d7bfee0c.webp'
             },
             kojiro: { full: 'assets/6c4e3dea5452351a.webp', awFull: 'assets/ff51d2d02fe8cbaa.webp', icon: 'assets/fc247f30372bf22b.webp', awIcon: 'assets/49383d96e422a6ef.webp' },
-            serina: { full: 'assets/743f23c7aedbe034.webp', awFull: 'assets/5ea1f547306e169b.webp', icon: 'assets/6e30b05d79494229.webp', awIcon: 'assets/b96144017f01f135.webp' },
+            serina: { full: 'assets/743f23c7aedbe034.webp', awFull: 'assets/5ea1f547306e169b.webp', icon: 'assets/57c062d3634b6f94.webp', awIcon: 'assets/601f616345b4a842.webp' },
             aoi: { full: 'assets/e93286feac854284.webp', awFull: 'assets/14869684fe1e8a1c.webp', icon: 'assets/f6715ea8f78857b2.webp', awIcon: 'assets/f9758b39ad0d9c61.webp' },
             leila: { full: 'assets/a2e5919bad0e262b.webp', awFull: 'assets/236ab79d0f174677.webp', icon: 'assets/197f82d37ba34e84.webp', awIcon: 'assets/04090d4504da97f1.webp' },
             honoka: { full: 'assets/d5aeac7ce3d80799.webp', awFull: 'assets/f02bbdf12b5251b4.webp', icon: 'assets/d463220adaab3b6a.webp', awIcon: 'assets/fbea5387e70f8596.webp' },
@@ -4514,7 +4514,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.729120';
+        const GAME_VERSION = '4.99.730120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -8370,17 +8370,17 @@ const SE_AUDIO = {
             renderTerrain();
             return false;
         }
-        // 【契約】wallAdjacencyAttacks()
-        // 役割：各陣営の攻撃解決の最後に、壁へ隣接（4方向）している全ユニットが壁へ1回攻撃する共通処理（隣接しているだけで攻撃する）。
-        // 入力：なし（state.allies／state.enemies／state.terrain を読む）。
+        // 【契約】wallAdjacencyAttacks(camp)
+        // 役割：攻撃した陣営の解決の最後に、その陣営の壁へ隣接（4方向）している全ユニットが壁へ1回攻撃する共通処理（隣接しているだけで攻撃する）。
+        // 入力：camp＝'allies'（攻撃側キャンプ。VSミラーの陣営入替時も攻撃側）／'enemies'（ストーリー敵フェイズ）。省略時は両陣営。state.allies／state.enemies／state.terrain を読む。
         // 約束：対象は生存中の操作キャラ＋放浪者（味方は _support／_imperial を除く、敵は随行ビュー _folView を除く。随行・召喚獣・精霊は対象外）。上下左右（4方向）の隣接マスにある壁すべてへ各1回攻撃する（斜めの壁は対象外）。ユニットの占有範囲と重なる壁は対象外。ダメージは wallDirectDamage の共通判定のみ（槌3／斧2／剣・槍・拳・鎌1／短剣・針・杖・弓は物理壁0／有利属性は一発破壊／魔法障壁は槌3・近接1・短剣・針・弓0）。0ダメージの壁にも打撃演出＋「0」表示で見せる。スキル壁ダメージと同一解決内で累積する。スタン中（stunT>0）は攻撃しない。陣営・ターンの向きに依存せず両陣営へ同じ規則を適用する。乱数を消費しない。
-        // 呼び出し元：resolvePincerAttacks 末尾（自律ユニット行動後・フェイズ移行前）。
-        async function wallAdjacencyAttacks() {
+        // 呼び出し元：resolvePincerAttacks 末尾（'allies'。自律ユニット行動後・フェイズ移行前）、proceedToEnemyTurn 末尾（'enemies'。敵の移動・攻撃・単独攻撃の後）。各陣営は自分の解決の最後に1回だけ攻撃する。
+        async function wallAdjacencyAttacks(camp) {
             const walls = (state.terrain || []).filter(isWallTerrain);
             if (!walls.length) return;
             const units = [
-                ...state.allies.filter(u => u.hp > 0 && !u._support && !u._imperial),
-                ...state.enemies.filter(u => u.hp > 0 && !u._folView),
+                ...(camp === 'enemies' ? [] : state.allies.filter(u => u.hp > 0 && !u._support && !u._imperial)),
+                ...(camp === 'allies' ? [] : state.enemies.filter(u => u.hp > 0 && !u._folView)),
             ];
             let anyHit = false;
             const wallOverlappedByUnit = (w) => [...state.allies, ...state.enemies].some(o => o.hp > 0 && w.x >= o.x && w.x < o.x + (o.size || 1) && w.y >= o.y && w.y < o.y + (o.size || 1));
@@ -12621,7 +12621,7 @@ const SE_AUDIO = {
                 if (!state._mirrorFoeTurn) await handleWaveClear();
                 return;
             }
-            await wallAdjacencyAttacks();
+            await wallAdjacencyAttacks('allies');
             await executePendingWarp();
             await proceedToEnemyTurn();
         }
@@ -13432,6 +13432,9 @@ const SE_AUDIO = {
                         }
                     });
 
+                    // 攻撃範囲内の壁へ壁ダメージ（味方スキルの applySkillWallDamage と同一の共通経路。障壁の遮断も同じ）
+                    applySkillWallDamage(enemy, { type: 'damage' }, targets, null);
+
                     // スタンガン：命中した味方を1ターン足止め（ミリィ）
                     if (enemy.effect === 'stun' && hitAllies.length > 0) {
                         for (const ally of hitAllies) {
@@ -13568,6 +13571,7 @@ const SE_AUDIO = {
                 return;
             }
             await foeWallSoloAttacks();
+            await wallAdjacencyAttacks('enemies');
             // スニークアタックで最後の味方が倒れた場合のゲームオーバー再判定（上の生存判定は単独攻撃より前にあるため）
             state.allies.forEach(a => { if (a.hp <= 0 && !a.charmedGone && a._fellTurn === undefined) { a._fellTurn = state.turn - 1; a._fellX = a.x; a._fellY = a.y; } });
             const _aliveAfterSolo = countStandingAllies();
@@ -13610,6 +13614,25 @@ const SE_AUDIO = {
                 if (score > bestScore) { bestScore = score; best = c; }
             }
             enemy.x = best.x; enemy.y = best.y;
+        }
+        // 【契約】wallAdjacencyValue(unit, x, y)
+        // 役割：候補マス (x,y) に立った時に隣接攻撃で壁へ与えられる価値の共通評価（移動判断用）。
+        // 約束：4方向隣接の壁について wallDirectDamage の合計×8＋一発破壊（耐久以上）で壁ごとに+20。ダメージを与えられない武器は0。乱数を消費しない。陣営に依存しない。
+        // 呼び出し元：tryStepEnemySmartly（味方へ届かない時の接近評価）。
+        function wallAdjacencyValue(unit, x, y) {
+            const size = unit.size || 1;
+            let v = 0;
+            (state.terrain || []).forEach(w => {
+                if (!isWallTerrain(w)) return;
+                let adj = false;
+                for (let dx = 0; dx < size && !adj; dx++) for (let dy = 0; dy < size; dy++) {
+                    if (Math.abs(w.x - (x + dx)) + Math.abs(w.y - (y + dy)) === 1) { adj = true; break; }
+                }
+                if (!adj) return;
+                const d = wallDirectDamage(unit, w);
+                v += d * 8 + (d >= (w.hp == null ? 3 : w.hp) ? 20 : 0);
+            });
+            return v;
         }
         function tryStepEnemySmartly(enemy) {
             const size = enemy.size || 1;
@@ -13655,6 +13678,7 @@ const SE_AUDIO = {
                     for (const a of allies) minD = Math.min(minD, Math.max(Math.abs(a.x - c.x), Math.abs(a.y - c.y)));
                     for (const f of targetableFollowers()) minD = Math.min(minD, Math.max(Math.abs(f.x - c.x), Math.abs(f.y - c.y)));
                     score -= minD * 10;
+                    score += wallAdjacencyValue(enemy, c.x, c.y);
                 }
                 if (score > bestScore) { bestScore = score; best = c; }
             }
