@@ -2136,7 +2136,7 @@
                 awIcon: 'assets/3a295c60d7bfee0c.webp'
             },
             kojiro: { full: 'assets/6c4e3dea5452351a.webp', awFull: 'assets/ff51d2d02fe8cbaa.webp', icon: 'assets/fc247f30372bf22b.webp', awIcon: 'assets/49383d96e422a6ef.webp' },
-            serina: { full: 'assets/743f23c7aedbe034.webp', awFull: 'assets/5ea1f547306e169b.webp', icon: 'assets/57c062d3634b6f94.webp', awIcon: 'assets/601f616345b4a842.webp' },
+            serina: { full: 'assets/743f23c7aedbe034.webp', awFull: 'assets/5ea1f547306e169b.webp', icon: 'assets/5b1fdce0935dc80a.webp', awIcon: 'assets/a72e7f630bd05c74.webp' },
             aoi: { full: 'assets/e93286feac854284.webp', awFull: 'assets/14869684fe1e8a1c.webp', icon: 'assets/f6715ea8f78857b2.webp', awIcon: 'assets/f9758b39ad0d9c61.webp' },
             leila: { full: 'assets/a2e5919bad0e262b.webp', awFull: 'assets/236ab79d0f174677.webp', icon: 'assets/197f82d37ba34e84.webp', awIcon: 'assets/04090d4504da97f1.webp' },
             honoka: { full: 'assets/d5aeac7ce3d80799.webp', awFull: 'assets/f02bbdf12b5251b4.webp', icon: 'assets/d463220adaab3b6a.webp', awIcon: 'assets/fbea5387e70f8596.webp' },
@@ -4514,7 +4514,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.730120';
+        const GAME_VERSION = '4.99.731120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5018,12 +5018,15 @@ const SE_AUDIO = {
                 }
             }
             const terrain = [];
-            // 壁ドラフト：ボス階はボス属性の防御線フォーメーションでボス側を遮る（BFS検証済み配置のみ）
-            if (isBossFloor && enemies.length) {
+            // 属性壁ステージ：ボス階は常に防御線フォーメーション、通常階は30%で壁フォーメーション（残り70%は岩・トゲ・泉の従来地形）。
+            // 壁属性はボス属性に依らず火・氷・土・雷からランダム（結界はパターン側で混入）。配置はBFS検証済みのみ（generateWallFormation）。
+            const wallStage = enemies.length && (isBossFloor || Math.random() < 0.3);
+            if (wallStage) {
                 const boss = enemies[0];
                 const foeCells = [];
                 enemies.forEach(e => { for (let dx = 0; dx < (e.size || 1); dx++) for (let dy = 0; dy < (e.size || 1); dy++) foeCells.push({ x: e.x + dx, y: e.y + dy }); });
-                const form = generateWallFormation(COLS, ROWS, boss.element, { bossCell: { x: boss.x + Math.floor((boss.size || 1) / 2), y: boss.y + Math.floor((boss.size || 1) / 2) }, extraBlocked: foeCells });
+                const wallEl = ['fire', 'ice', 'earth', 'thunder'][Math.floor(Math.random() * 4)];
+                const form = generateWallFormation(COLS, ROWS, wallEl, { bossCell: { x: boss.x + Math.floor((boss.size || 1) / 2), y: boss.y + Math.floor((boss.size || 1) / 2) }, extraBlocked: foeCells });
                 form.cells.forEach(c => terrain.push(c));
             }
             const formKeys = new Set(terrain.map(t => t.x + ',' + t.y));
@@ -6025,7 +6028,7 @@ const SE_AUDIO = {
         // 【契約】generateWallFormation(cols, rows, element, opts)
         // 役割：防御線フォーメーションをランダムに1つ生成し、BFS検証（wallLayoutPathOk）を通った配置だけを返す共通生成。
         // 約束：属性は fire/ice/earth/thunder のみ（それ以外は earth）。opts.extraBlocked（敵・既存地形）と重なるマスは除外。10回失敗時は隙間付き直線を削って検証を通す。乱数はパターンと隙間の抽選のみ（ランごとに変わる）。
-        // 呼び出し元：generateEndlessWave（ボス階）／loadWave（wallFormation 指定ウェーブ）。
+        // 呼び出し元：generateEndlessWave（ボス階は常時・通常階は30%）／loadWave（wallFormation 指定ウェーブ）。
         function generateWallFormation(cols, rows, element, opts) {
             opts = opts || {};
             const el = ['fire', 'ice', 'earth', 'thunder'].includes(element) ? element : 'earth';
