@@ -4514,7 +4514,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.731120';
+        const GAME_VERSION = '4.99.732120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6702,7 +6702,10 @@ const SE_AUDIO = {
                 const step = plan.path[i];
                 const pre = new Map();
                 state.allies.forEach(u => { if (u.hp > 0) pre.set(u, { x: u.x, y: u.y }); });
-                stepMoveUnit(mover, step.x, step.y);
+                // 計画経路を1歩ずつそのまま実行する（v732）。stepMoveUnit の軸再選択で経路外へ回り込むと、シミュレーション（foeApplyDrag）と実行結果がずれ、入れ替え相手が横へずれる。隣接していない／入れない歩はそこで打ち切る（foeApplyDrag の break と同じ）。
+                if (Math.abs(step.x - mover.x) + Math.abs(step.y - mover.y) !== 1 || !canDragEnter(mover, step.x, step.y)) break;
+                executeSwapOrMove(mover, step.x, step.y);
+                armMoveTimer();
                 renderUnits();
                 pre.forEach((p, u) => {
                     if (u.hp <= 0 || (u.x === p.x && u.y === p.y)) return;
@@ -11344,6 +11347,29 @@ const SE_AUDIO = {
             const sk = (c && typeof skinEntryOf === 'function') ? skinEntryOf(c) : null;
             return (sk && sk.skillDesc) ? sk.skillDesc : (pat ? pat.desc : '');
         }
+                /* 【契約】knockbackEnemy(ally, enemy, color)（v732：n1/p10/knockbackAll の重複を正規化）
+           役割：スキル命中した敵を攻撃者から離れる方向へ1マス吹き飛ばす。斜め方向は距離の大きい軸へ寄せる（横ずれの向きを攻撃者の位置から一意に決める）。
+           入力：攻撃者 ally（吹き飛ばし原点）、対象 enemy、表示色。
+           約束：移動先が塞がれている場合は激突ダメージ（攻撃者ATK×0.4）。乱数は消費しない。対象の生死・回避の判定は呼び出し側が行う。
+           呼び出し元：executeParticipantSkill のスキル命中処理。 */
+        function knockbackEnemy(ally, enemy, color) {
+            let kx = Math.sign(enemy.x - ally.x);
+            let ky = Math.sign(enemy.y - ally.y);
+            if (kx === 0 && ky === 0) ky = -1;
+            if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
+            const nx = enemy.x + kx, ny = enemy.y + ky;
+            const terr = getTerrainAt(nx, ny);
+            const blocked = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || isBlockingTerrain(terr) || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
+            if (!blocked) {
+                enemy.x = nx; enemy.y = ny;
+                updateUnitElementPosition(enemy);
+                showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', color, '13px');
+            } else {
+                const crash = Math.round(ally.atk * 0.4);
+                landHit(enemy, ally, crash, 'crash');
+                showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
+            }
+        }
         async function executeParticipantSkill(ally, p, chainMult, deferredDirect, applyDirectHit, multScale = 1, opts = {}) {
                     // 敵が既に全滅していれば攻撃スキルはスキップ（回復は実行）
                     const baseSkillInfo = skillPatternOf(ally) || SKILL_PATTERNS.cross_slash;
@@ -11967,60 +11993,9 @@ const SE_AUDIO = {
                             if (enemy.hp > 0 && !lhS.evaded && skillInfo.charmRate && Math.random() < skillInfo.charmRate && tryApplyStatus(enemy, 'charm', cx)) { enemy.charmedStopT = Math.max(enemy.charmedStopT || 0, 1); addResBonus(enemy, 'charm'); showFloatingText(cx, enemy.y + 1.45, '魅了!', '#f9a8d4', '12px'); }
                             if (enemy.hp > 0 && !lhS.evaded && skillInfo.blindChance) applyBlindTo(enemy, '目眩まし!', skillInfo.blindChance, 1);
                             if (enemy.hp > 0 && !lhS.evaded && skillInfo.freezeChance && !isBossEnemy(enemy) && Math.random() < skillInfo.freezeChance && tryApplyStatus(enemy, 'freeze', cx)) { enemy.stunT = 1; enemy.stunKind = 'freeze'; addResBonus(enemy, 'freeze'); showFloatingText(cx, enemy.y + 1.45, '凍結!', '#93c5fd', '12px'); }
-                            if (ally.id === 'n1' && enemy.hp > 0 && !lhS.evaded && (enemy.size || 1) <= 1) {
-                                let kx = Math.sign(enemy.x - ally.x);
-                                let ky = Math.sign(enemy.y - ally.y);
-                                if (kx === 0 && ky === 0) ky = -1;
-                                if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
-                                const nx = enemy.x + kx, ny = enemy.y + ky;
-                                const terr = getTerrainAt(nx, ny);
-                                const blocked = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || isBlockingTerrain(terr) || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
-                                if (!blocked) {
-                                    enemy.x = nx; enemy.y = ny;
-                                    updateUnitElementPosition(enemy);
-                                    showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', '#fda4af', '13px');
-                                } else {
-                                    const crash = Math.round(ally.atk * 0.4);
-                                    landHit(enemy, ally, crash, 'crash');
-                                    showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
-                                }
-                            }
-                            if (ally.id === 'p10' && enemy.hp > 0 && !lhS.evaded && (enemy.size || 1) <= 1) {
-                                let kx = Math.sign(enemy.x - ally.x);
-                                let ky = Math.sign(enemy.y - ally.y);
-                                if (kx === 0 && ky === 0) ky = -1;
-                                if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
-                                const nx = enemy.x + kx, ny = enemy.y + ky;
-                                const terr = getTerrainAt(nx, ny);
-                                const blocked = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || isBlockingTerrain(terr) || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
-                                if (!blocked) {
-                                    enemy.x = nx; enemy.y = ny;
-                                    updateUnitElementPosition(enemy);
-                                    showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', '#6ee7b7', '13px');
-                                } else {
-                                    const crash = Math.round(ally.atk * 0.4);
-                                    landHit(enemy, ally, crash, 'crash');
-                                    showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
-                                }
-                            }
-                            if (skillInfo.knockbackAll && enemy.hp > 0 && !lhS.evaded && (enemy.size || 1) <= 1) {
-                                let kx = Math.sign(enemy.x - ally.x);
-                                let ky = Math.sign(enemy.y - ally.y);
-                                if (kx === 0 && ky === 0) ky = -1;
-                                if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
-                                const nx = enemy.x + kx, ny = enemy.y + ky;
-                                const terr = getTerrainAt(nx, ny);
-                                const blocked = nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || isBlockingTerrain(terr) || !!getUnitAt(nx, ny) || !!followerAt(nx, ny);
-                                if (!blocked) {
-                                    enemy.x = nx; enemy.y = ny;
-                                    updateUnitElementPosition(enemy);
-                                    showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', '#6ee7b7', '13px');
-                                } else {
-                                    const crash = Math.round(ally.atk * 0.4);
-                                    landHit(enemy, ally, crash, 'crash');
-                                    showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
-                                }
-                            }
+                            if (ally.id === 'n1' && enemy.hp > 0 && !lhS.evaded && (enemy.size || 1) <= 1) knockbackEnemy(ally, enemy, '#fda4af');
+                            if (ally.id === 'p10' && enemy.hp > 0 && !lhS.evaded && (enemy.size || 1) <= 1) knockbackEnemy(ally, enemy, '#6ee7b7');
+                            if (skillInfo.knockbackAll && enemy.hp > 0 && !lhS.evaded && (enemy.size || 1) <= 1) knockbackEnemy(ally, enemy, '#6ee7b7');
                             if (enemy.hp > 0 && !lhS.evaded && (skillInfo.root || skillInfo.rootChance)) {
                                 const rootOk = (skillInfo.rootChance === undefined || Math.random() < skillInfo.rootChance) && tryApplyStatus(enemy, 'root', cx);
                                 if (rootOk) {
@@ -16669,26 +16644,43 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             if (sbBtn) sbBtn.classList.toggle('hidden', !(state.endlessFloor > 0));
         }
 
+        /* 【契約】renderTerrain（v732：要素再利用で壁の瞬消えを防ぐ）
+           役割：地形タイルを描画する。既存タイル要素はマス＋種別キーで再利用し、壁の耐久段階（wallKey）が変わった時だけ画像を差し替える（innerHTML全消去→画像再生成による一瞬の消失を防ぐ）。
+           入力：state.terrain（各要素の x/y/type/element/hp）。
+           約束：表示内容・重ね順は従来どおり（タイルは地形配列順）。盤面サイズ変更時はキーに含まれる座標で位置も更新する。フィールドマークは renderFieldMarks が別途描く。
+           呼び出し元：renderAll／damageWall／地形変化箇所。 */
         function renderTerrain() {
-            terrainLayer.innerHTML = '';
+            const existing = new Map();
+            terrainLayer.querySelectorAll('.terrain-tile').forEach(el => { if (el.dataset.tkey) existing.set(el.dataset.tkey, el); });
+            const used = new Set();
             state.terrain.forEach(t => {
-                const el = document.createElement('div');
+                const wallKey = isWallTerrain(t) ? (t.type === 'barrier' ? 'wall_barrier' : 'wall_' + (t.element || 'earth')) + '_hp' + Math.max(1, Math.min(3, t.hp == null ? 3 : t.hp)) : null;
+                const tArt = wallKey ? TERRAIN_ART[wallKey] : TERRAIN_ART[t.type];
+                const tSrc = Array.isArray(tArt) ? tArt[(t.x * 7 + t.y * 13) % tArt.length] : tArt;
+                const tkey = t.x + ',' + t.y + ',' + t.type + ',' + (t.element || '');
+                let el = existing.get(tkey);
+                if (!el) {
+                    el = document.createElement('div');
+                    el.dataset.tkey = tkey;
+                }
+                used.add(tkey);
                 el.className = `terrain-tile terrain-${t.type}`;
                 el.style.width = `calc(${100 / COLS}% - 2px)`;
                 el.style.height = `calc(${100 / ROWS}% - 2px)`;
                 el.style.left = `calc(${(t.x / COLS) * 100}% + 1px)`;
                 el.style.top = `calc(${(t.y / ROWS) * 100}% + 1px)`;
-
-                const wallKey = isWallTerrain(t) ? (t.type === 'barrier' ? 'wall_barrier' : 'wall_' + (t.element || 'earth')) + '_hp' + Math.max(1, Math.min(3, t.hp == null ? 3 : t.hp)) : null;
-                const tArt = wallKey ? TERRAIN_ART[wallKey] : TERRAIN_ART[t.type];
-                const tSrc = Array.isArray(tArt) ? tArt[(t.x * 7 + t.y * 13) % tArt.length] : tArt;
-                if (tSrc) { el.style.alignItems = 'flex-end'; el.innerHTML = `<img src="${tSrc}" class="w-full h-full object-contain block" style="padding: 2px; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));">`; }
-                else if (t.type === 'rock') el.innerHTML = '<span class="text-xl sm:text-2xl drop-shadow"></span>';
-                else if (t.type === 'spike') el.innerHTML = '<span class="text-sm sm:text-base opacity-80"></span>';
-                else if (t.type === 'spring') el.innerHTML = '<span class="text-base sm:text-lg animate-pulse"></span>';
-
+                const artKey = wallKey || t.type;
+                if (el.dataset.artKey !== artKey) {
+                    el.dataset.artKey = artKey;
+                    if (tSrc) { el.style.alignItems = 'flex-end'; el.innerHTML = `<img src="${tSrc}" class="w-full h-full object-contain block" style="padding: 2px; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));">`; }
+                    else if (t.type === 'rock') el.innerHTML = '<span class="text-xl sm:text-2xl drop-shadow"></span>';
+                    else if (t.type === 'spike') el.innerHTML = '<span class="text-sm sm:text-base opacity-80"></span>';
+                    else if (t.type === 'spring') el.innerHTML = '<span class="text-base sm:text-lg animate-pulse"></span>';
+                    else el.innerHTML = '';
+                }
                 terrainLayer.appendChild(el);
             });
+            existing.forEach((el, k) => { if (!used.has(k)) el.remove(); });
             renderFieldMarks();
         }
 
