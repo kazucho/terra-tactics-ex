@@ -524,7 +524,7 @@
         /* 【契約】ドット絵の飛び出し表示（v708）
            役割：チェーン攻撃時のドット絵差し替えを、アイコンマス内表示から「マスから飛び出す」表示にする（2026-12-14ユーザー承認モック chain_mock_board）。
            入力：.unit.dot-pop 配下の img.dot-chain-sprite（renderUnits の味方・敵・随行3ブランチが付ける）。
-           約束：スプライトは高さ175%・幅auto・最大幅140%の箱を scale(1.25) で実効175%（正方形スプライトは最大幅140%で律速され実効キャンバス1.75マス・キャラ高≒1.66マス、v715で2.0マスから縮小）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。ドット表示中の発光は攻撃者（.dot-attacker）のみで、挟撃／チェーン枠光は付けない（v709）。
+           約束：スプライトは高さ150%・幅auto・最大幅120%の箱を scale(1.25) で実効150%（正方形スプライトは最大幅120%で律速され実効キャンバス1.5マス・キャラ高≒1.43マス、v717で1.75マスから縮小）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。ドット表示中の発光は攻撃者（.dot-attacker）のみで、挟撃／チェーン枠光は付けない（v709）。
                  重なり順はユニット要素の z-index で決める：下の行ほど手前、同じ行では左ほど手前（dotPopZIndex）。スプライト自体は z-index:1 で状態バッジ・チップ・HPバー（z-index:10）と状態オーバーレイ（6）より下に置き、ダメージポップアップ（z-index:100）より上には出さない。
                  HPバー・チップ・バッジの位置は従来どおり（マス内下部・上部）。表示のみで演出時間・乱数・ダメージ・判定に影響しない。
            呼び出し元：renderUnits（味方／敵／随行ブランチ）。 */
@@ -539,7 +539,7 @@
         #ambience-layer { overflow: hidden; border-radius: inherit; }
         #fx-svg { overflow: visible; }
         body { overflow-x: clip; }
-        .unit img.unit-avatar.dot-chain-sprite { position: absolute; left: 50%; bottom: 0; height: 175%; width: auto; max-width: 140%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; z-index: 1; transform: translateX(-50%) scale(1.25); transform-origin: 50% 100%; pointer-events: none; }
+        .unit img.unit-avatar.dot-chain-sprite { position: absolute; left: 50%; bottom: 0; height: 150%; width: auto; max-width: 120%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; z-index: 1; transform: translateX(-50%) scale(1.25); transform-origin: 50% 100%; pointer-events: none; }
         /* 召喚出現（v708、v709で1秒化）：全参加者が足元アンカーから拡大＋わずかに上昇して同時出現し、足元に光のバースト。約1秒で演出ゲートに直列化し、召喚完了後に攻撃順の発光＋ダメージ数字が続く（召喚中は誰も発光しない） */
         .unit.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummon 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummon { 0% { transform: translateX(-50%) translateY(7%) scale(0.5); opacity: 0.2; filter: brightness(2.6) saturate(1.4); } 45% { transform: translateX(-50%) translateY(-2.5%) scale(1.34); opacity: 1; filter: brightness(1.5) saturate(1.15); } 72% { transform: translateX(-50%) translateY(0.8%) scale(1.21); filter: brightness(1.12); } 100% { transform: translateX(-50%) translateY(0) scale(1.25); opacity: 1; filter: brightness(1); } }
@@ -4464,7 +4464,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.716120';
+        const GAME_VERSION = '4.99.717120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -15071,9 +15071,9 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             const units = [...(state.allies || []), ...(state.enemies || [])];
             if (state.twin) units.push(state.twin);
             if (state.luce) units.push(state.luce);
-            const u = units.find(u => u && u.x !== undefined && dotSpriteShown(u) && Math.abs(gridX - (u.x + (u.size || 1) / 2)) <= 0.75 && gridY >= u.y - 1.8 && gridY <= u.y + 1.3);
+            const u = units.find(u => u && u.x !== undefined && dotSpriteShown(u) && Math.abs(gridX - (u.x + (u.size || 1) / 2)) <= 0.75 && gridY >= u.y - 1.55 && gridY <= u.y + 1.3);
             if (!u) return gridY;
-            const anchored = u.y - 0.61 + (gridY - (u.y + 0.3)) * 0.45;
+            const anchored = u.y - 0.36 + (gridY - (u.y + 0.3)) * 0.45;
             return anchored; // v715: 下限なし（最上段でも頭上＝盤面より上へ出す）
         }
         function dotUnitAtCell(x, y) {
@@ -15082,7 +15082,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             if (state.luce) units.push(state.luce);
             return units.find(u => u && u.x === x && u.y === y && dotSpriteShown(u)) || null;
         }
-        function dotFxShift(cells) { return (cells || []).some(c => dotUnitAtCell(c.x, c.y)) ? 0.7 : 0; }
+        function dotFxShift(cells) { return (cells || []).some(c => dotUnitAtCell(c.x, c.y)) ? 0.6 : 0; }
         // 【契約】setDotAttacker(u) / dotAttackerActive(u)
         // 役割：チェーン攻撃中、「今まさに攻撃している参加者」だけに発光アウトラインを付けるための状態管理（2026-12-14ユーザー承認モック）。
         // 入力：u＝攻撃解決中の参加ユニット。
