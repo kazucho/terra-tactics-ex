@@ -4464,7 +4464,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.715120';
+        const GAME_VERSION = '4.99.716120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -9042,6 +9042,7 @@ const SE_AUDIO = {
 
         function clearChainFxLayers() {
             document.querySelectorAll('.chain-beam-layer, .chain-sparkle-layer').forEach(el => el.remove());
+            state._chainBeamCtx = null;
         }
         async function showChainBanner(count, mult) {
             const box = document.getElementById('chain-banner');
@@ -9130,8 +9131,24 @@ const SE_AUDIO = {
             beam.className = 'chain-beam-layer';
             beam.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="filter: drop-shadow(0 0 6px rgba(125,211,252,0.8));">${lines}</svg>`;
             layer.appendChild(beam);
+            state._chainBeamCtx = { participants, enemies, p, sig: chainBeamSig(participants, enemies) };
             // 線はこのグループの参加者同士だけを結ぶ。盤面全体への装飾（瞬き・流れ星）は置かない。
-            // 消去はグループ解決の終了時（clearChainFxLayers）と次グループ表示時に行う
+            // 消去はグループ解決の終了時（clearChainFxLayers）と次グループ表示時に行う。参加者・対象敵が吹き飛ばし等で動いたら refreshChainBeams で現在のマス中心へ引き直す（v715監査：線の置き去り防止）
+        }
+
+        // 【契約】chainBeamSig(participants, enemies) / refreshChainBeams()
+        // 役割：表示中のチェーン線が「現在の位置で描かれたものか」を判定し、参加者・対象敵が吹き飛ばし・重力反発・引力で動いた後も線が旧マスに残らないよう引き直す。
+        // 入力：participants／enemies＝showChainBeams に渡した参加者・対象敵（state._chainBeamCtx 経由）。
+        // 約束：線が表示されていない時（ctx なし）と、位置・生存が前回描画から変わっていない時は、何もしない（再描画のたびに線を作り直して明滅させない）。引き直しは showChainBeams の同一判定（空マス区間のみ・参加者のマス中心だけを結ぶ）で、ダメージ・乱数・解決順序には影響しない。
+        // 呼び出し元：updateUnitElementPosition（移動直後）／renderUnits（再描画の末尾。引力・位相ずらし等 uuep を通らない移動も拾う）。
+        function chainBeamSig(participants, enemies) {
+            return (participants || []).concat(enemies || []).map(u => u.x + ',' + u.y + ',' + (u.hp > 0 ? 1 : 0)).join('|');
+        }
+        function refreshChainBeams() {
+            const ctxB = state._chainBeamCtx;
+            if (!ctxB) return;
+            if (chainBeamSig(ctxB.participants, ctxB.enemies) === ctxB.sig) return;
+            showChainBeams(ctxB.participants, ctxB.enemies, ctxB.p);
         }
 
         function playChainEffects(participants, pincerIds) {
@@ -11954,7 +11971,7 @@ const SE_AUDIO = {
         }
         function zoomSkillUser(unit) {
             if (!unit) return;
-            const el = document.getElementById('unit-' + unit.id);
+            const el = document.getElementById(unitElId(unit));
             if (!el) return;
             el.classList.add('skill-zoom');
             setTimeout(() => el.classList.remove('skill-zoom'), 900 * fxScale());
@@ -16120,7 +16137,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 if (_sf) el.classList.add('shadow-foe');
                 const tintStyle = (_sf || enemy.tint) ? ` style="filter:${[_sf, enemy.tint].filter(Boolean).join(' ')}"` : '';
                 if (statusShiver(enemy)) el.classList.add('status-shiver');
-                const dotActiveE = dotChainActive(enemy);
+                const dotActiveE = dotChainActive(enemy) || dotPairOwnerActive(enemy); // ペア所有者は通常は攻撃側（味方ブランチ）だが、陣営入替時の非対称を残さない（v715監査）
                 const dotExitE = !dotActiveE && dotExitActive(enemy);
                 const dotChainSrcE = (dotActiveE || dotExitE) ? dotFullOf(enemy) : '';
                 if (dotChainSrcE) { el.classList.add('dot-pop'); el.style.zIndex = dotPopZIndex(enemy.x, enemy.y); if (dotExitE) el.classList.add('dot-exiting'); else if (dotSummoning()) { el.classList.add('dot-summoning'); el.style.setProperty('--dot-summon-delay', `-${Math.min(DOT_SUMMON_MS, dotSummonElapsed())}ms`); } }
@@ -16207,12 +16224,13 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             prevAliveMap = new Map();
             state.allies.forEach(u => { if (u.hp > 0) prevAliveMap.set(u, { x: u.x, y: u.y, size: 1, html: ghostAvatarHtml(u, true) }); });
             state.enemies.forEach(u => { if (u.hp > 0) prevAliveMap.set(u, { x: u.x, y: u.y, size: u.size || 1, html: ghostAvatarHtml(u, false) }); });
+            refreshChainBeams();
         }
 
         function unitElId(u) { return u && u._mirror ? `unit-${u._camp}-${u.id}` : `unit-${u ? u.id : ''}`; }
         // 【契約】updateUnitElementPosition(unit)
         // 役割：ユニット要素を現在セルへ寄せる共通処理（ドラッグ確定・吹き飛ばし・重力反発などの移動全般）。
-        // 約束：スプライトは .unit 要素の中にあるため要素と一緒に動く。ドット表示中（参加者・ペア所有者・退場中）は新しいセルで z 順（dotPopZIndex）も引き直し、移動前のセルの重なり順を残さない。ドット非表示時は z に触れない（従来どおり）。表示のみで判定・乱数に影響しない。
+        // 約束：スプライトは .unit 要素の中にあるため要素と一緒に動く。ドット表示中（参加者・ペア所有者・退場中）は新しいセルで z 順（dotPopZIndex）も引き直し、移動前のセルの重なり順を残さない。ドット非表示時は z に触れない（従来どおり）。チェーン線表示中は refreshChainBeams で線も現在位置へ引き直す。表示のみで判定・乱数に影響しない。
         // 呼び出し元：stepMoveUnit／ドラッグ確定／吹き飛ばし（knockbackAll・敵effect・重力反発）／転送系スキル。
         function updateUnitElementPosition(unit) {
             const el = document.getElementById(unitElId(unit));
@@ -16221,6 +16239,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 el.style.top = `${(unit.y / ROWS) * 100}%`;
                 if (dotChainActive(unit) || dotExitActive(unit) || dotPairOwnerActive(unit)) el.style.zIndex = dotPopZIndex(unit.x, unit.y);
             }
+            refreshChainBeams();
         }
 
         // 【契約】updateVsBoothBadge()
