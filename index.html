@@ -551,6 +551,20 @@
         .unit.dot-pop .unit-inner::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 160%; height: 30%; transform: translateX(-50%) scale(0.4, 0.5); transform-origin: 50% 100%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.9) 0%, rgba(250, 204, 21, 0.38) 42%, rgba(250, 204, 21, 0) 70%); opacity: 0; z-index: 2; pointer-events: none; }
         .unit.dot-summoning .unit-inner::after { animation: dotSummonGlow 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummonGlow { 0% { opacity: 0; transform: translateX(-50%) scale(0.35, 0.45); } 22% { opacity: 0.95; transform: translateX(-50%) scale(1.05, 0.9); } 55% { opacity: 0.55; transform: translateX(-50%) scale(1.2, 1); } 100% { opacity: 0; transform: translateX(-50%) scale(1.3, 1.05); } }
+        /* 【契約】召喚魔法陣（v729、ユーザー承認モック summon_board.gif）
+           役割：ドット召喚出現の1秒間、足元に薄い金色の魔法陣を出す。底の輪は0.55→1.35マス幅へ展開し、小さい輪2つが約0.35／0.6マス高さまで立ち上がる。キャラは輪より前（底の輪の前弧だけ足元に薄く重なる）。
+           約束：全体1秒で既存の召喚ゲート（DOT_SUMMON_MS）と一致し、キャラが拡大しきる終盤15%で消える。再描画時は --dot-summon-delay の負遅延で途中再生（既存方式）。ドット演出OFF・通常アイコン時は summonCircleHtml が空を返すため出ない。表示のみで判定・乱数・ダメージ・解決順序に影響しない。外す場合はこのCSSブロックと summonCircleHtml を消すだけでよい（可逆）。
+           呼び出し元：renderUnits（味方／敵／随行ブランチ）→ summonCircleHtml。 */
+        .summon-circle { position: absolute; inset: 0; pointer-events: none; }
+        .summon-circle .sc-ring { position: absolute; left: 50%; bottom: -4%; opacity: 0; pointer-events: none; }
+        .summon-circle .sc-base { width: 135%; z-index: 0; animation: scBase 1s ease-out var(--dot-summon-delay, 0s) both; }
+        .summon-circle .sc-rise1 { width: 108%; z-index: 0; animation: scRise1 1s ease-out var(--dot-summon-delay, 0s) both; }
+        .summon-circle .sc-rise2 { width: 80%; z-index: 0; animation: scRise2 1s ease-out var(--dot-summon-delay, 0s) both; }
+        .summon-circle .sc-front { width: 135%; z-index: 2; clip-path: inset(58% 0 0 0); animation: scFront 1s ease-out var(--dot-summon-delay, 0s) both; }
+        @keyframes scBase { 0% { opacity: 0; transform: translateX(-50%) scale(0.41); } 18% { opacity: 0.55; } 45% { transform: translateX(-50%) scale(0.82); } 72% { transform: translateX(-50%) scale(0.97); } 85% { opacity: 0.5; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) scale(1); } }
+        @keyframes scRise1 { 0%, 22% { opacity: 0; transform: translateX(-50%) translateY(0) scale(0.6); } 45% { opacity: 0.34; transform: translateX(-50%) translateY(-38%) scale(0.9); } 72% { transform: translateX(-50%) translateY(-48%) scale(1); } 85% { opacity: 0.3; } 100% { opacity: 0; transform: translateX(-50%) translateY(-50%) scale(1); } }
+        @keyframes scRise2 { 0%, 40% { opacity: 0; transform: translateX(-50%) translateY(-20%) scale(0.6); } 65% { opacity: 0.24; transform: translateX(-50%) translateY(-95%) scale(0.95); } 85% { opacity: 0.2; transform: translateX(-50%) translateY(-110%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-113%) scale(1); } }
+        @keyframes scFront { 0% { opacity: 0; transform: translateX(-50%) scale(0.41); } 18% { opacity: 0.3; } 45% { transform: translateX(-50%) scale(0.82); } 72% { transform: translateX(-50%) scale(0.97); } 85% { opacity: 0.27; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) scale(1); } }
         /* 攻撃終了時の退場：素早く縮小＋フェード */
         .unit img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOut 0.35s ease-in forwards; }
         @keyframes dotSummonOut { 0% { transform: translateX(-50%) translateY(0) scale(1.25); opacity: 1; } 100% { transform: translateX(-50%) translateY(5%) scale(0.55); opacity: 0; } }
@@ -4500,7 +4514,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.728120';
+        const GAME_VERSION = '4.99.729120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -15696,6 +15710,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             b.setAttribute('aria-pressed', state.dexDotIcon ? 'true' : 'false');
         }
         const DOT_SUMMON_MS = 1000, DOT_EXIT_MS = 350, DOT_GLOW_DWELL_MS = 1000;
+        const SUMMON_CIRCLE_ART = 'assets/3e1b64c9bda55605.webp'; // v729 召喚魔法陣（400x267、黒背景を輝度→アルファ変換済み）
         // 【契約】setDotChain(participants) / clearDotChain() / dotChainActive(u)
         // 役割：チェーン攻撃の演出中だけ、参加者の盤面アバターをドット絵へ差し替えるための状態管理。
         // 入力：participants＝そのグループの参加ユニット配列。
@@ -15732,6 +15747,16 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         function dotExitFolActive(kind) { return dotEnabled() && !!(state._dotExit && state._dotExit.folKind === kind && performance.now() < state._dotExit.until); }
         function dotSummonElapsed() { return state._dotSummonAt ? performance.now() - state._dotSummonAt : Infinity; }
         function dotSummoning() { return dotEnabled() && dotSummonElapsed() < DOT_SUMMON_MS; }
+        // 【契約】summonCircleHtml()
+        // 役割：ドット召喚出現（1秒）の足元に薄い金色の魔法陣（底の輪＋立ち上がる輪2つ＋前弧）を出す（v729）。
+        // 入力：なし（dotSummoning() と SUMMON_CIRCLE_ART を読む）。
+        // 約束：召喚中のみHTMLを返し、それ以外は空文字。輪はキャラより後ろで、前弧のみ足元に薄く重なる。長さは既存の召喚ゲート（DOT_SUMMON_MS=1000ms）に一致し、拡大しきる終盤で消える。ドット演出OFF・通常アイコン時は出ない。表示のみで判定・乱数・ダメージ・解決順序・待ち時間に影響しない。外す場合はこの関数と .summon-circle CSS ブロックを消すだけでよい（可逆）。
+        // 呼び出し元：renderUnits（味方／敵／随行ブランチ、ドット差し替え時のみ）。
+        function summonCircleHtml() {
+            if (!dotSummoning()) return '';
+            const art = SUMMON_CIRCLE_ART;
+            return `<div class="summon-circle"><img src="${art}" class="sc-ring sc-base"><img src="${art}" class="sc-ring sc-rise1"><img src="${art}" class="sc-ring sc-rise2"><img src="${art}" class="sc-ring sc-front"></div>`;
+        }
         function dotSpriteShown(u) {
             if (!u || !dotEnabled()) return false;
             if (dotChainActive(u) || dotPairOwnerActive(u) || dotExitActive(u)) return true;
@@ -16789,7 +16814,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
 
                 el.innerHTML = `
                     <div class="unit-inner">
-                        ${avatarHtml}
+                        ${dotChainSrc ? summonCircleHtml() : ''}${avatarHtml}
                         ${statusOverlayHtml(ally)}
                         ${statusBadgesHtml(ally, ally._camp === 'F')}
                         <div class="unit-chip">
@@ -16852,7 +16877,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
 
                 el.innerHTML = `
                     <div class="unit-inner">
-                        ${enemyAvatar}
+                        ${dotChainSrcE ? summonCircleHtml() : ''}${enemyAvatar}
                         ${statusOverlayHtml(enemy)}
                         ${statusBadges}
                         <div class="unit-chip">
@@ -16905,7 +16930,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const dotFolSrc = (dotFolActive || dotFolExit) ? dotFollowerFull(kind, !!(state.allies.find(a => a.id === f.ownerId) && isAwakened(state.allies.find(a => a.id === f.ownerId)))) : '';
                 if (dotFolSrc) { el.classList.add('dot-pop'); el.style.zIndex = dotPopZIndex(f.x, f.y); if (dotFolExit) el.classList.add('dot-exiting'); else if (dotSummoning()) { el.classList.add('dot-summoning'); el.style.setProperty('--dot-summon-delay', `-${Math.min(DOT_SUMMON_MS, dotSummonElapsed())}ms`); } }
                 el.innerHTML = dotFolSrc
-                    ? `<div class="unit-inner" style="border:2px solid ${ring}; border-radius:10px;"><img src="${dotFolSrc}" class="unit-avatar dot-chain-sprite${dotFolExit ? ' dot-exit' : ''}"><div class="unit-chip">${chipText}</div>${hpBarF}</div>`
+                    ? `<div class="unit-inner" style="border:2px solid ${ring}; border-radius:10px;">${summonCircleHtml()}<img src="${dotFolSrc}" class="unit-avatar dot-chain-sprite${dotFolExit ? ' dot-exit' : ''}"><div class="unit-chip">${chipText}</div>${hpBarF}</div>`
                     : `<div class="unit-inner"><img src="${imgSrc}" class="absolute inset-0 w-full h-full object-cover" style="${objPos}border-radius:10px; outline:2px solid ${ring}; outline-offset:-2px;"><div class="unit-chip">${chipText}</div>${hpBarF}</div>`;
                 unitLayer.appendChild(el);
             });
