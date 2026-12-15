@@ -573,6 +573,7 @@
         #cutin-overlay.aw-cutin .aw-cutin-full { position: absolute; right: 1%; bottom: 4%; height: min(60vh, 140vw); width: auto; max-width: 58vw; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.55)); }
         .char-art-preview-img { height: var(--cutin-art-h); width: auto; max-width: 100%; object-fit: contain; margin: 0 auto; display: block; }
         .char-cutin-preview-img { width: 100%; height: auto; aspect-ratio: 1600 / 533; object-fit: contain; display: block; }
+        .cutin-art-wrapper img.dot-cutin-art { image-rendering: pixelated; }
         #cutin-overlay.aw-cutin .cutin-text-box { left: 0; right: 0; bottom: 21%; max-width: none; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,0.55) 32%, rgba(0,0,0,0.55) 68%, transparent); padding: 20px 10px; }
         #cutin-skill-title { white-space: nowrap; }
         #cutin-overlay.aw-cutin #cutin-skill-title { font-size: clamp(34px, 9.5vw, 58px); }
@@ -4482,7 +4483,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.724120';
+        const GAME_VERSION = '4.99.725120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -5549,6 +5550,7 @@ const SE_AUDIO = {
             else if (kind === 'esper') { img = esperIconOf(f.esperKind, aw); chip = `${esperInfoOf(f.esperKind).name || ''}`; }
             else if (kind === 'wraith') { const p = artEntryOf(f); img = p ? p.icon : ''; chip = '死霊'; ring = '#93c5fd'; objPos = 'opacity:0.55; filter:brightness(1.7) saturate(0.2);'; }
             else { img = f.imgSrc || artEntryOf(f).icon || ''; chip = (f.conv === 'persuade' ? '懐柔 ' : f.conv === 'obedience' ? '服従 ' : f.conv === 'train' ? 'トレイン ' : '') + (f.name || ''); ring = '#fcd34d'; }
+            if (state.dexDotIcon) { const dimg = dotFollowerIcon(kind, aw) || (f ? dotIconOf(f) : ''); if (dimg) { img = dimg; objPos = (kind === 'wraith' ? objPos : '') + 'image-rendering:pixelated;'; } }
             return { img, chip, ring, objPos };
         }
         function folViewImg(kind, f, ownerUnits) {
@@ -7594,9 +7596,9 @@ const SE_AUDIO = {
             (state.allies || []).forEach(a => {
                 addPreset(a.presetArt);
                 addVal(a.customIconData); addVal(a.customFullArtData); addVal(a.customCutinData);
-                const dd = dotEnabled() ? dotEntryOf(a) : null; if (dd) { addVal(dd.full); addVal(dd.awFull); addVal(dd.evoFull); addVal(dd.evoIcon); }
+                const dd = dotEnabled() ? dotEntryOf(a) : null; if (dd) { addVal(dd.full); addVal(dd.awFull); addVal(dd.evoFull); addVal(dd.evoIcon); if (state.dexDotIcon) { addVal(dd.icon); addVal(dd.awIcon); } }
             });
-            (state.enemies || []).forEach(e => { addPreset(e.presetArt); const de = dotEnabled() ? dotEntryOf(e) : null; if (de) { addVal(de.full); addVal(de.awFull); } });
+            (state.enemies || []).forEach(e => { addPreset(e.presetArt); const de = dotEnabled() ? dotEntryOf(e) : null; if (de) { addVal(de.full); addVal(de.awFull); if (state.dexDotIcon) { addVal(de.icon); addVal(de.awIcon); } } });
             if (typeof FOLLOWER_ART !== 'undefined') {
                 if (state.pet) { addVal(FOLLOWER_ART.pet); addVal(FOLLOWER_ART.petAw); }
                 if (state.knight) addVal(FOLLOWER_ART.knight);
@@ -9351,6 +9353,17 @@ const SE_AUDIO = {
         function awCutinArtHtml(ally, bannerSrc) {
             return `<img src="${bannerSrc}" alt="${ally ? ally.name : ''}" class="aw-cutin-art">`;
         }
+        // 【契約】dotCutinArtHtml(ally)
+        // 役割：ドットアイコン表示（tt_dexdot ON）時のスキルカットイン絵をドット絵スプライトへ差し替える共通口。
+        // 入力：ally＝発動ユニット（dotFullOf でスキン・覚醒・進化を反映したスプライトを取る）。
+        // 約束：ON時は通常・覚醒とも同じ立ち絵表示（通常カットインの舞台）でスプライトを大きく出す（覚醒時も横長バナーは使わない）。素材が無い場合は null を返し、呼び出し側が従来絵へフォールバックする。表示時間・演出ゲート・乱数は変えない。
+        // 呼び出し元：playFullScreenCutinImpl／playFreeCutinImpl（随行カットインは dotFollowerFull 経由）。
+        function dotCutinArtHtml(ally) {
+            if (!state.dexDotIcon) return null;
+            if (ally && ally._foe && !ally._mirror) return null; // ストーリー／EXTRAの敵カットインは従来絵（VSミラーユニットのみドット）
+            const src = dotFullOf(ally);
+            return src ? `<img src="${src}" alt="${ally ? ally.name : ''}" class="dot-cutin-art">` : null;
+        }
 
         async function showCutinCore(opts) {
             if (state.cutinSpeedMode === 2) return;
@@ -9387,7 +9400,11 @@ const SE_AUDIO = {
             const evoCutin = isEvolved(ally) ? evoCutinSrcOf(ally) : '';
             const isAwCutin = isAwakened(ally) || !!evoCutin;
             let artHtml;
-            if (isAwCutin) {
+            const dotCutinHtml = dotCutinArtHtml(ally);
+            const dotCutinOn = !!dotCutinHtml;
+            if (dotCutinOn) {
+                artHtml = dotCutinHtml;
+            } else if (isAwCutin) {
                 const awSrc = evoCutin || awCutinSrcOf(ally);
                 artHtml = awCutinArtHtml(ally, awSrc);
             } else {
@@ -9396,7 +9413,7 @@ const SE_AUDIO = {
             }
             if (ally._shadowFoe) artHtml = artHtml.replace(/<(img|svg)\b/, `<$1 style="filter:${SHADOW_FOE_FILTER}"`);
             await showCutinCore({
-                themeKey: ally.cutinTheme, durSec, fullscreen: isAwCutin,
+                themeKey: ally.cutinTheme, durSec, fullscreen: dotCutinOn ? false : isAwCutin,
                 subHtml: `${ally._subLabel || jobInfo.name} ・ ${ally.name} ${wInfo.icon}${kindLabel ? ' ・ ' + kindLabel : ''}`,
                 titleText: `${titleOverride || ally.skillName}`,
                 titleColor: (ELEMENTS[ally.element] || {}).color || '#ffffff',
@@ -9635,7 +9652,11 @@ const SE_AUDIO = {
             const durSec = state.cutinSpeedMode === 0 ? 1.92 : 0.52;
             const awakened = isAwakened(ally);
             let artHtml = '';
-            if (awakened) {
+            const dotCutinHtml = dotCutinArtHtml(ally);
+            const dotCutinOn = !!dotCutinHtml;
+            if (dotCutinOn) {
+                artHtml = dotCutinHtml;
+            } else if (awakened) {
                 const art = ally.customCutinData || (usesCustomArt(ally) ? '' : cutinArtOf(ally));
                 if (!art) return;
                 artHtml = awCutinArtHtml(ally, art);
@@ -9644,7 +9665,7 @@ const SE_AUDIO = {
                 artHtml = src ? `<img src="${src}" alt="">` : getBuiltInFullBodySVG(ally.presetArt || 'knight');
             }
             await showCutinCore({
-                themeKey: ally.cutinTheme, durSec, fullscreen: awakened,
+                themeKey: ally.cutinTheme, durSec, fullscreen: dotCutinOn ? false : awakened,
                 subHtml: `${ally.name} ・ 放浪者`,
                 titleText: `${title}`, titleColor: '#fcd34d',
                 artHtml, tailMs: 120
@@ -10226,12 +10247,13 @@ const SE_AUDIO = {
             const isSpirit = kind === 'spirit' || isBaby;
             const art = isBaby ? ((typeof PRESET_ART !== 'undefined' && PRESET_ART.babyfox) ? PRESET_ART.babyfox.full : FOLLOWER_ART.spirit) : (isSpirit ? (aw ? FOLLOWER_ART.spiritAw : FOLLOWER_ART.spirit) : (aw ? FOLLOWER_ART.petAw : FOLLOWER_ART.pet));
             const durSec = state.cutinSpeedMode === 0 ? 1.15 : 0.45;
+            const dotFolCutinSrc = state.dexDotIcon ? dotFollowerFull(kind, aw) : '';
             await showCutinCore({
-                themeKey: isSpirit ? 'holy' : 'crimson', durSec, fullscreen: aw,
+                themeKey: isSpirit ? 'holy' : 'crimson', durSec, fullscreen: dotFolCutinSrc ? false : aw,
                 subHtml: isBaby ? `召喚精霊 ・ 子狐シロ（${owner ? owner.name : ''}）` : (isSpirit ? `召喚精霊 ・ 白狐（${owner ? owner.name : ''}）` : `子竜 ・ ペット（${owner ? owner.name : ''}）`),
                 titleText: isSpirit ? '霊尾旋風' : '紅蓮ブレス',
                 titleColor: isSpirit ? '#fcd34d' : '#fdba74',
-                artHtml: aw ? `<img src="${art}" alt="" class="aw-cutin-art">` : `<img src="${art}" alt="">`,
+                artHtml: dotFolCutinSrc ? `<img src="${dotFolCutinSrc}" alt="" class="dot-cutin-art">` : (aw ? `<img src="${art}" alt="" class="aw-cutin-art">` : `<img src="${art}" alt="">`),
                 tailMs: 120
             });
         }
@@ -13932,10 +13954,11 @@ const SE_AUDIO = {
                 el.style.top = `calc(${(t.y / ROWS) * 100}% + 2px)`;
                 if (t.ghostId) {
                     const gu = state.allies.find(a => a.id === t.ghostId);
-                    const src = gu ? iconSrcOf(gu) : '';
+                    const src = gu ? codexIconSrcOf(gu) : '';
                     if (src) {
                         const img = document.createElement('img');
                         img.className = 'tutorial-ghost';
+                        if (dotIconShown(gu)) img.style.imageRendering = 'pixelated';
                         img.src = src;
                         img.alt = '';
                         el.appendChild(img);
@@ -14742,7 +14765,7 @@ const SE_AUDIO = {
                 div.className = `relative rounded-xl p-1.5 text-center cursor-pointer border transition ${collectionFocusId === c.id ? 'ring-2 ring-sky-400' : ''} ${isOwned ? 'bg-slate-900 border-slate-700 hover:border-slate-500' : 'bg-slate-950 border-slate-800 opacity-70'}`;
                 const silArtHtml = isOwned ? '' : silhouetteImgHtml(c, 'h-14 w-auto object-contain');
                 div.innerHTML = isOwned
-                    ? `<div class="h-14 flex items-center justify-center overflow-hidden">${codexIconSrcOf(c) ? `<img src="${codexIconSrcOf(c)}" class="h-14 w-14 object-cover rounded-lg"${state.dexDotIcon ? ' style="image-rendering:pixelated"' : ''}>` : charArtHtml(c, 'h-14 w-auto object-contain')}</div><div class="text-[10px] font-bold text-slate-100 truncate">${c.name}</div><div class="text-[9px] text-slate-400 truncate">${(JOB_CLASSES[effChar(c).job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>`
+                    ? `<div class="h-14 flex items-center justify-center overflow-hidden">${codexIconSrcOf(c) ? `<img src="${codexIconSrcOf(c)}" class="h-14 w-14 object-cover rounded-lg"${dotIconShown(c) ? ' style="image-rendering:pixelated"' : ''}>` : charArtHtml(c, 'h-14 w-auto object-contain')}</div><div class="text-[10px] font-bold text-slate-100 truncate">${c.name}</div><div class="text-[9px] text-slate-400 truncate">${(JOB_CLASSES[effChar(c).job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>`
                     : `<div class="h-14 flex items-center justify-center overflow-hidden">${silArtHtml}</div><div class="text-[10px] font-bold ${CODEX_SECRET_IDS.includes(c.id) ? 'text-slate-600' : 'text-slate-200'} truncate">${CODEX_SECRET_IDS.includes(c.id) ? '？？？' : c.name}</div><div class="text-[9px] text-slate-400 truncate">${(JOB_CLASSES[effChar(c).job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>`;
                 div.onclick = () => { collectionFocusId = c.id; codexShowAw = null; codexShowEvo = null; renderCollection(); };
                 grid.appendChild(div);
@@ -15396,7 +15419,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         //       進化時は evo 系、覚醒時は aw 系を優先する。乱数は消費しない。状態は書き換えない。
         // 呼び出し元：iconArtOf／playFullScreenCutinImpl／awCutinArtHtml／renderUnits／collectWaveAssetValues。
         function dotEntryOf(c) {
-            if (!c || !c.id) return null;
+            if (!c || !charBaseId(c)) return null;
             const id = charBaseId(c);
             const a = activeSkinPacks();
             for (let i = a.length - 1; i >= 0; i--) {
@@ -15436,15 +15459,21 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             b.classList.toggle('dot3d-off', state.dot3d === false);
         }
                 // 【契約】codexIconSrcOf(c) / toggleDexIcon() / updateDexIconButton()
-        // 役割：仲間図鑑グリッドのアイコン表示切替（通常アイコン⇔ドット顔アイコン）。図鑑ヘッダーのボタンで切り替え、tt_dexdot に保存する（既定は通常アイコン）。
+        // 役割：アイコン表示切替（通常アイコン⇔ドット顔アイコン）の共通口。図鑑ヘッダーのボタンで切り替え、tt_dexdot に保存する（既定は通常アイコン）。図鑑グリッド・編成画面（スロット／ロスター）・パーティバー・盤面ユニット（味方／敵／VS両陣営／随行）・ドラッグアイコン・チュートリアルゴースト・イベントバナーの全アイコン面がここを通る。
         // 入力：c＝図鑑対象キャラ（partyConfig の要素）。表示モードは state.dexDotIcon を読む。
-        // 約束：ドット表示時は dotIconOf（スキン・覚醒・進化を反映し、ドット素材が無ければ通常アイコンへフォールバック）。未所持のシルエット表示・詳細ペインの立ち絵・判定・乱数には影響しない。
-        // 呼び出し元：renderCollection（グリッド描画）／図鑑ヘッダーボタン／applyLanguage（ラベル同期）。
+        // 約束：ドット表示時は dotIconOf（スキン・覚醒・進化を反映し、ドット素材が無ければ通常アイコンへフォールバック）。ドット表示中は dotIconShown が真の面だけ image-rendering:pixelated で出す。未所持のシルエット表示・詳細ペインの立ち絵・判定・乱数には影響しない。切替時は図鑑・編成・盤面・パーティバーを再描画し、戦闘中の切替でも即時反映する。
+        // 呼び出し元：renderCollection／renderFormation／renderPartyBar／renderUnits／ghostAvatarHtml／showDragUnitIcon／renderTutorialFrames／イベントバナー／図鑑ヘッダーボタン／applyLanguage（ラベル同期）。
         function codexIconSrcOf(c) { return state.dexDotIcon ? (dotIconOf(c) || iconSrcOf(c)) : iconSrcOf(c); }
+        function dotIconShown(c) { return !!(state.dexDotIcon && c && dotIconOf(c)); }
+        function dotIconPixelStyle(c) { return dotIconShown(c) ? 'image-rendering:pixelated;' : ''; }
         function toggleDexIcon() {
             state.dexDotIcon = !state.dexDotIcon;
             try { localStorage.setItem('tt_dexdot', state.dexDotIcon ? '1' : '0'); } catch (e) {}
             renderCollection();
+            try { renderFormation(); } catch (e) {}
+            try { renderUnits(); } catch (e) {}
+            try { renderPartyBar(); } catch (e) {}
+            try { renderTutorialFrames(); } catch (e) {}
         }
         function updateDexIconButton() {
             const b = document.getElementById('btn-dex-icon');
@@ -15721,9 +15750,9 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         function iconSrcOf(c) { const a = artEntryOf(c); return c.customIconData || (isEvolved(c) && a.evoIcon) || (isAwakened(c) && c.customAwIconData) || iconArtOf(c) || ''; }
         // 【契約】enemyIconSrcOf(enemy)
         // 役割：敵ブランチ描画のアイコン画像を決める共通判定（表示専用）。
-        // 約束：本物の敵（_foe）は従来どおり _imgSrc 優先で、覚醒・進化絵にはしない。VS両陣営のキャラユニット（_foeなし）は iconSrcOf でレベル覚醒・進化を反映し、敵ターンの陣営入替で敵ブランチ描画になっても覚醒アイコンを保つ。ゲーム判定側の isAwakened（_foe除外）は変更しない。乱数を消費しない。
+        // 約束：ドット表示（tt_dexdot ON）でも、ドット顔アイコンになるのはVSのミラーユニット（_mirror、両陣営ともロスターキャラ）のみ。ストーリー／EXTRA／EXTRA2の敵キャラ・モブは従来絵のまま切り替えない。本物の敵（_foe）は従来どおり _imgSrc 優先で、覚醒・進化絵にはしない。VS両陣営のキャラユニット（_foeなし）は iconSrcOf でレベル覚醒・進化を反映し、敵ターンの陣営入替で敵ブランチ描画になっても覚醒アイコンを保つ。ゲーム判定側の isAwakened（_foe除外）は変更しない。乱数を消費しない。
         // 呼び出し元：renderUnits（敵ブランチ）。
-        function enemyIconSrcOf(enemy) { return enemy._foe ? (enemy._imgSrc || '') : (iconSrcOf(enemy) || enemy._imgSrc || ''); }
+        function enemyIconSrcOf(enemy) { if (state.dexDotIcon && enemy._mirror && !enemy._folView) { const di = dotIconOf(enemy); if (di) return di; } return enemy._foe ? (enemy._imgSrc || '') : (iconSrcOf(enemy) || enemy._imgSrc || ''); }
         function fullSrcOf(c) { const a = artEntryOf(c); return c.customFullArtData || (isEvolved(c) && a.evoFull) || (isAwakened(c) && c.customAwFullArtData) || fullArtOf(c) || ''; }
         const SILHOUETTE_FILTER = 'brightness(0) invert(0.3)';
         function silhouetteImgHtml(c, imgClass) {
@@ -15805,7 +15834,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const div = document.createElement('div');
                 if (c) {
                     div.className = 'relative bg-slate-900 border border-amber-500/60 rounded-lg p-1 text-center cursor-pointer';
-                    div.innerHTML = `<div class="h-10 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${charArtHtml(c, 'h-10 w-auto object-contain')}</div><div class="text-[9px] font-bold text-slate-100 truncate">${dispName(c)}</div><span class="absolute top-0.5 left-1 text-[9px] font-black text-amber-300">${i + 1}</span>${(() => { const a = state.allies.find(x => x.id === c.id); if (!a || !state.battleStarted) return ''; if (a.hp <= 0) return '<span class="absolute top-0.5 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; if (a.hp < a.maxHp) return '<span class="absolute top-0.5 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + Math.ceil(a.hp / a.maxHp * 100) + '%</span>'; return ''; })()}`;
+                    div.innerHTML = `<div class="h-10 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${codexIconSrcOf(c) ? `<img src="${codexIconSrcOf(c)}" class="h-10 w-10 object-cover rounded-lg"${dotIconShown(c) ? ' style="image-rendering:pixelated"' : ''}>` : charArtHtml(c, 'h-10 w-auto object-contain')}</div><div class="text-[9px] font-bold text-slate-100 truncate">${dispName(c)}</div><span class="absolute top-0.5 left-1 text-[9px] font-black text-amber-300">${i + 1}</span>${(() => { const a = state.allies.find(x => x.id === c.id); if (!a || !state.battleStarted) return ''; if (a.hp <= 0) return '<span class="absolute top-0.5 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; if (a.hp < a.maxHp) return '<span class="absolute top-0.5 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + Math.ceil(a.hp / a.maxHp * 100) + '%</span>'; return ''; })()}`;
                     div.onclick = () => {
                         const nowTap = Date.now();
                         if (slotTapState.id === c.id && nowTap - slotTapState.t < 320) {
@@ -15833,7 +15862,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const focus = state.rosterFocusId === c.id;
                 const div = document.createElement('div');
                 div.className = `relative rounded-xl p-2 text-center cursor-pointer border transition ${selIdx >= 0 ? 'bg-amber-500/15 border-amber-400' : 'bg-slate-900 border-slate-700 hover:border-slate-500'} ${focus ? 'ring-2 ring-sky-400' : ''}`;
-                div.innerHTML = `<div class="h-16 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${state.ownedIds.includes(c.id) ? (iconSrcOf(c) ? `<img src="${iconSrcOf(c)}" class="h-16 w-16 object-cover rounded-lg">` : charArtHtml(c, 'h-16 w-auto object-contain')) : silhouetteImgHtml(c, 'h-16 w-auto object-contain')}</div><div class="text-[11px] font-bold text-slate-100 truncate">${state.ownedIds.includes(c.id) ? c.name : '？？？'}</div><div class="text-[9px] text-slate-400">${(JOB_CLASSES[effChar(c).job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>${selIdx >= 0 ? `<span class="absolute top-0.5 right-1 bg-amber-400 text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">${selIdx + 1}</span>` : ''}${(() => { const st = battleStatOf(c.id); if (!st) return ''; if (st.down) return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + st.pct + '%</span>'; })()}`;
+                div.innerHTML = `<div class="h-16 flex items-center justify-center overflow-hidden"${battleStatOf(c.id) && battleStatOf(c.id).down ? ' style="filter:grayscale(1);opacity:.6"' : ''}>${state.ownedIds.includes(c.id) ? (codexIconSrcOf(c) ? `<img src="${codexIconSrcOf(c)}" class="h-16 w-16 object-cover rounded-lg"${dotIconShown(c) ? ' style="image-rendering:pixelated"' : ''}>` : charArtHtml(c, 'h-16 w-auto object-contain')) : silhouetteImgHtml(c, 'h-16 w-auto object-contain')}</div><div class="text-[11px] font-bold text-slate-100 truncate">${state.ownedIds.includes(c.id) ? c.name : '？？？'}</div><div class="text-[9px] text-slate-400">${(JOB_CLASSES[effChar(c).job] || {}).name || ''} ${ELEMENTS[c.element] ? ELEMENTS[c.element].icon : ''}</div>${selIdx >= 0 ? `<span class="absolute top-0.5 right-1 bg-amber-400 text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">${selIdx + 1}</span>` : ''}${(() => { const st = battleStatOf(c.id); if (!st) return ''; if (st.down) return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-rose-400 bg-black/60 rounded px-0.5">戦闘不能</span>'; return '<span class="absolute bottom-1 right-1 text-[8px] font-black text-amber-300 bg-black/60 rounded px-0.5">HP ' + st.pct + '%</span>'; })()}`;
                 div.onclick = () => togglePartyMember(c.id);
                 rosterEl.appendChild(div);
                 if (!state.ownedIds.includes(c.id)) {
@@ -16437,9 +16466,10 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         let recentRevives = new Set();
         function ghostAvatarHtml(u, isAlly) {
             if (isAlly) {
-                const s = iconSrcOf(u);
-                return s ? `<img src="${s}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);">` : `<div class="text-3xl">${u.iconEmoji || ''}</div>`;
+                const s = codexIconSrcOf(u);
+                return s ? `<img src="${s}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);${dotIconPixelStyle(u)}">` : `<div class="text-3xl">${u.iconEmoji || ''}</div>`;
             }
+            if (state.dexDotIcon && u._mirror && !u._folView) { const ds = dotIconOf(u); if (ds) return `<img src="${ds}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);image-rendering:pixelated;">`; }
             if (u._imgSrc) return `<img src="${u._imgSrc}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);">`;
             const p = artEntryOf(u);
             if (!p) return `<div class="text-3xl">${u.icon || ''}</div>`;
@@ -16533,7 +16563,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 el.style.left = `${(ally.x / COLS) * 100}%`;
                 el.style.top = `${(ally.y / ROWS) * 100}%`;
 
-                const unitIconSrc = iconSrcOf(ally);
+                const unitIconSrc = codexIconSrcOf(ally);
                 if (statusShiver(ally)) el.classList.add('status-shiver');
                 const dotActiveA = dotChainActive(ally) || dotPairOwnerActive(ally);
                 const dotExitA = !dotActiveA && dotExitActive(ally);
@@ -16542,7 +16572,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const avatarHtml = dotChainSrc
                     ? `<img src="${dotChainSrc}" class="unit-avatar dot-chain-sprite${dotExitA ? ' dot-exit' : ''}${dotAttackerActive(ally) ? ' dot-attacker' : ''}">`
                     : (unitIconSrc
-                    ? `<img src="${unitIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover">`
+                    ? `<img src="${unitIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${dotIconShown(ally) ? ' style="image-rendering:pixelated"' : ''}>`
                     : `<div class="unit-avatar absolute inset-0 flex items-center justify-center text-4xl leading-none drop-shadow">${ally.iconEmoji}</div>`);
 
                 el.innerHTML = `
@@ -16592,7 +16622,8 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const ePreset = artEntryOf(enemy);
                 const _sf = shadowFoeFilterOf(enemy);
                 if (_sf) el.classList.add('shadow-foe');
-                const tintStyle = (_sf || enemy.tint) ? ` style="filter:${[_sf, enemy.tint].filter(Boolean).join(' ')}"` : '';
+                const _pixE = (enemy._mirror && !enemy._folView) ? dotIconPixelStyle(enemy) : '';
+                const tintStyle = (_sf || enemy.tint || _pixE) ? ` style="${(_sf || enemy.tint) ? 'filter:' + [_sf, enemy.tint].filter(Boolean).join(' ') + ';' : ''}${_pixE}"` : '';
                 if (statusShiver(enemy)) el.classList.add('status-shiver');
                 const dotActiveE = dotChainActive(enemy) || dotPairOwnerActive(enemy); // ペア所有者は通常は攻撃側（味方ブランチ）だが、陣営入替時の非対称を残さない（v715監査）
                 const dotExitE = !dotActiveE && dotExitActive(enemy);
@@ -16730,9 +16761,9 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const isDead = ally.hp <= 0;
                 const hpPct = Math.max(0, (ally.hp / ally.maxHp) * 100);
 
-                const thumbSrc = iconSrcOf(ally);
+                const thumbSrc = codexIconSrcOf(ally);
                 const thumb = thumbSrc
-                    ? `<img src="${thumbSrc}" class="w-5 h-5 rounded object-cover">`
+                    ? `<img src="${thumbSrc}" class="w-5 h-5 rounded object-cover"${dotIconShown(ally) ? ' style="image-rendering:pixelated"' : ''}>`
                     : `<span>${ally.iconEmoji}</span>`;
 
                 const card = document.createElement('div');
@@ -17136,8 +17167,8 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         function showDragUnitIcon(ally) {
             const img = document.getElementById('drag-unit-icon');
             if (!img || !ally) return;
-            const src = iconSrcOf(ally);
-            if (src) { img.src = src; img.classList.remove('invisible'); }
+            const src = codexIconSrcOf(ally);
+            if (src) { img.src = src; img.style.imageRendering = dotIconShown(ally) ? 'pixelated' : ''; img.classList.remove('invisible'); }
         }
         function hideDragUnitIcon() {
             const img = document.getElementById('drag-unit-icon');
