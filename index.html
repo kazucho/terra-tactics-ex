@@ -4464,7 +4464,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.717120';
+        const GAME_VERSION = '4.99.718120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -7078,7 +7078,7 @@ const SE_AUDIO = {
             const cat = EXTRA_CATS[catIdx];
             if (cat && cat.extra2Pack && !extra2PackActive(cat.extra2Pack)) return;
             initAudio();
-            clearRunHp();
+            resetRunStateForFreshStart(); // EXTRA/EXTRA2開始は新規ラン（前ランの戦闘不能・HP引き継ぎを持ち込まない）
             closeExtraSelect();
             closeExtra2Select();
             document.getElementById('title-screen').classList.add('hidden');
@@ -7213,8 +7213,7 @@ const SE_AUDIO = {
         }
         function retryExtraCategory() {
             document.getElementById('overlay-modal').classList.add('hidden');
-            state._extraCarryHp = null;
-            clearRunHp();
+            resetRunStateForFreshStart(); // カテゴリを最初から＝新規ラン（前ランの戦闘不能・pendingExtraWave を持ち込まない）
             state.pendingExtra = { catIdx: state.extra.catIdx, stageIdx: 0 };
             state.formationFromTitle = false;
             openFormation();
@@ -7238,6 +7237,7 @@ const SE_AUDIO = {
             initAudio();
             document.getElementById('title-screen').classList.add('hidden');
             state.formationFromTitle = true;
+            resetRunStateForFreshStart(); // タイトルからのエンドレス開始は新規ラン（前ランの戦闘不能表示を持ち込まない）
             state.pendingFloor = 1;
             state.pendingFloorFresh = true;
             openFormation();
@@ -15304,12 +15304,13 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             initAudio();
             document.getElementById('title-screen').classList.add('hidden');
             state.formationFromTitle = true;
+            resetRunStateForFreshStart(); // タイトルからのストーリー開始は常に新規ラン（STAGE1・全快。前ランの戦闘不能を持ち込まない）
             openFormation();
         }
         function openFormation() {
             startBGM('pop'); // 編成画面はpop場面（タイトル曲を持ち込まない。v619）
             restoreBattleBg();
-            if (state.splashEnabled) state.pendingWave = state.waveIndex;
+            if (state.splashEnabled && state.battleStarted) state.pendingWave = state.waveIndex; // ラン途中の編成のみ現在ウェーブを既定にする（新規ラン入口は resetRunStateForFreshStart 済み）
             if (state.partyIds && state.partyIds.length && state.partyConfig.some(c => c.id === state.partyIds[0])) {
                 state.rosterFocusId = state.partyIds[0];
             } else if (!state.rosterFocusId || !state.partyConfig.some(c => c.id === state.rosterFocusId)) {
@@ -15476,6 +15477,18 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             state.allies.forEach(a => { state._runHp[a.id] = a.hp; });
         }
         function clearRunHp() { state._runHp = {}; }
+        // 【契約】resetRunStateForFreshStart()
+        // 役割：新規ラン開始（タイトルからのストーリー開始・EXTRA/EXTRA2開始・カテゴリを最初から・エンドレス開始）の入口で、前ランの戦闘状態を持ち込まないよう共通リセットする。
+        // 入力：なし（state を直接初期化する）。
+        // 約束：_runHp を空にし、battleStarted=false（編成画面で前ランの戦闘不能・HP%表示を出さない）、pendingWave／pendingExtraWave／_extraCarryHp=null（前ランのウェーブ位置・HP引き継ぎを持ち込まない）。ラン途中の編成変更（次ウェーブ・次ステージへのHP引き継ぎ＝仕様）は対象外で、そちらの入口では呼ばない。乱数は消費しない。
+        // 呼び出し元：enterFormation／enterExtraFormation／retryExtraCategory／enterEndlessFormation
+        function resetRunStateForFreshStart() {
+            clearRunHp();
+            state.battleStarted = false;
+            state.pendingWave = null;
+            state.pendingExtraWave = null;
+            state._extraCarryHp = null;
+        }
         function startBattleFromFormation() {
             if (!state.partyIds.length) return;
             initAudio();
