@@ -4500,7 +4500,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.727120';
+        const GAME_VERSION = '4.99.728120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -6220,12 +6220,13 @@ const SE_AUDIO = {
             return pick;
         }
         function foeEnemyCells(folCells) {
-            // 挟みスロットとして永遠に立てない全マス: 敵の本体＋敵の随行ビュー＋評価対象陣営の随行（魅了人形・精霊など）。
+            // 挟みスロットとして永遠に立てない全マス: 敵の本体＋敵の随行ビュー＋評価対象陣営の随行（魅了人形・精霊など）＋壁マス（壊れるまでは立てないため、壁の上のスロットを完成形として評価しない）。
             // 操作キャラは随行のマスへ立てないため、ここに重なる軸は整地・収束・完成形の評価から除外する（foeLandable／canDragEnter と同じ判定に寄せる）
             // 【契約】folCells は「評価対象陣営」の随行セル集合。省略時は計画側（state の随行グローバル）。
             // 相手視点評価では計画側の随行を流用しないこと（Claude照合2026-12-11：対称性・tier公平性の契約違反だった）。
             const cells = new Set();
             state.enemies.forEach(f => { if (f.hp <= 0) return; const s = f.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) cells.add((f.x + dx) + ',' + (f.y + dy)); });
+            (state.terrain || []).forEach(t => { if (isWallTerrain(t)) cells.add(t.x + ',' + t.y); });
             if (folCells) folCells.forEach(k => cells.add(k));
             else followerSlots().forEach(f => { if (followerActive(f)) cells.add(f.x + ',' + f.y); });
             return cells;
@@ -8234,7 +8235,7 @@ const SE_AUDIO = {
         // 【契約】wallReachThrough(unit, wall)
         // 役割：そのユニットの直接打撃・挟撃参加が壁越しに届くかの共通判定（城壁の論理：壁越しに戦えるのは槍と弓）。
         // 入力：unit＝攻撃側ユニット、wall＝壁地形。
-        // 約束：物理壁は弓・槍のみ。魔法障壁は弓・短剣・針・杖がすり抜ける。陣営・ターンの向きに依存しない。乱数を消費しない。
+        // 約束：物理壁は弓・槍のみ。魔法障壁は誰も越えられない（v727最終仕様）。陣営・ターンの向きに依存しない。乱数を消費しない。
         // 呼び出し元：detectPincers の端点判定、applyDirectHit、スキル壁越し判定。
         function wallReachThrough(unit, wall) {
             if (!unit || !wall) return true;
@@ -8299,6 +8300,18 @@ const SE_AUDIO = {
             if (magicElementFor(ally, skillInfo)) return true;
             return wallReachThrough(ally, wall);
         }
+        // 【契約】filterWallBlockedEnemies(ally, skillInfo, hitMap)
+        // 役割：スキル対象敵マップから、壁越しで届かない敵を外す共通判定（壁側へのダメージは applySkillWallDamage が別途与える）。
+        // 約束：判定は skillCrossesWall の共通判定のみ（物理壁は魔法スキルと弓・槍が越え、魔法障壁は誰も越えない）。乱数を消費しない。
+        // 呼び出し元：executeParticipantSkill のダメージ系分岐（damage／hybrid／gamble／terrain）。
+        function filterWallBlockedEnemies(ally, skillInfo, hitMap) {
+            hitMap.forEach((hitTiles, enemyId) => {
+                const e0 = state.enemies.find(e => e.id === enemyId);
+                if (!e0) return;
+                const w0 = wallBetween(ally.x, ally.y, e0.x, e0.y);
+                if (w0 && !skillCrossesWall(ally, skillInfo, w0)) hitMap.delete(enemyId);
+            });
+        }
         // 【契約】wallBetween(x1, y1, x2, y2)
         // 役割：同行・同列の2点の間にある最初の壁を返す共通判定（端点は含まない）。
         // 約束：斜め・同一マスでは null。乱数を消費しない。
@@ -8323,11 +8336,12 @@ const SE_AUDIO = {
         // 【契約】damageWall(wall, amount, ally)
         // 役割：壁の耐久を削り、0以下で破壊（terrain除去・演出・再描画）する共通処理。
         // 入力：wall＝壁地形、amount＝耐久ダメージ、ally＝攻撃者（表示用、null可）。
-        // 約束：amount<=0 では何もしない。破壊後は wallBetween 等が即座に壁無しとして扱う。乱数を消費しない。
+        // 約束：amount<=0 では耐久を変えず、壁へ「0」を表示して効かなかったことを見せる。破壊後は wallBetween 等が即座に壁無しとして扱う。乱数を消費しない。
         // 呼び出し元：applyDirectHit、スキル壁ダメージ適用。
         function damageWall(wall, amount, ally) {
-            if (!wall || !(amount > 0)) return false;
+            if (!wall) return false;
             if (!state.terrain.includes(wall)) return false;
+            if (!(amount > 0)) { showFloatingText(wall.x + 0.5, wall.y, '0', '#e2e8f0', '15px'); return false; }
             wall.hp = (wall.hp == null ? 3 : wall.hp) - amount;
             if (wall.hp <= 0) {
                 state.terrain = state.terrain.filter(t => t !== wall);
@@ -8345,7 +8359,7 @@ const SE_AUDIO = {
         // 【契約】wallAdjacencyAttacks()
         // 役割：各陣営の攻撃解決の最後に、壁へ隣接（4方向）している全ユニットが壁へ1回攻撃する共通処理（隣接しているだけで攻撃する）。
         // 入力：なし（state.allies／state.enemies／state.terrain を読む）。
-        // 約束：対象は生存中の操作キャラ＋放浪者（味方は _support／_imperial を除く、敵は随行ビュー _folView を除く。随行・召喚獣・精霊は対象外）。ダメージは wallDirectDamage の共通判定のみ（槌3／斧2／剣・槍・拳・鎌1／短剣・針・杖・弓は物理壁0／有利属性は一発破壊／魔法障壁は槌3・近接1・短剣・針・弓0）。スキル壁ダメージと同一解決内で累積する。複数壁に隣接する場合は耐久最小（同点は位置順）の壁を狙う。スタン中（stunT>0）は攻撃しない。陣営・ターンの向きに依存せず両陣営へ同じ規則を適用する。乱数を消費しない。ダメージが入った時だけ打撃演出＋浮遊テキスト（damageWall）で見せる。
+        // 約束：対象は生存中の操作キャラ＋放浪者（味方は _support／_imperial を除く、敵は随行ビュー _folView を除く。随行・召喚獣・精霊は対象外）。上下左右（4方向）の隣接マスにある壁すべてへ各1回攻撃する（斜めの壁は対象外）。ユニットの占有範囲と重なる壁は対象外。ダメージは wallDirectDamage の共通判定のみ（槌3／斧2／剣・槍・拳・鎌1／短剣・針・杖・弓は物理壁0／有利属性は一発破壊／魔法障壁は槌3・近接1・短剣・針・弓0）。0ダメージの壁にも打撃演出＋「0」表示で見せる。スキル壁ダメージと同一解決内で累積する。スタン中（stunT>0）は攻撃しない。陣営・ターンの向きに依存せず両陣営へ同じ規則を適用する。乱数を消費しない。
         // 呼び出し元：resolvePincerAttacks 末尾（自律ユニット行動後・フェイズ移行前）。
         async function wallAdjacencyAttacks() {
             const walls = (state.terrain || []).filter(isWallTerrain);
@@ -8355,24 +8369,26 @@ const SE_AUDIO = {
                 ...state.enemies.filter(u => u.hp > 0 && !u._folView),
             ];
             let anyHit = false;
+            const wallOverlappedByUnit = (w) => [...state.allies, ...state.enemies].some(o => o.hp > 0 && w.x >= o.x && w.x < o.x + (o.size || 1) && w.y >= o.y && w.y < o.y + (o.size || 1));
             for (const u of units) {
                 if (u.hp <= 0 || (u.stunT || 0) > 0) continue;
                 const size = u.size || 1;
-                const adj = walls.filter(w => state.terrain.includes(w) && (() => {
+                const adj = walls.filter(w => state.terrain.includes(w) && !wallOverlappedByUnit(w) && (() => {
                     for (let dx = 0; dx < size; dx++) for (let dy = 0; dy < size; dy++) {
                         if (Math.abs(w.x - (u.x + dx)) + Math.abs(w.y - (u.y + dy)) === 1) return true;
                     }
                     return false;
                 })());
                 if (!adj.length) continue;
-                adj.sort((a, b) => ((a.hp == null ? 3 : a.hp) - (b.hp == null ? 3 : b.hp)) || ((a.y * COLS + a.x) - (b.y * COLS + b.x)));
-                const wall = adj[0];
-                const dmg = wallDirectDamage(u, wall);
-                if (dmg <= 0) continue;
-                playSkillEffect([{ x: wall.x, y: wall.y }], 'blunt', '#e2e8f0');
-                damageWall(wall, dmg, u);
-                anyHit = true;
-                await sleepFx(200);
+                adj.sort((a, b) => (a.y * COLS + a.x) - (b.y * COLS + b.x));
+                for (const wall of adj) {
+                    if (!state.terrain.includes(wall)) continue;
+                    const dmg = wallDirectDamage(u, wall);
+                    playSkillEffect([{ x: wall.x, y: wall.y }], 'blunt', '#e2e8f0');
+                    damageWall(wall, dmg, u);
+                    anyHit = true;
+                    await sleepFx(200);
+                }
             }
             if (anyHit) renderUnits();
         }
@@ -8603,6 +8619,22 @@ const SE_AUDIO = {
             if (isBlockingTerrain(terr)) return true;
             if (getUnitAt(x, y)) return true;
             return !!followerAt(x, y);
+        }
+        // 【契約】unitFootprintBlocked(unit, nx, ny)
+        // 役割：ユニット（大型2x2含む）が左上(nx,ny)へ移動できるかの共通判定。占有範囲の全マスを見る。
+        // 入力：unit＝移動するユニット、nx,ny＝移動先の左上マス。
+        // 約束：占有範囲のいずれかのマスが盤外・塞ぐ地形（岩・壁・障壁）・他ユニット・随行なら true（移動不可）。自分の現在の占有マスは塞がない。乱数を消費しない。
+        // 呼び出し元：tryStepEnemyRandomly／tryStepEnemyFlee／tryStepEnemySmartly／moveEnemyAggressively のBFS。
+        function unitFootprintBlocked(unit, nx, ny) {
+            const size = unit.size || 1;
+            if (nx < 0 || ny < 0 || nx + size > COLS || ny + size > ROWS) return true;
+            for (let cx = 0; cx < size; cx++) for (let cy = 0; cy < size; cy++) {
+                if (isBlockingTerrain(getTerrainAt(nx + cx, ny + cy))) return true;
+                const occ = getUnitAt(nx + cx, ny + cy);
+                if (occ && occ.unit !== unit) return true;
+                if (followerAt(nx + cx, ny + cy)) return true;
+            }
+            return false;
         }
         // 敵に狙われる随行（描画条件と一致：精霊は残ターンあり、子竜・騎士は本体が生存中）
         function targetableFollowers() {
@@ -8879,7 +8911,7 @@ const SE_AUDIO = {
             // 挟撃区間 (両端の味方の間に連続する敵側ユニット) が有効か。
             // 放浪者が混ざったら不成立。放浪者単体だけなら対象として有効。
             const segmentValid = (mids) => mids.length > 0 && (mids.every(u => !u.free) || (mids.length === 1 && mids[0].free));
-            // 壁越し端点の可否：端点と最寄り敵の間に壁（物理壁・魔法障壁とも）がある場合、武器を問わず端点になれない（v727最終仕様：壁は挟撃を完全に遮る。弓・槍は壁越し単独攻撃 wallSoloAttacks で攻撃する。チェーン参加の壁通過は wallChainPass＝弓・杖のまま別判定）
+            // 壁越し端点の可否：区間内に壁（物理壁・魔法障壁とも）が1枚でもあれば区間自体が不成立（segWalls.length===0 が条件。複数敵区間に壁が混ざる場合も挟撃は成立しない）。武器を問わず壁越し挟撃は不可（v727最終仕様：壁は挟撃を完全に遮る。弓・槍は壁越し単独攻撃 wallSoloAttacks で攻撃する。チェーン参加の壁通過は wallChainPass＝弓・杖のまま別判定）
             const wallEndpointOk = (unit, ex, ey, mids) => {
                 if (!mids.length) return false;
                 const near = mids.reduce((m, u) => (Math.abs(u.x - ex) + Math.abs(u.y - ey) < Math.abs(m.x - ex) + Math.abs(m.y - ey) ? u : m), mids[0]);
@@ -8905,7 +8937,7 @@ const SE_AUDIO = {
                                 scanX++;
                             } else break; // 味方側放浪者・空き・味方で区間終了
                         }
-                        if (segmentValid(mids) && scanX < COLS) {
+                        if (segmentValid(mids) && segWalls.length === 0 && scanX < COLS) {
                             const enemies = new Set(mids.map(u => u.id));
                             const right = getUnitAt(scanX, y);
                             if (right && right.side === 'ally' && !right.unit.free && !vsOut(right.unit) && wallEndpointOk(left.unit, x, y, mids) && wallEndpointOk(right.unit, scanX, y, mids)) {
@@ -8940,7 +8972,7 @@ const SE_AUDIO = {
                                 scanY++;
                             } else break; // 味方側放浪者・空き・味方で区間終了
                         }
-                        if (segmentValid(mids) && scanY < ROWS) {
+                        if (segmentValid(mids) && segWalls.length === 0 && scanY < ROWS) {
                             const enemies = new Set(mids.map(u => u.id));
                             const bottom = getUnitAt(x, scanY);
                             if (bottom && bottom.side === 'ally' && !bottom.unit.free && !vsOut(bottom.unit) && wallEndpointOk(top.unit, x, y, mids) && wallEndpointOk(bottom.unit, x, scanY, mids)) {
@@ -11532,6 +11564,7 @@ const SE_AUDIO = {
                             const occ = getUnitAt(cell.x, cell.y);
                             if (occ && occ.side === 'enemy' && occ.unit.hp > 0) hitEnemyMapH.set(occ.unit.id, (hitEnemyMapH.get(occ.unit.id) || 0) + 1);
                         });
+                        filterWallBlockedEnemies(ally, skillInfo, hitEnemyMapH);
                         hitEnemyMapH.forEach((hitTiles, enemyId) => {
                             const enemy = state.enemies.find(e => e.id === enemyId);
                             if (!enemy || enemy.hp <= 0 || ally.hp <= 0) return;
@@ -11565,6 +11598,7 @@ const SE_AUDIO = {
                                 const occ = getUnitAt(cell.x, cell.y);
                                 if (occ && occ.side === 'enemy' && occ.unit.hp > 0) hitMap.set(occ.unit.id, (hitMap.get(occ.unit.id) || 0) + 1);
                             });
+                            filterWallBlockedEnemies(ally, skillInfo, hitMap);
                             hitMap.forEach((hitTiles, enemyId) => {
                                 const enemy = state.enemies.find(e => e.id === enemyId);
                                 if (!enemy || enemy.hp <= 0 || ally.hp <= 0) return;
@@ -11645,6 +11679,7 @@ const SE_AUDIO = {
                             const occ = getUnitAt(cell.x, cell.y);
                             if (occ && occ.side === 'enemy' && occ.unit.hp > 0) hitEnemyMapT.set(occ.unit.id, (hitEnemyMapT.get(occ.unit.id) || 0) + 1);
                         });
+                        filterWallBlockedEnemies(ally, skillInfo, hitEnemyMapT);
                         hitEnemyMapT.forEach((hitTiles, enemyId) => {
                             const enemy = state.enemies.find(e => e.id === enemyId);
                             if (!enemy || enemy.hp <= 0 || ally.hp <= 0) return;
@@ -11888,12 +11923,7 @@ const SE_AUDIO = {
                         });
 
                         // 壁越しで届かない敵はスキル対象から外す（壁側へダメージが入る）
-                        hitEnemyMap.forEach((hitTiles, enemyId) => {
-                            const enemy0 = state.enemies.find(e => e.id === enemyId);
-                            if (!enemy0) return;
-                            const w0 = wallBetween(ally.x, ally.y, enemy0.x, enemy0.y);
-                            if (w0 && !skillCrossesWall(ally, skillInfo, w0)) hitEnemyMap.delete(enemyId);
-                        });
+                        filterWallBlockedEnemies(ally, skillInfo, hitEnemyMap);
                         hitEnemyMap.forEach((hitTiles, enemyId) => {
                             const enemy = state.enemies.find(e => e.id === enemyId);
                             if (!enemy || enemy.hp <= 0 || ally.hp <= 0) return;
@@ -12113,7 +12143,7 @@ const SE_AUDIO = {
         }
         // 【契約】wallSoloTargetOf(unit, targets)
         // 役割：壁越し単独攻撃の対象選定。同行・同列で距離5以内、間に物理壁がちょうど1枚だけあり、他のユニット・壁が無い敵のうち最寄りを返す。
-        // 約束：魔法障壁越しは対象にしない。壁が0枚・2枚以上、間にユニット／随行／別の壁がある場合は対象にしない。乱数を消費しない。陣営に依存しない（targets は呼び出し側が渡す）。
+        // 約束：魔法障壁越しは対象にしない。壁が0枚・2枚以上、間にユニット／随行／岩／別の壁がある場合は対象にしない。攻撃側・対象とも占有マス全てから同行・同列を判定する（大型ユニットの2行目・2列目も対象）。乱数を消費しない。陣営に依存しない（targets は呼び出し側が渡す）。
         // 呼び出し元：wallSoloAttacks（攻撃側キャンプ）、foeWallSoloAttacks（ストーリー敵フェイズ）。
         function wallSoloTargetOf(unit, targets) {
             if (!unit || unit.hp <= 0) return null;
@@ -12121,16 +12151,19 @@ const SE_AUDIO = {
             for (const t of targets) {
                 if (!t || t.hp <= 0) continue;
                 const sz = t.size || 1;
+                const usz = unit.size || 1;
+                for (let uy = unit.y; uy < unit.y + usz; uy++) for (let ux = unit.x; ux < unit.x + usz; ux++)
                 for (let ty = t.y; ty < t.y + sz; ty++) for (let tx = t.x; tx < t.x + sz; tx++) {
-                    if (tx !== unit.x && ty !== unit.y) continue;
-                    const dist = Math.abs(tx - unit.x) + Math.abs(ty - unit.y);
+                    if (tx !== ux && ty !== uy) continue;
+                    const dist = Math.abs(tx - ux) + Math.abs(ty - uy);
                     if (dist < 2 || dist > 5) continue;
-                    const dx = Math.sign(tx - unit.x), dy = Math.sign(ty - unit.y);
+                    const dx = Math.sign(tx - ux), dy = Math.sign(ty - uy);
                     let walls = 0, blocked = false;
-                    let x = unit.x + dx, y = unit.y + dy;
+                    let x = ux + dx, y = uy + dy;
                     while (x !== tx || y !== ty) {
                         const terr = getTerrainAt(x, y);
                         if (isWallTerrain(terr)) { if (terr.type === 'barrier') { blocked = true; break; } walls++; }
+                        else if (isBlockingTerrain(terr)) { blocked = true; break; }
                         else if (getUnitAt(x, y) || followerAt(x, y)) { blocked = true; break; }
                         x += dx; y += dy;
                     }
@@ -12664,6 +12697,7 @@ const SE_AUDIO = {
             return q;
         }
         function awaitPresentations() { return presGateTail; }
+
 
         function playSkillEffect(cells, kind, accent) {
             if (!cells || !cells.length) return;
@@ -13353,7 +13387,7 @@ const SE_AUDIO = {
                     if (enemy.enrage && enemy.hp <= enemy.maxHp / 2 && !enemy._enrageShown) { enemy._enrageShown = true; showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + (enemy.size || 1) + 0.4, '本気！', '#f87171', '15px'); }
                     flashSkillTiles(targets, 'rgba(225, 29, 72, 0.75)');
                     zoomSkillUser(enemy);
-                    playSkillEffect(targets, effectKindForEnemy(enemy), (ELEMENTS[enemy.element] || {}).color);
+            playSkillEffect(targets, effectKindForEnemy(enemy), (ELEMENTS[enemy.element] || {}).color);
 
                     let hitAny = false;
                     const hitAllies = [];
@@ -13520,6 +13554,11 @@ const SE_AUDIO = {
                 return;
             }
             await foeWallSoloAttacks();
+            // スニークアタックで最後の味方が倒れた場合のゲームオーバー再判定（上の生存判定は単独攻撃より前にあるため）
+            state.allies.forEach(a => { if (a.hp <= 0 && !a.charmedGone && a._fellTurn === undefined) { a._fellTurn = state.turn - 1; a._fellX = a.x; a._fellY = a.y; } });
+            const _aliveAfterSolo = countStandingAllies();
+            if (_aliveAfterSolo === 0) { showGameOver(); return; }
+            if (_aliveAfterSolo === 1) { const _lastSolo = state.allies.find(a => a.hp > 0); if (!_lastSolo || !_lastSolo.free) { showGameOver(true); return; } }
             updateHeaderUI();
             calculateEnemyDangerZones();
             renderDangerZones();
@@ -13530,12 +13569,9 @@ const SE_AUDIO = {
             const dirs = [[1,0], [-1,0], [0,1], [0,-1]].sort(() => Math.random() - 0.5);
             for (const [dx, dy] of dirs) {
                 const nx = enemy.x + dx, ny = enemy.y + dy;
-                if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
-                    const terr = getTerrainAt(nx, ny);
-                    if ((!terr || terr.type !== 'rock') && !getUnitAt(nx, ny) && !followerAt(nx, ny)) {
-                        enemy.x = nx; enemy.y = ny;
-                        break;
-                    }
+                if (!unitFootprintBlocked(enemy, nx, ny)) {
+                    enemy.x = nx; enemy.y = ny;
+                    break;
                 }
             }
         }
@@ -13550,16 +13586,7 @@ const SE_AUDIO = {
             const cands = [{ x: enemy.x, y: enemy.y }];
             [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
                 const nx = enemy.x + dx, ny = enemy.y + dy;
-                if (nx < 0 || ny < 0 || nx + size > COLS || ny + size > ROWS) return;
-                const terr = getTerrainAt(nx, ny);
-                if (isBlockingTerrain(terr)) return;
-                let blocked = false;
-                for (let cx = 0; cx < size && !blocked; cx++) for (let cy = 0; cy < size && !blocked; cy++) {
-                    const occ = getUnitAt(nx + cx, ny + cy);
-                    if (occ && occ.unit !== enemy) blocked = true;
-                    if (followerAt(nx + cx, ny + cy)) blocked = true;
-                }
-                if (!blocked) cands.push({ x: nx, y: ny });
+                if (!unitFootprintBlocked(enemy, nx, ny)) cands.push({ x: nx, y: ny });
             });
             let best = cands[0], bestScore = -Infinity;
             for (const c of cands) {
@@ -13578,16 +13605,7 @@ const SE_AUDIO = {
             const cands = [{ x: enemy.x, y: enemy.y }];
             [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
                 const nx = enemy.x + dx, ny = enemy.y + dy;
-                if (nx < 0 || ny < 0 || nx + size > COLS || ny + size > ROWS) return;
-                const terr = getTerrainAt(nx, ny);
-                if (isBlockingTerrain(terr)) return;
-                let blocked = false;
-                for (let cx = 0; cx < size && !blocked; cx++) for (let cy = 0; cy < size && !blocked; cy++) {
-                    const occ = getUnitAt(nx + cx, ny + cy);
-                    if (occ && occ.unit !== enemy) blocked = true;
-                    if (followerAt(nx + cx, ny + cy)) blocked = true;
-                }
-                if (!blocked) cands.push({ x: nx, y: ny });
+                if (!unitFootprintBlocked(enemy, nx, ny)) cands.push({ x: nx, y: ny });
             });
             let best = cands[0], bestScore = -Infinity;
             for (const c of cands) {
@@ -13661,16 +13679,7 @@ const SE_AUDIO = {
                     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
                         const nx = cur.x + dx, ny = cur.y + dy, k = keyOf(nx, ny);
                         if (visited.has(k)) continue;
-                        if (nx < 0 || ny < 0 || nx + size > COLS || ny + size > ROWS) continue;
-                        let blocked = false;
-                        for (let cx = 0; cx < size && !blocked; cx++) for (let cy = 0; cy < size && !blocked; cy++) {
-                            const t = getTerrainAt(nx + cx, ny + cy);
-                            if (isBlockingTerrain(t)) blocked = true;
-                            const occ = getUnitAt(nx + cx, ny + cy);
-                            if (occ && occ.unit !== enemy) blocked = true;
-                            if (followerAt(nx + cx, ny + cy)) blocked = true;
-                        }
-                        if (blocked) continue;
+                        if (unitFootprintBlocked(enemy, nx, ny)) continue;
                         visited.add(k); prev.set(k, cur);
                         if (canHitFrom(nx, ny)) { goal = { x: nx, y: ny }; break; }
                         queue.push({ x: nx, y: ny });
@@ -15026,7 +15035,7 @@ const SE_AUDIO = {
                             ${codexUnowned ? '' : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${getLevel(c.id)}</span>`}${isAwakened(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">覚醒</span>' : ''}${isEvolved(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white font-black">進化</span>' : ''}
                         </div>
                         <div class="text-slate-300 mt-1">${tt(job.badge)} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(c)].icon}${tt(WEAPONS[getWeaponOf(c)].name)}</div>
-                        ${codexUnowned ? '' : `<div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `${tk('s1325')}${(getLevel(c.id) - 1) * 5}${tk('s1326')}` : ''} ・ ${c.free ? tk('s1323') : `${tk('s1324')}${job.moveTime}s`}${tk('s1327')}${JOB_SKILL_RATE[dc.job] || 70}%</div>`}
+                        ${codexUnowned ? '' : `<div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `${tk('s1325')}${(getLevel(c.id) - 1) * 5}${tk('s1326')}` : ''} ・ ${c.free ? tk('s1323') : `${tk('s1324')}${job.moveTime.toFixed(1)}`}${tk('s1327')}${JOB_SKILL_RATE[dc.job] || 70}%</div>`}
                         <div class="mt-1"><span class="text-sky-300 font-bold">『${tt(dc.skillName)}』</span> <span class="text-slate-400">${tt(pat.name)}：${tt(skillDescText(dc, pat))}</span></div>
                         ${skillRangeGridHtml(pat)}
                         ${(!codexUnowned && traits.length) ? `<div class="mt-1 text-purple-300">${tk('s1316')}${traits.map(t => tt(t)).join(' ／ ')}</div>` : ''}
@@ -16107,7 +16116,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                             <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/80 text-white font-black">Lv${getLevel(c.id)}</span>${isAwakened(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">覚醒</span>' : ''}${isEvolved(c) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white font-black">進化</span>' : ''}
                         </div>
                         <div class="text-slate-300 mt-1">${tt(job.badge)} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(c)].icon}${tt(WEAPONS[getWeaponOf(c)].name)}</div>
-                        <div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `${tk('s1325')}${(getLevel(c.id) - 1) * 5}${tk('s1326')}` : ''} ・ ${c.free ? tk('s1323') : `${tk('s1324')}${job.moveTime}s`}${tk('s1327')}${JOB_SKILL_RATE[dc.job] || 70}%</div>
+                        <div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `${tk('s1325')}${(getLevel(c.id) - 1) * 5}${tk('s1326')}` : ''} ・ ${c.free ? tk('s1323') : `${tk('s1324')}${job.moveTime.toFixed(1)}`}${tk('s1327')}${JOB_SKILL_RATE[dc.job] || 70}%</div>
                         <div class="flex gap-2 mt-1"><div class="flex-1 min-w-0"><span class="text-sky-300 font-bold">『${tt(dc.skillName)}』</span> <span class="text-slate-400">${tt(pat.name)}：${tt(skillDescText(dc, pat))}</span></div><div class="shrink-0 -mt-1">${skillRangeGridHtml(pat)}</div></div>
                     </div>
                 </div>`;
@@ -16977,7 +16986,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                             ${thumb}
                             <span class="font-bold truncate text-slate-100">${tt(dispName(ally))}</span>${ally._isClone ? `<span class="text-[8px] text-amber-300 border border-amber-800 rounded px-0.5 shrink-0">${tt('分身')}</span>` : ''}${ally.level > 1 ? `<span class="text-[9px] text-amber-300 font-black shrink-0">Lv${ally.level}</span>` : ''}<span class="text-[8px] text-sky-300 border border-sky-800 rounded px-0.5 shrink-0">${tk('s2082')}</span>
                         </div>
-                        <span class="text-[9px] text-amber-300 shrink-0">${job.moveTime}</span>
+                        <span class="text-[9px] text-amber-300 shrink-0">${job.moveTime.toFixed(1)}</span>
                     </div>
                     <div class="w-full h-1.5 bg-black rounded-full overflow-hidden">
                         <div class="h-full ${hpPct < 30 ? 'bg-red-500' : 'bg-emerald-400'}" style="width:${hpPct}%"></div>
@@ -17402,7 +17411,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                             ${ally.level > 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${ally.level}</span>` : ''}${isAwakened(ally) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">' + tk('s1200') + '</span>' : ''}${isEvolved(ally) ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white font-black">' + tk('s1375') + '</span>' : ''}
                         </div>
                         <div class="text-slate-300 mt-1">${tt(job.badge)} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(ally)].icon}${tt(WEAPONS[getWeaponOf(ally)].name)}</div>
-                        <div class="text-slate-400 mt-0.5">HP ${ally.hp}/${ally.maxHp} ・ ATK ${ally.atk}${tk('s1328')}${job.moveTime}s${tk('s1329')}${getSkillRate(ally)}%</div>
+                        <div class="text-slate-400 mt-0.5">HP ${ally.hp}/${ally.maxHp} ・ ATK ${ally.atk}${tk('s1328')}${job.moveTime.toFixed(1)}${tk('s1329')}${getSkillRate(ally)}%</div>
                         <div class="mt-1"><span class="text-sky-300 font-bold">『${tt(ally.skillName)}』</span> <span class="text-slate-400">${tt(pat.name)}：${tt(skillDescText(ally, pat))}</span></div>
                         ${traits.length ? `<div class="mt-1 text-purple-300">${tk('s1316')}${traits.map(t => tt(t)).join(' ／ ')}</div>` : ''}
                         ${status.length ? `<div class="mt-1 text-emerald-300">${status.map(s => tf(s)).join(' ／ ')}</div>` : ''}
