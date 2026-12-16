@@ -4525,7 +4525,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.741120';
+        const GAME_VERSION = '4.99.742120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -12193,8 +12193,8 @@ const SE_AUDIO = {
             return { contrib, crit };
         }
         // 【契約】wallSoloTargetOf(unit, targets)
-        // 役割：壁越し単独攻撃の対象選定。同行・同列で距離5以内、間に物理壁がちょうど1枚だけあり、他のユニット・壁が無い敵のうち最寄りを返す。
-        // 約束：魔法障壁越しは対象にしない。壁が0枚・2枚以上、間にユニット／随行／岩／別の壁がある場合は対象にしない。攻撃側・対象とも占有マス全てから同行・同列を判定する（大型ユニットの2行目・2列目も対象）。乱数を消費しない。陣営に依存しない（targets は呼び出し側が渡す）。
+        // 役割：壁越し単独攻撃（スニークアタック）の対象選定。同行・同列で距離ちょうど2、距離1のマスに物理壁または岩（壊れない障害物）がある「攻撃者-障害物-敵」の連続3マスだけを対象にし、該当する敵のうち最寄りを返す（v742ユーザー決定：攻撃者と障害物の間に隙間がある配置、敵が距離3以上の配置では成立しない。トゲ床・泉などの床は障害物に数えない）。
+        // 約束：魔法障壁越しは対象にしない。中間マスが物理壁・岩でない場合（空き・トゲ床・泉・ユニット・随行）は対象にしない。攻撃側・対象とも占有マス全てから同行・同列を判定する（大型ユニットの2行目・2列目も対象）。乱数を消費しない。陣営に依存しない（targets は呼び出し側が渡す）。挟撃・チェーンの遮断判定（岩・壁とも遮断）は変更しない。
         // 呼び出し元：wallSoloAttacks（攻撃側キャンプ）、foeWallSoloAttacks（ストーリー敵フェイズ）。
         function wallSoloTargetOf(unit, targets) {
             if (!unit || unit.hp <= 0) return null;
@@ -12207,14 +12207,14 @@ const SE_AUDIO = {
                 for (let ty = t.y; ty < t.y + sz; ty++) for (let tx = t.x; tx < t.x + sz; tx++) {
                     if (tx !== ux && ty !== uy) continue;
                     const dist = Math.abs(tx - ux) + Math.abs(ty - uy);
-                    if (dist < 2 || dist > 5) continue;
+                    if (dist !== 2) continue; // スニークアタックは攻撃者-壁-敵の連続3マス（距離ちょうど2）のみ
                     const dx = Math.sign(tx - ux), dy = Math.sign(ty - uy);
                     let walls = 0, blocked = false;
                     let x = ux + dx, y = uy + dy;
                     while (x !== tx || y !== ty) {
                         const terr = getTerrainAt(x, y);
                         if (isWallTerrain(terr)) { if (terr.type === 'barrier') { blocked = true; break; } walls++; }
-                        else if (isBlockingTerrain(terr)) { blocked = true; break; }
+                        else if (isBlockingTerrain(terr)) { walls++; } // 岩（壊れない障害物）も物理壁と同様にスニークの中間障害物として数える。トゲ床・泉はここに来ない（床は対象外）
                         else if (getUnitAt(x, y) || followerAt(x, y)) { blocked = true; break; }
                         x += dx; y += dy;
                     }
