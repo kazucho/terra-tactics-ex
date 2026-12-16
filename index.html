@@ -529,7 +529,7 @@
            役割：チェーン攻撃時のドット絵差し替えを、アイコンマス内表示から「マスから飛び出す」表示にする（2026-12-14ユーザー承認モック chain_mock_board）。
            入力：.unit.dot-pop 配下の img.dot-chain-sprite（renderUnits の味方・敵・随行3ブランチが付ける）。
            約束：スプライトは高さ150%・幅auto・最大幅120%の箱を scale(1.25) で実効150%（正方形スプライトは最大幅120%で律速され実効キャンバス1.5マス・キャラ高≒1.43マス、v717で1.75マスから縮小）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。ドット表示中も挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出し、攻撃者アウトライン（.dot-attacker）は今まさに攻撃している1人だけに付ける（v735：威圧演出をドットでも出すユーザー決定）。枠光セル（z5）とオーラ（z6）はユニット要素（通常15/16・ドットポップ17〜96）より下、ダメージ数字（z100）より下に留まる。
-                 重なり順はユニット要素の z-index で決める：下の行ほど手前、同じ行では左ほど手前（dotPopZIndex）。スプライト自体は z-index:1 で状態バッジ・チップ・HPバー（z-index:10）と状態オーバーレイ（6）より下に置き、ダメージポップアップ（z-index:100）より上には出さない。
+                 重なり順はユニット要素の z-index で決める：下の行ほど手前、同じ行では左ほど手前（dotPopZIndex）。スプライト自体は z-index:1 とし、状態バッジ・チップ・HPバー（z-index:10）と状態オーバーレイ（6）は飛び出し中は非表示にしてスプライトを覆わせない（v737）。ダメージポップアップ（z-index:100）より上には出さない。
                  HPバー・チップ・バッジの位置は従来どおり（マス内下部・上部）。表示のみで演出時間・乱数・ダメージ・判定に影響しない。
            呼び出し元：renderUnits（味方／敵／随行ブランチ）。 */
         .unit.dot-pop .unit-inner { overflow: visible; }
@@ -550,8 +550,8 @@
         .unit.skill-zoom img.unit-avatar.dot-chain-sprite { transform: translateX(-50%) scale(1.0); }
         .unit.skill-zoom.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummonZoom 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummonZoom { 0% { transform: translateX(-50%) translateY(7%) scale(0.4); opacity: 0.2; filter: brightness(2.6) saturate(1.4); } 45% { transform: translateX(-50%) translateY(-2.5%) scale(1.07); opacity: 1; filter: brightness(1.5) saturate(1.15); } 72% { transform: translateX(-50%) translateY(0.8%) scale(0.97); filter: brightness(1.12); } 100% { transform: translateX(-50%) translateY(0) scale(1.0); opacity: 1; filter: brightness(1); } }
-        /* v727: 飛び出し中は自ユニットのチップ・状態バッジ・HPバーを隠し、スプライトを最前面にする（ダメージ数字・演出テキストは別レイヤーのまま。退場完了で dot-pop が外れて表示が戻る） */
-        .unit.dot-pop .unit-chip, .unit.dot-pop .unit-badges, .unit.dot-pop .unit-hp { display: none !important; }
+        /* v727: 飛び出し中は自ユニットのチップ・状態バッジ・HPバーを隠し、スプライトを最前面にする（ダメージ数字・演出テキストは別レイヤーのまま。退場完了で dot-pop が外れて表示が戻る）。v737: 状態オーバーレイ（足止め等の枠絵、z-index:6）も同じ扱いで隠す（スプライト z-index:1 より前に出てキャラを覆うため） */
+        .unit.dot-pop .unit-chip, .unit.dot-pop .unit-badges, .unit.dot-pop .unit-hp, .unit.dot-pop .status-overlay { display: none !important; }
         .unit.dot-pop .unit-inner::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 160%; height: 30%; transform: translateX(-50%) scale(0.4, 0.5); transform-origin: 50% 100%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.9) 0%, rgba(250, 204, 21, 0.38) 42%, rgba(250, 204, 21, 0) 70%); opacity: 0; z-index: 2; pointer-events: none; }
         .unit.dot-summoning .unit-inner::after { animation: dotSummonGlow 1s ease-out; animation-delay: var(--dot-summon-delay, 0s); }
         @keyframes dotSummonGlow { 0% { opacity: 0; transform: translateX(-50%) scale(0.35, 0.45); } 22% { opacity: 0.95; transform: translateX(-50%) scale(1.05, 0.9); } 55% { opacity: 0.55; transform: translateX(-50%) scale(1.2, 1); } 100% { opacity: 0; transform: translateX(-50%) scale(1.3, 1.05); } }
@@ -580,25 +580,6 @@
         .unit.status-shiver:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot).dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummon 1s ease-out var(--dot-summon-delay, 0s), dotChainShiver 0.22s linear calc(1s + var(--dot-summon-delay, 0s)) infinite; }
         .unit.status-shiver:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot) img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOut 0.35s ease-in forwards; }
         @keyframes dotChainShiver { 0% { transform: translateX(-50%) scale(1.25) translate(0, 0); } 20% { transform: translateX(-50%) scale(1.25) translate(1px, -1px); } 40% { transform: translateX(-50%) scale(1.25) translate(-1px, 0); } 60% { transform: translateX(-50%) scale(1.25) translate(1px, 1px); } 80% { transform: translateX(-50%) scale(1.25) translate(-1px, -1px); } 100% { transform: translateX(-50%) scale(1.25) translate(0, 0); } }
-        /* 【契約】チェーン参加者の小刻み震え（v736）
-           役割：挟撃／チェーン解決中、参加者全員が攻撃ターン中ずっと小刻みに震える（威圧演出）。
-           入力：.unit.chain-tremble（chainGlow と同時に付与・解除。renderUnits が chainGlow から再付与する）。
-           約束：震えは img.unit-avatar の transform のみで、ユニット要素の left/top 遷移（ノックバックFLIP）と干渉しない。
-                 ドットスプライトは translateX(-50%) scale(1.25)（skill-zoom 時は 1.0）を保ったまま震える。
-                 召喚出現中は召喚完了後から震え始める（status-shiver と同じ遅延方式）。退場演出が優先する。
-                 ドラッグ中・被弾演出中（hit-*）は震えを止め、既存演出を優先する。
-                 表示のみで判定・乱数・ダメージ・解決順序・待ち時間に影響しない。
-           呼び出し元：applyChainGlowClasses（挟撃グループ解決／renderUnits 味方ブランチ）。 */
-        .unit.chain-tremble:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot) .unit-avatar { animation: chainTremble 0.09s linear infinite; }
-        @keyframes chainTremble { 0% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 50% { transform: translate(-1.5px, 1px); } 75% { transform: translate(1px, 1.5px); } 100% { transform: translate(-1px, -1.5px); } }
-        .unit.chain-tremble:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot) img.unit-avatar.dot-chain-sprite { animation: dotChainTremble 0.09s linear infinite; }
-        .unit.chain-tremble:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot).dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummon 1s ease-out var(--dot-summon-delay, 0s), dotChainTremble 0.09s linear calc(1s + var(--dot-summon-delay, 0s)) infinite; }
-        .unit.chain-tremble:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot).skill-zoom img.unit-avatar.dot-chain-sprite { animation: dotChainTrembleZoom 0.09s linear infinite; }
-        .unit.chain-tremble:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot).skill-zoom.dot-summoning img.unit-avatar.dot-chain-sprite { animation: dotSummonZoom 1s ease-out var(--dot-summon-delay, 0s), dotChainTrembleZoom 0.09s linear calc(1s + var(--dot-summon-delay, 0s)) infinite; }
-        .unit.chain-tremble:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot) img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOut 0.35s ease-in forwards; }
-        .unit.chain-tremble:not(.dragging):not(.hit-slash):not(.hit-blunt):not(.hit-magic):not(.hit-shot).skill-zoom img.unit-avatar.dot-chain-sprite.dot-exit { animation: dotSummonOutZoom 0.35s ease-in forwards; }
-        @keyframes dotChainTremble { 0% { transform: translateX(-50%) scale(1.25) translate(0, 0); } 25% { transform: translateX(-50%) scale(1.25) translate(1.5px, -1px); } 50% { transform: translateX(-50%) scale(1.25) translate(-1.5px, 1px); } 75% { transform: translateX(-50%) scale(1.25) translate(1px, 1.5px); } 100% { transform: translateX(-50%) scale(1.25) translate(-1px, -1.5px); } }
-        @keyframes dotChainTrembleZoom { 0% { transform: translateX(-50%) scale(1.0) translate(0, 0); } 25% { transform: translateX(-50%) scale(1.0) translate(1.5px, -1px); } 50% { transform: translateX(-50%) scale(1.0) translate(-1.5px, 1px); } 75% { transform: translateX(-50%) scale(1.0) translate(1px, 1.5px); } 100% { transform: translateX(-50%) scale(1.0) translate(-1px, -1.5px); } }
         .unit img.unit-avatar.dot-chain-sprite.dot-attacker { filter: drop-shadow(0 0 3px #fde047) drop-shadow(0 0 7px #facc15) drop-shadow(0 0 12px rgba(250, 204, 21, 0.75)); }
         #btn-dot3d.dot3d-off { opacity: 0.55; }
         /* 【契約】覚醒カットインの表示（v684並置→v690でバナーのみへ復帰）
@@ -4543,7 +4524,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.736120';
+        const GAME_VERSION = '4.99.737120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -8293,14 +8274,11 @@ const SE_AUDIO = {
             return w === 'bow' || w === 'spear';
         }
         // 【契約】wallChainPass(unit, wall)
-        // 役割：チェーンの線が壁を通過できるかの共通判定（案B：弓と杖は物理壁も通過）。
-        // 約束：物理壁は弓・杖が通過。魔法障壁は誰も通過しない。乱数を消費しない。
+        // 役割：チェーンの線が壁を通過できるかの共通判定。
+        // 約束：武器を問わず、物理壁・魔法障壁ともチェーンは通過しない（v737ユーザー決定：壁越しはスニークアタック＝弓・槍の単独攻撃のみ）。乱数を消費しない。
         // 呼び出し元：lineCutByObstacle（チェーン参加判定・線描画）。
         function wallChainPass(unit, wall) {
-            if (!unit || !wall) return false;
-            const w = unit.weapon;
-            if (wall.type === 'barrier') return false; // 魔法障壁はチェーンも通さない
-            return w === 'bow' || w === 'staff';
+            return false;
         }
         // 【契約】wallDirectDamage(unit, wall)
         // 役割：直接打撃が壁へ与える耐久ダメージの共通表（耐久3）。
@@ -8925,7 +8903,7 @@ const SE_AUDIO = {
         // 【契約】lineCutByObstacle(x1, y1, x2, y2, unit)
         // 役割：同行・同列の2点間が障害物で切れるかの共通判定（チェーン参加・線描画・敵の射線）。
         // 入力：unit＝線を通す側のユニット（省略時は壁も切る）。
-        // 約束：岩・敵・放浪者・随行は従来どおり切る。壁は wallChainPass(unit, 壁) の時だけ通す。乱数を消費しない。
+        // 約束：岩・敵・放浪者・随行は従来どおり切る。壁（物理壁・魔法障壁とも）は武器を問わず切る（wallChainPass は常に false、v737）。乱数を消費しない。
         // 呼び出し元：detectPincers のチェーン探索、showChainBeams、敵の対象選択。
         function lineCutByObstacle(x1, y1, x2, y2, unit) {
             if (x1 !== x2 && y1 !== y2) return true;
@@ -8960,7 +8938,7 @@ const SE_AUDIO = {
             // 挟撃区間 (両端の味方の間に連続する敵側ユニット) が有効か。
             // 放浪者が混ざったら不成立。放浪者単体だけなら対象として有効。
             const segmentValid = (mids) => mids.length > 0 && (mids.every(u => !u.free) || (mids.length === 1 && mids[0].free));
-            // 壁越し端点の可否：区間内に壁（物理壁・魔法障壁とも）が1枚でもあれば区間自体が不成立（segWalls.length===0 が条件。複数敵区間に壁が混ざる場合も挟撃は成立しない）。武器を問わず壁越し挟撃は不可（v727最終仕様：壁は挟撃を完全に遮る。弓・槍は壁越し単独攻撃 wallSoloAttacks で攻撃する。チェーン参加の壁通過は wallChainPass＝弓・杖のまま別判定）
+            // 壁越し端点の可否：区間内に壁（物理壁・魔法障壁とも）が1枚でもあれば区間自体が不成立（segWalls.length===0 が条件。複数敵区間に壁が混ざる場合も挟撃は成立しない）。武器を問わず壁越し挟撃は不可（v727最終仕様：壁は挟撃を完全に遮る。弓・槍は壁越し単独攻撃 wallSoloAttacks で攻撃する。チェーン参加も wallChainPass で全武器壁通過不可（v737）。壁越しはスニークアタックのみ）
             const wallEndpointOk = (unit, ex, ey, mids) => {
                 if (!mids.length) return false;
                 const near = mids.reduce((m, u) => (Math.abs(u.x - ex) + Math.abs(u.y - ey) < Math.abs(m.x - ex) + Math.abs(m.y - ey) ? u : m), mids[0]);
@@ -9696,7 +9674,7 @@ const SE_AUDIO = {
         // 【契約】playChainEffects(participants, pincerIds)
         // 役割：挟撃成立時の威圧演出（枠光セル＋威圧オーラ＋地鳴り＋盤面の震え）を出す。
         // 入力：participants＝そのグループの参加ユニット配列、pincerIds＝挟撃当事者の id 集合。
-        // 約束：参加者全員に枠光セル（挟撃＝金／チェーン＝青）と威圧オーラを出す。ドット表示中も省略しない（v735：威圧演出はドットキャラでも出すユーザー決定）。枠光セル（z-index:5）とオーラ（z-index:6）はユニット要素（通常15/16・ドットポップ17〜96）より下に描き、ドットスプライトを覆わない。ダメージ数字（z-index:100）は常に最前面。チェーン参加者（挟撃当事者以外）が2人以上で威圧オーバーレイと盤面の震え（menace-tremble、約1.15秒）を出す。参加者自身の小刻み震えは .chain-tremble（chainGlow 設定〜グループ終了まで継続、v736）で出す。表示のみで判定・乱数・ダメージ・解決順序・待ち時間に影響しない。
+        // 約束：参加者全員に枠光セル（挟撃＝金／チェーン＝青）と威圧オーラを出す。ドット表示中も省略しない（v735：威圧演出はドットキャラでも出すユーザー決定）。枠光セル（z-index:5）とオーラ（z-index:6）はユニット要素（通常15/16・ドットポップ17〜96）より下に描き、ドットスプライトを覆わない。ダメージ数字（z-index:100）は常に最前面。チェーン参加者（挟撃当事者以外）が2人以上で威圧オーバーレイと盤面の震え（menace-tremble、約1.15秒）を出す。参加者自身の継続震えは出さない（v737：怯えて見えるため撤回）。表示のみで判定・乱数・ダメージ・解決順序・待ち時間に影響しない。
         // 呼び出し元：resolvePincerAttacks のグループループ。
         function playChainEffects(participants, pincerIds) {
             const layer = document.getElementById('effect-layer');
@@ -12399,7 +12377,7 @@ const SE_AUDIO = {
                 participants.forEach(ally => {
                     state.chainGlow[fxKey(ally)] = p.pincerAllyIds.has(ally.id) ? 'pincer' : 'chain';
                     const el = document.getElementById(unitElId(ally));
-                    if (el) applyChainGlowClasses(el, p.pincerAllyIds.has(ally.id) ? 'pincer' : 'chain'); // ドット表示中も枠光を出す（v735）。震えは攻撃ターン中継続（v736）
+                    if (el) applyChainGlowClasses(el, p.pincerAllyIds.has(ally.id) ? 'pincer' : 'chain'); // ドット表示中も枠光を出す（v735）
                 });
                 playChainEffects(participants, p.pincerAllyIds);
                 showChainBeams(participants, livingEnemies, p);
@@ -12575,7 +12553,7 @@ const SE_AUDIO = {
                 renderDangerZones();
                 } catch (e) { console.warn('pincer group error', e); } finally {
                 // 線・光の後片付けは finally で必ず行う（途中で例外が出ても盤面に残さない）
-                document.querySelectorAll('.unit').forEach(el => el.classList.remove('pincer-active', 'chain-active', 'chain-tremble'));
+                document.querySelectorAll('.unit').forEach(el => el.classList.remove('pincer-active', 'chain-active'));
                 state.chainGlow = {};
                 clearDotChain();
                 clearChainFxLayers();
@@ -15755,11 +15733,11 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         //       終了時は退場演出（縮小＋フェード）の状態を残し、乱数・ダメージ計算には影響しない。
         // 呼び出し元：挟撃グループ解決（chainGlow 設定箇所と finally の後片付け）／renderUnits 両ブランチ。
         // 【契約】applyChainGlowClasses(el, kind)
-        // 役割：チェーン参加者の枠光クラス（pincer-active／chain-active）と小刻み震えクラス（.chain-tremble）をまとめて付ける。
+        // 役割：チェーン参加者の枠光クラス（pincer-active／chain-active）を付ける。
         // 入力：el＝ユニット要素、kind＝'pincer'｜'chain'（state.chainGlow の値）。
-        // 約束：震えはグループ解決中（chainGlow 設定〜finally の解除）だけ付く。表示のみで判定・乱数に影響しない。
+        // 約束：枠光はグループ解決中（chainGlow 設定〜finally の解除）だけ付く。表示のみで判定・乱数に影響しない。
         // 呼び出し元：挟撃グループ解決の直接付与／renderUnits 味方ブランチ。
-        function applyChainGlowClasses(el, kind) { el.classList.add(kind === 'pincer' ? 'pincer-active' : 'chain-active', 'chain-tremble'); }
+        function applyChainGlowClasses(el, kind) { el.classList.add(kind === 'pincer' ? 'pincer-active' : 'chain-active'); }
         function setDotChain(participants) {
             state._dotChain = new Set((participants || []).map(u => fxKey(u)));
             state._dotAttacker = null;
@@ -16858,7 +16836,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 el.id = unitElId(ally);
                 el.dataset.id = ally.id;
                 el.className = `unit ${ally._camp === 'F' ? 'enemy' : 'ally'} elem-${ally.element}`;
-                if (state.chainGlow && state.chainGlow[fxKey(ally)]) applyChainGlowClasses(el, state.chainGlow[fxKey(ally)]); // ドット表示中も枠光を出す（v735）。再描画でも震えを維持（v736）
+                if (state.chainGlow && state.chainGlow[fxKey(ally)]) applyChainGlowClasses(el, state.chainGlow[fxKey(ally)]); // ドット表示中も枠光を出す（v735）
                 if (recentRevives.has(fxKey(ally))) { el.classList.add('revive-descend'); recentRevives.delete(fxKey(ally)); }
                 if (ally.free && ally._camp !== 'F') el.classList.add('free-unit');
                 el.style.width = `${100 / COLS}%`;
