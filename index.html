@@ -2442,8 +2442,8 @@
             flame_thrust: { name: '縦1列・紅蓮突貫', type: 'damage', mult: 1.6, desc: '自分と同じ縦1列すべてを紅蓮の槍で貫く', getCells: (ux, uy) => { const arr = []; for (let y = 0; y < ROWS; y++) if (y !== uy) arr.push({x: ux, y}); return arr; } },
             parasol_blind: { name: 'パラソル・フラッシュ', type: 'damage', mult: 0.0, desc: '気ままに歩き、パラソルを回して菱形範囲の敵を眩ませる（発動率80%・暗闇70%で1ターン・攻撃低下・防御低下）', getCells: (ux, uy) => [[0,-2],[-1,-1],[0,-1],[1,-1],[-2,0],[-1,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             bear_float_bounce: { name: 'クマ浮輪バウンド', type: 'damage', mult: 1.2, charmRate: 0.3, desc: '気ままに歩き、クマの浮輪を投げて敵を跳ね回らせる（2体まで跳ね、呪いを付与・30%で魅了）', getCells: (ux, uy) => [[0,-3],[-1,-2],[0,-2],[1,-2],[-2,-1],[-1,-1],[0,-1],[1,-1],[2,-1],[-3,0],[-2,0],[-1,0],[1,0],[2,0],[3,0],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2],[0,3]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
-            leia_coin: { name: 'コイン・カスケード', type: 'damage', mult: 0.6, hits: 3, desc: '十字3マスにコインを3連続で投げつける', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 3; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            phara_blade: { name: '双刃の円舞', type: 'damage', mult: 0.8, hits: 4, desc: '十字1マスを双剣で4連続で斬る', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            leia_coin: { name: 'コイン・カスケード', type: 'damage', mult: 0.5, hits: 3, desc: '十字3マスにコインを3連続で投げつける', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 3; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            phara_blade: { name: '双刃の円舞', type: 'damage', mult: 0.65, hits: 4, desc: '十字1マスを双剣で4連続で斬る', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             mika_claw: { name: '獣爪連撃', type: 'damage', mult: 0.7, hits: 3, desc: '十字1マスを爪で3連続攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             garie_ice: { name: '氷結の舞', type: 'damage', mult: 1.4, freezeChance: 0.5, desc: '周囲8マスに踊る氷魔法を放ち、命中した敵を50%の確率で凍結させる', getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; arr.push({ x: ux + dx, y: uy + dy }); } return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             cagliostro_alchemy: { name: '黄金の錬成', type: 'damage', mult: 1.5, desc: '十字3マスに錬金の炎を放つ', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 3; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
@@ -4525,7 +4525,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.740120';
+        const GAME_VERSION = '4.99.741120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5978,8 +5978,8 @@ const SE_AUDIO = {
             f17: { steps: 0, range: 0, mult: 0 },    // 水着セラ 回復役（攻撃損失なし）
             f18: { steps: 2, range: 2, mult: 0.3 },
             f19: { steps: 2, range: 3, mult: 1.6 },     // 水着ノワール バウンド×1.2＋跳ね×0.8（期待値）＋呪い・魅了30%     // 水着セシル 目眩まし＋攻防低下（デバフ価値換算）
-            f20: { steps: 2, range: 3, mult: 1.8 },  // レイア コイン0.6×3連
-            f21: { steps: 3, range: 1, mult: 3.2 },  // ファラ 双剣0.8×4連
+            f20: { steps: 2, range: 3, mult: 1.5 },  // レイア コイン0.5×3連
+            f21: { steps: 3, range: 1, mult: 2.6 },  // ファラ 双剣0.65×4連
             f22: { steps: 3, range: 1, mult: 2.1 },  // ミカ 爪0.7×3連
             f23: { steps: 2, range: 1, mult: 1.4 },  // ガリィ 氷結1.4（隣接余波は主対象分のみ近似）
             f24: { steps: 2, range: 3, mult: 1.5 },  // カリオストロ 黄金の錬成1.5
@@ -10285,7 +10285,7 @@ const SE_AUDIO = {
                     }
                 } else if (['f20', 'f21', 'f22', 'f23', 'f24', 'f25'].includes(a.id)) {
                     // オートスコアラー／パヴァリア放浪者：最寄りの敵へ接近し、固有技で攻撃する（性能はスキル倍率に寄せる）
-                    const RP = { f20: { steps: 2, range: 3, mult: 0.6, hits: 3, splash: 0 }, f21: { steps: 3, range: 1, mult: 0.8, hits: 4, splash: 0 }, f22: { steps: 3, range: 1, mult: 0.7, hits: 3, splash: 0 }, f23: { steps: 2, range: 1, mult: 1.4, hits: 1, splash: 0.7 }, f24: { steps: 2, range: 3, mult: 1.5, hits: 1, splash: 0 }, f25: { steps: 2, range: 2, mult: 1.3, hits: 1, splash: 0 } }[a.id];
+                    const RP = { f20: { steps: 2, range: 3, mult: 0.5, hits: 3, splash: 0 }, f21: { steps: 3, range: 1, mult: 0.65, hits: 4, splash: 0 }, f22: { steps: 3, range: 1, mult: 0.7, hits: 3, splash: 0 }, f23: { steps: 2, range: 1, mult: 1.4, hits: 1, splash: 0.7 }, f24: { steps: 2, range: 3, mult: 1.5, hits: 1, splash: 0 }, f25: { steps: 2, range: 2, mult: 1.3, hits: 1, splash: 0 } }[a.id];
                     await freeMoveToward(a, nearest, RP.steps);
                     if (nearest.hp > 0 && followerDist(a, nearest) <= RP.range) {
                         await freeCutinGate(a, a.skillName, 0.3);
