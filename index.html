@@ -528,7 +528,7 @@
         /* 【契約】ドット絵の飛び出し表示（v708）
            役割：チェーン攻撃時のドット絵差し替えを、アイコンマス内表示から「マスから飛び出す」表示にする（2026-12-14ユーザー承認モック chain_mock_board）。
            入力：.unit.dot-pop 配下の img.dot-chain-sprite（renderUnits の味方・敵・随行3ブランチが付ける）。
-           約束：スプライトは高さ150%・幅auto・最大幅120%の箱を scale(1.25) で実効150%（正方形スプライトは最大幅120%で律速され実効キャンバス1.5マス・キャラ高≒1.43マス、v717で1.75マスから縮小）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。ドット表示中の発光は攻撃者（.dot-attacker）のみで、挟撃／チェーン枠光は付けない（v709）。
+           約束：スプライトは高さ150%・幅auto・最大幅120%の箱を scale(1.25) で実効150%（正方形スプライトは最大幅120%で律速され実効キャンバス1.5マス・キャラ高≒1.43マス、v717で1.75マスから縮小）とし、下端（足元）をマス下端に固定して上方へはみ出させる。横方向の切り抜き（cover）はしない（武器・髪の端を切らないため）。ドット表示中も挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出し、攻撃者アウトライン（.dot-attacker）は今まさに攻撃している1人だけに付ける（v735：威圧演出をドットでも出すユーザー決定）。枠光セル（z5）とオーラ（z6）はユニット要素（通常15/16・ドットポップ17〜96）より下、ダメージ数字（z100）より下に留まる。
                  重なり順はユニット要素の z-index で決める：下の行ほど手前、同じ行では左ほど手前（dotPopZIndex）。スプライト自体は z-index:1 で状態バッジ・チップ・HPバー（z-index:10）と状態オーバーレイ（6）より下に置き、ダメージポップアップ（z-index:100）より上には出さない。
                  HPバー・チップ・バッジの位置は従来どおり（マス内下部・上部）。表示のみで演出時間・乱数・ダメージ・判定に影響しない。
            呼び出し元：renderUnits（味方／敵／随行ブランチ）。 */
@@ -4518,7 +4518,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.734120';
+        const GAME_VERSION = '4.99.735120';
 
         let openingDone = false;
         function dismissOpening() {
@@ -9668,6 +9668,11 @@ const SE_AUDIO = {
             showChainBeams(ctxB.participants, ctxB.enemies, ctxB.p);
         }
 
+        // 【契約】playChainEffects(participants, pincerIds)
+        // 役割：挟撃成立時の威圧演出（枠光セル＋威圧オーラ＋地鳴り＋盤面の震え）を出す。
+        // 入力：participants＝そのグループの参加ユニット配列、pincerIds＝挟撃当事者の id 集合。
+        // 約束：参加者全員に枠光セル（挟撃＝金／チェーン＝青）と威圧オーラを出す。ドット表示中も省略しない（v735：威圧演出はドットキャラでも出すユーザー決定）。枠光セル（z-index:5）とオーラ（z-index:6）はユニット要素（通常15/16・ドットポップ17〜96）より下に描き、ドットスプライトを覆わない。ダメージ数字（z-index:100）は常に最前面。チェーン参加者（挟撃当事者以外）が2人以上で威圧オーバーレイと盤面の震え（menace-tremble、約1.15秒）を出す。表示のみで判定・乱数・ダメージ・解決順序・待ち時間に影響しない。
+        // 呼び出し元：resolvePincerAttacks のグループループ。
         function playChainEffects(participants, pincerIds) {
             const layer = document.getElementById('effect-layer');
             if (!layer) return;
@@ -9677,7 +9682,6 @@ const SE_AUDIO = {
             participants.forEach((ally, idx) => {
                 const isPincer = pincerIds.has(ally.id);
                 if (!isPincer) chainCount++;
-                if (dotChainActive(ally)) return; // ドット表示中は枠光セル・威圧オーラを出さない（発光は攻撃者アウトラインのみ。v709）
                 const glow = document.createElement('div');
                 glow.className = 'chain-glow-cell' + (isPincer ? '' : ' chain');
                 glow.style.left = `calc(${ally.x * cw}% + 1px)`;
@@ -12370,7 +12374,7 @@ const SE_AUDIO = {
                 participants.forEach(ally => {
                     state.chainGlow[fxKey(ally)] = p.pincerAllyIds.has(ally.id) ? 'pincer' : 'chain';
                     const el = document.getElementById(unitElId(ally));
-                    if (el && !dotChainActive(ally)) el.classList.add(p.pincerAllyIds.has(ally.id) ? 'pincer-active' : 'chain-active'); // ドット表示中は枠光なし（v709）
+                    if (el) el.classList.add(p.pincerAllyIds.has(ally.id) ? 'pincer-active' : 'chain-active'); // ドット表示中も枠光を出す（v735）
                 });
                 playChainEffects(participants, p.pincerAllyIds);
                 showChainBeams(participants, livingEnemies, p);
@@ -15798,7 +15802,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
         // 【契約】setDotAttacker(u) / dotAttackerActive(u)
         // 役割：チェーン攻撃中、「今まさに攻撃している参加者」だけに発光アウトラインを付けるための状態管理（2026-12-14ユーザー承認モック）。
         // 入力：u＝攻撃解決中の参加ユニット。
-        // 約束：発光（.dot-attacker の暖色アウトライン）は「今まさにダメージを与えている攻撃者」1人だけに付く。順序は全員召喚（DOT_SUMMON_MS=1000ms、召喚中は _dotAttacker=null で誰も発光しない）→攻撃順に setDotAttacker で発光が移り（前任者は再描画で消える）→各攻撃者は dotGlowDwell で発光を約1秒（DOT_GLOW_DWELL_MS）見せてからカットイン（無ければダメージ数字・エフェクト）を出す（v711）→グループ終了（clearDotChain）で消える。ドット表示中は挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出さず、発光は攻撃者アウトラインだけにする（ドットOFF時は従来の枠光のまま）。表示のみで演出時間・乱数・ダメージに影響しない。
+        // 約束：発光（.dot-attacker の暖色アウトライン）は「今まさにダメージを与えている攻撃者」1人だけに付く。順序は全員召喚（DOT_SUMMON_MS=1000ms、召喚中は _dotAttacker=null で誰も発光しない）→攻撃順に setDotAttacker で発光が移り（前任者は再描画で消える）→各攻撃者は dotGlowDwell で発光を約1秒（DOT_GLOW_DWELL_MS）見せてからカットイン（無ければダメージ数字・エフェクト）を出す（v711）→グループ終了（clearDotChain）で消える。ドット表示中も挟撃／チェーン枠光（pincer-active／chain-active）と chain-glow-cell・menace-aura を出す（v735：威圧演出はドットキャラでも出すユーザー決定。枠光セルz5・オーラz6はドットスプライトより下、ダメージ数字z100は最前面のまま）。攻撃者アウトラインだけは従来どおり今まさにダメージを与えている1人だけに付く。表示のみで演出時間・乱数・ダメージに影響しない。
         // 呼び出し元：executeParticipantSkill／applyDirectHit（攻撃開始時）／pairStrikeResolve（ペア一撃の本体）／オヤビンの騙し討ち／renderUnits 両ブランチ（クラス付与）。
         function setDotAttacker(u) { state._dotAttacker = u ? fxKey(u) : null; }
         // 【契約】dotGlowDwell(u)
@@ -16823,7 +16827,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 el.id = unitElId(ally);
                 el.dataset.id = ally.id;
                 el.className = `unit ${ally._camp === 'F' ? 'enemy' : 'ally'} elem-${ally.element}`;
-                if (state.chainGlow && state.chainGlow[fxKey(ally)] && !(dotChainActive(ally) || dotPairOwnerActive(ally))) el.classList.add(state.chainGlow[fxKey(ally)] === 'pincer' ? 'pincer-active' : 'chain-active'); // ドット表示中は枠光を出さない（発光は攻撃者アウトラインのみ。v709）
+                if (state.chainGlow && state.chainGlow[fxKey(ally)]) el.classList.add(state.chainGlow[fxKey(ally)] === 'pincer' ? 'pincer-active' : 'chain-active'); // ドット表示中も枠光を出す（v735）
                 if (recentRevives.has(fxKey(ally))) { el.classList.add('revive-descend'); recentRevives.delete(fxKey(ally)); }
                 if (ally.free && ally._camp !== 'F') el.classList.add('free-unit');
                 el.style.width = `${100 / COLS}%`;
