@@ -122,6 +122,15 @@
             0%, 100% { filter: drop-shadow(0 0 2px rgba(52, 211, 153, 0.25)); }
             50% { filter: drop-shadow(0 0 9px rgba(52, 211, 153, 0.6)); }
         }
+        /* v745: ディアンヌの土の拳の隆起アニメーション（新規設置タイルのみ。renderTerrain が fist-rise を一度だけ付け、終了で外す） */
+        .terrain-tile.fist-rise { transform-origin: 50% 100%; animation: fistRise 0.45s ease-out both; }
+        @keyframes fistRise {
+            0% { transform: translateY(35%) scaleY(0.6) translateX(0); }
+            25% { transform: translateY(22%) scaleY(0.75) translateX(-2px); }
+            50% { transform: translateY(12%) scaleY(0.88) translateX(2px); }
+            75% { transform: translateY(4%) scaleY(0.96) translateX(-1px); }
+            100% { transform: translateY(0) scaleY(1) translateX(0); }
+        }
 
         /* 敵の危険予告エリア */
         .danger-zone {
@@ -4528,7 +4537,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.744120';
+        const GAME_VERSION = '4.99.745120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -12143,7 +12152,7 @@ const SE_AUDIO = {
                             if (splashIds.size > 0) renderUnits();
                         }
                         if (ally.job === 'sin_envy' && hitEnemyMap.size > 0) {
-                            // 【契約】大地隆起（土の拳）：スキル命中時、範囲内の候補マス（空き・敵占有）を shuffleArr でランダム順に試行し、土の拳（fist付き土壁）を最大2つ隆起させる。敵の下から隆起した拳は倍率1.0（属性・武器補正あり、スキル威力倍率は掛けない）のダメージを与えて吹き飛ばす。吹き飛ばせない場合はダメージのみで拳は残らない。最大2つは「設置できた拳」の数。拳は壊されるまで残り、次回発動でさらに増える（盤上上限なし）。
+                            // 【契約】大地隆起（土の拳）：スキル命中時、範囲内の候補マス（空き・敵占有）を shuffleArr でランダム順に試行し、土の拳（fist付き土壁）を最大2つ隆起させる。敵の下から隆起した拳は倍率1.0（属性・武器補正あり、スキル威力倍率は掛けない）のダメージを与えて吹き飛ばす。吹き飛ばせない場合はダメージのみで拳は残らない。最大2つは「設置できた拳」の数。拳は壊されるまで残り、次回発動でさらに増える（盤上上限なし）。設置した拳は markFistRise で記録し、renderTerrain が新規タイルに一度だけ隆起アニメーション（fist-rise）を付ける（演出OFFでは付けない）。
                             let madeR = 0;
                             const fistCands = shuffleArr(targetCells.filter(cell => {
                                 if (getTerrainAt(cell.x, cell.y) || followerAt(cell.x, cell.y)) return false;
@@ -12168,6 +12177,7 @@ const SE_AUDIO = {
                                     } else continue; // 回避されたら拳は当たらない
                                 }
                                 state.terrain.push({ x: cell.x, y: cell.y, type: 'wall', element: 'earth', hp: 3, fist: true });
+                                markFistRise(cell.x, cell.y);
                                 removeCircleAt(cell.x, cell.y);
                                 if (!occ) showFloatingText(cell.x + 0.5, cell.y + 0.3, '大地隆起!', '#d6a35c', '12px');
                                 madeR++;
@@ -17229,10 +17239,18 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             if (sbBtn) sbBtn.classList.toggle('hidden', !(state.endlessFloor > 0));
         }
 
-        /* 【契約】renderTerrain（v732：要素再利用で壁の瞬消えを防ぐ）
+        /* 【契約】markFistRise(x, y) / fistRisePending（v745）
+           役割：ディアンヌの土の拳が新規設置されたマスを記録し、renderTerrain が新規タイル作成時に一度だけ fist-rise（隆起アニメーション）を付けるための控え。
+           入力：x, y＝拳を設置したマス。
+           約束：演出OFF（cutinSpeedMode===2）では記録しない。記録は renderTerrain が新規タイルへ付けた時点で消費され、再描画・耐久段階変化・WAVE再描画では再アニメーションしない。表示のみで判定・乱数・ダメージ・解決順序・待ち時間に影響しない。
+           呼び出し元：大地隆起（sin_envy）の拳設置箇所。 */
+        const fistRisePending = new Set();
+        function markFistRise(x, y) { if (state.cutinSpeedMode === 2) return; fistRisePending.add(x + ',' + y); }
+
+        /* 【契約】renderTerrain（v732：要素再利用で壁の瞬消えを防ぐ／v745：土の拳の隆起アニメーション）
            役割：地形タイルを描画する。既存タイル要素はマス＋種別キーで再利用し、壁の耐久段階（wallKey）が変わった時だけ画像を差し替える（innerHTML全消去→画像再生成による一瞬の消失を防ぐ）。
            入力：state.terrain（各要素の x/y/type/element/hp／fist＝ディアンヌ隆起壁の絵分けフラグ。fist付き土壁は wall_earthfist_hp* の拳絵、無しは通常の土壁絵。挙動は同一）。
-           約束：表示内容・重ね順は従来どおり（タイルは地形配列順）。盤面サイズ変更時はキーに含まれる座標で位置も更新する。フィールドマークは renderFieldMarks が別途描く。
+           約束：表示内容・重ね順は従来どおり（タイルは地形配列順）。盤面サイズ変更時はキーに含まれる座標で位置も更新する。フィールドマークは renderFieldMarks が別途描く。新規設置された土の拳タイルには fistRisePending の記録がある場合のみ fist-rise を一度だけ付け（高速時は fxScale で短縮）、アニメーション終了で外す。再利用タイル・耐久段階変化では付け直さない。
            呼び出し元：renderAll／damageWall／地形変化箇所。 */
         function renderTerrain() {
             const existing = new Map();
@@ -17244,12 +17262,22 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
                 const tSrc = Array.isArray(tArt) ? tArt[(t.x * 7 + t.y * 13) % tArt.length] : tArt;
                 const tkey = t.x + ',' + t.y + ',' + t.type + ',' + (t.element || '') + ',' + (t.fist ? 'fist' : '');
                 let el = existing.get(tkey);
+                const isNewTile = !el;
                 if (!el) {
                     el = document.createElement('div');
                     el.dataset.tkey = tkey;
                 }
                 used.add(tkey);
-                el.className = `terrain-tile terrain-${t.type}`;
+                if (isNewTile && t.fist && fistRisePending.has(t.x + ',' + t.y)) {
+                    fistRisePending.delete(t.x + ',' + t.y);
+                    el.dataset.fistRise = '1';
+                    const riseMs = Math.round(450 * (typeof fxScale === 'function' ? fxScale() : 1));
+                    el.style.animationDuration = riseMs + 'ms';
+                    const clearRise = () => { el.classList.remove('fist-rise'); delete el.dataset.fistRise; el.style.animationDuration = ''; };
+                    if (el.addEventListener) el.addEventListener('animationend', clearRise, { once: true });
+                    setTimeout(clearRise, riseMs + 80);
+                }
+                el.className = `terrain-tile terrain-${t.type}` + (el.dataset.fistRise ? ' fist-rise' : '');
                 el.style.width = `calc(${100 / COLS}% - 2px)`;
                 el.style.height = `calc(${100 / ROWS}% - 2px)`;
                 el.style.left = `calc(${(t.x / COLS) * 100}% + 1px)`;
