@@ -59,6 +59,7 @@
         .title-btn::before { left: 15px; }
         .title-btn::after { right: 15px; }
         .disc-row::before, .disc-row::after { display: none; }
+        .chapter-row::before, .chapter-row::after { display: none; }
         .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.35) transparent; }
         .thin-scroll::-webkit-scrollbar { width: 5px; }
         .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 3px; }
@@ -4723,7 +4724,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.761120';
+        const GAME_VERSION = '4.99.763120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -7389,7 +7390,7 @@ const SE_AUDIO = {
         const EXTRA_ACCS = [['#f59e0b', '#fcd34d'], ['#3b82f6', '#93c5fd'], ['#a855f7', '#d8b4fe'], ['#f97316', '#fdba74'], ['#ef4444', '#fca5a5']];
         /* 【契約】openChapterSelect() / renderChapterList() / enterStoryChapter(ch)
            役割：ストーリーのChapter選択画面。解放済みChapterは編成画面へ進み、未解放は鍵表示で押せない。クリア済みにはCLEAR表示を出す。
-           約束：解放判定は chapterUnlocked（前Chapterクリア記録）のみ。選択は pendingChapter に保持し、戦闘開始時に chapterIndex へ確定する。
+           約束：解放判定は chapterUnlocked（前Chapterクリア記録）のみ。選択は pendingChapter に保持し、戦闘開始時に chapterIndex へ確定する。ボタンの表示は「Chapter N」のみで章タイトル（ch.title）は出さない（v762：装飾オーブに章タイトルが隠れるためユーザー決定で削除。ch.title 自体は Chapter 2 セットイントロのセット名として従来どおり使う）。ボタンには chapter-row を付け .title-btn の装飾オーブ（::before/::after）を出さず、残る文字（Chapter番号・解放条件・CLEAR・back）に装飾が重ならない。
            呼び出し元：タイトルの story ボタン／backFromFormationToTitle。 */
         function openChapterSelect() {
             renderChapterList();
@@ -7418,10 +7419,10 @@ const SE_AUDIO = {
                 const unlocked = chapterUnlocked(ci);
                 const cleared = !!(state.clearedChapters && state.clearedChapters[ci + 1]);
                 const acc = EXTRA_ACCS[ci % EXTRA_ACCS.length];
-                if (!unlocked) return `<button disabled class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] opacity-50" style="--acc:#64748b; color:#94a3b8;">Chapter ${ci + 1}　${tt(ch.title)}<span class="block text-[11px] font-sans tracking-normal">🔒 ${tk('s3264')}</span></button>`;
-                return `<button onclick="enterStoryChapter(${ci})" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">Chapter ${ci + 1}　${tt(ch.title)}${cleared ? '<span class="block text-[11px] font-sans tracking-normal text-amber-300">CLEAR</span>' : ''}</button>`;
+                if (!unlocked) return `<button disabled class="title-btn fancy-border chapter-row w-full px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] opacity-50" style="--acc:#64748b; color:#94a3b8;">Chapter ${ci + 1}<span class="block text-[11px] font-sans tracking-normal">🔒 ${tk('s3264')}</span></button>`;
+                return `<button onclick="enterStoryChapter(${ci})" class="title-btn fancy-border chapter-row w-full px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">Chapter ${ci + 1}${cleared ? '<span class="block text-[11px] font-sans tracking-normal text-amber-300">CLEAR</span>' : ''}</button>`;
             }).join('') + `
-                <button onclick="closeChapterSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
+                <button onclick="closeChapterSelect()" class="title-btn fancy-border chapter-row w-full px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
             </div>`;
         }
         function enterStoryChapter(ch) {
@@ -9924,7 +9925,10 @@ const SE_AUDIO = {
 
         // 【契約】detectPincers(): 現在の盤面 (state.allies=攻撃側 / state.enemies=防御側) から
         // 挟撃・角L字・追込のグループを検出し、チェーン参加者を付けて返す。副作用なし。
-        // 約束: 放浪者 (free) は陣営によらず挟撃の線を切る。区間に放浪者が混ざる挟撃は不成立
+        // 約束: 随行ビュー (_folView、VS/DISCIPLINEで随行・精霊・召喚を敵側ユニットとして表す表示用実体) は
+        // 挟撃の端点・区間・対象・追込対象のいずれにも数えない。区間内に随行ビューがある場合は通常戦闘の
+        // 随行マスと同じくそこで区間が切れ、挟撃は成立しない (v763、精霊ごと挟撃が成立した実機報告の修正)。
+        // 放浪者 (free) は陣営によらず挟撃の線を切る。区間に放浪者が混ざる挟撃は不成立
         // (2026-12-08ユーザー決定、2026-12-11に敵側放浪者の穴を修正)。ただし放浪者単体が
         // 両端の味方に挟まれる場合は対象として成立する (対象と遮断は別)。
         // VSミラーでは陣営を入れ替えて同じ関数を使うため、両軍に同じ判定が効く。
@@ -9932,6 +9936,8 @@ const SE_AUDIO = {
         function detectPincers() {
             // VSで行動不可の印が付いたユニットは、挟撃の端・追込・チェーンのいずれにも参加しない（ストーリーでは印は付かない）
             const vsOut = (u) => isMirrorBattle() && !!u._vsStopped;
+            // 挟撃の端点・チェーン参加者になれるのは操作キャラ (本体) のみ。随行ビュー・放浪者は不可。
+            const isEndpoint = (u) => !!u && !u.free && !u._folView && !vsOut(u);
             const pincerGroups = [];
             // 挟撃区間 (両端の味方の間に連続する敵側ユニット) が有効か。
             // 放浪者が混ざったら不成立。放浪者単体だけなら対象として有効。
@@ -9948,24 +9954,24 @@ const SE_AUDIO = {
                 let x = 0;
                 while (x < COLS) {
                     const left = getUnitAt(x, y);
-                    if (left && left.side === 'ally' && !left.unit.free && !vsOut(left.unit)) {
+                    if (left && left.side === 'ally' && isEndpoint(left.unit)) {
                         let scanX = x + 1;
                         const mids = [];
                         const segWalls = [];
                         while (scanX < COLS) {
                             const mid = getUnitAt(scanX, y);
-                            if (mid && mid.side === 'enemy') {
+                            if (mid && mid.side === 'enemy' && !mid.unit._folView) {
                                 mids.push(mid.unit);
                                 scanX++;
                             } else if (wallAt(scanX, y)) {
                                 segWalls.push(wallAt(scanX, y));
                                 scanX++;
-                            } else break; // 味方側放浪者・空き・味方で区間終了
+                            } else break; // 味方側放浪者・空き・味方・随行ビューで区間終了
                         }
                         if (segmentValid(mids) && segWalls.length === 0 && scanX < COLS) {
                             const enemies = new Set(mids.map(u => u.id));
                             const right = getUnitAt(scanX, y);
-                            if (right && right.side === 'ally' && !right.unit.free && !vsOut(right.unit) && wallEndpointOk(left.unit, x, y, mids) && wallEndpointOk(right.unit, scanX, y, mids)) {
+                            if (right && right.side === 'ally' && isEndpoint(right.unit) && wallEndpointOk(left.unit, x, y, mids) && wallEndpointOk(right.unit, scanX, y, mids)) {
                                 pincerGroups.push({
                                     enemyIds: enemies,
                                     pincerAllyIds: new Set([left.unit.id, right.unit.id]),
@@ -9983,24 +9989,24 @@ const SE_AUDIO = {
                 let y = 0;
                 while (y < ROWS) {
                     const top = getUnitAt(x, y);
-                    if (top && top.side === 'ally' && !top.unit.free && !vsOut(top.unit)) {
+                    if (top && top.side === 'ally' && isEndpoint(top.unit)) {
                         let scanY = y + 1;
                         const mids = [];
                         const segWalls = [];
                         while (scanY < ROWS) {
                             const mid = getUnitAt(x, scanY);
-                            if (mid && mid.side === 'enemy') {
+                            if (mid && mid.side === 'enemy' && !mid.unit._folView) {
                                 mids.push(mid.unit);
                                 scanY++;
                             } else if (wallAt(x, scanY)) {
                                 segWalls.push(wallAt(x, scanY));
                                 scanY++;
-                            } else break; // 味方側放浪者・空き・味方で区間終了
+                            } else break; // 味方側放浪者・空き・味方・随行ビューで区間終了
                         }
                         if (segmentValid(mids) && segWalls.length === 0 && scanY < ROWS) {
                             const enemies = new Set(mids.map(u => u.id));
                             const bottom = getUnitAt(x, scanY);
-                            if (bottom && bottom.side === 'ally' && !bottom.unit.free && !vsOut(bottom.unit) && wallEndpointOk(top.unit, x, y, mids) && wallEndpointOk(bottom.unit, x, scanY, mids)) {
+                            if (bottom && bottom.side === 'ally' && isEndpoint(bottom.unit) && wallEndpointOk(top.unit, x, y, mids) && wallEndpointOk(bottom.unit, x, scanY, mids)) {
                                 pincerGroups.push({
                                     enemyIds: enemies,
                                     pincerAllyIds: new Set([top.unit.id, bottom.unit.id]),
@@ -10022,10 +10028,10 @@ const SE_AUDIO = {
             ];
             cornerDefs.forEach(c => {
                 const e = getUnitAt(c.ex, c.ey);
-                if (!e || e.side !== 'enemy') return;
+                if (!e || e.side !== 'enemy' || e.unit._folView) return;
                 const ua = getUnitAt(c.a[0], c.a[1]);
                 const ub = getUnitAt(c.b[0], c.b[1]);
-                if (ua && ua.side === 'ally' && !ua.unit.free && !vsOut(ua.unit) && ub && ub.side === 'ally' && !ub.unit.free && !vsOut(ub.unit)) {
+                if (ua && ua.side === 'ally' && isEndpoint(ua.unit) && ub && ub.side === 'ally' && isEndpoint(ub.unit)) {
                     pincerGroups.push({
                         enemyIds: new Set([e.unit.id]),
                         pincerAllyIds: new Set([ua.unit.id, ub.unit.id]),
@@ -10050,7 +10056,7 @@ const SE_AUDIO = {
                 return occ.unit !== selfEnemy;
             };
             state.enemies.forEach(e => {
-                if (e.hp <= 0) return;
+                if (e.hp <= 0 || e._folView) return;
                 const sz = e.size || 1;
                 let immobile = true;
                 for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
@@ -10069,7 +10075,7 @@ const SE_AUDIO = {
                     const x = parts[0], y = parts[1];
                     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;
                     const occ = getUnitAt(x, y);
-                    if (!occ || occ.side !== 'ally' || occ.unit.free || vsOut(occ.unit)) return;
+                    if (!occ || occ.side !== 'ally' || !isEndpoint(occ.unit)) return;
                     const key = e.id + ':' + occ.unit.id;
                     if (corneredPairs.has(key)) return;
                     corneredPairs.add(key);
@@ -10085,7 +10091,7 @@ const SE_AUDIO = {
                     .filter(Boolean);
                 if (pincers.length >= 1) {
                     state.allies.forEach(a => {
-                        if (a.hp <= 0 || a.free || chainSet.has(a.id) || vsOut(a)) return;
+                        if (a.hp <= 0 || a.free || a._folView || chainSet.has(a.id) || vsOut(a)) return;
                         // 挟んだキャラと同行・同列で、間に障害物（岩・敵・放浪者・召喚物など）が無い場合のみチェーン対象
                         const linked = pincers.some(p => (a.x === p.x || a.y === p.y) && !lineCutByObstacle(p.x, p.y, a.x, a.y, a));
                         if (linked) chainSet.add(a.id);
