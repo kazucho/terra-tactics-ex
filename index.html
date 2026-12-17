@@ -58,6 +58,7 @@
         .title-btn::before, .title-btn::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; transform: translateY(-50%); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0) 42%), var(--acc, #d4af37); border: 1px solid rgba(212, 175, 55, 0.85); box-shadow: 0 0 9px var(--acc, #d4af37), inset 0 0 3px rgba(0, 0, 0, 0.45); pointer-events: none; }
         .title-btn::before { left: 15px; }
         .title-btn::after { right: 15px; }
+        .disc-row::before, .disc-row::after { display: none; }
         .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.35) transparent; }
         .thin-scroll::-webkit-scrollbar { width: 5px; }
         .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 3px; }
@@ -4647,7 +4648,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.756120';
+        const GAME_VERSION = '4.99.757120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -7714,7 +7715,7 @@ const SE_AUDIO = {
         }
         /* 【契約】openDisciplineSelect() / closeDisciplineSelect() / renderDisciplineList()
            役割：DISCIPLINEの対象キャラ選択画面を開閉し、取得済みキャラ一覧を描画する。
-           約束：一覧は取得済み（ownedIds）かつ未引退のキャラだけ。表示は名前・称号・覚醒状態・報酬バッジ（Lv+5／クリア済み）のみで、現在レベルと挑むボタンは表示しない（行タップで入場）。入場は enterDisciplineFormation 経由で編成画面へ寄せる。乱数を消費しない。
+           約束：一覧は取得済み（ownedIds）かつ未引退のキャラだけ。表示はアイコン・名前・称号・覚醒状態のみで、報酬バッジ・現在レベル・挑むボタン・装飾の玉は表示しない（行タップで入場）。入場は enterDisciplineFormation 経由で編成画面へ寄せる。乱数を消費しない。
            呼び出し元：タイトル画面のDISCIPLINEボタン／backFromFormationToTitle／initGame の一覧復帰。 */
         function openDisciplineSelect() {
             renderDisciplineList();
@@ -7734,11 +7735,8 @@ const SE_AUDIO = {
             if (sub) sub.textContent = tk('s2937') + ' ― ' + tk('s2938');
             const chars = state.partyConfig.filter(c => state.ownedIds.includes(c.id) && !RETIRED_IDS.includes(c.id));
             body.innerHTML = `<div class="flex flex-col gap-2">` + chars.map(c => {
-                const lv = getLevel(c.id);
-                const cleared = !!(state.disciplineCleared && state.disciplineCleared[c.id]);
-                const badge = cleared ? tk('s2941') : tk('s3260');
                 const icon = iconSrcOf(c);
-                return `<button onclick="enterDisciplineFormation('${c.id}')" class="title-btn fancy-border w-full px-3 py-2.5 flex items-center gap-3 text-left transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7;">${icon ? `<img src="${icon}" class="w-10 h-10 rounded-lg object-cover flex-none">` : ''}<span class="min-w-0 flex-1"><span class="block font-black text-slate-100 leading-tight">${tt(dispName(c))}</span><span class="block text-[11px] text-slate-300 leading-tight">${tt(c.title || '')}${isAwakened(c) ? ' ・' + tk('s2940') : ''}</span></span><span class="text-[11px] font-black text-fuchsia-200 shrink-0">${badge}</span></button>`;
+                return `<button onclick="enterDisciplineFormation('${c.id}')" class="title-btn fancy-border disc-row w-full px-3 py-2.5 flex items-center gap-3 text-left transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7;">${icon ? `<img src="${icon}" class="w-10 h-10 rounded-lg object-cover flex-none">` : ''}<span class="min-w-0 flex-1"><span class="block font-black text-slate-100 leading-tight">${tt(dispName(c))}</span><span class="block text-[11px] text-slate-300 leading-tight">${tt(c.title || '')}${isAwakened(c) ? ' ・' + tk('s2940') : ''}</span></span></button>`;
             }).join('') + `
                 <button onclick="closeDisciplineSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
             </div>`;
