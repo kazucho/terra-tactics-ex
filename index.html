@@ -1568,43 +1568,84 @@
         function terrainMult(ally, enemy) { const t = JOB_TRAITS[ally.job] || {}; if (!t.terrain || !enemy) return 1; return getTerrainAt(enemy.x, enemy.y) ? 1.3 : 1; }
         function applyHealShield(healer, unit) { const hs = (JOB_TRAITS[healer.job] || {}).healShield; if (!hs || !unit) return; unit.shieldHp = Math.max(unit.shieldHp || 0, Math.round(unit.maxHp * hs)); showFloatingText(unit.x + 0.5, unit.y + 0.55, '聖なる加護!', '#93c5fd', '11px'); }
         function drainHeal(attacker, amount) { const t = JOB_TRAITS[attacker.job] || {}; if (!t.drain || amount <= 0 || attacker.hp <= 0) return; const h = Math.max(1, Math.round(amount * t.drain)); attacker.hp = Math.min(attacker.maxHp, attacker.hp + h); showFloatingText(attacker.x + 0.5, attacker.y + 0.75, `吸収 +${h}`, '#f472b6', '12px'); }
+        // 【契約】applyDeathMark(ally, enemy)
+        // 役割：死霊術師特性の刻印を付与し、刻んだ瞬間に死霊を召喚する（summonMarkWraith）。
+        // 入力：ally＝刻印する側（necro特性持ち）、enemy＝刻印される敵（VSの随行ビュー _folView を含む）。
+        // 約束：再刻印ガードは実体単位で効く。enemy が随行ビューの場合は deathMark/deathMarkBy を実体（_folRef）へ即時同期し、ビュー再生成後も buildFolViews の復元でガードが効く（毎ターンの死霊量産を防ぐ）。乱数を消費しない。
+        // 呼び出し元：各スキル着弾処理・omni等。
         function applyDeathMark(ally, enemy) {
             if (!enemy || enemy.hp <= 0) return;
             if (!(JOB_TRAITS[ally.job] || {}).necro) return;
-            if (enemy.deathMark) return;
+            const ref = enemy._folRef || null;
+            if (enemy.deathMark || (ref && ref.deathMark)) {
+                if (ref && ref.deathMark && !enemy.deathMark) { enemy.deathMark = true; enemy.deathMarkBy = ref.deathMarkBy; }
+                return;
+            }
             enemy.deathMark = true;
             enemy.deathMarkBy = ally.id;
+            if (ref) { ref.deathMark = true; ref.deathMarkBy = ally.id; }
             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.15, '死霊の刻印!', '#a78bfa', '12px');
             summonMarkWraith(ally, enemy);
+        }
+        // 【契約】wraithPatternOf(enemy)
+        // 役割：死霊が使う攻撃パターンを返す共通判定。getEnemyAttackCells が対応するパターンだけをそのまま返し、未対応（VSユニットのスキルパターン等）は 'cross' へ正規化する。
+        // 入力：enemy＝刻印された敵（pattern を持つ）。
+        // 約束：対応パターン集合は getEnemyAttackCells の分岐（cross/row/col/around/nova5/saber3/boss_nova）と一致させる。乱数を消費しない。陣営に依存しない。
+        // 呼び出し元：summonMarkWraith、raiseSpirit。
+        function wraithPatternOf(enemy) {
+            const p = enemy && enemy.pattern;
+            return ['cross', 'row', 'col', 'around', 'nova5', 'saber3', 'boss_nova'].includes(p) ? p : 'cross';
+        }
+        // 【契約】adjacentFreeCellOf(unit)
+        // 役割：unit の占有範囲（size×size）の外周マスから、配置可能な空きマスを1つ返す共通判定。
+        // 入力：unit＝中心ユニット（x/y/size）。
+        // 約束：候補順は上下左右の辺→四隅（size1では従来の8近傍順と一致）。配置可否は followerBlocked の共通判定のみ（大型は右辺・下辺も含む全外周）。乱数を消費しない。
+        // 呼び出し元：summonMarkWraith（敵→ally の順）、raiseSpirit（死体マスが塞がれた時のずらし先）。
+        function adjacentFreeCellOf(unit) {
+            const sz = unit.size || 1;
+            const cand = [];
+            for (let i = 0; i < sz; i++) cand.push({ x: unit.x + i, y: unit.y - 1 });
+            for (let i = 0; i < sz; i++) cand.push({ x: unit.x + sz, y: unit.y + i });
+            for (let i = 0; i < sz; i++) cand.push({ x: unit.x - 1, y: unit.y + i });
+            for (let i = 0; i < sz; i++) cand.push({ x: unit.x + i, y: unit.y + sz });
+            cand.push({ x: unit.x + sz, y: unit.y - 1 }, { x: unit.x - 1, y: unit.y - 1 }, { x: unit.x + sz, y: unit.y + sz }, { x: unit.x - 1, y: unit.y + sz });
+            return cand.find(c => !followerBlocked(c.x, c.y, null)) || null;
         }
         // 【契約】summonMarkWraith(ally, enemy)
         // 役割：死霊の刻印を刻んだ瞬間に、刻印した敵の姿の死霊を召喚する（死霊術師特性）。
         // 入力：ally＝刻印した側（n15 リリム／n28 見習い）、enemy＝刻印された敵。
-        // 約束：死霊の性能は敵の全性能（power＝敵ATK、hp/maxHp＝敵maxHp、属性・パターンも敵準拠、acts=2）。見習い（n28）は小死霊（chibi絵）。
-        //       配置は敵の隣接空きマス（上下左右→斜め）、無ければ ally の隣接空きマス、どちらも無ければ召喚しない（刻印は付く）。死霊の数に上限は無い。
+        // 約束：死霊の性能は敵の全性能（power＝敵ATK、hp/maxHp＝敵maxHp、属性は敵準拠、acts=2）。パターンは wraithPatternOf で正規化（未対応は 'cross'）。見習い（n28）は小死霊（chibi絵）。
+        //       配置は敵の占有範囲の外周空きマス（adjacentFreeCellOf）、無ければ ally の外周空きマス、どちらも無ければ召喚しない（刻印は付く）。死霊の数に上限は無い。
         //       刻印した敵が倒れた時の蘇生（raiseSpirit・半減性能）は従来どおり別に起きる。
         // 呼び出し元：applyDeathMark。
         function summonMarkWraith(ally, enemy) {
             if (!state.spirits) state.spirits = [];
-            const dirs = [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]];
-            const findSpot = (cx, cy) => dirs.map(([dx, dy]) => ({ x: cx + dx, y: cy + dy })).find(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS && !followerBlocked(c.x, c.y, null));
-            const spot = findSpot(enemy.x, enemy.y) || findSpot(ally.x, ally.y);
+            const spot = adjacentFreeCellOf(enemy) || adjacentFreeCellOf(ally);
             if (!spot) return;
-            state.spirits.push({ acts: 2, name: ally.id === 'n28' ? '小死霊' : '死霊', presetArt: ally.id === 'n28' ? 'wraith_chibi' : enemy.presetArt, power: enemy.atk || 0, hp: enemy.maxHp || 1, maxHp: enemy.maxHp || 1, element: enemy.element, pattern: enemy.pattern || 'cross', x: spot.x, y: spot.y });
+            state.spirits.push({ acts: 2, name: ally.id === 'n28' ? '小死霊' : '死霊', presetArt: ally.id === 'n28' ? 'wraith_chibi' : enemy.presetArt, power: enemy.atk || 0, hp: enemy.maxHp || 1, maxHp: enemy.maxHp || 1, element: enemy.element, pattern: wraithPatternOf(enemy), x: spot.x, y: spot.y });
             showFloatingText(spot.x + 0.5, spot.y, '死霊召喚!', '#a78bfa', '13px');
             renderUnits();
             playSkillEffect([{ x: spot.x, y: spot.y }], 'dark', '#a78bfa');
         }
+        // 【契約】raiseSpirit(enemy)
+        // 役割：刻印された敵が倒れた時、半減性能の死霊として蘇生させる（1体につき1回）。
+        // 入力：enemy＝倒れた刻印敵（VSの随行ビュー _folView を含む）。
+        // 約束：配置は死体マスを優先し、生存ユニット等で塞がれていれば外周の空きマスへずらす。置き場が無ければ蘇生せず、_markRaised も消費しない（後の sweep で再試行する）。パターンは wraithPatternOf で正規化。_markRaised は実体（_folRef）へも同期する。ボス・分割敵・懐柔消滅は対象外（従来どおり）。
+        // 呼び出し元：sweepDeathMarks。
         function raiseSpirit(enemy) {
             if (!enemy || enemy.hp > 0 || enemy._markRaised) return;
+            if (enemy._folRef && enemy._folRef._markRaised) return;
             if (enemy.charmedGone) return;
             if (isBossEnemy(enemy) || enemy.splitInto) return;
             if (!state.spirits) state.spirits = [];
+            const spot = !followerBlocked(enemy.x, enemy.y, null) ? { x: enemy.x, y: enemy.y } : adjacentFreeCellOf(enemy);
+            if (!spot) return;
             enemy._markRaised = true;
-            state.spirits.push({ acts: 2, name: enemy.deathMarkBy === 'n28' ? '小死霊' : '死霊', presetArt: enemy.deathMarkBy === 'n28' ? 'wraith_chibi' : enemy.presetArt, power: Math.ceil((enemy.atk || 0) / 2), hp: Math.ceil((enemy.maxHp || 1) / 2), maxHp: Math.ceil((enemy.maxHp || 1) / 2), element: enemy.element, pattern: enemy.pattern || 'cross', x: enemy.x, y: enemy.y });
-            showFloatingText(enemy.x + 0.5, enemy.y, '死霊として蘇った!', '#93c5fd', '13px');
+            if (enemy._folRef) enemy._folRef._markRaised = true;
+            state.spirits.push({ acts: 2, name: enemy.deathMarkBy === 'n28' ? '小死霊' : '死霊', presetArt: enemy.deathMarkBy === 'n28' ? 'wraith_chibi' : enemy.presetArt, power: Math.ceil((enemy.atk || 0) / 2), hp: Math.ceil((enemy.maxHp || 1) / 2), maxHp: Math.ceil((enemy.maxHp || 1) / 2), element: enemy.element, pattern: wraithPatternOf(enemy), x: spot.x, y: spot.y });
+            showFloatingText(spot.x + 0.5, spot.y, '死霊として蘇った!', '#93c5fd', '13px');
             renderUnits();
-            playSkillEffect([{ x: enemy.x, y: enemy.y }], 'dark', '#93c5fd');
+            playSkillEffect([{ x: spot.x, y: spot.y }], 'dark', '#93c5fd');
         }
         function sweepDeathMarks() {
             if (!state.enemies) return;
@@ -4558,7 +4599,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.748120';
+        const GAME_VERSION = '4.99.749120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5692,6 +5733,7 @@ const SE_AUDIO = {
                 return null;
             };
             const KIND_NAMES = { spirit: '精霊', babyfox: '子狐シロ', pet: '子竜', knight: '首なし騎士', golem: 'ゴーレム', decoy: '人形', wraith: '死霊' };
+            // 死霊の刻印（deathMark/deathMarkBy/_markRaised）は実体 f からビューへ復元する（再刻印ガードと蘇生1回制限をターン跨ぎで効かせる。v749）
             const mk = (kind, f) => {
                 if (!f || !(f.hp > 0)) return;
                 if ((kind === 'spirit' || kind === 'babyfox') && !((f.turnsLeft || 0) > 0)) return;
@@ -5704,7 +5746,7 @@ const SE_AUDIO = {
                     x: pos.x, y: pos.y, hp: f.hp, maxHp: f.maxHp || f.hp, atk: f.power || f.atk || 0, size: 1,
                     element: f.element || (owner ? owner.element : 'none'), weapon: owner ? owner.weapon : 'sword',
                     pattern: 'around', statusResist: 1, cd: 99, cdMax: 99, skillName: '', cutinTheme: 'crimson', icon: '',
-                    _imgSrc: pr.img, _chip: pr.chip, _ring: pr.ring, _objPos: pr.objPos, _mirror: true, _camp: ownerUnits[0]._camp
+                    deathMark: !!f.deathMark, deathMarkBy: f.deathMarkBy, _markRaised: !!f._markRaised, _imgSrc: pr.img, _chip: pr.chip, _ring: pr.ring, _objPos: pr.objPos, _mirror: true, _camp: ownerUnits[0]._camp
                 });
             };
             mk('spirit', fol.spirit); mk('babyfox', fol.babySpirit); mk('pet', fol.pet); mk('knight', fol.knight); mk('golem', fol.golem);
@@ -5721,6 +5763,7 @@ const SE_AUDIO = {
                 if (!v._folView || !v._folRef) continue;
                 const f = v._folRef;
                 f.hp = v.hp; f.x = v.x; f.y = v.y;
+                if (v.deathMark) { f.deathMark = true; f.deathMarkBy = v.deathMarkBy; } if (v._markRaised) f._markRaised = true;
                 if (v.hp <= 0) {
                     for (const k of ['spirit', 'babySpirit', 'pet', 'knight', 'golem', 'esper', 'twin', 'luce']) if (fol[k] === f) { fol[k] = null; if (k === 'spirit') fol._spiritCdUntil = state.turn + 3; if (k === 'babySpirit') fol._foxCdUntil = state.turn + 3; }
                     for (const k of ['decoys', 'spirits', 'train', 'charmed']) { const arr = fol[k] || []; const i = arr.indexOf(f); if (i >= 0) arr.splice(i, 1); }
@@ -7319,7 +7362,7 @@ const SE_AUDIO = {
             else if (id === 'bomb') ex._wizBomb = true;
             if (ex._wizBomb) {
                 ex._wizBomb = false;
-                state.enemies.forEach(e => { if (e.hp > 0) state.bombs.push({ x: e.x, y: e.y, power: 150, splashPower: 75 }); });
+                state.enemies.forEach(e => { if (e.hp > 0) state.bombs.push({ x: e.x, y: e.y, victimId: e.id, power: 150, splashPower: 75 }); });
             }
             // 何が付いたか分かる表示（効果名のフローティングテキスト）
             if (id === 'bomb') {
@@ -7997,6 +8040,7 @@ const SE_AUDIO = {
             if (state.endlessFloor === 0) { const b = state.extra ? state.extra.waves[idx].board : (WAVES[idx] && WAVES[idx].board); setBoardSize(b ? b[0] : 6, b ? b[1] : 8); }
             state.waveIndex = idx;
             state.turn = 1;
+            state._spiritChainId = 0; // 死霊の行動回数を初回解決から定常化（未初期化だと初回だけ1回行動になる。v749）
             state.lastMovedId = null; // ウェーブ開始時点では移動者はいない（前ウェーブの移動者優先を残さない）
             state._zesshoShownPct = 0; // v697: 絶唱演出の表示済み%をウェーブ開始で戻す
             state.reinforced = false;
@@ -8797,13 +8841,23 @@ const SE_AUDIO = {
             (state.train || []).forEach(f => { if (f.hp > 0 && f.x !== undefined) out.push(f); });
             return out;
         }
-        // デコイは2ターンで消える（自ターン開始ごとに turnsLeft を減らし、0で消滅。壊れた時と違い爆発しない）
+        // 【契約】expireDecoyList(list) / expireDecoys()
+        // 役割：デコイ（人形）の残ターンを1減らし、0以下を取り除く共通処理。expireDecoys は自軍（state.decoys）とVS敵軍（foeCamp.fol.decoys）の両方へ同じ減算を適用する（2ターンで消える。壊れた時と違い爆発しない）。
+        // 入力：list＝デコイ配列。約束：turnsLeft 未定義（旧デコイ）は1扱いで即消滅（従来どおり）。陣営入替中（state.decoys が敵軍配列と同一参照）の二重減算はしない。乱数を消費しない。
+        // 呼び出し元：ラウンド終了処理（proceedToEnemyTurn／mirrorFoeTurn の turn 進行時）。
+        function expireDecoyList(list) {
+            const arr = list || [];
+            arr.forEach(d => { d.turnsLeft = (d.turnsLeft ?? 1) - 1; });
+            const kept = arr.filter(d => d.turnsLeft > 0);
+            return { kept, changed: kept.length !== arr.length };
+        }
         function expireDecoys() {
-            if (!(state.decoys || []).length) return;
-            state.decoys.forEach(d => { d.turnsLeft = (d.turnsLeft ?? 1) - 1; });
-            const before = state.decoys.length;
-            state.decoys = state.decoys.filter(d => d.turnsLeft > 0);
-            if (state.decoys.length !== before) renderUnits();
+            let changed = false;
+            const ownDecoys = state.decoys || [];
+            const foeDecoys = state.foeCamp && state.foeCamp.fol ? state.foeCamp.fol.decoys : null;
+            if (ownDecoys.length) { const r = expireDecoyList(ownDecoys); state.decoys = r.kept; changed = changed || r.changed; }
+            if (foeDecoys && foeDecoys !== ownDecoys && foeDecoys.length) { const r = expireDecoyList(foeDecoys); state.foeCamp.fol.decoys = r.kept; changed = changed || r.changed; }
+            if (changed) renderUnits();
         }
         function expireRisenRocks() {
             if (!(state.terrain || []).some(t => t.ttl)) return;
@@ -11270,6 +11324,8 @@ const SE_AUDIO = {
                     if (attacker._blindMiss) return { dealt: 0, killed: false, evaded: true, absorbed: 0, reacted: true, blindMiss: true };
                 }
                 if (attacker.hp <= 0) return { dealt: 0, killed: false, evaded: true, absorbed: 0, reacted: false, attackerDown: true };
+                // ダメージ0の着弾は防御反応（回避チャージ消費・反撃）を通さず dealt:0 とする（命中時特性の発動は呼び出し側で現行維持。v749）
+                if (amount <= 0) return { dealt: 0, killed: false, evaded: false, absorbed: 0, reacted: false };
                 if (!target._folView) {
                     const ctx = buildDefenderCtx(target);
                     const mit = defenderMitigationMult(target, ctx);
@@ -11490,7 +11546,7 @@ const SE_AUDIO = {
         // 【契約】knockbackDestOf(ally, enemy)
         // 役割：吹き飛ばしの方向（ally→enemy の主軸）と移動先マス、塞がれているかを返す共通判定。
         // 入力：ally＝吹き飛ばす側、enemy＝吹き飛ばされる側（座標は原点）。
-        // 約束：方向は従来の knockbackEnemy と同一（同座標は上、斜めは距離の大きい軸優先・同距離は横）。塞がり判定は盤外・塞ぐ地形・ユニット・随行。乱数を消費しない。
+        // 約束：方向は従来の knockbackEnemy と同一（同座標は上、斜めは距離の大きい軸優先・同距離は横）。塞がり判定は knockbackBlockedAt（自己除外つき）と unitFootprintBlocked（占有全マス）の共通判定で、大型ユニットの自己ブロックは起きない。乱数を消費しない。
         // 呼び出し元：knockbackEnemy、fistKnockback（ディアンヌの土の拳）。
         function knockbackDestOf(ally, enemy) {
             let kx = Math.sign(enemy.x - ally.x);
@@ -11498,26 +11554,27 @@ const SE_AUDIO = {
             if (kx === 0 && ky === 0) ky = -1;
             if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
             const nx = enemy.x + kx, ny = enemy.y + ky;
-            return { nx, ny, blocked: knockbackBlockedAt(nx, ny) };
+            return { nx, ny, blocked: knockbackBlockedAt(nx, ny, enemy) || unitFootprintBlocked(enemy, nx, ny) };
         }
-        // 【契約】knockbackBlockedAt(nx, ny)
-        // 役割：吹き飛ばし移動先の塞がり判定（盤外・塞ぐ地形・ユニット・随行）。
-        // 約束：knockbackDestOf の従来判定と同一。乱数を消費しない。
+        // 【契約】knockbackBlockedAt(nx, ny, self)
+        // 役割：吹き飛ばし移動先の左上マスの塞がり判定（盤外・塞ぐ地形・他ユニット・随行）。
+        // 入力：nx,ny＝移動先の左上マス、self＝移動するユニット（自分の占有マスは塞がない。省略時は従来どおり全ユニットで塞ぐ）。
+        // 約束：占有全マスの判定は呼び出し側で unitFootprintBlocked と併用する（dest系ヘルパーが内包）。乱数を消費しない。
         // 呼び出し元：knockbackDestOf、randomKnockbackDestOf。
-        function knockbackBlockedAt(nx, ny) { return nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || isBlockingTerrain(getTerrainAt(nx, ny)) || !!getUnitAt(nx, ny) || !!followerAt(nx, ny); }
+        function knockbackBlockedAt(nx, ny, self) { const occ = getUnitAt(nx, ny); return nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || isBlockingTerrain(getTerrainAt(nx, ny)) || !!(occ && occ.unit !== self) || !!followerAt(nx, ny); }
         // 【契約】randomKnockbackDestOf(enemy)
         // 役割：8方向からランダムに1方向を選び、移動先マスと塞がりを返す（爆発の吹き飛ばし用）。
-        // 約束：方向は一様ランダム（Math.random 1回）。塞がりは knockbackBlockedAt 準拠。
+        // 約束：方向は一様ランダム（Math.random 1回）。塞がりは knockbackDestOf と同じ共通判定（自己除外＋占有全マス）。
         // 呼び出し元：bombKnockback。
-        function randomKnockbackDestOf(enemy) { const dirs = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]; const d = dirs[Math.floor(Math.random() * 8)]; const nx = enemy.x + d[0], ny = enemy.y + d[1]; return { nx, ny, blocked: knockbackBlockedAt(nx, ny) }; }
+        function randomKnockbackDestOf(enemy) { const dirs = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]; const d = dirs[Math.floor(Math.random() * 8)]; const nx = enemy.x + d[0], ny = enemy.y + d[1]; return { nx, ny, blocked: knockbackBlockedAt(nx, ny, enemy) || unitFootprintBlocked(enemy, nx, ny) }; }
         // 【契約】bombKnockback(enemy, atk, color)
         // 役割：ボム爆発の吹き飛ばし。ランダム方向へ1マス動かす。塞がれている場合は knockbackEnemy と同じ激突ダメージ（設置者ATK×0.4）。
         // 入力：enemy＝爆発に当たった敵、atk＝ボム設置者のATK（設置時に kbAtk として保存）、color＝表示色。
-        // 約束：大型ユニットは占有全マスで判定（unitFootprintBlocked）。移動時はチェーン線を引き直す。対象の生死判定は呼び出し側が行う。
+        // 約束：塞がりは randomKnockbackDestOf の共通判定のみ（大型は占有全マス・自己除外つき）。移動時はチェーン線を引き直す。対象の生死判定は呼び出し側が行う。
         // 呼び出し元：resolvePincerAttacks のボム爆発（本体・爆風）。
         function bombKnockback(enemy, atk, color) {
             const d = randomKnockbackDestOf(enemy);
-            if (!d.blocked && !unitFootprintBlocked(enemy, d.nx, d.ny)) {
+            if (!d.blocked) {
                 enemy.x = d.nx; enemy.y = d.ny;
                 updateUnitElementPosition(enemy);
                 showFloatingText(d.nx + 0.5, d.ny + 0.3, '吹き飛ばし!', color, '13px');
@@ -11530,11 +11587,11 @@ const SE_AUDIO = {
         // 【契約】fistKnockback(ally, enemy, color)
         // 役割：土の拳の吹き飛ばし。移動できれば1マス動かして true、塞がれていれば動かさず false（激突ダメージは無い）。
         // 入力：ally＝ディアンヌ、enemy＝拳が隆起したマスの敵、color＝表示色。
-        // 約束：方向・塞がりは knockbackDestOf 準拠に加え、大型ユニットは占有全マスで判定（unitFootprintBlocked）。移動時は位置更新とチェーン線の引き直しを行う。
+        // 約束：方向・塞がりは knockbackDestOf の共通判定のみ（大型は占有全マス・自己除外つき）。移動時は位置更新とチェーン線の引き直しを行う。
         // 呼び出し元：sin_envy 大地隆起（土の拳）。
         function fistKnockback(ally, enemy, color) {
             const d = knockbackDestOf(ally, enemy);
-            if (d.blocked || unitFootprintBlocked(enemy, d.nx, d.ny)) return false;
+            if (d.blocked) return false;
             enemy.x = d.nx; enemy.y = d.ny;
             updateUnitElementPosition(enemy);
             showFloatingText(d.nx + 0.5, d.ny + 0.3, '吹き飛ばし!', color, '13px');
@@ -12034,7 +12091,8 @@ const SE_AUDIO = {
                         if (walledCount > 0) showFloatingText(ally.x + 0.5, ally.y, '絶対守護!', '#fcd34d', '13px');
                         if (ally.id === 'k1') { ally.wallTauntT = 2; ally.shieldHp = Math.max(ally.shieldHp || 0, Math.round(ally.maxHp * 0.25)); showFloatingText(ally.x + 0.5, ally.y + 0.62, '挑発＆シールド!', '#93c5fd', '12px'); }
                     } else if (skillInfo.type === 'revive') {
-                        const dead = state.allies.filter(a => a.hp <= 0 && !a.charmedGone && a._fellTurn === state.turn - 1 && targetCells.some(c => c.x === a.x && c.y === a.y));
+                        // 復活・回復・炎ダメージとも壁の共通判定（wallBetween／skillCrossesWall）を通す。結界・物理壁の向こうへは届かない（v749ユーザー決定：復活・回復も結界越し不可）。届く復活対象がいなければ回復・炎ダメージのフォールバックへ進む。
+                        const dead = state.allies.filter(a => a.hp <= 0 && !a.charmedGone && a._fellTurn === state.turn - 1 && targetCells.some(c => c.x === a.x && c.y === a.y) && (() => { const wD = wallBetween(ally.x, ally.y, a.x, a.y); return !wD || skillCrossesWall(ally, skillInfo, wD); })());
                         if (dead.length) {
                             const target = dead.reduce((m, a) => a.maxHp > m.maxHp ? a : m, dead[0]);
                             const spotR = findRewindSpot(target.x, target.y);
@@ -12050,11 +12108,16 @@ const SE_AUDIO = {
                                 const occ = getUnitAt(cell.x, cell.y);
                                 if (!occ || occ.unit.hp <= 0) return;
                                 if (occ.side === 'ally') {
+                                    const wH = wallBetween(ally.x, ally.y, occ.unit.x, occ.unit.y);
+                                    if (wH && !skillCrossesWall(ally, skillInfo, wH)) return;
                                     const heal = Math.round(ally.atk * boost * 1.0);
                                     occ.unit.hp = Math.min(occ.unit.maxHp, occ.unit.hp + heal);
                                     showFloatingText(cell.x + 0.5, cell.y, `+${heal}`, '#4ade80', '13px');
                                 } else if (!hitSeen.has(occ.unit)) {
                                     hitSeen.add(occ.unit);
+                                    // 炎ダメージも同じ共通判定を通す。
+                                    const wR = wallBetween(ally.x, ally.y, occ.unit.x, occ.unit.y);
+                                    if (wR && !skillCrossesWall(ally, skillInfo, wR)) return;
                                     const dmg = Math.round(ally.atk * boost * 1.0);
                                     const lhR = landHit(occ.unit, ally, dmg, 'skill');
                                     if (!lhR.evaded) showFloatingText(occ.unit.x + 0.5, occ.unit.y, `-${dmg}`, '#fb923c', '13px');
@@ -12069,8 +12132,8 @@ const SE_AUDIO = {
                             const occ = getUnitAt(cell.x, cell.y);
                             if (occ && occ.side === 'enemy' && occ.unit.hp > 0 && !placedB.has(occ.unit.id) && (() => { const wB = wallBetween(ally.x, ally.y, occ.unit.x, occ.unit.y); return !wB || skillCrossesWall(ally, skillInfo, wB); })()) {
                                 placedB.add(occ.unit.id);
-                                /* 【契約】bomb設置：power＝本体倍率（mult）、splashPower＝周囲8マスへの爆風威力（splashMult宣言時のみ、未宣言は0で従来の単体爆発）、kb＝爆発吹き飛ばし有無（bombKnockback宣言時のみ）、kbAtk＝設置者ATK（激突ダメージ用）。入力：skillInfo（mult/splashMult/bombKnockback）、設置者のatk・ジョブ補正・boost。約束：爆発解決はresolvePincerAttacksの共通箇所のみが行い、陣営はミラー入替で対称。呼び出し元：executeParticipantSkillのbomb分岐。 */
-                                state.bombs.push({ x: occ.unit.x, y: occ.unit.y, power: Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * boost), splashPower: skillInfo.splashMult ? Math.round(ally.atk * skillInfo.splashMult * jobInfo.skillPowerMult * boost) : 0, kb: !!skillInfo.bombKnockback, kbAtk: ally.atk });
+                                /* 【契約】bomb設置：power＝本体倍率（mult）、splashPower＝周囲8マスへの爆風威力（splashMult宣言時のみ、未宣言は0で従来の単体爆発）、kb＝爆発吹き飛ばし有無（bombKnockback宣言時のみ）、kbAtk＝設置者ATK（激突ダメージ用）、victimId＝設置時の対象ユニットID（爆発は対象を追跡する。未保存の旧ボムはセル基準）。入力：skillInfo（mult/splashMult/bombKnockback）、設置者のatk・ジョブ補正・boost。約束：爆発解決はresolvePincerAttacksの共通箇所のみが行い、陣営はミラー入替で対称。呼び出し元：executeParticipantSkillのbomb分岐。 */
+                                state.bombs.push({ x: occ.unit.x, y: occ.unit.y, victimId: occ.unit.id, power: Math.round(ally.atk * skillInfo.mult * jobInfo.skillPowerMult * boost), splashPower: skillInfo.splashMult ? Math.round(ally.atk * skillInfo.splashMult * jobInfo.skillPowerMult * boost) : 0, kb: !!skillInfo.bombKnockback, kbAtk: ally.atk });
                                 showFloatingText(occ.unit.x + 0.5, occ.unit.y, 'ボム設置!', '#fb923c', '13px');
                             }
                         });
@@ -12493,20 +12556,22 @@ const SE_AUDIO = {
                 const bombs = state.bombs; state.bombs = [];
                 let exploded = false;
                 for (const b of bombs) {
-                    const victim = state.enemies.find(e => e.hp > 0 && b.x >= e.x && b.x < e.x + (e.size || 1) && b.y >= e.y && b.y < e.y + (e.size || 1));
-                    playSkillEffect([{ x: b.x, y: b.y }], 'fire', '#f97316');
+                    // 【契約】bomb対象解決：victimId 保存時はそのユニット（生存時）を対象にし、爆発中心も対象の現在位置（吹き飛ばされても2発目が不発にならない）。victimId 無し（旧ボム）は従来のセル基準。対象が倒れていれば不発。
+                    const victim = b.victimId ? state.enemies.find(e => e.hp > 0 && e.id === b.victimId) : state.enemies.find(e => e.hp > 0 && b.x >= e.x && b.x < e.x + (e.size || 1) && b.y >= e.y && b.y < e.y + (e.size || 1));
+                    const bx = victim ? victim.x : b.x, by = victim ? victim.y : b.y;
+                    playSkillEffect([{ x: bx, y: by }], 'fire', '#f97316');
                     if (victim) {
                         exploded = true;
                         landHit(victim, null, b.power, 'bomb');
                         queueHitReaction(victim, 'magic', '#fb923c');
-                        showFloatingText(b.x + 0.5, b.y, `爆発! -${b.power}`, '#fb923c', '17px');
+                        showFloatingText(bx + 0.5, by, `爆発! -${b.power}`, '#fb923c', '17px');
                         if (b.kb && victim.hp > 0) bombKnockback(victim, b.kbAtk || 0, '#fb923c');
-                        /* 【契約】bomb爆風：splashPower>0の時だけ、ボムマスの周囲8マス（大型は占有マスとの距離）にいる敵へ爆風ダメージ。対象は敵のみ（味方への誤爆なし）。cause 'bomb'・攻撃者なしで本体爆発と同じ反応・防御扱い。splashPower未保存（旧ボム）は0扱いで従来どおり。kb のボムは本体・爆風の生存敵を bombKnockback でランダム方向へ吹き飛ばす。 */
+                        /* 【契約】bomb爆風：splashPower>0の時だけ、爆発中心（対象の現在位置。旧ボムはボムマス）の周囲8マス（大型は占有マスとの距離）にいる敵へ爆風ダメージ。対象は敵のみ（味方への誤爆なし）。cause 'bomb'・攻撃者なしで本体爆発と同じ反応・防御扱い。splashPower未保存（旧ボム）は0扱いで従来どおり。kb のボムは本体・爆風の生存敵を bombKnockback でランダム方向へ吹き飛ばす。 */
                         if (b.splashPower > 0) {
                             state.enemies.filter(e => e.hp > 0 && e !== victim).forEach(e => {
                                 const esz = e.size || 1;
-                                const dx = Math.max(e.x - b.x, b.x - (e.x + esz - 1), 0);
-                                const dy = Math.max(e.y - b.y, b.y - (e.y + esz - 1), 0);
+                                const dx = Math.max(e.x - bx, bx - (e.x + esz - 1), 0);
+                                const dy = Math.max(e.y - by, by - (e.y + esz - 1), 0);
                                 if (Math.max(dx, dy) <= 1) {
                                     landHit(e, null, b.splashPower, 'bomb');
                                     queueHitReaction(e, 'magic', '#fb923c');
@@ -14325,7 +14390,7 @@ const SE_AUDIO = {
             state.spirit = null; state.babySpirit = null; state.charmed = []; state.pet = null;
             state.esper = null; state.knight = null; state.golem = null;
             state.twin = null; state.luce = null; state.decoys = [];
-            state.train = []; state.spirits = []; state._esperUsed = false;
+            state.train = []; state.spirits = []; state._esperUsed = false; state._spiritChainId = 0;
             state.dangerCells = [];
             if (n === 1) {
                 state.allies = [tutorialAlly('s1', 2, 6), tutorialAlly('s2', 2, 4)];
@@ -17416,7 +17481,7 @@ const DOT_ART = {'f1':{awFull:'assets/c563eb2285535116.webp',awIcon:'assets/964d
             };
             (state.mines || []).forEach(m => mk(m.x, m.y, '<span style="font-size:15px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.85));"></span>', ''));
             (state.circles || []).forEach(c => mk(c.x, c.y, '<div style="width:84%; height:84%; opacity:0.55; filter: drop-shadow(0 0 3px rgba(255,255,255,0.35));">' + MAGIC_CIRCLE_SVG + '</div>', ''));
-            (state.bombs || []).forEach(b => mk(b.x, b.y, '<span style="font-size:17px; filter: drop-shadow(0 0 6px rgba(239,68,68,0.95));"></span>', 'background: radial-gradient(circle, rgba(239,68,68,0.32), transparent 70%);'));
+            (state.bombs || []).forEach(b => { const v = b.victimId ? (state.enemies || []).find(e => e.hp > 0 && e.id === b.victimId) : null; mk(v ? v.x : b.x, v ? v.y : b.y, '<span style="font-size:17px; filter: drop-shadow(0 0 6px rgba(239,68,68,0.95));"></span>', 'background: radial-gradient(circle, rgba(239,68,68,0.32), transparent 70%);'); });
         }
 
         function renderDangerZones() {
