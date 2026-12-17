@@ -4723,7 +4723,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.760120';
+        const GAME_VERSION = '4.99.761120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8003,11 +8003,11 @@ const SE_AUDIO = {
             await trackPresentation(sleepFx(700));
         }
         const SHADOW_FOE_FILTER = 'brightness(0.2) saturate(0.35)';
-        /* 【契約】isShadowFoeUnit(u) / shadowFoeFilterOf(u)
-           役割：影表示の対象判定（コラボのシンフォギア最終戦の敵装者とDISCIPLINEの影）。判定はこの1箇所に集約し、盤面描画（renderUnits敵ブランチ）とスキルカットイン（playEnemyCutin経由）の両方が同じ判定を使う。
-           入力：u＝ユニット（カットイン用に作る疑似オブジェクトの場合は _shadowFoe フラグで引き継ぐ）。
-           約束：対象は現在のウェーブ定義に shadowFoes がある場合の敵側ユニット（state.enemies）と、_disciplineShadow を持つDISCIPLINEの影だけ。味方・他ウェーブ・VSには掛けない。絵だけを影にし、名前・HPバー等のUIは通常表示のまま。乱数は消費しない。
-           呼び出し元：renderUnits／playEnemyCutin。 */
+        /* 【契約】isShadowFoeUnit(u) / shadowFoeFilterOf(u) / shadowFoeStyleAttrOf(u, extraFilter)
+           役割：影表示の対象判定と、その絵へ掛ける filter スタイルの生成（コラボのシンフォギア最終戦の敵装者とDISCIPLINEの影）。判定とスタイル生成はこの1箇所に集約し、絵を描く全経路が同じ判定を使う。
+           入力：u＝ユニット（カットイン用に作る疑似オブジェクトの場合は _shadowFoe フラグで引き継ぐ）／extraFilter＝影と重ねる既存 filter（tint・攻撃者発光など。無ければ空）。
+           約束：対象は現在のウェーブ定義に shadowFoes がある場合の敵側ユニット（state.enemies）と、_disciplineShadow を持つDISCIPLINEの影だけ。味方・他ウェーブ・VSには掛けない。絵だけを影にし、名前・HPバー等のUIは通常表示のまま。乱数は消費しない。陣営入替（mirrorFoeTurn で state.allies に敵軍が入る）でも影は外れない：描画ブランチ（味方／敵）ではなくユニット自身のフラグで判定するため、どちらのターン・どちらのブランチで描かれても同じ filter が付く（v761：敵ターンで影が外れる不具合の根治）。影でないユニットには extraFilter だけでは style を付けない（発光は従来どおり CSS クラスが担う）。影に攻撃者発光が重なる場合は影＋発光を1つの filter に合成し、インライン style が CSS の発光を打ち消さない。
+           呼び出し元：renderUnits（味方／敵の両ブランチ）／renderPartyBar／charArtHtml／ghostAvatarHtml／playEnemyCutin。 */
         function isShadowFoeUnit(u) {
             if (u && u._disciplineShadow) return true;
             const ex = state.extra;
@@ -8017,6 +8017,14 @@ const SE_AUDIO = {
             return state.enemies.includes(u) || !!u._shadowFoe;
         }
         function shadowFoeFilterOf(u) { return isShadowFoeUnit(u) ? SHADOW_FOE_FILTER : ''; }
+        const DOT_ATTACKER_FILTER = 'drop-shadow(0 0 3px #fde047) drop-shadow(0 0 7px #facc15) drop-shadow(0 0 12px rgba(250, 204, 21, 0.75))'; // CSS .dot-attacker と同値（影と合成する時に使う）
+        function shadowFoeStyleAttrOf(u, extraFilter) {
+            const sf = shadowFoeFilterOf(u);
+            const tint = (u && u.tint) || '';
+            if (!sf && !tint) return '';
+            const parts = [sf, tint, extraFilter || ''].filter(Boolean);
+            return ` style="filter:${parts.join(' ')}"`;
+        }
         /* 【契約】extra2ZesshoPct()
            役割：絶唱カウントの現在値（%）。シンフォギア最終決戦でのみ、ターン経過で敵ATKが毎ターン+10%（上限+50%）。
            約束：ATK参照（enemyAtkOf）と盤面バッジはこの一つの値を共有する。乱数は消費しない。
@@ -17795,7 +17803,7 @@ const DOT_ART = {'f26':{full:'assets/a2c9f14505c8a672.webp',icon:'assets/69882ed
         function awCutinSrcOf(c) { if (c && c.customCutinData) return c.customCutinData; if (usesCustomArt(c)) return AWAKEN_FX_ART; return cutinArtOf(c) || AWAKEN_FX_ART; }
         function charArtHtml(c, imgClass) {
             const fs = fullSrcOf(c);
-            if (fs) return `<img src="${fs}" class="${imgClass}">`;
+            if (fs) return `<img src="${fs}" class="${imgClass}"${shadowFoeStyleAttrOf(c)}>`;
             return `<div class="flex items-center justify-center text-4xl" style="min-height:64px;">${c.iconEmoji}</div>`;
         }
         function enterFormation() { enterStoryChapter(0); }
@@ -18573,17 +18581,18 @@ const DOT_ART = {'f26':{full:'assets/a2c9f14505c8a672.webp',icon:'assets/69882ed
         let prevAliveMap = new Map();
         let recentRevives = new Set();
         function ghostAvatarHtml(u, isAlly) {
+            const sfCss = shadowFoeFilterOf(u) ? `filter:${[shadowFoeFilterOf(u), u.tint].filter(Boolean).join(' ')};` : (u.tint ? `filter:${u.tint};` : '');
             if (isAlly) {
                 const s = iconSrcOf(u);
-                return s ? `<img src="${s}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);">` : `<div class="text-3xl">${u.iconEmoji || ''}</div>`;
+                return s ? `<img src="${s}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);${sfCss}">` : `<div class="text-3xl"${sfCss ? ` style="${sfCss}"` : ''}>${u.iconEmoji || ''}</div>`;
             }
-            if (u._imgSrc) return `<img src="${u._imgSrc}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);">`;
+            if (u._imgSrc) return `<img src="${u._imgSrc}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);${sfCss}">`;
             const p = artEntryOf(u);
-            if (!p) return `<div class="text-3xl">${u.icon || ''}</div>`;
-            const tint = u.tint ? ` style="filter:${u.tint}"` : '';
+            if (!p) return `<div class="text-3xl"${sfCss ? ` style="${sfCss}"` : ''}>${u.icon || ''}</div>`;
+            const tint = sfCss ? ` style="${sfCss}"` : '';
             return u.isBoss
                 ? `<img src="${u._foe ? p.full : (fullArtOf(u) || p.full)}" class="h-20 sm:h-28 w-auto object-contain"${tint}>`
-                : `<img src="${u._foe ? p.icon : (iconArtOf(u) || p.icon)}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);"${tint}>`;
+                : `<img src="${u._foe ? p.icon : (iconArtOf(u) || p.icon)}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover" style="box-shadow: 0 0 18px rgba(255,255,255,0.65);${sfCss}">`;
         }
 
         function hitSeOf(ally, isSkill) {
@@ -18673,16 +18682,17 @@ const DOT_ART = {'f26':{full:'assets/a2c9f14505c8a672.webp',icon:'assets/69882ed
                 el.style.top = `${(ally.y / ROWS) * 100}%`;
 
                 const unitIconSrc = boardIconSrcOf(ally);
+                if (shadowFoeFilterOf(ally)) el.classList.add('shadow-foe'); // 陣営入替中（敵ターン）に味方ブランチへ来るDISCIPLINEの影にも影を付ける（v761）
                 if (statusShiver(ally)) el.classList.add('status-shiver');
                 const dotActiveA = dotChainActive(ally) || dotPairOwnerActive(ally);
                 const dotExitA = !dotActiveA && dotExitActive(ally);
                 const dotChainSrc = (dotActiveA || dotExitA) ? dotFullOf(ally) : '';
                 if (dotChainSrc) { el.classList.add('dot-pop'); el.style.zIndex = dotPopZIndex(ally.x, ally.y); if (dotExitA) el.classList.add('dot-exiting'); else if (dotSummoning()) { el.classList.add('dot-summoning'); el.style.setProperty('--dot-summon-delay', `-${Math.min(DOT_SUMMON_MS, dotSummonElapsed())}ms`); } }
                 const avatarHtml = dotChainSrc
-                    ? `<img src="${dotChainSrc}" class="unit-avatar dot-chain-sprite${dotExitA ? ' dot-exit' : ''}${dotAttackerActive(ally) ? ' dot-attacker' : ''}">`
+                    ? `<img src="${dotChainSrc}" class="unit-avatar dot-chain-sprite${dotExitA ? ' dot-exit' : ''}${dotAttackerActive(ally) ? ' dot-attacker' : ''}"${shadowFoeStyleAttrOf(ally, dotAttackerActive(ally) ? DOT_ATTACKER_FILTER : '')}>`
                     : (unitIconSrc
-                    ? `<img src="${unitIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover${boardDotIconShown(ally) ? ' dot-board-icon' : ''}">`
-                    : `<div class="unit-avatar absolute inset-0 flex items-center justify-center text-4xl leading-none drop-shadow">${ally.iconEmoji}</div>`);
+                    ? `<img src="${unitIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover${boardDotIconShown(ally) ? ' dot-board-icon' : ''}"${shadowFoeStyleAttrOf(ally)}>`
+                    : `<div class="unit-avatar absolute inset-0 flex items-center justify-center text-4xl leading-none drop-shadow"${shadowFoeStyleAttrOf(ally)}>${ally.iconEmoji}</div>`);
 
                 el.innerHTML = `
                     <div class="unit-inner">
@@ -18732,8 +18742,8 @@ const DOT_ART = {'f26':{full:'assets/a2c9f14505c8a672.webp',icon:'assets/69882ed
                 const ePreset = artEntryOf(enemy);
                 const _sf = shadowFoeFilterOf(enemy);
                 if (_sf) el.classList.add('shadow-foe');
-                const _pixE = '';
-                const tintStyle = (_sf || enemy.tint || _pixE) ? ` style="${(_sf || enemy.tint) ? 'filter:' + [_sf, enemy.tint].filter(Boolean).join(' ') + ';' : ''}${_pixE}"` : '';
+                const tintStyle = shadowFoeStyleAttrOf(enemy);
+                const tintStyleDot = shadowFoeStyleAttrOf(enemy, dotAttackerActive(enemy) ? DOT_ATTACKER_FILTER : '');
                 if (statusShiver(enemy)) el.classList.add('status-shiver');
                 const dotActiveE = dotChainActive(enemy) || dotPairOwnerActive(enemy); // ペア所有者は通常は攻撃側（味方ブランチ）だが、陣営入替時の非対称を残さない（v715監査）
                 const dotExitE = !dotActiveE && dotExitActive(enemy);
@@ -18741,12 +18751,12 @@ const DOT_ART = {'f26':{full:'assets/a2c9f14505c8a672.webp',icon:'assets/69882ed
                 if (dotChainSrcE) { el.classList.add('dot-pop'); el.style.zIndex = dotPopZIndex(enemy.x, enemy.y); if (dotExitE) el.classList.add('dot-exiting'); else if (dotSummoning()) { el.classList.add('dot-summoning'); el.style.setProperty('--dot-summon-delay', `-${Math.min(DOT_SUMMON_MS, dotSummonElapsed())}ms`); } }
                 const enemyIconSrc = enemyIconSrcOf(enemy);
                 const enemyAvatar = dotChainSrcE
-                    ? `<img src="${dotChainSrcE}" class="unit-avatar dot-chain-sprite${dotExitE ? ' dot-exit' : ''}${dotAttackerActive(enemy) ? ' dot-attacker' : ''}"${tintStyle}>`
+                    ? `<img src="${dotChainSrcE}" class="unit-avatar dot-chain-sprite${dotExitE ? ' dot-exit' : ''}${dotAttackerActive(enemy) ? ' dot-attacker' : ''}"${tintStyleDot}>`
                     : (enemyIconSrc
                     ? `<img src="${enemyIconSrc}" class="unit-avatar absolute inset-0 w-full h-full object-cover${(!enemy._foe && boardDotIconShown(enemy)) ? ' dot-board-icon' : ''}"${tintStyle}>`
                     : (ePreset
                         ? `<img src="${ePreset.icon}" class="unit-avatar absolute inset-0 w-full h-full object-cover"${tintStyle}>`
-                        : `<div class="unit-avatar absolute inset-0 flex items-center justify-center ${enemy.isBoss ? 'text-6xl' : 'text-4xl'} leading-none">${enemy.icon}</div>`));
+                        : `<div class="unit-avatar absolute inset-0 flex items-center justify-center ${enemy.isBoss ? 'text-6xl' : 'text-4xl'} leading-none"${tintStyle}>${enemy.icon}</div>`));
 
                 el.innerHTML = `
                     <div class="unit-inner">
@@ -18873,8 +18883,8 @@ const DOT_ART = {'f26':{full:'assets/a2c9f14505c8a672.webp',icon:'assets/69882ed
 
                 const thumbSrc = iconSrcOf(ally);
                 const thumb = thumbSrc
-                    ? `<img src="${thumbSrc}" class="w-5 h-5 rounded object-cover">`
-                    : `<span>${ally.iconEmoji}</span>`;
+                    ? `<img src="${thumbSrc}" class="w-5 h-5 rounded object-cover"${shadowFoeStyleAttrOf(ally)}>`
+                    : `<span${shadowFoeStyleAttrOf(ally)}>${ally.iconEmoji}</span>`;
 
                 const card = document.createElement('div');
                 card.className = `p-1.5 rounded-lg border transition cursor-pointer active:scale-[0.98] ${isDead ? 'bg-slate-950/60 border-slate-800 opacity-40' : ally.free ? 'bg-slate-900/90 border-fuchsia-400/80' : 'bg-slate-900/90 border-[#8a6d2f]/70'}`;
