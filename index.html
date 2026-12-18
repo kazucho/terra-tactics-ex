@@ -4946,7 +4946,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.791120';
+        const GAME_VERSION = '4.99.792120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -7860,8 +7860,8 @@ const SE_AUDIO = {
         }
         const EXTRA_ACCS = [['#f59e0b', '#fcd34d'], ['#3b82f6', '#93c5fd'], ['#a855f7', '#d8b4fe'], ['#f97316', '#fdba74'], ['#ef4444', '#fca5a5']];
         /* 【契約】openChapterSelect() / renderChapterList() / enterStoryChapter(ch)
-           役割：ストーリーのChapter選択画面。解放済みChapterは編成画面へ進み、未解放は鍵表示で押せない。クリア済みにはCLEAR表示を出す。
-           約束：解放判定は chapterUnlocked（前Chapterクリア記録）のみ。選択は pendingChapter に保持し、戦闘開始時に chapterIndex へ確定する。ボタンの表示は「Chapter N」のみで章タイトル（ch.title）は出さない（v762：装飾オーブに章タイトルが隠れるためユーザー決定で削除。ch.title 自体は Chapter 2 セットイントロのセット名として従来どおり使う）。ボタンには chapter-row を付け .title-btn の装飾オーブ（::before/::after）を出さず、残る文字（Chapter番号・解放条件・CLEAR・back）に装飾が重ならない。
+           役割：ストーリーのChapter選択画面。解放済みChapterは編成画面へ進み、未解放は鍵表示で押せない。クリア済み表示（CLEAR）は出さない（v792：ユーザー決定で削除）。
+           約束：解放判定は chapterUnlocked（前Chapterクリア記録）のみ。選択は pendingChapter に保持し、戦闘開始時に chapterIndex へ確定する。ボタンの表示は「Chapter N」のみで章タイトル（ch.title）は出さない（v762：装飾オーブに章タイトルが隠れるためユーザー決定で削除。ch.title 自体は Chapter 2 セットイントロのセット名として従来どおり使う）。ボタンには chapter-row を付け .title-btn の装飾オーブ（::before/::after）を出さず、残る文字（Chapter番号・解放条件・back）に装飾が重ならない。
            呼び出し元：タイトルの story ボタン／backFromFormationToTitle。 */
         function openChapterSelect() {
             renderChapterList();
@@ -7886,10 +7886,9 @@ const SE_AUDIO = {
             if (!body) return;
             body.innerHTML = `<div class="flex flex-col gap-2">` + CHAPTERS.map((ch, ci) => {
                 const unlocked = chapterUnlocked(ci);
-                const cleared = !!(state.clearedChapters && state.clearedChapters[ci + 1]);
                 const acc = EXTRA_ACCS[ci % EXTRA_ACCS.length];
                 if (!unlocked) return `<button disabled class="title-btn fancy-border chapter-row w-full px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] opacity-50" style="--acc:#64748b; color:#94a3b8;">Chapter ${ci + 1}<span class="block text-[11px] font-sans tracking-normal">🔒 ${tk('s3264')}</span></button>`;
-                return `<button onclick="enterStoryChapter(${ci})" class="title-btn fancy-border chapter-row w-full px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">Chapter ${ci + 1}${cleared ? '<span class="block text-[11px] font-sans tracking-normal text-amber-300">CLEAR</span>' : ''}</button>`;
+                return `<button onclick="enterStoryChapter(${ci})" class="title-btn fancy-border chapter-row w-full px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">Chapter ${ci + 1}</button>`;
             }).join('') + `
                 <button onclick="closeChapterSelect()" class="title-btn fancy-border chapter-row w-full px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
             </div>`;
