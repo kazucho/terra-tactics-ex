@@ -4946,7 +4946,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.795120';
+        const GAME_VERSION = '4.99.796120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -9968,11 +9968,26 @@ const SE_AUDIO = {
             }
         }
 
+        // 【契約】clearBoardAmbience() / updateBoardAmbience()
+        // 役割：盤面の時間帯環境光（昼→夕方→夜）の唯一の判定・解除口。環境光は戦闘盤面が前面の時だけ出し、編成・タイトル・Chapter/DISCIPLINE選択・エンディング等の非戦闘画面では出さない。
+        // 約束：解除は遷移アニメーションなしで即時に行う（次画面へ夕方の色を1.8秒かけて残さない）。戦闘中のターン経過による色移りは従来どおり。乱数は消費しない。
+        // 呼び出し元：updateBoardAmbience（ターン進行・WAVE開始・復元）／openFormation／backFromFormationToTitle／showEndingSplash（非戦闘画面への共通入口で解除）。
+        function clearBoardAmbience() {
+            const sun = document.getElementById('amb-sunset');
+            const night = document.getElementById('amb-night');
+            if (!sun || !night) return;
+            [sun, night].forEach(el => { el.style.transition = 'none'; el.style.opacity = '0'; });
+            void sun.offsetWidth;
+            [sun, night].forEach(el => { el.style.transition = ''; });
+        }
         function updateBoardAmbience() {
             const sun = document.getElementById('amb-sunset');
             const night = document.getElementById('amb-night');
             if (!sun || !night) return;
-            if (state.endlessFloor !== 0 || state.extra || state.tutorial) { sun.style.opacity = '0'; night.style.opacity = '0'; return; }
+            // v796: 非戦闘画面が前面の間は環境光を出さない（夕方の色が編成画面等へ残る不具合の修正）
+            const offBattle = ['formation-screen', 'title-screen', 'chapter-select', 'discipline-select', 'ending-splash'].some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+            if (offBattle) { clearBoardAmbience(); return; }
+            if (state.endlessFloor !== 0 || state.extra || state.tutorial) { clearBoardAmbience(); return; }
             const t = state.turn || 1;
             // 昼→夕方→夜へ、ターン経過で徐々に色が移る（キーフレーム間を線形補間）
             const stops = [[1, 0, 0], [5, 0.45, 0], [9, 1, 0], [10, 0.9, 0.25], [12, 0.45, 0.75], [14, 0, 1]];
@@ -16007,6 +16022,7 @@ const SE_AUDIO = {
         // エンディング画面（全セット共通コンポーネント）。引数なし＝ストーリー（従来どおり）。
         // opts: { img, title, text, buttons: [{ label, onclick, primary }] }
         function showEndingSplash(opts) {
+            clearBoardAmbience(); // v796: エンディング画面では盤面の時間帯環境光を出さない
             const box = document.getElementById('ending-splash');
             const img = document.getElementById('ending-splash-img');
             if (!box) { backToTitle(); return; }
@@ -18809,6 +18825,7 @@ const DOT_ART = {'f28':{full:'assets/12fa0c18b8f87723.webp',icon:'assets/d5511e1
         }
         function enterFormation() { enterStoryChapter(0); }
         function openFormation() {
+            clearBoardAmbience(); // v796: 編成画面では盤面の時間帯環境光を出さない
             ensureOpeningDismissed(); // v785: 編成画面の共通入口でオープニング未消去を解消する（DISCIPLINE一覧復帰後の選択でメイン画面へ戻る不具合の修正）
             startBGM('pop'); // 編成画面はpop場面（タイトル曲を持ち込まない。v619）
             restoreBattleBg();
@@ -18826,6 +18843,7 @@ const DOT_ART = {'f28':{full:'assets/12fa0c18b8f87723.webp',icon:'assets/d5511e1
             document.getElementById('formation-screen').classList.add('hidden');
         }
         function backFromFormationToTitle() {
+            clearBoardAmbience(); // v796: タイトル・選択画面へ戻る際も環境光を残さない
             const backToDiscipline = !!state.pendingDiscipline;
             const backToChapter = state.pendingChapter !== null && state.pendingChapter !== undefined;
             state.pendingFloor = null;
