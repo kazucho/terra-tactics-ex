@@ -5172,7 +5172,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.824120';
+        const GAME_VERSION = '4.99.825120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -19401,8 +19401,7 @@ const SE_AUDIO = {
                 }
                 document.getElementById('summon-name').textContent = tt(dispName(char));
                 const dispChar = evoCross ? { ...char, job: EVOLUTIONS[char.id].job, title: EVOLUTIONS[char.id].title } : effChar(char);
-                const job = JOB_CLASSES[dispChar.job] || JOB_CLASSES.warrior;
-                document.getElementById('summon-job').textContent = `${tt(dispChar.title || '')} ／ ${tt(job.name)}`;
+                document.getElementById('summon-job').textContent = summonTitleTextOf(dispChar);
                 const tagEl = document.getElementById('summon-tag');
                 const subEl = document.getElementById('summon-sub');
                 if (result && result.type === 'equip') {
@@ -19469,8 +19468,7 @@ const SE_AUDIO = {
             if (book) book.style.display = 'none';
             runAwakeningFx(before, after, (ELEMENTS[char.element] || {}).color || '#e8402f', char.presetArt, awCutinSrcOf(char));
             document.getElementById('summon-name').textContent = tt(dispName(char));
-            const job = JOB_CLASSES[char.job] || JOB_CLASSES.warrior;
-            document.getElementById('summon-job').textContent = `${tt(char.title || '')} ／ ${tt(job.name)}`;
+            document.getElementById('summon-job').textContent = summonTitleTextOf(char);
             const tagEl = document.getElementById('summon-tag');
             tagEl.textContent = ' AWAKENING ';
             tagEl.className = 'text-[13px] tracking-[0.45em] text-fuchsia-300 font-black';
@@ -19501,8 +19499,7 @@ const SE_AUDIO = {
             runAwakeningFx(before, after, '#f59e0b', char.presetArt, evoCutinSrcOf(char) || awCutinSrcOf(char), true);
             document.getElementById('summon-name').textContent = tt(dispName(char));
             const ec = effChar(char);
-            const job = JOB_CLASSES[ec.job] || JOB_CLASSES.warrior;
-            document.getElementById('summon-job').textContent = `${tt(ec.title || '')} ／ ${tt(job.name)}`;
+            document.getElementById('summon-job').textContent = summonTitleTextOf(ec);
             const tagEl = document.getElementById('summon-tag');
             tagEl.textContent = ' EVOLUTION ';
             tagEl.className = 'text-[13px] tracking-[0.45em] text-amber-300 font-black';
@@ -20791,6 +20788,17 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
         // 呼び出し元：dispName / refreshSkinNames / applySkinNames / guestDisplayOf / buildExtraEnemy
         function skinValsOf(s) { if (!s || state.devNames || !s.ren) return s; return Object.assign({}, s, s.ren); }
         function dispName(c, forceAw) { const s = skinValsOf(stageSkinEntryOf(c) || skinEntryOf(c)); const base = (s && s.awName && (forceAw || isAwakened(c))) ? s.awName : (s ? s.name : (c ? c.name : '')); return (c && c._disciplineShadow) ? base + tk('s2943') : base; }
+        /* 【契約】summonTitleTextOf(c)（v825 称号のみ表示）
+           役割：召喚・覚醒・進化演出の summon-job 行の表示文字列を決める共通口。
+           入力：c＝表示対象キャラ（title/job を持つ。進化時は進化先の title/job を入れたオブジェクト。スキン適用時は refreshSkinNames 済みの title）。
+           約束：称号があれば称号のみを表示する（ジョブ名は出さない。v825で「称号 ／ ジョブ名」から変更し、称号とジョブ名が同一のキャラの重複表示も解消）。称号が空の場合のみジョブ名（JOB_CLASSES、無ければ warrior）へフォールバックする。表示は tt 経由で多言語化する。c は書き換えない。乱数を消費しない。
+           呼び出し元：playSummonSequence／replayAwakening／replayEvolution の summon-job 表示。 */
+        function summonTitleTextOf(c) {
+            const t = tt((c && c.title) || '');
+            if (t) return t;
+            const job = JOB_CLASSES[c && c.job] || JOB_CLASSES.warrior;
+            return tt(job.name);
+        }
         /* 【契約】isEvolved(c)（v823 進化条件）
            役割：進化可否の共通判定。進化は「修練クリア＋レベル20」で解放する（v823でレベル20のみから変更。覚醒を経てから進化する順番を保証する）。
            入力：c＝キャラ定義／ユニット。
