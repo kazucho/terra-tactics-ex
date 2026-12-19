@@ -5069,7 +5069,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.817120';
+        const GAME_VERSION = '4.99.818120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -9103,24 +9103,40 @@ const SE_AUDIO = {
            約束：HP1停止は nonKillHpAfter／landHit 側の共通クランプが保証し、ここは停止後の説得・撤退と除去だけを行う。除去後は foesAliveCount が減り通常クリア判定へ進む。Chapter 3のナギは殺さず、覚悟を認めて撤退し、蟲母を鎮めたら回廊で会う約束を残す。トライガン分岐の条件・セリフは従来どおり。
            呼び出し元：クリア判定直前（resolvePincerAttacks／proceedToEnemyTurn 等）。 */
         /* 【契約】disciplineLightReturnCheck()（v817）
-           役割：修練でHP1停止した影（本人影・影5人）を光へ還して盤面から除く共通処理。
+           役割：修練でHP1停止した本人影を光へ還して盤面から除く共通処理（v818案A: 影5人は通常どおり倒れて消え、光還りは本人影のみ）。
            入力：なし（state.extra.discipline／state.enemies を読む）。
            約束：HP1停止は landHit／nonKillHpAfter／resolveDefenderReaction の共通クランプが保証し、ここは停止後の光還り演出と除去だけを行う。何らかの経路でHPが0以下になっていたらHP1へ戻して停止扱いにし、死霊の刻印を外す（安全網）。演出は playSkillEffect の盤面FXゲート（trackBoardFx/waitBoardFx）で直列化し、待ちは1回だけにする。除去後は foesAliveCount が減り通常クリア判定（handleWaveClear→handleDisciplineClear）へ進む。乱数は消費しない。
            呼び出し元：nonKillStopCheck の修練分岐（クリア判定直前）。 */
+        /* 【契約】removeUnitsFromBoard(units)（v818）
+           役割：指定ユニット実体を盤面の全陣営配列から除く共通処理。
+           入力：units＝除去するユニット実体の配列（オブジェクト同一性で照合）。
+           約束：state.enemies だけでなく、ミラー戦の正規配列（foeCamp.units）と、敵ターン中に敵軍実体を保持する state.allies からも除く。state.enemies だけを絞ると、陣営入れ替えの復元（state.enemies = foeCamp.units.concat(...)）で除去したはずのユニットが復活する（v817修練の影が消えない不具合の根治）。随行ビューは所有者不在で buildFolViews が生成しないため残らない。乱数は消費しない。
+           呼び出し元：disciplineLightReturnCheck。 */
+        function removeUnitsFromBoard(units) {
+            if (!units || !units.length) return;
+            const drop = new Set(units);
+            state.enemies = state.enemies.filter(e => !drop.has(e));
+            state.allies = state.allies.filter(e => !drop.has(e));
+            if (state.foeCamp && state.foeCamp.units) state.foeCamp.units = state.foeCamp.units.filter(e => !drop.has(e));
+        }
         async function disciplineLightReturnCheck() {
             const ex = state.extra;
             if (!ex || !ex.discipline) return;
-            const targets = state.enemies.filter(e => (e._disciplineMain || e._disciplineShadow) && !e._folView);
+            // v818: 修練はミラー戦のため、正規の敵軍配列は foeCamp.units。state.enemies だけを見ると
+            // 敵ターン中（敵軍実体が state.allies 側）に停止した影を取りこぼすため、正規配列から集める。
+            const pool = (state.foeCamp && state.foeCamp.units) ? state.foeCamp.units : state.enemies;
+            const targets = pool.filter(e => e._disciplineMain && !e._folView); // v818案A: 光還りの対象は本人影のみ
             targets.forEach(t => { if (t.hp <= 0) { t.hp = 1; t._stopped = true; delete t.deathMark; delete t.deathMarkBy; } });
-            const stopped = targets.filter(t => t._stopped && !t._lightReturned);
+            const stopped = targets.filter(t => t._stopped);
             if (!stopped.length) return;
-            stopped.forEach(t => {
+            const fresh = stopped.filter(t => !t._lightReturned);
+            fresh.forEach(t => {
                 t._lightReturned = true;
                 showFloatingText(t.x + (t.size || 1) / 2, t.y - 0.2, tk('s5936'), '#fef9c3', '15px');
                 playSkillEffect([{ x: t.x, y: t.y }], 'holy');
             });
-            await waitBoardFx();
-            state.enemies = state.enemies.filter(e => !stopped.includes(e));
+            if (fresh.length) await waitBoardFx();
+            removeUnitsFromBoard(stopped);
             renderUnits(); renderPartyBar(); calculateEnemyDangerZones(); renderDangerZones();
         }
         async function nonKillStopCheck() {
@@ -9726,7 +9742,7 @@ const SE_AUDIO = {
                 u.size = 1; u.statusResist = 0.2; u.pattern = u.skillPattern;
                 u.level = avgLv; u.sb = 0; u.powerBoost = 0; u.buffAtk = 1; u.buffTurns = 0;
                 u._mirror = true; u._camp = 'F';
-                u._nonKill = true; // v817: 修練の影はHP1で止まって光へ還る（非殺傷）
+                if (!shadow) u._nonKill = true; // v818案A: HP1で止まって光へ還るのは本人影のみ（非殺傷）。影5人は通常どおり倒れて消える
                 delete u.free; delete u._support; delete u._imperial; delete u._allyGuest; delete u._foe;
                 if (shadow) { u.id = charId + '_dshadow' + idx; u.srcId = charId; u._disciplineShadow = true; }
                 else { u._forceAw = true; u._disciplineMain = true; }
