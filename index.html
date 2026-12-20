@@ -5164,8 +5164,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.843.232864';
-        const BUILD_NO = 843; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.844.186374';
+        const BUILD_NO = 844; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -18164,15 +18164,7 @@ const SE_AUDIO = {
             savePartyToStorage();
             if (!firstClear) return;
             if (ch === 1) {
-                const vc = state.partyConfig.find(x => x.id === 'f11');
-                const before = getLevel('f11');
-                const after = Math.max(before, 6);
-                if (vc && after > before) {
-                    state.levels.f11 = after;
-                    if (EVOLUTIONS.f11 && after >= EVOLVE_LEVEL) { if (!state.evolved) state.evolved = {}; state.evolved.f11 = true; }
-                    savePartyToStorage();
-                    await playSummonSequence(vc, { type: 'levelup', before, after });
-                }
+                // 0.844: ヴァルハルトのLv6自動引き上げ（旧・Lv6覚醒時代の名残）を廃止。覚醒は修練クリアのみ（v823）。
                 await grantCharById('f26');
             }
             if (ch === 2) {
