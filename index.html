@@ -5178,8 +5178,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.832.177524';
-        const BUILD_NO = 832; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.833.154469';
+        const BUILD_NO = 833; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -9618,6 +9618,10 @@ const SE_AUDIO = {
             targets.forEach(t => { if (t.hp <= 0) { t.hp = 1; t._stopped = true; delete t.deathMark; delete t.deathMarkBy; } });
             const stopped = targets.filter(t => t._stopped);
             if (!stopped.length) return;
+            // 0.833: 本体が光に還ったら、分身の影も一緒に光へ還して修練を終える（本体撃破で終了）。
+            // 分身だけ全滅した場合は従来どおり campCannotAttack のギブアップ判定で終了する。
+            pool.filter(e => e._disciplineShadow && !e._disciplineMain && !e._folView && e.hp > 0 && !e._stopped)
+                .forEach(t => { t._stopped = true; delete t.deathMark; delete t.deathMarkBy; stopped.push(t); });
             const fresh = stopped.filter(t => !t._lightReturned);
             fresh.forEach(t => {
                 t._lightReturned = true;
