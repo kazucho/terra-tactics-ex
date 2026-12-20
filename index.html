@@ -5178,19 +5178,20 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.828120';
+        const GAME_VERSION = '0.829.176006';
+        const BUILD_NO = 829; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
-        // 役割：ユーザー表示用のバージョン文字列を返す共通口。名前モードに応じて [dev] / [release] 接頭辞を付ける。
-        // 入力：なし（state.devNames を参照）。約束：GAME_VERSION 本体と内部比較・キャッシュ名は不変。表示は version-label / version-label-opening の2箇所のみ。
+        // 役割：ユーザー表示用のバージョン文字列を返す共通口。名前モードに応じて [dev] / [release] 接頭辞を付け、今のモードが分かるようにする（通常は [dev] が標準。stable の語は使わない。v829）。
+        // 入力：なし（state.devNames を参照）。約束：表示は version-label / version-label-opening の2箇所のみ。更新の新旧比較には使わない（比較は BUILD_NO。serverBuildNoOf 参照）。名前モード切替（toggleDevNames）で表示も切り替わる。
         // 呼び出し元：initGame / toggleDevNames
         function dispVersion() { return (state.devNames ? '[dev]' : '[release]') + GAME_VERSION; }
         function refreshVersionLabels() {
             const vEl = document.getElementById('version-label');
-            if (vEl) vEl.textContent = 'stable ' + dispVersion();
+            if (vEl) vEl.textContent = dispVersion();
             const vEl2 = document.getElementById('version-label-opening');
-            if (vEl2) vEl2.textContent = 'stable ' + dispVersion();
+            if (vEl2) vEl2.textContent = dispVersion();
         }
         // 【契約】showReleaseAd()
         // 役割：リリースモード（dev OFF）専用の広告スロット。スプラッシュからメインメニューへ進む間に1回だけ表示する。
@@ -22553,6 +22554,14 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
         } catch (e) {}
         window.onload = initGame;
 
+        // 【契約】serverBuildNoOf(swText)
+        // 役割：サーバーの sw.js テキストから更新比較用のビルド番号を取り出す共通口。
+        // 入力：sw.js の全文テキスト。約束：'BUILD_NO = <数値>' を読む（build_publish.py が sw.js へ BUILD_NO 行を出す）。見つからなければ 0 を返す（呼び出し側は更新なしとして扱う）。表示バージョン GAME_VERSION の末尾は比較に使わない（v829で採番を 0.<内部連番>.<消費トークン> へ振り直したため、末尾比較では新旧が逆転する）。
+        // 呼び出し元：setupAutoUpdate
+        function serverBuildNoOf(swText) {
+            const m = String(swText || '').match(/BUILD_NO\s*=\s*(\d+)/);
+            return m ? parseInt(m[1], 10) : 0;
+        }
         // ===== 起動時バージョンチェック（サーバーのsw.jsと比べて古ければ自動で最新化） =====
         (function setupAutoUpdate() {
             if (!('serviceWorker' in navigator)) return;
@@ -22584,10 +22593,9 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
                     const res = await fetch('sw.js', { cache: 'no-store' });
                     if (!res.ok) { clearTimeout(showTimer); hideUpdateOverlay(); return; }
                     const text = await res.text();
-                    const m = text.match(/terra-tactics-ex-v(\d+)/);
-                    if (!m) { clearTimeout(showTimer); hideUpdateOverlay(); return; }
-                    const serverVer = parseInt(m[1], 10);
-                    const localVer = parseInt(GAME_VERSION.split('.').pop(), 10);
+                    const serverVer = serverBuildNoOf(text);
+                    if (!serverVer) { clearTimeout(showTimer); hideUpdateOverlay(); return; }
+                    const localVer = BUILD_NO;
                     if (!serverVer || serverVer <= localVer) { clearTimeout(showTimer); hideUpdateOverlay(); return; }
                     const KEY = 'tt_update_tried_v';
                     if (sessionStorage.getItem(KEY) === String(serverVer)) { clearTimeout(showTimer); hideUpdateOverlay(); return; } // リロードループ防止
