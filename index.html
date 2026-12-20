@@ -1367,14 +1367,15 @@
             if (weaponStrongList(dw).includes(awKey)) return 0.8;
             return 1.0;
         }
-        /* 【契約】getSkillRate(ally, pincerCtx)（v826 威圧の発動率低下）
+        /* 【契約】getSkillRate(ally, pincerCtx)（v826 威圧の発動率低下／v828 修練コピーのスキル不発）
            役割：スキル発動率（%）の共通判定。基礎発動率はジョブ別（JOB_SKILL_RATE）。威圧（intimidationAppliesTo）が効く挟撃解決では発動率を3分の1にする。
            入力：ally＝発動判定の対象ユニット。pincerCtx＝挟撃解決の文脈（{enemyIds, pincerAllyIds} またはその配列）。表示用途など文脈なしの呼び出しでは基礎発動率を返す。
-           約束：乱数を消費しない（呼び出し側の抽選回数・順序は従来どおり）。チュートリアルのスキル練習（STEP6）ではレンだけ確実に発動させる（本編には影響しない）。実解決（executeParticipantSkill）と敵AIの期待値（foeEvalBoard）は同じこの判定を通す。
+           約束：乱数を消費しない（呼び出し側の抽選回数・順序は従来どおり。率0でも抽選式は通るため消費回数は変わらない）。チュートリアルのスキル練習（STEP6）ではレンだけ確実に発動させる（本編には影響しない）。修練（DISCIPLINE）の影コピー（_disciplineShadow）は常に0を返す（v828：コピーは直接打撃のみで戦う。本体 _disciplineMain と修練外のユニットには掛からない）。実解決（executeParticipantSkill）と敵AIの期待値（foeEvalBoard）は同じこの判定を通す。
            呼び出し元：executeParticipantSkill（発動抽選・インフィニティ抽選）、foeEvalBoard（スキル期待値）、表示（文脈なし）。 */
         function getSkillRate(ally, pincerCtx) {
             // チュートリアルのスキル練習（STEP6）では、レンだけ確実に発動させる。本編には影響しない
             if (state.tutorial && ally.id === 's4') return 100;
+            if (ally._disciplineShadow) return 0; // v828: 修練の影コピーはスキルを使わない（直接打撃のみ。本体 _disciplineMain は通常どおり）
             const base = JOB_SKILL_RATE[ally.job] || 70;
             return intimidationAppliesTo(ally, pincerCtx) ? base / 3 : base;
         }
@@ -5177,7 +5178,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '4.99.827120';
+        const GAME_VERSION = '4.99.828120';
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10297,7 +10298,7 @@ const SE_AUDIO = {
         /* 【契約】buildDisciplineRun(charId)
            役割：DISCIPLINEの戦闘ラン（state.extra 互換オブジェクト）を構築する唯一の経路。敵は覚醒した本人1人＋影5人で、全員ミラーユニットとして出す。
            入力：charId＝対象キャラID。編成（state.partyIds）の平均レベル（四捨五入・最低1）を敵レベルにする。
-           約束：partyConfig 本体は書き換えない（effChar の複製を触る）。本人は HP×1.5／ATK×1.2、影は HP・ATK×0.6（いずれも平均レベルの倍率とミラー共通のHP×2.5を含む）。本人・影とも _forceAw で覚醒姿（v823：覚醒は修練クリアで解放されるため、影は覚醒姿で出現する）、影は _disciplineShadow で影表示＋一意ID（srcId で本体へ解決）。放浪者フラグは外し、敵AIのドラッグ対象にする。地形・壁は置かない。乱数を消費しない。
+           約束：partyConfig 本体は書き換えない（effChar の複製を触る）。本人は HP×2.5／ATK×1.3、影（コピー）は HP×0.5／ATK×1.2（いずれも平均レベルの倍率とミラー共通のHP×2.5を含む）。コピーはスキルを発動しない（getSkillRate が _disciplineShadow に対して常に0を返す。本体 _disciplineMain は通常どおり）。本人・影とも _forceAw で覚醒姿（v823：覚醒は修練クリアで解放されるため、影は覚醒姿で出現する）、影は _disciplineShadow で影表示＋一意ID（srcId で本体へ解決）。放浪者フラグは外し、敵AIのドラッグ対象にする。地形・壁は置かない。乱数を消費しない。
            呼び出し元：startBattleFromFormation。 */
         function buildDisciplineRun(charId) {
             const base = state.partyConfig.find(c => c.id === charId);
@@ -10308,8 +10309,8 @@ const SE_AUDIO = {
             const ec = effChar(base);
             const mk = (shadow, idx, x, y) => {
                 const u = JSON.parse(JSON.stringify(ec));
-                u.atk = Math.round(ec.atk * mult * (shadow ? 0.6 : 1.2));
-                u.maxHp = Math.round(ec.maxHp * mult * (shadow ? 0.6 : 1.5) * 2.5);
+                u.atk = Math.round(ec.atk * mult * (shadow ? 1.2 : 1.3));
+                u.maxHp = Math.round(ec.maxHp * mult * (shadow ? 0.5 : 2.5) * 2.5);
                 u.hp = u.maxHp;
                 u.x = x; u.y = y;
                 u.size = 1; u.statusResist = 0.2; u.pattern = u.skillPattern;
