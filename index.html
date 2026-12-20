@@ -5178,8 +5178,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.829.176006';
-        const BUILD_NO = 829; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.830.194436';
+        const BUILD_NO = 830; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5444,11 +5444,16 @@ const SE_AUDIO = {
             }
             return bgKey ? (STAGE_BG_ART[bgKey] || null) : null;
         }
+        // 【契約】startSplashOnly()
+        // 役割：開始画面が「WAVEスプラッシュ1画面のみ（イントロ無し）」かどうかを返す共通判定。
+        // 入力：state.extra を参照。約束：修練（state.extra.discipline）とVS（state.extra.vsRandom、isVsBattle と同一の識別）の時だけ真。通常EXTRA・EXTRA2・ストーリー・エンドレスでは偽で、従来の開始フロー（イントロ→スプラッシュ等）を変えない。スプラッシュの背景選択（waveSplashArtFor）には触れない。乱数を消費しない。
+        // 呼び出し元：runBattleStartSequence のセットイントロ／EXTRAイントロ表示判定。
+        function startSplashOnly() { return !!(state.extra && (state.extra.discipline || state.extra.vsRandom)); }
         // 【契約】showExtraStageIntro()
         // 役割：EXTRAステージ開始イントロ（extra-intro画面。WAVEスプラッシュとは別画面）を表示する。背景はステージ専用背景 STAGE_BG_ART（コラボは extraIntroArtFor 経由で縦長イントロ背景 intro_extra2_<pack> を優先、DISCIPLINEは床絵 FLOOR_ART）で、カテゴリ名＋ステージタイトルを出す（説明文は出さない）。
         // 入力：引数なし。state.extra（catIdx/stageIdx/catName/title/bg/extra2Pack）を参照する。
-        // 約束：全分岐で説明文は出さない（タイトルと背景のみ）。既存EXTRAの表示・自動クローズ（2800ms）は従来どおり。背景が無い場合は画像だけ隠す。乱数を消費しない。
-        // 呼び出し元：runBattleStartSequence の EXTRA イントロ待ち（state._extraIntroPending）。
+        // 約束：全分岐で説明文は出さない（タイトルと背景のみ）。既存EXTRAの表示・自動クローズ（2800ms）は従来どおり。背景が無い場合は画像だけ隠す。乱数を消費しない。修練・VSでは呼び出し側（runBattleStartSequence）が startSplashOnly() で表示自体を止めるため、この関数は呼ばれない（v830）。
+        // 呼び出し元：runBattleStartSequence の EXTRA イントロ待ち（state._extraIntroPending、startSplashOnly() が偽の時）。
         function showExtraStageIntro() {
             const ex = state.extra;
             if (!ex) return;
@@ -11504,32 +11509,38 @@ const SE_AUDIO = {
             if (state._setIntroPending) {
                 const set = state._setIntroPending;
                 state._setIntroPending = null;
-                dismissWaveSplash();
-                showSetIntro(set);
-                let setIntroWaited = 0;
-                while (setIntroWaited < 9000) {
-                    const so = document.getElementById('set-intro');
-                    if (!so || so.classList.contains('hidden')) break;
-                    await sleep(200); setIntroWaited += 200;
+                // v830: 修練・VSはセットイントロも出さない（開始画面はスプラッシュのみ。loadWave で表示済みのスプラッシュがそのままカバーを担う）
+                if (!startSplashOnly()) {
+                    dismissWaveSplash();
+                    showSetIntro(set);
+                    let setIntroWaited = 0;
+                    while (setIntroWaited < 9000) {
+                        const so = document.getElementById('set-intro');
+                        if (!so || so.classList.contains('hidden')) break;
+                        await sleep(200); setIntroWaited += 200;
+                    }
+                    dismissSetIntro();
+                    // ストーリーはステージ1のイントロ画面（スプラッシュ）を改めて表示してから通常フローへ
+                    if (!state.extra && state.endlessFloor === 0) showWaveSplash(state.waveIndex);
                 }
-                dismissSetIntro();
-                // ストーリーはステージ1のイントロ画面（スプラッシュ）を改めて表示してから通常フローへ
-                if (!state.extra && state.endlessFloor === 0) showWaveSplash(state.waveIndex);
             }
             // EXTRAステージイントロはコイントスより前に表示し、閉じるまで待ってから次へ進む
+            // v830: 修練・VSはイントロ無し（開始画面はスプラッシュのみ）。loadWave で表示済みのスプラッシュがそのままカバーを担い、下のスプラッシュ待ち（最低3400ms＋先読み）でコイントスへ進む
             if (state.extra && state._extraIntroPending) {
                 state._extraIntroPending = false;
-                dismissWaveSplash();
-                showExtraStageIntro();
-                let introWaited = 0;
-                while (introWaited < 4000) {
-                    const io = document.getElementById('extra-intro');
-                    if (!io || io.classList.contains('hidden')) break;
-                    await sleep(200); introWaited += 200;
+                if (!startSplashOnly()) {
+                    dismissWaveSplash();
+                    showExtraStageIntro();
+                    let introWaited = 0;
+                    while (introWaited < 4000) {
+                        const io = document.getElementById('extra-intro');
+                        if (!io || io.classList.contains('hidden')) break;
+                        await sleep(200); introWaited += 200;
+                    }
+                    dismissExtraIntro();
+                    // v824: イントロ終了後もコイントスまで盤面を覆うためスプラッシュを再表示する（最低表示時間は初回表示からの通算）
+                    if (state.splashEnabled) showWaveSplash(state.waveIndex);
                 }
-                dismissExtraIntro();
-                // v824: イントロ終了後もコイントスまで盤面を覆うためスプラッシュを再表示する（最低表示時間は初回表示からの通算）
-                if (state.splashEnabled) showWaveSplash(state.waveIndex);
             }
             state.phase = 'COIN_TOSS';
             phaseLabel.textContent = tk('s0916');
