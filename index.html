@@ -3683,22 +3683,9 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             wave_ch7_w7: 'assets/f242adcb5874b8c9.webp',
             stagebg_knights1: 'assets/9c459132a27b37b0.webp',
             stagebg_knights2: 'assets/426ffa6a7216f97d.webp',
-            stagebg_knights3: 'assets/d1645df6ccd56713.webp',
             stagebg_hero1: 'assets/0b3cb1fa628599c3.webp',
-            stagebg_hero2: 'assets/cc802265da5f602b.webp',
-            stagebg_hero3: 'assets/98bf38de09948dfd.webp',
             stagebg_assoc1: 'assets/0bd1331790df70fb.webp',
-            stagebg_assoc2: 'assets/56611e7da968cd10.webp',
-            stagebg_assoc3: 'assets/9071e20db39f6ef3.webp',
             stagebg_summer1: 'assets/3692d81eec58bfe6.webp',
-            stagebg_summer2: 'assets/c27fd8b6c7e2fe62.webp',
-            stagebg_extra2_sympho: 'assets/3c56c0072a76c509.webp',
-            stagebg_extra2_konosuba: 'assets/019c0fa93c95e4be.webp',
-            stagebg_extra2_fairytail: 'assets/1acda8849c270910.webp',
-            stagebg_extra2_tensura: 'assets/c34e42b2732ec395.webp',
-            stagebg_desert: 'assets/477cb5247adc39b9.webp',
-            stagebg_extra2_trigun: 'assets/477cb5247adc39b9.webp',
-            stagebg_extra2_madomagi: 'assets/de52821790c00447.webp',
             wave_extra2_sympho_w1: 'assets/68de7066c80af9d3.webp',
             wave_extra2_sympho_w2: 'assets/a4f58f521f2b7714.webp',
             wave_extra2_sympho_w3: 'assets/573794982f815556.webp',
@@ -3768,7 +3755,6 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             wave_ch6_w6: 'assets/f9bda413f6f11dff.webp',
             wave_ch6_w7: 'assets/2683590cffbe3af3.webp',
             intro_ch2: 'assets/8863d4286ea4fe3d.webp',
-            stagebg_vsring: 'assets/dfb4ccbd7b832938.webp'
         };
 
         const STAGE_ART = [
@@ -5179,8 +5165,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.841.175821';
-        const BUILD_NO = 841; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.842.218618';
+        const BUILD_NO = 842; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
