@@ -5179,8 +5179,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.838.234084';
-        const BUILD_NO = 838; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.839.127585';
+        const BUILD_NO = 839; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5463,9 +5463,9 @@ const SE_AUDIO = {
         }
         // 【契約】startSplashOnly()
         // 役割：開始画面が「WAVEスプラッシュ1画面のみ（イントロ無し）」かどうかを返す共通判定。
-        // 入力：state.extra を参照。約束：修練（state.extra.discipline）とVS（state.extra.vsRandom、isVsBattle と同一の識別）の時だけ真。通常EXTRA・EXTRA2・ストーリー・エンドレスでは偽で、従来の開始フロー（イントロ→スプラッシュ等）を変えない。スプラッシュの背景選択（waveSplashArtFor）には触れない。乱数を消費しない。
+        // 入力：state.extra を参照。約束：EXTRA全般（state.extra が立つ時。修練・VS・通常EXTRA・EXTRA2コラボを含む）で真。ストーリー・エンドレスでは偽で、従来の開始フロー（イントロ→スプラッシュ等）を変えない。0.839で修練・VS限定からEXTRA全般へ拡大（2026-12-20ユーザー決定）。スプラッシュの背景選択（waveSplashArtFor）には触れない。乱数を消費しない。
         // 呼び出し元：runBattleStartSequence のセットイントロ／EXTRAイントロ表示判定。
-        function startSplashOnly() { return !!(state.extra && (state.extra.discipline || state.extra.vsRandom)); }
+        function startSplashOnly() { return !!state.extra; }
         // 【契約】showExtraStageIntro()
         // 役割：EXTRAステージ開始イントロ（extra-intro画面。WAVEスプラッシュとは別画面）を表示する。背景はステージ専用背景 STAGE_BG_ART（コラボは extraIntroArtFor 経由で縦長イントロ背景 intro_extra2_<pack> を優先、DISCIPLINEは床絵 FLOOR_ART）で、カテゴリ名＋ステージタイトルを出す（説明文は出さない）。
         // 入力：引数なし。state.extra（catIdx/stageIdx/catName/title/bg/extra2Pack）を参照する。
