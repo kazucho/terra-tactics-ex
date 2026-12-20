@@ -67,7 +67,6 @@
         .skillgrid td { width: 11px; height: 11px; background: #1e293b; border-radius: 2px; padding: 0; }
         .skillgrid td.hit { background: #f59e0b; }
         .skillgrid td.me { background: #38bdf8; }
-        #board-container::after { content: ''; position: absolute; inset: 0; z-index: 25; pointer-events: none; background-image: url("assets/793066cf553f6229.webp"), url("assets/e853270d3c04a5a6.webp"), url("assets/e4252e67a27f3149.webp"), url("assets/91444a182e68094d.webp"); background-repeat: no-repeat; background-size: 34px 31px; background-position: left 1px top 1px, right 1px top 1px, left 1px bottom 1px, right 1px bottom 1px; }
 
         /* 6x8 盤面 */
         #board-container {
@@ -5165,8 +5164,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.842.218618';
-        const BUILD_NO = 842; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.843.232864';
+        const BUILD_NO = 843; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
