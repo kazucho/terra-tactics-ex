@@ -5179,8 +5179,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.836.190690';
-        const BUILD_NO = 836; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.837.213956';
+        const BUILD_NO = 837; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5728,6 +5728,12 @@ const SE_AUDIO = {
             return [...seen.values()].concat(EXTRA_ENDLESS_ENEMIES.filter(e => !e.splitOnly && !e.mimicOnly));
         }
         function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+        /* 【契約】stripStoryOnlyEnemyFlags(e)
+           役割：ストーリー定義から複製した敵から、ストーリー専用の非殺傷フラグ（_nonKill／_stopped）を落とす。エンドレスではHP1停止の退場処理（nonKillStopCheck）が働かないため、残すとHP1で止まったままクリア判定にならず詰む。
+           入力：e=複製直後の敵オブジェクト（直接書き換える）。
+           約束：落とすのは _nonKill と _stopped のみ。不屈（indomitable）や双星の庇いなど1回限りの耐え特性はそのまま（1回耐えた後は倒せる）。乱数は消費しない。
+           呼び出し元：generateEndlessWave（ボス／通常／ミミックの複製直後）。 */
+        function stripStoryOnlyEnemyFlags(e) { delete e._nonKill; delete e._stopped; return e; }
         function generateEndlessWave(floor) {
             const mult = 1 + 0.05 * floor;
             const pool = endlessEnemyPool();
@@ -5741,7 +5747,7 @@ const SE_AUDIO = {
                 const picked = bossPool[Math.floor(Math.random() * bossPool.length)];
                 const groupDefs = Array.isArray(picked) ? picked : [picked];
                 groupDefs.forEach((bossDef, gi) => {
-                    const b = JSON.parse(JSON.stringify(bossDef));
+                    const b = stripStoryOnlyEnemyFlags(JSON.parse(JSON.stringify(bossDef)));
                     b.id = 'xb' + floor + '_' + gi;
                     if (groupDefs.length === 1) { b.x = 2; b.y = 0; }
                     b.isBoss = true;
@@ -5763,7 +5769,7 @@ const SE_AUDIO = {
             const spots = shuffleArr(Array.from({ length: COLS }, (_, x) => x).flatMap(x => Array.from({ length: Math.floor(ROWS / 2) }, (_, y) => ({ x, y })))).filter(s => !occupied.has(key(s.x, s.y)));
             for (let i = 0; i < count && i < spots.length; i++) {
                 const def = pool[Math.floor(Math.random() * pool.length)];
-                const e = JSON.parse(JSON.stringify(def));
+                const e = stripStoryOnlyEnemyFlags(JSON.parse(JSON.stringify(def)));
                 const tint = ENDLESS_TINTS[Math.floor(Math.random() * ENDLESS_TINTS.length)];
                 const tm = tint ? 1.1 : 1;
                 e.id = 'x' + floor + '_' + i;
@@ -5778,7 +5784,7 @@ const SE_AUDIO = {
                 const mdef = EXTRA_ENDLESS_ENEMIES.find(d => d.presetArt === 'en_mimic');
                 const mspot = spots[count];
                 if (mdef && mspot) {
-                    const m = JSON.parse(JSON.stringify(mdef));
+                    const m = stripStoryOnlyEnemyFlags(JSON.parse(JSON.stringify(mdef)));
                     m.id = 'xm' + floor;
                     m.x = mspot.x; m.y = mspot.y;
                     m.maxHp = Math.round(m.maxHp * mult); m.hp = m.maxHp; m.atk = Math.round(m.atk * mult);
