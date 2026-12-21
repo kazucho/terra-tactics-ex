@@ -5170,8 +5170,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.860.178963';
-        const BUILD_NO = 860; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.861.221143';
+        const BUILD_NO = 861; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -9962,7 +9962,7 @@ const SE_AUDIO = {
            呼び出し元：storyGuestSupport。 */
         function ch2ValhaltInParty() { return state.allies.some(a => !a._allyGuest && charBaseId(a) === 'f11'); }
         /* 【契約】storyGuestSupport()
-           役割：ストーリーChapterの味方ゲスト配置。Chapter 2 WAVE4〜6の回想再演の役はヴァルハルト本人であり、セリフもヴァルハルト本人が話す（v782。モノマネ代役は廃止）。Chapter 3 WAVE6〜7はナギが味方ゲストとして参戦する。Chapter 7はWAVE3以降ナギ、WAVE4以降ミオが味方ゲストとして参戦し、WAVE6は扉儀式の配置（doorCeremonySpawn）を行う。
+           役割：ストーリーChapterの味方ゲスト配置。Chapter 2 WAVE4〜6の回想再演の役はヴァルハルト本人であり、セリフもヴァルハルト本人が話す（v782。モノマネ代役は廃止）。Chapter 3 WAVE6〜7はナギが味方ゲストとして参戦する。Chapter 4は全ステージでセレスが味方ゲストとして参戦する（0.861。第1ステージの加勢台詞に対応）。Chapter 7はWAVE3以降ナギ、WAVE4以降ミオが味方ゲストとして参戦し、WAVE6は扉儀式の配置（doorCeremonySpawn）を行う。
            約束：ヴァルハルト本人（f11）が編成に居れば追加ゲストは出さず、編成のヴァルハルトがそのまま役を担う。ヴァルハルト不在時のみ、ヴァルハルト本人の味方ゲスト（AI放浪者、姿・技は本人のもの）が参戦する。Chapter 3のナギは allyGuestSpawn の同一表示抑止により、編成本人と重複しない。HP引き継ぎは state._storyGuestHp 台帳（KO時は次WAVEで最大HP30%復帰）。ゲストは下部ステータスにカードを出さない（renderPartyBar の _allyGuest 除外）。Chapter 1・EXTRA・エンドレスでは発火しない。
            呼び出し元：runBattleStartSequence（extra2GuestSupport の直後、会話より前）。 */
         async function storyGuestSupport() {
@@ -9973,6 +9973,9 @@ const SE_AUDIO = {
             }
             if (state.chapterIndex === 2 && state.waveIndex >= 5) {
                 allyGuestSpawn(['f27'], state._storyGuestHp, null); // v783: Chapter 3 W6-7 ナギ味方ゲスト（編成内の同一表示は allyGuestSpawn が抑止）
+            }
+            if (state.chapterIndex === 3) {
+                allyGuestSpawn(['f28'], state._storyGuestHp, null); // 0.861: Chapter 4 全ステージ セレス味方ゲスト（第1ステージの加勢台詞に対応。編成内の同一表示は allyGuestSpawn が抑止）
             }
             if (state.chapterIndex === 4 && state.waveIndex >= 2) {
                 allyGuestSpawn(['f29'], state._storyGuestHp, null); // v804: Chapter 5 W3-7 レイヴン味方ゲスト（編成内の同一表示は allyGuestSpawn が抑止）
