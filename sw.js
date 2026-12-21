@@ -1,6 +1,6 @@
-const CACHE = 'terra-tactics-ex-0.861.221143';
-const BUILD_NO = 861;
-// legacy update-check token for clients up to v828: terra-tactics-ex-v861120
+const CACHE = 'terra-tactics-ex-0.862.221143';
+const BUILD_NO = 862;
+// legacy update-check token for clients up to v828: terra-tactics-ex-v862120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
   './manifest.json',
