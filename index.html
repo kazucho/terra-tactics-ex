@@ -5176,8 +5176,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.865.221143';
-        const BUILD_NO = 865; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.866.221143';
+        const BUILD_NO = 866; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -15632,6 +15632,7 @@ const SE_AUDIO = {
                         return false;
                     }
                     if (PHYS_ONCE_TYPES.includes(skillInfo.type) && !isMagicUser && state._physSkillUsed) state._physSkillUsed.add(ally.id);
+                    if (state._anySkillUsed) state._anySkillUsed.add(ally.id); // v866: スキル発動を記録（スニークアタックは直接打撃のみになる）
                     const preSkillWalls = new Set(state.terrain.filter(t => isWallTerrain(t))); // スキル中に生える壁（隆起）を自傷しないための発動前スナップショット
                     applyBunshinRefresh(ally, skillInfo);
                     // フリーレンの魔力解放：4ターン目以降の初回発動時だけ表示（ミミルのコピーでは出さない）
@@ -16437,16 +16438,15 @@ const SE_AUDIO = {
             }
             return best ? best.target : null;
         }
-        // 【契約】wallSoloAttacks(attackedIds)
-        // 役割：弓・槍の壁越し単独攻撃（攻撃側キャンプ＝state.allies）。挟撃・チェーン解決の後、壁隣接攻撃の前に1人1回だけ行う。
-        // 入力：attackedIds＝この解決で挟撃・チェーン参加者として攻撃済みのユニットID集合（単独攻撃から除外）。
-        // 約束：直接打撃は directContribOf＋弓適正距離（rangeTraitMult）で計算し、スキルは executeParticipantSkill の通常経路（発動抽選・範囲壁ダメージ込み）で解決する。スタン中・支援ゲストは攻撃しない。VSミラーでは陣営入替により敵軍も同じ経路を通る。
+        // 【契約】wallSoloAttacks()
+        // 役割：弓・槍の壁越し単独攻撃（スニークアタック。攻撃側キャンプ＝state.allies）。挟撃・チェーン解決の後、壁隣接攻撃の前に1人1回だけ行う。
+        // 約束：判定は対象ごと（v866ユーザー決定）。挟撃・チェーンに参加したユニットも、まだ直接打撃していない対象へはスニークアタックできる。同じ対象への二重直接打撃は state._directHitPairs（攻撃者:対象）の対象単位ガードで防ぐ。スキルは1解決1回まで（state._anySkillUsed に記録済みのユニットは直接打撃のみ）。直接打撃は directContribOf＋弓適正距離（rangeTraitMult）で計算し、スキルは executeParticipantSkill の通常経路（発動抽選・範囲壁ダメージ込み）で解決する。スタン中・支援ゲストは攻撃しない。VSミラーでは陣営入替により敵軍も同じ経路を通る。
         // 呼び出し元：resolvePincerAttacks（自律ユニット行動後、wallAdjacencyAttacks の前）。
-        async function wallSoloAttacks(attackedIds) {
-            const attackers = state.allies.filter(u => u.hp > 0 && (u.weapon === 'bow' || u.weapon === 'spear') && !u._support && !u._imperial && (u.stunT || 0) <= 0 && !(attackedIds && attackedIds.has(u.id)));
+        async function wallSoloAttacks() {
+            const attackers = state.allies.filter(u => u.hp > 0 && (u.weapon === 'bow' || u.weapon === 'spear') && !u._support && !u._imperial && (u.stunT || 0) <= 0);
             for (const ally of attackers) {
                 if (ally.hp <= 0) continue;
-                const target = wallSoloTargetOf(ally, state.enemies.filter(e => e.hp > 0 && !e._folView));
+                const target = wallSoloTargetOf(ally, state.enemies.filter(e => e.hp > 0 && !e._folView && !(state._directHitPairs && state._directHitPairs.has(ally.id + ':' + e.id))));
                 if (!target) continue;
                 showFloatingText(ally.x + 0.5, ally.y - 0.35, tk('s2611'), '#fde68a', '15px');
                 const p = { enemyIds: new Set([target.id]), pincerAllyIds: new Set([ally.id]), allParticipants: new Set([ally.id]) };
@@ -16504,7 +16504,7 @@ const SE_AUDIO = {
                 };
                 setDotChain([ally]);
                 renderUnits();
-                try { await executeParticipantSkill(ally, p, 1, [], applySoloDirectHit); } catch (e) { console.warn('solo attack error', ally.id, e); }
+                try { if (state._anySkillUsed && state._anySkillUsed.has(ally.id)) await applySoloDirectHit(ally); else await executeParticipantSkill(ally, p, 1, [], applySoloDirectHit); } catch (e) { console.warn('solo attack error', ally.id, e); }
                 clearDotChain();
                 renderUnits();
                 if (foesAliveCount() === 0) break;
@@ -16512,13 +16512,13 @@ const SE_AUDIO = {
         }
         // 【契約】foeWallSoloAttacks()
         // 役割：ストーリー敵フェイズ末尾の敵側壁越し単独攻撃。弓・槍の敵が壁越しの味方へ1回だけ攻撃する。
-        // 約束：対象選定は wallSoloTargetOf 共通判定。被弾解決は resolveHitOnAlly の共通経路。攻撃済み（state._foeAttackedIds）の敵とスタン中の敵は攻撃しない。攻撃範囲内の壁には wallSkillDamage で壁ダメージを与える。VSミラーでは使わない（陣営入替で wallSoloAttacks が効く）。
+        // 約束：対象選定は wallSoloTargetOf 共通判定。被弾解決は resolveHitOnAlly の共通経路。判定は対象ごと（v866ユーザー決定）：この敵フェイズで既に攻撃した相手（state._foeHitPairs の敵:味方）へは出さないが、別の味方へは攻撃済みの敵でもスニークアタックできる。スタン中の敵は攻撃しない。攻撃範囲内の壁には wallSkillDamage で壁ダメージを与える。VSミラーでは使わない（陣営入替で wallSoloAttacks が効く）。
         // 呼び出し元：proceedToEnemyTurn（プレイヤーターンへ戻る直前）。
         async function foeWallSoloAttacks() {
-            const foes = state.enemies.filter(e => e.hp > 0 && (e.weapon === 'bow' || e.weapon === 'spear') && !e._folView && (e.stunT || 0) <= 0 && !(state._foeAttackedIds && state._foeAttackedIds.has(e.id)));
+            const foes = state.enemies.filter(e => e.hp > 0 && (e.weapon === 'bow' || e.weapon === 'spear') && !e._folView && (e.stunT || 0) <= 0);
             for (const foe of foes) {
                 if (foe.hp <= 0) continue;
-                const target = wallSoloTargetOf(foe, state.allies.filter(a => a.hp > 0));
+                const target = wallSoloTargetOf(foe, state.allies.filter(a => a.hp > 0 && !(state._foeHitPairs && state._foeHitPairs.has(foe.id + ':' + a.id))));
                 if (!target) continue;
                 showFloatingText(foe.x + (foe.size || 1) / 2, foe.y - 0.35, tk('s2611'), '#fde68a', '15px');
                 if ((foe.blindT || 0) > 0 && Math.random() < 0.5) {
@@ -16532,6 +16532,7 @@ const SE_AUDIO = {
                 playSkillEffect(tCells, effectKindForEnemy(foe), (ELEMENTS[foe.element] || {}).color);
                 playSE('skill_blast', 0.65);
                 resolveHitOnAlly(target, foe, []);
+                if (state._foeHitPairs) state._foeHitPairs.add(foe.id + ':' + target.id);
                 getEnemyAttackCells(foe).forEach(cell => {
                     const w = wallAt(cell.x, cell.y);
                     if (w) damageWall(w, wallSkillDamage(foe, { type: 'damage' }, w), foe);
@@ -16602,11 +16603,14 @@ const SE_AUDIO = {
             await sweepRevivesCamp(state.allies, state.enemies);
             state._directHitPairs = new Set();
             state._physSkillUsed = new Set();
+            state._anySkillUsed = new Set(); // v866: スキル使用済み（全種別。スニークアタックのスキル1解決1回判定に使う）
             state._steamElem = new Map(); state._steamDone = new Set(); // v812 蒸気爆発の記録は解決ごとに初期化
             clearChainFxLayers();
             const pincers = detectPincers(); // 威圧（v826）：威圧持ちが関与する挟撃では相手参加者のスキル発動率が下がる（getSkillRate の共通判定）
-            const _soloAttackedIds = new Set();
-            pincers.forEach(p => p.allParticipants.forEach(id => _soloAttackedIds.add(id)));
+            // v866 追い打ち：吹き飛ばし等で敵が動いて新たに成立した挟撃・追込を、解決の後段で再判定して追撃する。判定は対象ごと（既に直接打撃した攻撃者:対象ペアへは二重に出さない）。位置が変わった敵を含む新規ペアだけが対象で、最大3巡まで。
+            const _posAtStart = new Map(state.enemies.filter(e => e.hp > 0).map(e => [e.id, e.x + ',' + e.y]));
+            const _seenPairs = new Set();
+            pincers.forEach(g => g.enemyIds.forEach(eid => g.allParticipants.forEach(aid => _seenPairs.add(eid + ':' + aid))));
             // 動かしたキャラ優先：そのキャラを含むグループを先に処理し、グループ内でも動かしたキャラを先頭にする
             if (state.lastMovedId) {
                 const mi = pincers.findIndex(p => p.allParticipants.has(state.lastMovedId));
@@ -16619,7 +16623,9 @@ const SE_AUDIO = {
                 });
             }
 
-            for (let i = 0; i < pincers.length; i++) {
+            let _pStart = 0;
+            for (let _round = 0; _round <= 3; _round++) {
+            for (let i = _pStart; i < pincers.length; i++) {
                 const p = pincers[i];
                 try {
                 const livingEnemies = [...p.enemyIds]
@@ -16845,6 +16851,12 @@ const SE_AUDIO = {
                 fxSvg.innerHTML = '';
                 }
             }
+            _pStart = pincers.length;
+            if (foesAliveCount() === 0) break;
+            const _fresh = detectPincers().filter(g => [...g.enemyIds].some(eid => { const _e = state.enemies.find(x => x.id === eid); return _e && _e.hp > 0 && _posAtStart.get(eid) !== (_e.x + ',' + _e.y) && [...g.allParticipants].some(aid => !_seenPairs.has(eid + ':' + aid) && !(state._directHitPairs && state._directHitPairs.has(aid + ':' + eid))); }));
+            if (!_fresh.length) break;
+            _fresh.forEach(g => { g.enemyIds.forEach(eid => g.allParticipants.forEach(aid => _seenPairs.add(eid + ':' + aid))); pincers.push(g); });
+            }
 
             if (state.combo >= 5) {
                 showFloatingText(3, 3.2, `${state.combo} COMBO!!`, '#fbbf24', '30px');
@@ -16891,7 +16903,7 @@ const SE_AUDIO = {
                 return;
             }
 
-            await wallSoloAttacks(_soloAttackedIds);
+            await wallSoloAttacks();
             await nonKillStopCheck();
             if (foesAliveCount() === 0) {
                 if (!state._mirrorFoeTurn) await handleWaveClear();
@@ -17528,6 +17540,7 @@ const SE_AUDIO = {
             markEnemiesSeen();
             state._twinHitSet = new Set();
             state._foeAttackedIds = new Set();
+            state._foeHitPairs = new Set(); // v866: 敵フェイズの攻撃済みペア（敵:味方。スニークアタックの対象ごと判定）
             state.phase = 'ENEMY_TURN';
             phaseLabel.textContent = tk('s1031');
             phaseLabel.className = 'font-bold text-rose-400 truncate';
@@ -17689,6 +17702,7 @@ const SE_AUDIO = {
                     }
                     const targets = getEnemyAttackCells(enemy);
                     if (state._foeAttackedIds) state._foeAttackedIds.add(enemy.id);
+                    if (state._foeHitPairs) targets.forEach(c => { const _ta = state.allies.find(x => x.hp > 0 && c.x >= x.x && c.x < x.x + (x.size || 1) && c.y >= x.y && c.y < x.y + (x.size || 1)); if (_ta) state._foeHitPairs.add(enemy.id + ':' + _ta.id); });
                     playSE('skill_blast', 0.65);
                     boardEl.classList.add('board-shake');
                     setTimeout(() => boardEl.classList.remove('board-shake'), 250);
