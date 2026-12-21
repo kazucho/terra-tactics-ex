@@ -4236,12 +4236,12 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             { id: 'f24', name: 'カリオストロ', title: '炎の錬金術師', job: 'mage_fire', element: 'fire', weapon: 'staff', maxHp: 440, atk: 136, skillName: '黄金の錬成', skillPattern: 'cagliostro_alchemy', cutinTheme: 'golden', iconEmoji: '', presetArt: 'cagliostro', free: true },
             { id: 'f25', name: 'プレラーティ', title: 'ハンマーの錬金術師', job: 'mage_ice', element: 'ice', weapon: 'hammer', maxHp: 410, atk: 134, skillName: '錬金ハンマー・粉砕', skillPattern: 'prelati_hammer', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'prelati', free: true },
             { id: 'f26', name: 'ガルバン', title: '竜騎士団長', job: 'dragoncommander', element: 'thunder', weapon: 'spear', maxHp: 520, atk: 128, skillName: '雷槍・三連柱', skillPattern: 'galban_tricolumn', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'galban', free: false },
-            { id: 'f27', name: 'ナギ', title: '竜墓の巫女', job: 'dragontombmaiden', element: 'water', weapon: 'spear', maxHp: 580, atk: 120, skillName: '凪の槍波', skillPattern: 'nagi_trirow', cutinTheme: 'frost', iconEmoji: '', presetArt: 'nagi', free: false },
+            { id: 'f27', name: 'ナギ', title: '竜墓の巫女', job: 'dragontombmaiden', element: 'ice', weapon: 'spear', maxHp: 580, atk: 120, skillName: '凪の槍波', skillPattern: 'nagi_trirow', cutinTheme: 'frost', iconEmoji: '', presetArt: 'nagi', free: false },
             { id: 'f28', name: 'セレス', title: '復興騎士', job: 'dawnknight', element: 'light', weapon: 'sword', maxHp: 560, atk: 135, skillName: '暁の突き', skillPattern: 'celes_thrust', cutinTheme: 'holy', iconEmoji: '', presetArt: 'celes', free: false },
             { id: 'f29', name: 'レイヴン', title: '楔の守り手', job: 'wedgescout', element: 'wind', weapon: 'sword', maxHp: 540, atk: 132, skillName: '楔抜き', skillPattern: 'raven_wedge', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'raven', free: false },
-            { id: 'f30', name: 'ランスロット', title: '湖の騎士', job: 'lakeknight', element: 'water', weapon: 'sword', maxHp: 560, atk: 128, skillName: '湖光の斬撃', skillPattern: 'lake_slash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'lancelot', free: false },
+            { id: 'f30', name: 'ランスロット', title: '湖の騎士', job: 'lakeknight', element: 'ice', weapon: 'sword', maxHp: 560, atk: 128, skillName: '湖光の斬撃', skillPattern: 'lake_slash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'lancelot', free: false },
             { id: 'f31', name: 'ガウェイン', title: '太陽の騎士', job: 'sunknight', element: 'fire', weapon: 'sword', maxHp: 550, atk: 135, skillName: '陽焔の断', skillPattern: 'sun_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'gawain', free: false },
-            { id: 'f32', name: 'ミオ', title: '竜墓の射手', job: 'tombarcher', element: 'water', weapon: 'bow', maxHp: 520, atk: 118, skillName: '潮騒の矢', awSkillName: '心臓の矢', skillPattern: 'tide_tricolumn', cutinTheme: 'frost', iconEmoji: '', presetArt: 'mio', free: false }
+            { id: 'f32', name: 'ミオ', title: '竜墓の射手', job: 'tombarcher', element: 'ice', weapon: 'bow', maxHp: 520, atk: 118, skillName: '潮騒の矢', awSkillName: '心臓の矢', skillPattern: 'tide_tricolumn', cutinTheme: 'frost', iconEmoji: '', presetArt: 'mio', free: false }
         ];
 
         const STARTER_IDS = ['s1', 's2', 's3', 's4'];
@@ -5165,8 +5165,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.856.216328';
-        const BUILD_NO = 856; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.857.189501';
+        const BUILD_NO = 857; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -6261,8 +6261,8 @@ const SE_AUDIO = {
                             { x: 3, y: 7, type: 'spring' }, { x: 4, y: 7, type: 'spring' }
                         ],
                         enemies: [
-                            { id: 'c3e1', presetArt: 'en_kraken', cutinTheme: 'frost', skillName: '触手の薙ぎ払い', name: '深淵のクラーケン', weapon: 'fist', icon: '', element: 'water', size: 1, maxHp: 1150, hp: 1150, atk: 158, cdMax: 2, cd: 1, x: 1, y: 1, pattern: 'row', effect: 'knockback' },
-                            { id: 'c3e2', presetArt: 'en_kraken', cutinTheme: 'frost', skillName: '触手の薙ぎ払い', name: '深淵のクラーケン', weapon: 'fist', icon: '', element: 'water', size: 1, maxHp: 1100, hp: 1100, atk: 155, cdMax: 2, cd: 2, x: 6, y: 1, pattern: 'row', effect: 'knockback' },
+                            { id: 'c3e1', presetArt: 'en_kraken', cutinTheme: 'frost', skillName: '触手の薙ぎ払い', name: '深淵のクラーケン', weapon: 'fist', icon: '', element: 'ice', size: 1, maxHp: 1150, hp: 1150, atk: 158, cdMax: 2, cd: 1, x: 1, y: 1, pattern: 'row', effect: 'knockback' },
+                            { id: 'c3e2', presetArt: 'en_kraken', cutinTheme: 'frost', skillName: '触手の薙ぎ払い', name: '深淵のクラーケン', weapon: 'fist', icon: '', element: 'ice', size: 1, maxHp: 1100, hp: 1100, atk: 155, cdMax: 2, cd: 2, x: 6, y: 1, pattern: 'row', effect: 'knockback' },
                             { id: 'c3e3', presetArt: 'en_succubus', cutinTheme: 'crimson', skillName: '夢魔の誘惑', name: '夢魔サキュバス', weapon: 'staff', icon: '', element: 'dark', size: 1, maxHp: 950, hp: 950, atk: 150, cdMax: 2, cd: 1, x: 3, y: 2, pattern: 'row' },
                             { id: 'c3e4', presetArt: 'en_wyvern', cutinTheme: 'emerald', skillName: '嵐の翼撃', name: 'ストームワイバーン', weapon: 'bow', icon: '', element: 'wind', size: 1, maxHp: 1050, hp: 1050, atk: 152, cdMax: 2, cd: 2, x: 5, y: 3, pattern: 'row', effect: 'knockback' }
                         ]
@@ -6276,8 +6276,8 @@ const SE_AUDIO = {
                             { x: 3, y: 8, type: 'spring' }, { x: 4, y: 8, type: 'spring' }
                         ],
                         enemies: [
-                            { id: 'c3e5', presetArt: 'en_leviathan', cutinTheme: 'frost', skillName: '大波のうねり', name: '海蛇リヴァイアサン', weapon: 'staff', icon: '', element: 'water', size: 2, maxHp: 4800, hp: 4800, atk: 200, cdMax: 2, cd: 2, x: 3, y: 1, pattern: 'boss_nova', isBoss: true, effect: 'knockback' },
-                            { id: 'c3e6', presetArt: 'en_kraken', cutinTheme: 'frost', skillName: '触手の薙ぎ払い', name: '深淵のクラーケン', weapon: 'fist', icon: '', element: 'water', size: 1, maxHp: 1100, hp: 1100, atk: 155, cdMax: 2, cd: 1, x: 1, y: 3, pattern: 'row', effect: 'knockback' }
+                            { id: 'c3e5', presetArt: 'en_leviathan', cutinTheme: 'frost', skillName: '大波のうねり', name: '海蛇リヴァイアサン', weapon: 'staff', icon: '', element: 'ice', size: 2, maxHp: 4800, hp: 4800, atk: 200, cdMax: 2, cd: 2, x: 3, y: 1, pattern: 'boss_nova', isBoss: true, effect: 'knockback' },
+                            { id: 'c3e6', presetArt: 'en_kraken', cutinTheme: 'frost', skillName: '触手の薙ぎ払い', name: '深淵のクラーケン', weapon: 'fist', icon: '', element: 'ice', size: 1, maxHp: 1100, hp: 1100, atk: 155, cdMax: 2, cd: 1, x: 1, y: 3, pattern: 'row', effect: 'knockback' }
                         ]
                     },
                     {
@@ -6622,7 +6622,7 @@ const SE_AUDIO = {
                 {
                     board: [8, 10], title: '双星の最後の追跡',
                     enemies: [
-                        { id: 'ch6w3e0', presetArt: 'en_twin_a', cutinTheme: 'frost', skillName: '湖光の斬撃', name: '白銀の騎士', weapon: 'sword', icon: '', element: 'water', size: 1, maxHp: 2400, hp: 2400, atk: 215, cdMax: 2, cd: 2, x: 3, y: 2, pattern: 'around', twinGroup: 'twin', _nonKill: true, _ch6Twin: true },
+                        { id: 'ch6w3e0', presetArt: 'en_twin_a', cutinTheme: 'frost', skillName: '湖光の斬撃', name: '白銀の騎士', weapon: 'sword', icon: '', element: 'ice', size: 1, maxHp: 2400, hp: 2400, atk: 215, cdMax: 2, cd: 2, x: 3, y: 2, pattern: 'around', twinGroup: 'twin', _nonKill: true, _ch6Twin: true },
                         { id: 'ch6w3e1', presetArt: 'en_twin_b', cutinTheme: 'golden', skillName: '陽焔の断', name: '黒曜の騎士', weapon: 'sword', icon: '', element: 'fire', size: 1, maxHp: 2400, hp: 2400, atk: 215, cdMax: 2, cd: 2, x: 4, y: 2, pattern: 'around', twinGroup: 'twin', _nonKill: true, _ch6Twin: true },
                         { id: 'ch6w3e2', presetArt: 'en_stoneknight', cutinTheme: 'golden', skillName: '石像の重撃', name: '石像騎士', weapon: 'sword', icon: '', element: 'earth', size: 1, maxHp: 1650, hp: 1650, atk: 205, cdMax: 2, cd: 2, x: 1, y: 1, pattern: 'cross' },
                         { id: 'ch6w3e3', presetArt: 'en_stoneknight', cutinTheme: 'golden', skillName: '石像の重撃', name: '石像騎士', weapon: 'sword', icon: '', element: 'earth', size: 1, maxHp: 1650, hp: 1650, atk: 205, cdMax: 2, cd: 2, x: 6, y: 1, pattern: 'cross' }
@@ -6712,17 +6712,17 @@ const SE_AUDIO = {
             waves: [
                 {
                     board: [8, 10], title: '嵐の船出', noShuffle: true,
-                    enemies: [{ id: 'ch7w1e0', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'water', size: 1, maxHp: 1600, hp: 1600, atk: 212, cdMax: 2, cd: 2, x: 1, y: 1, pattern: 'row', effect: 'knockback' }, { id: 'ch7w1e1', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'water', size: 1, maxHp: 1650, hp: 1650, atk: 214, cdMax: 2, cd: 2, x: 6, y: 1, pattern: 'col', effect: 'knockback' }, { id: 'ch7w1e2', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'water', size: 1, maxHp: 1700, hp: 1700, atk: 216, cdMax: 2, cd: 2, x: 2, y: 2, pattern: 'row', effect: 'knockback' }, { id: 'ch7w1e3', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'water', size: 1, maxHp: 1800, hp: 1800, atk: 218, cdMax: 2, cd: 2, x: 5, y: 3, pattern: 'col', effect: 'knockback' }],
+                    enemies: [{ id: 'ch7w1e0', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'ice', size: 1, maxHp: 1600, hp: 1600, atk: 212, cdMax: 2, cd: 2, x: 1, y: 1, pattern: 'row', effect: 'knockback' }, { id: 'ch7w1e1', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'ice', size: 1, maxHp: 1650, hp: 1650, atk: 214, cdMax: 2, cd: 2, x: 6, y: 1, pattern: 'col', effect: 'knockback' }, { id: 'ch7w1e2', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'ice', size: 1, maxHp: 1700, hp: 1700, atk: 216, cdMax: 2, cd: 2, x: 2, y: 2, pattern: 'row', effect: 'knockback' }, { id: 'ch7w1e3', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'ice', size: 1, maxHp: 1800, hp: 1800, atk: 218, cdMax: 2, cd: 2, x: 5, y: 3, pattern: 'col', effect: 'knockback' }],
                     terrain: [{ type: 'rock', x: 0, y: 4 }, { type: 'rock', x: 7, y: 4 }, { type: 'rock', x: 0, y: 6 }, { type: 'rock', x: 7, y: 6 }, { type: 'spring', x: 3, y: 7 }, { type: 'spring', x: 4, y: 7 }]
                 },
                 {
                     board: [8, 10], title: '海蛇の群れ', bgm: 'boss', noShuffle: true,
-                    enemies: [{ id: 'ch7w2e0', presetArt: 'en_leviathan', cutinTheme: 'frost', skillName: '大波のうねり', name: '海蛇リヴァイアサン', weapon: 'staff', icon: '', element: 'water', size: 2, maxHp: 6200, hp: 6200, atk: 235, cdMax: 2, cd: 2, x: 3, y: 1, pattern: 'boss_nova', isBoss: true, effect: 'knockback', statusResist: 0.2 }, { id: 'ch7w2e1', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'water', size: 1, maxHp: 1500, hp: 1500, atk: 210, cdMax: 2, cd: 2, x: 1, y: 3, pattern: 'row', effect: 'knockback' }, { id: 'ch7w2e2', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'water', size: 1, maxHp: 1500, hp: 1500, atk: 210, cdMax: 2, cd: 2, x: 6, y: 3, pattern: 'row', effect: 'knockback' }],
+                    enemies: [{ id: 'ch7w2e0', presetArt: 'en_leviathan', cutinTheme: 'frost', skillName: '大波のうねり', name: '海蛇リヴァイアサン', weapon: 'staff', icon: '', element: 'ice', size: 2, maxHp: 6200, hp: 6200, atk: 235, cdMax: 2, cd: 2, x: 3, y: 1, pattern: 'boss_nova', isBoss: true, effect: 'knockback', statusResist: 0.2 }, { id: 'ch7w2e1', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'ice', size: 1, maxHp: 1500, hp: 1500, atk: 210, cdMax: 2, cd: 2, x: 1, y: 3, pattern: 'row', effect: 'knockback' }, { id: 'ch7w2e2', presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', icon: '', element: 'ice', size: 1, maxHp: 1500, hp: 1500, atk: 210, cdMax: 2, cd: 2, x: 6, y: 3, pattern: 'row', effect: 'knockback' }],
                     terrain: [{ type: 'rock', x: 0, y: 2 }, { type: 'rock', x: 7, y: 2 }, { type: 'rock', x: 0, y: 5 }, { type: 'rock', x: 7, y: 5 }, { type: 'rock', x: 0, y: 8 }, { type: 'rock', x: 7, y: 8 }, { type: 'spring', x: 3, y: 8 }, { type: 'spring', x: 4, y: 8 }]
                 },
                 {
                     board: [8, 10], title: '竜墓の民の集落', noShuffle: true, noMimic: true,
-                    enemies: [{ id: 'ch7w3e0', presetArt: 'en_tombarcher', cutinTheme: 'frost', skillName: '潮騒の矢', name: 'ミオ', weapon: 'bow', icon: '', element: 'water', size: 1, maxHp: 2600, hp: 2600, atk: 222, cdMax: 2, cd: 2, x: 3, y: 1, pattern: 'col', _nonKill: true, _ch7Mio: true }, { id: 'ch7w3e1', presetArt: 'en_dragonguard', cutinTheme: 'golden', skillName: '守り手の槍撃', name: '竜墓の民の槍手', weapon: 'spear', icon: '', element: 'earth', size: 1, maxHp: 1800, hp: 1800, atk: 215, cdMax: 2, cd: 2, x: 1, y: 2, pattern: 'col' }, { id: 'ch7w3e2', presetArt: 'en_dragonguard', cutinTheme: 'golden', skillName: '守り手の槍撃', name: '竜墓の民の槍手', weapon: 'spear', icon: '', element: 'earth', size: 1, maxHp: 1900, hp: 1900, atk: 218, cdMax: 2, cd: 2, x: 6, y: 2, pattern: 'col' }, { id: 'ch7w3e3', presetArt: 'en_tombarcher', cutinTheme: 'frost', skillName: '守り手の矢', name: '竜墓の民の弓手', weapon: 'bow', icon: '', element: 'water', size: 1, maxHp: 1700, hp: 1700, atk: 212, cdMax: 2, cd: 2, x: 5, y: 3, pattern: 'row' }, { id: 'ch7w3e4', presetArt: 'en_dragonpriest', cutinTheme: 'emerald', skillName: '竜の加護', name: '竜墓の民の祈祷師', weapon: 'staff', icon: '', element: 'wind', size: 1, maxHp: 1750, hp: 1750, atk: 214, cdMax: 3, cd: 3, x: 2, y: 3, pattern: 'row' }],
+                    enemies: [{ id: 'ch7w3e0', presetArt: 'en_tombarcher', cutinTheme: 'frost', skillName: '潮騒の矢', name: 'ミオ', weapon: 'bow', icon: '', element: 'ice', size: 1, maxHp: 2600, hp: 2600, atk: 222, cdMax: 2, cd: 2, x: 3, y: 1, pattern: 'col', _nonKill: true, _ch7Mio: true }, { id: 'ch7w3e1', presetArt: 'en_dragonguard', cutinTheme: 'golden', skillName: '守り手の槍撃', name: '竜墓の民の槍手', weapon: 'spear', icon: '', element: 'earth', size: 1, maxHp: 1800, hp: 1800, atk: 215, cdMax: 2, cd: 2, x: 1, y: 2, pattern: 'col' }, { id: 'ch7w3e2', presetArt: 'en_dragonguard', cutinTheme: 'golden', skillName: '守り手の槍撃', name: '竜墓の民の槍手', weapon: 'spear', icon: '', element: 'earth', size: 1, maxHp: 1900, hp: 1900, atk: 218, cdMax: 2, cd: 2, x: 6, y: 2, pattern: 'col' }, { id: 'ch7w3e3', presetArt: 'en_tombarcher', cutinTheme: 'frost', skillName: '守り手の矢', name: '竜墓の民の弓手', weapon: 'bow', icon: '', element: 'ice', size: 1, maxHp: 1700, hp: 1700, atk: 212, cdMax: 2, cd: 2, x: 5, y: 3, pattern: 'row' }, { id: 'ch7w3e4', presetArt: 'en_dragonpriest', cutinTheme: 'emerald', skillName: '竜の加護', name: '竜墓の民の祈祷師', weapon: 'staff', icon: '', element: 'wind', size: 1, maxHp: 1750, hp: 1750, atk: 214, cdMax: 3, cd: 3, x: 2, y: 3, pattern: 'row' }],
                     terrain: [{ type: 'rock', x: 2, y: 5 }, { type: 'rock', x: 5, y: 5 }, { type: 'spring', x: 0, y: 9 }, { type: 'spring', x: 7, y: 9 }]
                 },
                 {
@@ -9165,7 +9165,7 @@ const SE_AUDIO = {
         async function ch7ThresholdCheck() {
             if (state.chapterIndex !== 6) return;
             if (state.waveIndex === 1) {
-                await thresholdReinforceCheck({ chapter: 6, wave: 1, bossArt: 'en_leviathan', flagKey: '_ch7SpawnedW2', thresholds: [0.75, 0.5, 0.25], perThreshold: 2, spawn: { presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', element: 'water', maxHp: 1500, atk: 210, cdMax: 2, pattern: 'row', statusResist: 0.1, effect: 'knockback' }, idPrefix: 'ch7_snake_', floatKey: 's6136', floatColor: '#7dd3fc', shownKey: '_ch7SnakeShown', onFirstSpawn: async () => { const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; }; await playStageEventLines([L('s2', 's5958'), L('f11', 's5959')]); } });
+                await thresholdReinforceCheck({ chapter: 6, wave: 1, bossArt: 'en_leviathan', flagKey: '_ch7SpawnedW2', thresholds: [0.75, 0.5, 0.25], perThreshold: 2, spawn: { presetArt: 'en_leviathanchild', cutinTheme: 'frost', skillName: '海蛇の牙', name: 'リヴァイアサンの子', weapon: 'staff', element: 'ice', maxHp: 1500, atk: 210, cdMax: 2, pattern: 'row', statusResist: 0.1, effect: 'knockback' }, idPrefix: 'ch7_snake_', floatKey: 's6136', floatColor: '#7dd3fc', shownKey: '_ch7SnakeShown', onFirstSpawn: async () => { const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; }; await playStageEventLines([L('s2', 's5958'), L('f11', 's5959')]); } });
             }
             if (state.waveIndex === 4) {
                 await thresholdReinforceCheck({ chapter: 6, wave: 4, bossArt: 'en_insectqueen_child', flagKey: '_ch7SpawnedW5', thresholds: [0.75, 0.5, 0.25], perThreshold: 2, spawn: { presetArt: 'en_goblin', cutinTheme: 'emerald', skillName: '子蟲の牙', name: '子蟲', weapon: 'sword', element: 'earth', maxHp: 1500, atk: 212, cdMax: 2, pattern: 'cross', statusResist: 0.1 }, idPrefix: 'ch7_bug_', floatKey: 's4694', floatColor: '#a3e635' });
@@ -9418,7 +9418,7 @@ const SE_AUDIO = {
             let cell = null;
             for (let y = 0; y <= 2 && !cell; y++) for (let x = 0; x < COLS; x++) { if (!cellOccupied(x, y)) { cell = { x, y }; break; } }
             if (!cell) return;
-            state.enemies.push({ id: 'c3_nagi', presetArt: 'nagi', srcId: 'f27', job: 'dragontombmaiden', cutinTheme: 'frost', skillName: '凪の槍波', name: 'ナギ', weapon: 'spear', icon: '', element: 'water', size: 1, maxHp: 1740, hp: 1740, atk: 150, cdMax: 2, cd: 2, x: cell.x, y: cell.y, pattern: 'row', statusResist: 0.2, _nonKill: true }); // v799: ナギは殺さず、覚悟を認めて撤退する試練
+            state.enemies.push({ id: 'c3_nagi', presetArt: 'nagi', srcId: 'f27', job: 'dragontombmaiden', cutinTheme: 'frost', skillName: '凪の槍波', name: 'ナギ', weapon: 'spear', icon: '', element: 'ice', size: 1, maxHp: 1740, hp: 1740, atk: 150, cdMax: 2, cd: 2, x: cell.x, y: cell.y, pattern: 'row', statusResist: 0.2, _nonKill: true }); // v799: ナギは殺さず、覚悟を認めて撤退する試練
             buildTraitIndex();
             renderUnits(); renderPartyBar();
             playSE('cutin');
@@ -14949,7 +14949,7 @@ const SE_AUDIO = {
             if (!attacker || !target || target.hp <= 0 || !(dealt > 0)) return;
             if (!(JOB_TRAITS[attacker.job] || {}).twinSteam) return;
             const el = effElementOf(attacker);
-            if (el !== 'water' && el !== 'fire') return;
+            if (el !== 'ice' && el !== 'fire') return;
             if (!state._steamElem) state._steamElem = new Map();
             if (!state._steamDone) state._steamDone = new Set();
             if (state._steamDone.has(target.id)) return;
