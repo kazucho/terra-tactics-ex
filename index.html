@@ -5164,8 +5164,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.844.186374';
-        const BUILD_NO = 844; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.845.215455';
+        const BUILD_NO = 845; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -19381,19 +19381,8 @@ const SE_AUDIO = {
                 await playSummonSequence(dev, { type: 'new' });
                 return;
             }
-            const unowned = state.partyConfig.filter(c => !state.ownedIds.includes(c.id) && !LEGEND_IDS.includes(c.id) && !RETIRED_IDS.includes(c.id) && !PUZZLE_EXCLUDE_IDS.includes(c.id) && !EXTRA2_ONLY_IDS.includes(c.id));
-            if (unowned.length) {
-                const picked = unowned[Math.floor(Math.random() * unowned.length)];
-                state.ownedIds.push(picked.id);
-                if (!state.newIds.includes(picked.id)) state.newIds.push(picked.id);
-                savePartyToStorage();
-                await playSummonSequence(picked, { type: 'new' });
-            } else {
-                const from = getLevel('k9');
-                state.levels['k9'] = from + 1;
-                savePartyToStorage();
-                await playSummonSequence(dev, { type: 'levelup', from, to: from + 1 });
-            }
+            // 0.845: 再クリア報酬は魔導書（全員ランダム）。初回クリアのレイ加入は従来どおり。
+            await openGrimoire();
         }
 
         const RETIRED_IDS = ['n9', 'n13'];
@@ -19418,8 +19407,12 @@ const SE_AUDIO = {
            約束：抽選は maybeShowSummon の1箇所だけ。黄金の宝物庫の報酬は宝箱のみ（ミミック確定出現＋撃破で宝箱確定は別経路で不変）。ボス階に宝箱は出ない（現行維持）。開封後の抽選（未所持20%優先等）は従来どおり。
            呼び出し元：handleWaveClearInner（ストーリーWAVE・章最終面）／エンドレス勝利処理。 */
         const SUMMON_OPEN_RATE = 0.25;
-        async function maybeShowSummon() {
-            if (Math.random() >= SUMMON_OPEN_RATE) return;
+        /* 【契約】openGrimoire()
+           役割：魔導書を1回開く共通処理（抽選プール getSummonPool から1人選び、未所持なら加入、所持済みならLv+1）。
+           入力：なし。
+           約束：抽選は未所持20%優先・残りは全プール均等。開封率の抽選は呼び出し側（maybeShowSummon）が行い、ここでは必ず開く。乱数の消費順序は従来の maybeShowSummon と同一。
+           呼び出し元：maybeShowSummon（WAVEクリア時の25%抽選）／onPuzzleSolved（15パズル再クリア報酬、0.845）。 */
+        async function openGrimoire() {
             const pool = getSummonPool();
             if (!pool.length) return;
             const unownedPool = pool.filter(c => !state.ownedIds.includes(c.id));
@@ -19438,6 +19431,10 @@ const SE_AUDIO = {
             }
             savePartyToStorage();
             await playSummonSequence(picked, result);
+        }
+        async function maybeShowSummon() {
+            if (Math.random() >= SUMMON_OPEN_RATE) return;
+            await openGrimoire();
         }
         // 覚醒演出：覚醒前全身絵 → 覚醒演出絵（シネマカット） → 覚醒後全身絵
         function awTween(dur, fn) {
