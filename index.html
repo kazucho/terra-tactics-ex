@@ -5176,8 +5176,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.864.221143';
-        const BUILD_NO = 864; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.865.221143';
+        const BUILD_NO = 865; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -7411,7 +7411,7 @@ const SE_AUDIO = {
             oppProjW: 0.6         // 相手完成形投影の増分の重み
         };
         // 放浪者の自律行動プロファイル（freeUnitsAct の実倍率・実歩数・射程を期待値化。Claude照合2026-12-11）
-        // mult は確率・連撃・スプラッシュ主対象分を織り込んだ期待倍率。freeUnitsAct の数値を変えたらここも同期すること（仮実装：二重管理）
+        // mult は確率・連撃・スプラッシュ主対象分を織り込んだ期待倍率。freeUnitsAct の数値を変えたらここも同期すること（仮実装：二重管理）。steps は倍率適用前の基礎歩数（実歩数 = steps × ROAMER_STEP_MULT）
         const FREE_ACT_PROFILE = {
             f1: { steps: 0, range: 1, mult: 0.25 },  // リエル: 逃走/徘徊、杖0.5は稀（幻獣は随行側で別途）
             f2: { steps: 4, range: 1, mult: 1.6 },   // フェンリル 聖牙
@@ -8133,7 +8133,7 @@ const SE_AUDIO = {
                         const living = state.allies.filter(a => a.hp > 0 && !a.free);
                         if (!living.length) break;
                         const nearest = living.reduce((m, a) => followerDist(foe, a) < followerDist(foe, m) ? a : m, living[0]);
-                        let n = prof.steps;
+                        let n = prof.steps * ROAMER_STEP_MULT;
                         const _crossHit = (u, t) => SKILL_PATTERNS.boss_snipe.getCells(u.x, u.y).some(c => c.x >= t.x && c.x < t.x + (t.size || 1) && c.y >= t.y && c.y < t.y + (t.size || 1));
                         if (foe.id === 'f8') {
                             while (n-- > 0 && !_crossHit(foe, nearest)) {
@@ -13627,21 +13627,30 @@ const SE_AUDIO = {
             return null;
         }
 
+        /* 【契約】ROAMER_STEP_MULT（0.865 放浪者・ペア随行の移動歩数倍率）
+           役割：放浪者（freeWander/freeMoveToward/freeFlee・freeUnitsAct内の個別移動）と
+           ペア随行（サラ／ルーチェ）の移動歩数、敵放浪者の1ターン移動歩数に掛ける共通倍率。
+           入力：各呼び出し側は倍率適用前の基礎歩数を渡す。
+           約束：歩数の数値指定は呼び出し側に残し、倍率はここだけで変える。
+           移動アニメーションの1歩あたり待ち時間は歩数増に合わせて半分にしてある。
+           呼び出し元：freeMoveToward / freeFlee / freeWander / freeUnitsAct / twinAttack /
+           twinRetreat / luceAct / 敵ターン放浪者移動 / VS AI評価（FREE_ACT_PROFILE の steps）。 */
+        const ROAMER_STEP_MULT = 2;
         async function freeMoveToward(unit, target, steps, goalDist = 1) {
             if (!target) return;
-            let n = steps;
+            let n = steps * ROAMER_STEP_MULT;
             while (n-- > 0 && followerDist(unit, target) > goalDist) {
                 const step = bfsFirstStep(unit, target, goalDist);
                 if (!step) break;
                 unit.x = step.x; unit.y = step.y;
                 applySpikeStep(unit);
                 renderUnits();
-                await sleep(130);
+                await sleep(65);
             }
         }
 
         async function freeFlee(unit, steps) {
-            for (let s = 0; s < steps; s++) {
+            for (let s = 0; s < steps * ROAMER_STEP_MULT; s++) {
                 const enemies = state.enemies.filter(e => e.hp > 0);
                 if (!enemies.length) return;
                 const curD = Math.min(...enemies.map(e => followerDist(unit, e)));
@@ -13656,12 +13665,12 @@ const SE_AUDIO = {
                 unit.x = best.x; unit.y = best.y;
                 applySpikeStep(unit);
                 renderUnits();
-                await sleep(140);
+                await sleep(70);
             }
         }
 
         async function freeWander(unit, steps) {
-            let n = steps;
+            let n = steps * ROAMER_STEP_MULT;
             while (n-- > 0) {
                 const dirs = [[0, -1], [1, 0], [-1, 0], [0, 1]].filter(([dx, dy]) => !followerBlocked(unit.x + dx, unit.y + dy, unit));
                 if (!dirs.length) break;
@@ -13669,7 +13678,7 @@ const SE_AUDIO = {
                 unit.x += dx; unit.y += dy;
                 applySpikeStep(unit);
                 renderUnits();
-                await sleep(130);
+                await sleep(65);
             }
         }
 
@@ -13861,7 +13870,7 @@ const SE_AUDIO = {
                     const cand = bosses.length ? bosses : living;
                     const target = cand.reduce((m, e) => e.hp > m.hp ? e : m, cand[0]);
                     const _hawkInRange = () => skillPatternOf(a).getCells(a.x, a.y).some(c => c.x >= target.x && c.x < target.x + (target.size || 1) && c.y >= target.y && c.y < target.y + (target.size || 1));
-                    let _hawkSteps = 3;
+                    let _hawkSteps = 3 * ROAMER_STEP_MULT;
                     while (_hawkSteps-- > 0 && target.hp > 0 && !_hawkInRange()) {
                         let step = followerDist(a, target) > 2 ? bfsFirstStep(a, target, 2) : null;
                         if (!step) {
@@ -13878,7 +13887,7 @@ const SE_AUDIO = {
                         a.x = step.x; a.y = step.y;
                         applySpikeStep(a);
                         renderUnits();
-                        await sleep(130);
+                        await sleep(65);
                     }
                     if (target.hp > 0 && _hawkInRange()) {
                         await freeCutinGate(a, a.skillName, 0.25);
@@ -13977,7 +13986,7 @@ const SE_AUDIO = {
                         const foes15 = living.filter(e => e.hp > 0);
                         if (foes15.length) {
                             const dmin15 = (x, y) => Math.min(...foes15.map(e => Math.abs(e.x - x) + Math.abs(e.y - y)));
-                            for (let step15 = 0; step15 < 3; step15++) {
+                            for (let step15 = 0; step15 < 3 * ROAMER_STEP_MULT; step15++) {
                                 const cur15 = dmin15(a.x, a.y);
                                 if (cur15 === 2) break;
                                 const dirs15 = [[0, -1], [1, 0], [-1, 0], [0, 1]].filter(([dx, dy]) => !followerBlocked(a.x + dx, a.y + dy, a));
@@ -13990,7 +13999,7 @@ const SE_AUDIO = {
                                 a.x += mv15[0]; a.y += mv15[1];
                                 applySpikeStep(a);
                                 renderUnits();
-                                await sleep(130);
+                                await sleep(65);
                                 if (cur15 < 2) break;
                             }
                         }
@@ -14129,7 +14138,7 @@ const SE_AUDIO = {
                 if (!step) break;
                 f.x = step.x; f.y = step.y;
                 renderUnits();
-                await sleep(140);
+                await sleep(70);
             }
             if (followerDist(f, target) > opts.range) return false;
             const strikeOne = (enemy, mult, label) => {
@@ -14749,12 +14758,12 @@ const SE_AUDIO = {
             return sands;
         }
         async function twinRetreat(tw, owner) {
-            // サラは安全優先で、攻撃が終わったらニクスのそばまで離脱する（詰めるルーチェとは逆のタイプ）。離脱は最大8マス（ニクスが大きく動いても隣まで戻れるように）
-            let s = 8;
+            // サラは安全優先で、攻撃が終わったらニクスのそばまで離脱する（詰めるルーチェとは逆のタイプ）。離脱は最大8マス×ROAMER_STEP_MULT（ニクスが大きく動いても隣まで戻れるように）
+            let s = 8 * ROAMER_STEP_MULT;
             while (s-- > 0 && (Math.abs(tw.x - owner.x) + Math.abs(tw.y - owner.y)) > 1) {
                 const st = bfsFirstStep(tw, owner, 1);
                 if (!st) break;
-                tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(120);
+                tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(60);
             }
         }
         async function twinAttack() {
@@ -14763,13 +14772,13 @@ const SE_AUDIO = {
             const owner = state.allies.find(a => a.id === tw.ownerId);
             if (!owner || owner.hp <= 0) return;
             if (tw.x === undefined) { const c = freeCellNear(owner.x, owner.y, tw); tw.x = c.x; tw.y = c.y; }
-            const dest = findPairDest(owner, tw, 3);
+            const dest = findPairDest(owner, tw, 3 * ROAMER_STEP_MULT);
             if (dest) {
-                let s = 3;
+                let s = 3 * ROAMER_STEP_MULT;
                 while (s-- > 0 && (tw.x !== dest.x || tw.y !== dest.y)) {
                     const st = bfsFirstStep(tw, { x: dest.x, y: dest.y, size: 1 }, 0);
                     if (!st) break;
-                    tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(120);
+                    tw.x = st.x; tw.y = st.y; renderUnits(); await sleep(60);
                 }
                 const sands = await pairStrikeResolve(owner, tw, 'twin', '相反爆発', '#f472b6', 'fire');
                 if (sands.length) {
@@ -14780,7 +14789,7 @@ const SE_AUDIO = {
                 }
                 return;
             }
-            const hit = await followerStrike(tw, { range: 1, steps: 3, effect: 'fire', fxColor: '#fb923c', label: 'サラ' });
+            const hit = await followerStrike(tw, { range: 1, steps: 3 * ROAMER_STEP_MULT, effect: 'fire', fxColor: '#fb923c', label: 'サラ' });
             if (hit) await twinRetreat(tw, owner);
         }
 
@@ -14796,13 +14805,13 @@ const SE_AUDIO = {
             for (let cycle = 0; cycle < 8; cycle++) {
                 // 既に挟めている時は動かない。それ以外は隣接していても挟み位置を取りに行く（敵の列の向こう側も対象。サラと共通の探索）
                 if (!pairSandwichedEnemies(owner, lu).length) {
-                    const dest = findPairDest(owner, lu, 4);
-                    let steps = 4;
+                    const dest = findPairDest(owner, lu, 4 * ROAMER_STEP_MULT);
+                    let steps = 4 * ROAMER_STEP_MULT;
                     if (dest) {
                         while (steps-- > 0 && (lu.x !== dest.x || lu.y !== dest.y)) {
                             const st = bfsFirstStep(lu, { x: dest.x, y: dest.y, size: 1 }, 0);
                             if (!st) break;
-                            lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
+                            lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(60);
                         }
                     } else if (cycle === 0) {
                         const distO = Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y);
@@ -14810,7 +14819,7 @@ const SE_AUDIO = {
                             while (steps-- > 0 && (Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y)) > 1) {
                                 const st = bfsFirstStep(lu, owner, 1);
                                 if (!st) break;
-                                lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
+                                lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(60);
                             }
                         }
                     }
@@ -14826,11 +14835,11 @@ const SE_AUDIO = {
             }
             // 間の敵が全滅するなどして挟みが消えたら、ダンテのそばへ戻る（ダ敵敵敵ル→全滅→ダル）
             if (struck && lu.hp > 0 && !pairSandwichedEnemies(owner, lu).length) {
-                let s = 4;
+                let s = 4 * ROAMER_STEP_MULT;
                 while (s-- > 0 && (Math.abs(lu.x - owner.x) + Math.abs(lu.y - owner.y)) > 1) {
                     const st = bfsFirstStep(lu, owner, 1);
                     if (!st) break;
-                    lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(120);
+                    lu.x = st.x; lu.y = st.y; renderUnits(); await sleep(60);
                 }
             }
             if (owner.hp > 0 && owner.hp < owner.maxHp) {
@@ -17786,9 +17795,12 @@ const SE_AUDIO = {
                         await sleepFx(_colMs);
                     }
                     if (enemy.wanderer && enemy.hp > 0 && !enemy._noMove) {
-                        const wx0 = enemy.x, wy0 = enemy.y;
-                        tryStepEnemySmartly(enemy);
-                        if (enemy.x !== wx0 || enemy.y !== wy0) { renderUnits(); await sleepFx(160); }
+                        for (let _ws = 0; _ws < ROAMER_STEP_MULT; _ws++) {
+                            const _wx = enemy.x, _wy = enemy.y;
+                            tryStepEnemySmartly(enemy);
+                            if (enemy.x === _wx && enemy.y === _wy) break;
+                            renderUnits(); await sleepFx(80);
+                        }
                     }
                     if (enemy.summoner) {
                         enemy._summonTurns = (enemy._summonTurns || 0) + 1;
