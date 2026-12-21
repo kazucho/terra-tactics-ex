@@ -5164,8 +5164,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.848.150419';
-        const BUILD_NO = 848; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.849.184877';
+        const BUILD_NO = 849; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -6062,7 +6062,7 @@ const SE_AUDIO = {
                 ] }
             ] },
             { name: '魔国連邦防衛戦', extra2Pack: 'tensura', endingText: '魔国連邦に朝が来る。暴風竜は満足げに空へ帰った。守る者と挑む者、その意地は互いに届いた。', stages: [
-                { title: '魔国連邦防衛戦', bg: 'stagebg_extra2_tensura', tile: 'wood', gimmick: 'ranga', atkM: 1.1, dropRate: 0.5, pool: ['f6', 'f2', 'f11', 'n21', 'f5', 'n24', 'p4', 'p17'], waves: [
+                { title: '魔国連邦防衛戦', bg: 'stagebg_extra2_tensura', tile: 'wood', gimmick: 'ranga', atkM: 1.1, dropRate: 0.5, pool: ['f6', 'f2', 'n21', 'f5', 'n24', 'p4', 'p17'], waves: [
                     { title: '魔国の門番', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
                         { c: 'f2', m: 4, p: 'around', cd: 2, x: 2, y: 1, wanderer: true }, { c: 'p17', m: 4.5, p: 'col', cd: 2, x: 5, y: 1 }, { mob: 'golem', x: 1, y: 3 }, { mob: 'golem', x: 6, y: 3 }
                     ] },
