@@ -5165,8 +5165,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.855.204995';
-        const BUILD_NO = 855; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.856.216328';
+        const BUILD_NO = 856; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -19886,11 +19886,12 @@ const SE_AUDIO = {
                     lb.textContent = '+' + (getLevel(c.id) - 1);
                     div.appendChild(lb);
                 }
-                const cellAwakened = isOwned && isAwakened(c);
+                const cellEvolved = isOwned && isEvolved(c);
+                const cellAwakened = isOwned && (cellEvolved || isAwakened(c));
                 if (cellAwakened) {
                     const ab = document.createElement('div');
-                    ab.className = 'absolute top-0.5 right-0.5 bg-fuchsia-500 text-white text-[8px] font-black px-1 py-px rounded shadow';
-                    ab.textContent = tk('s1200');
+                    ab.className = 'absolute top-0.5 right-0.5 ' + (cellEvolved ? 'bg-amber-500' : 'bg-fuchsia-500') + ' text-white text-[8px] font-black px-1 py-px rounded shadow';
+                    ab.textContent = cellEvolved ? tk('s1375') : tk('s1200');
                     div.appendChild(ab);
                 }
                 if (isOwned && state.newIds.includes(c.id)) {
