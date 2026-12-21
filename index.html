@@ -3935,6 +3935,11 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
         // 呼び出し元：killFollower（幻獣の死亡）／syncFolViews（VS随行ビューの死亡）／skillPatternOf／directContribOf／executeParticipantSkill の属性判定／foeEvalBoard／renderUnits／statusBadgesHtml／freeUnitsAct／magicElementFor／wallDirectDamage。
         function tranceOf(unit) { return (unit && unit._trance && unit.hp > 0) ? unit._trance : null; }
         function effElementOf(unit) { const t = tranceOf(unit); return t ? t.element : (unit ? unit.element : undefined); }
+        // 【契約】elemDefOf(element)
+        // 役割：属性キーから属性定義（名前・アイコン・相性）を引く共通判定。
+        // 約束：未定義の属性キーを別の属性（炎など）に化かさない。未定義は無属性（none）として扱い、データ側の誤りが表示で隠れないようにする。乱数を消費しない。
+        // 呼び出し元：図鑑詳細・敵図鑑・戦闘ステータス等の属性表示。
+        function elemDefOf(element) { return ELEMENTS[element] || ELEMENTS.none; }
         // 【契約】applyTranceFromEsper(esper)
         // 役割：幻獣が倒れた時、その幻獣の所有者リエルへトランス（幻獣の属性と威力の引き継ぎ）を付与する。
         // 入力：esper＝倒れた幻獣（_ownerCamp に召喚陣営を持つ）。
@@ -5165,8 +5170,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.857.189501';
-        const BUILD_NO = 857; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.858.203677';
+        const BUILD_NO = 858; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -19919,7 +19924,7 @@ const SE_AUDIO = {
             const dc = spoilerSafeEffChar(c);
             const job = JOB_CLASSES[dc.job] || JOB_CLASSES.warrior;
             const pat = skillPatternOf(dc) || SKILL_PATTERNS.cross_slash;
-            const elem = ELEMENTS[c.element] || ELEMENTS.fire;
+            const elem = elemDefOf(c.element);
             const traits = buildTraitTexts(dc);
             detail.innerHTML = `
                 <div class="flex gap-3 h-full">
@@ -20125,7 +20130,7 @@ const SE_AUDIO = {
             const e = list.find(x => x.key === enemyCollectionFocus && seenSet.has(x.key)) || list.find(x => seenSet.has(x.key));
             const detail = document.getElementById('enemy-collection-detail');
             if (!e) { detail.innerHTML = ''; i18nApply(document.getElementById('enemy-collection-screen')); return; }
-            const elem = ELEMENTS[e.element] || ELEMENTS.fire;
+            const elem = elemDefOf(e.element);
             const weap = WEAPONS[e.weapon] || { icon: '', name: e.weapon };
             const isBoss = !!e.boss;
             detail.innerHTML = `
@@ -21214,7 +21219,7 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
             const dc = spoilerSafeEffChar(c);
             const job = JOB_CLASSES[dc.job] || JOB_CLASSES.warrior;
             const pat = skillPatternOf(dc) || SKILL_PATTERNS.cross_slash;
-            const elem = ELEMENTS[c.element] || ELEMENTS.fire;
+            const elem = elemDefOf(c.element);
             const inParty = state.partyIds.includes(c.id);
             document.getElementById('formation-detail').innerHTML = `
                 <div class="flex gap-3">
@@ -21971,7 +21976,7 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
             // 味方ユニット描画
             state.allies.forEach(ally => {
                 if (ally.hp <= 0) return;
-                const elem = ELEMENTS[effElementOf(ally)] || ELEMENTS.fire;
+                const elem = elemDefOf(effElementOf(ally));
                 const job = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
                 const hpPct = Math.max(0, (ally.hp / ally.maxHp) * 100);
 
@@ -22021,7 +22026,7 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
             // 敵ユニット描画
             state.enemies.forEach(enemy => {
                 if (enemy.hp <= 0) return;
-                const elem = ELEMENTS[effElementOf(enemy)] || ELEMENTS.fire;
+                const elem = elemDefOf(effElementOf(enemy));
                 const size = enemy.size || 1;
                 const hpPct = Math.max(0, (enemy.hp / enemy.maxHp) * 100);
 
@@ -22198,7 +22203,7 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
             partyBar.style.gridTemplateColumns = barAllies.length <= 4
                 ? `repeat(${Math.max(1, barAllies.length)}, minmax(0, 1fr))` : 'repeat(3, minmax(0, 1fr))';
             barAllies.forEach(ally => {
-                const elem = ELEMENTS[effElementOf(ally)] || ELEMENTS.fire;
+                const elem = elemDefOf(effElementOf(ally));
                 const job = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
                 const isDead = ally.hp <= 0;
                 const hpPct = Math.max(0, (ally.hp / ally.maxHp) * 100);
@@ -22631,7 +22636,7 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
             const folP = playerFolOf();
             const job = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
             const pat = skillPatternOf(ally) || SKILL_PATTERNS.cross_slash;
-            const elem = ELEMENTS[effElementOf(ally)] || ELEMENTS.fire;
+            const elem = elemDefOf(effElementOf(ally));
             const traits = buildTraitTexts(ally);
             const status = [];
             if (ally.buffAtk > 1) status.push(`攻撃強化中（×${ally.buffAtk}・あと${ally.buffTurns}ターン）`);
