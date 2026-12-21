@@ -5176,8 +5176,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.867.221143';
-        const BUILD_NO = 867; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.868.221143';
+        const BUILD_NO = 868; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5576,6 +5576,17 @@ const SE_AUDIO = {
             if (setIntroTimer) { clearTimeout(setIntroTimer); setIntroTimer = null; }
             const o = document.getElementById('set-intro');
             if (o) { o.classList.add('hidden'); o.classList.remove('flex'); }
+            if (storyIntroResolve) { const resolve = storyIntroResolve; storyIntroResolve = null; resolve(); }
+        }
+        // 【契約】hideStoryIntro()（0.868）
+        // 役割：ストーリーのステージイントロ（#set-intro）を確実に閉じ、タップ待ちPromiseを解決して残留を消す共通処理。
+        // 約束：表示直後の入力ガード（dismissSetIntro の600ms）を通さず即時に閉じる。ストーリー以外の開始（修練・EXTRA・エンドレス・VS）で、起動時や前ランのイントロ残留が前面へ出る二重表示を防ぐ。乱数を消費しない。
+        // 呼び出し元：loadWave の非ストーリー分岐／resetRunStateForFreshStart。
+        function hideStoryIntro() {
+            if (setIntroTimer) { clearTimeout(setIntroTimer); setIntroTimer = null; }
+            const o = document.getElementById('set-intro');
+            if (o) { o.classList.add('hidden'); o.classList.remove('flex'); }
+            state._storyIntroPromise = null;
             if (storyIntroResolve) { const resolve = storyIntroResolve; storyIntroResolve = null; resolve(); }
         }
         function dismissExtraIntro() {
@@ -11625,7 +11636,7 @@ const SE_AUDIO = {
             state._splashShownAt = 0;
             state._storyIntroPromise = null;
             if (isStoryStageStart()) { if (idx === 0 || state.splashEnabled) state._storyIntroPromise = showStoryStageIntro(idx); }
-            else if (state.splashEnabled) showWaveSplash(idx);
+            else { hideStoryIntro(); if (state.splashEnabled) showWaveSplash(idx); } // 0.868: 非ストーリー開始ではストーリーイントロの残留を消してスプラッシュ1画面にする
             renderAll();
             setPlayerReady(true);
             startBGM(state.extra ? extraBGMKey() : state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (waveData.bgm || (idx >= storyWaves().length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5))));
@@ -21420,6 +21431,8 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
             state._extraCarryHp = null;
             state.extra = null;
             state.endlessFloor = 0;
+            hideStoryIntro(); // 0.868: 前ランのストーリーイントロ残留を消す
+            dismissWaveSplash();
         }
         /* 【契約】MIN_PARTY_SIZE／canStartBattle()（v824 出撃条件）
            役割：戦闘開始の可否の共通判定。編成が2人未満では開始できない（1人では挟撃が成立せず、敗北→再挑戦の無限ループになるため）。
