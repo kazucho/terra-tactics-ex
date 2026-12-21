@@ -5165,8 +5165,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.854.189023';
-        const BUILD_NO = 854; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.855.204995';
+        const BUILD_NO = 855; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10636,14 +10636,14 @@ const SE_AUDIO = {
                 state.levels[id] = after;
                 if (!state.disciplineCleared) state.disciplineCleared = {};
                 state.disciplineCleared[id] = true;
-                if (EVOLUTIONS[id] && effectiveLevelOf(id) >= EVOLVE_LEVEL) { if (!state.evolved) state.evolved = {}; state.evolved[id] = true; }
+                if (evolutionUnlockedOf(id)) { if (!state.evolved) state.evolved = {}; state.evolved[id] = true; }
                 savePartyToStorage();
                 await playSummonSequence(c, { type: 'levelup', before: effectiveLevelOf(id, before), after: effectiveLevelOf(id), disciplineNow: firstClear });
             } else if (c) {
                 // 0.838: 再挑戦クリアは魔導書で対象キャラが確定+3レベル（周回を苦痛にしない）
                 after = before + 3;
                 state.levels[id] = after;
-                if (EVOLUTIONS[id] && effectiveLevelOf(id) >= EVOLVE_LEVEL) { if (!state.evolved) state.evolved = {}; state.evolved[id] = true; }
+                if (evolutionUnlockedOf(id)) { if (!state.evolved) state.evolved = {}; state.evolved[id] = true; }
                 savePartyToStorage();
                 await playSummonSequence(c, { type: 'levelup', before: effectiveLevelOf(id, before), after: effectiveLevelOf(id), disciplineNow: false });
             }
@@ -19277,7 +19277,7 @@ const SE_AUDIO = {
             state.levels[ch.id] = target;
             if (EVOLUTIONS[ch.id]) {
                 if (!state.evolved) state.evolved = {};
-                if (disciplineClearedOf(ch.id) && effectiveLevelOf(ch.id) >= EVOLVE_LEVEL) state.evolved[ch.id] = true;
+                if (evolutionUnlockedOf(ch.id)) state.evolved[ch.id] = true;
                 else delete state.evolved[ch.id];
             }
             savePartyToStorage();
@@ -19433,12 +19433,13 @@ const SE_AUDIO = {
             return state.partyConfig.filter(c => c.id !== 'k8' && c.id !== 'k9' && !RETIRED_IDS.includes(c.id) && c.id !== 'f4' && c.id !== 'f9' && c.id !== 'f10' && c.id !== 'f11' && c.id !== 'f26' && c.id !== 'f27' && c.id !== 'f28' && c.id !== 'f29' && c.id !== 'f30' && c.id !== 'f31' && c.id !== 'f32' && c.id !== 'f12' && c.id !== 'f13' && c.id !== 'f14' && c.id !== 'f15' && c.id !== 'f16' && c.id !== 'f17' && c.id !== 'f18' && c.id !== 'f19' && c.id !== 'p14' && c.id !== 'n23' && c.id !== 'n28' && c.id !== 'n29' && c.id !== 'n30' && c.id !== 'p16' && !LEGEND_IDS.includes(c.id) && !EXTRA2_ONLY_IDS.includes(c.id));
         }
         function getLevel(id) { return (state.levels && state.levels[id]) || 1; }
-        /* 【契約】effectiveLevelOf(id, storedOverride)（0.854）
-           役割：実効レベルを返す共通判定。進化表示ゲート対象（EVO_DISPLAY_GATE）は開示章クリアまで実効レベル19止まり（保存レベルは伸びる）。
+        /* 【契約】effectiveLevelOf(id, storedOverride)／evolutionUnlockedOf(id)（0.855改定）
+           役割：effectiveLevelOf は表示・ステータスに使うレベル（保存レベルそのまま）を返す。evolutionUnlockedOf は進化が有効かどうか（修練クリア＋Lv20以上＋進化表示ゲート通過）を返す共通判定。
            入力：id＝キャラID。storedOverride＝保存レベルの代わりに使う値（レベルアップ演出の前後表示用、省略時は保存レベル）。
-           約束：ステータス倍率・進化判定・レベル表示・敵レベル平均は全て実効レベルを通す。保存レベルへの書き込み（レベル付与）は getLevel 基準のまま。乱数を消費しない。
-           呼び出し元：levelMult／isEvolved／戦闘ユニット生成／レベル表示／敵レベル平均／レベルアップ演出。 */
-        function effectiveLevelOf(id, storedOverride) { const stored = storedOverride !== undefined ? storedOverride : getLevel(id); const gate = EVO_DISPLAY_GATE[id]; return (gate && !chapterCleared(gate)) ? Math.min(stored, EVOLVE_LEVEL - 1) : stored; }
+           約束：レベルはゲート対象でも通常どおり上がり、表示・ステータス倍率・敵レベル平均に反映する。ゲート通過前は進化が有効にならず、覚醒状態のまま（進化の無いキャラと同じ扱い）。乱数を消費しない。
+           呼び出し元：levelMult／isEvolved／戦闘ユニット生成／レベル表示／敵レベル平均／レベルアップ演出／進化記録。 */
+        function effectiveLevelOf(id, storedOverride) { return storedOverride !== undefined ? storedOverride : getLevel(id); }
+        function evolutionUnlockedOf(id) { return !!(EVOLUTIONS[id] && disciplineClearedOf(id) && getLevel(id) >= EVOLVE_LEVEL && (!EVO_DISPLAY_GATE[id] || chapterCleared(EVO_DISPLAY_GATE[id]))); }
         function levelMult(id) { return 1 + 0.05 * (effectiveLevelOf(id) - 1); }
         function effectiveStats(c) { const ec = effChar(c); const m = levelMult(c.id); return { maxHp: Math.round(ec.maxHp * m), atk: Math.round(ec.atk * m) }; }
 
@@ -19563,7 +19564,7 @@ const SE_AUDIO = {
                 const awAfterSrc = char.customFullArtData || char.customAwFullArtData || aFx.awFull || '';
                 const awakenCross = !!(result && result.disciplineNow && awBeforeSrc && awAfterSrc && awBeforeSrc !== awAfterSrc);
                 const evoAfterSrc = char.customFullArtData || aFx.evoFull || '';
-                const evoCross = !!(result && result.type !== 'new' && EVOLUTIONS[char.id] && evoAfterSrc && disciplineClearedOf(char.id) && fxFrom !== null && fxTo !== null && fxTo >= EVOLVE_LEVEL && (fxFrom < EVOLVE_LEVEL || result.disciplineNow));
+                const evoCross = !!(result && result.type !== 'new' && EVOLUTIONS[char.id] && evoAfterSrc && disciplineClearedOf(char.id) && (!EVO_DISPLAY_GATE[char.id] || chapterCleared(EVO_DISPLAY_GATE[char.id])) && fxFrom !== null && fxTo !== null && fxTo >= EVOLVE_LEVEL && (fxFrom < EVOLVE_LEVEL || result.disciplineNow));
                 const crossFx = awakenCross || evoCross;
                 ov.classList.toggle('aw-mode', crossFx);
                 if (evoCross) {
@@ -20981,11 +20982,11 @@ const DOT_ART = {'f32':{full:'assets/ecd40a6ae57f5646.webp',icon:'assets/525bee1
            入力：c＝キャラ定義／ユニット。
            約束：EVOLUTIONS に進化先があり、disciplineClearedOf(charBaseId(c)) かつ getLevel が EVOLVE_LEVEL 以上の時だけ真。state.evolved は記録として残すが判定には使わない。進化技・進化姿・進化カットイン・進化ドット・図鑑／編成表示は全て isEvolved を通す。_foe／_allyGuest は進化扱いにしない。乱数を消費しない。
            呼び出し元：進化表示・進化技の全経路。 */
-        function isEvolved(c) { return !!(c && c.id && !c._foe && !c._allyGuest && EVOLUTIONS[charBaseId(c)] && disciplineClearedOf(charBaseId(c)) && effectiveLevelOf(charBaseId(c)) >= EVOLVE_LEVEL); }
+        function isEvolved(c) { return !!(c && c.id && !c._foe && !c._allyGuest && evolutionUnlockedOf(charBaseId(c))); }
         function effChar(c) { if (!c || c._isClone || !isEvolved(c)) return c; const e = EVOLUTIONS[charBaseId(c)]; return { ...c, job: e.job, title: e.title, maxHp: e.maxHp, atk: e.atk, skillName: e.skillName, skillPattern: e.skillPattern }; }
         function evoCutinSrcOf(c) { return (c && EVO_CUTIN_ART[c.id]) || ''; }
         if (!state.evolved) state.evolved = {};
-        Object.keys(EVOLUTIONS).forEach(id => { if (disciplineClearedOf(id) && effectiveLevelOf(id) >= EVOLVE_LEVEL) state.evolved[id] = true; else delete state.evolved[id]; });
+        Object.keys(EVOLUTIONS).forEach(id => { if (evolutionUnlockedOf(id)) state.evolved[id] = true; else delete state.evolved[id]; });
         function fullArtOf(c) { const a = artEntryOf(c); return (isEvolved(c) && a.evoFull) || (isAwakened(c) && a.awFull) || a.full || ''; }
         function iconArtOf(c) { const a = artEntryOf(c); return (isEvolved(c) && a.evoIcon) || (isAwakened(c) && a.awIcon) || a.icon || ''; }
         function iconSrcOf(c) { const a = artEntryOf(c); return c.customIconData || (isEvolved(c) && a.evoIcon) || (isAwakened(c) && c.customAwIconData) || iconArtOf(c) || ''; }
