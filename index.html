@@ -1796,7 +1796,7 @@
             let raised = false;
             for (const e of [...state.enemies]) {
                 if (!e || e.hp > 0 || e._wraithRaised || e._wraith || e._isConverted) continue;
-                if (e._folView || e.charmedGone || e.deathMark || e._nonKill) continue;
+                if (e._folView || e.charmedGone || e.deathMark || e._nonKill || e._purifiedNoWraith) continue; // 0.871 (fixed by Pickle): 光浄化スキルを受けた敵は死霊化しない
                 if (isBossEnemy(e) || e.splitInto || e.presetArt === 'en_mimic') continue;
                 const spot = !followerBlocked(e.x, e.y, null) ? { x: e.x, y: e.y } : adjacentFreeCellOf(e);
                 if (!spot) continue;
@@ -5195,8 +5195,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.870.221143';
-        const BUILD_NO = 870; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.871.221143';
+        const BUILD_NO = 871; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -15544,6 +15544,22 @@ const SE_AUDIO = {
         // 呼び出し元：executeParticipantSkill の壁ダメージ後（purify特性かつ damage/hybrid のみ。回復系スキルでは呼ばれない）。
         function applyLightPurify(ally, skillInfo, targetCells) {
             const t = purifyTargetsInCells(ally, skillInfo, targetCells);
+            // 0.871 (fixed by Pickle): 光浄化スキル範囲の敵（この攻撃でHP0になった個体含む）に死霊化防止印を付与
+            {
+                const pCells = new Set(targetCells.map(c => c.x + ',' + c.y));
+                const pReach = (x, y) => { const w = wallBetween(ally.x, ally.y, x, y); return !w || skillCrossesWall(ally, skillInfo, w); };
+                for (const v of state.enemies) {
+                    if (!v || v._folView || v._wraith || v._isConverted || v._purifiedNoWraith) continue;
+                    const s = v.size || 1;
+                    let hit = false;
+                    for (let dx = 0; dx < s && !hit; dx++) for (let dy = 0; dy < s && !hit; dy++) {
+                        if (pCells.has((v.x + dx) + ',' + (v.y + dy)) && pReach(v.x + dx, v.y + dy)) hit = true;
+                    }
+                    if (!hit) continue;
+                    v._purifiedNoWraith = true;
+                    if (v.hp > 0) showFloatingText(v.x + s / 2, v.y + 0.15, '浄化!', '#fef9c3', '12px');
+                }
+            }
             if (!t.any) return;
             for (const u of t.markUnits) {
                 delete u.deathMark; delete u.deathMarkBy;
