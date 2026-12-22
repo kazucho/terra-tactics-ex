@@ -5176,8 +5176,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.868.221143';
-        const BUILD_NO = 868; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.869.221143';
+        const BUILD_NO = 869; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8314,9 +8314,9 @@ const SE_AUDIO = {
             state.mines = myTraps.mines; state.circles = myTraps.circles;
             if (!state.foeCamp.units.some(u => u.hp > 0)) { await handleWaveClear(); return; }
             if (!state.allies.some(u => u.hp > 0)) { showGameOver(true); return; }
-            if (campCannotAttack(state.foeCamp.units, state.foeCamp.fol)) { await vsGiveUpFx(state.foeCamp.units, false); await handleWaveClear(); return; }
-            // 守備側だった敵軍随行の結果（被ダメ・撃破）を敵軍バンドルへ同期してから復元する（同期しないと倒したはずの随行が復活する）
+            // 0.869 (fixed by Pickle): ギブアップ判定の前に敵軍随行ビュー（被ダメ・撃破）をバンドルへ同期する（順序逆だと倒したはずの随行が生存扱いになり終了しない）
             syncFolViews(state.foeCamp.fol, state.enemies);
+            if (campCannotAttack(state.foeCamp.units, state.foeCamp.fol)) { await vsGiveUpFx(state.foeCamp.units, false); await handleWaveClear(); return; }
             // 敵軍の死者へ倒れたターンを刻む（自軍のラウンド終了刻印と対。敵レイチェルの復活・敵ティア／ノクスの時戻しを成立させる）
             stampFallenUnits(state.foeCamp.units, state.turn - 1);
             // 陣営入れ替え（解決中に例外が出ても finally で必ず自軍へ復帰させる）
@@ -9770,6 +9770,12 @@ const SE_AUDIO = {
             if (state.chapterIndex === 5 && state.waveIndex === 2) {
                 const twins = state.enemies.filter(e => e._ch6Twin);
                 twins.forEach(t => { if (t.hp <= 0) { t.hp = 1; t._stopped = true; delete t.deathMark; delete t.deathMarkBy; } });
+                // 0.869 (fixed by Pickle): 撤退済みフラグ後に残った双星（増援複製など）があれば確実に除去する安全網
+                if (state._ch6Named && twins.length) {
+                    state.enemies = state.enemies.filter(e => !e._ch6Twin);
+                    renderUnits(); renderPartyBar(); calculateEnemyDangerZones(); renderDangerZones();
+                    return;
+                }
                 if (twins.some(t => t._stopped) && !state._ch6Named) {
                     state._ch6Named = true;
                     const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
@@ -9818,6 +9824,12 @@ const SE_AUDIO = {
                 const twins = state.enemies.filter(e => e._twinPursuit);
                 if (twins.length) {
                     twins.forEach(t => { if (t.hp <= 0) { t.hp = 1; t._stopped = true; delete t.deathMark; delete t.deathMarkBy; } });
+                    // 0.869 (fixed by Pickle): 撤退済みフラグ後に残った追跡双星があれば除去する安全網
+                    if (state._twinWithdrawn) {
+                        state.enemies = state.enemies.filter(e => !e._twinPursuit);
+                        renderUnits(); renderPartyBar(); calculateEnemyDangerZones(); renderDangerZones();
+                        return;
+                    }
                     if (twins.some(t => t._stopped) && !state._twinWithdrawn) {
                         state._twinWithdrawn = true;
                         const wkeys = { 2: ['s5023', 's5024', 's5025'], 3: ['s5030', 's5031', 's5032'], 4: ['s5037', 's5038', 's5039'] }[state.chapterIndex] || [];
@@ -9857,6 +9869,14 @@ const SE_AUDIO = {
                 return;
             }
             // v810: Chapter 1 WAVE6。双星はHP1で止まれば名乗らず撤退する（恒久撃破なし。Ch3追跡へ繋げる）。
+            if (state.chapterIndex === 0 && state.waveIndex === 5 && state._ch1TwinWithdrawn) {
+                // 0.869 (fixed by Pickle): 撤退済みフラグ後に残った双星（増援複製など）があれば除去する安全網
+                if (state.enemies.some(e => e._ch1Twin)) {
+                    state.enemies = state.enemies.filter(e => !e._ch1Twin);
+                    renderUnits(); renderPartyBar(); calculateEnemyDangerZones(); renderDangerZones();
+                    return;
+                }
+            }
             if (state.chapterIndex === 0 && state.waveIndex === 5 && !state._ch1TwinWithdrawn) {
                 const tw = state.enemies.filter(e => e._ch1Twin);
                 if (!tw.length) return;
@@ -11064,6 +11084,8 @@ const SE_AUDIO = {
             state._battleStartDone = !!midBattle;
             state.allies = (b.allies || []).map(restoreSavedAlly);
             state.enemies = JSON.parse(JSON.stringify(b.enemies || []));
+            // 0.869 (fixed by Pickle): 旧セーブからエンドレスを再開した場合でもストーリー専用の非殺傷フラグを残さない
+            state.enemies.forEach(stripStoryOnlyEnemyFlags);
             state.terrain = JSON.parse(JSON.stringify(b.terrain || []));
             for (const k of FOL_KEYS) state[k] = b.fol && b.fol[k] !== undefined ? JSON.parse(JSON.stringify(b.fol[k])) : state[k];
             state.lastMovedId = b.lastMovedId || null;
@@ -11786,7 +11808,8 @@ const SE_AUDIO = {
 
         function spawnReinforcements() {
             const waveData = state.endlessFloor > 0 ? state.dynamicWave : storyWaves()[state.waveIndex];
-            let defs = (waveData.enemies || []).filter(d => !d.isBoss && (d.size || 1) <= 1);
+            // 0.869 (fixed by Pickle): 双星・非殺傷など固有ユニットを増援候補から除外（倍に増える／倒せない詰みを防止）
+            let defs = (waveData.enemies || []).filter(d => !d.isBoss && !d._nonKill && !d.twinGroup && (d.size || 1) <= 1);
             if (!defs.length) defs = endlessEnemyPool();
             const occupied = new Set();
             state.enemies.forEach(e => { if (e.hp > 0) { const s = e.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) occupied.add(`${e.x + dx},${e.y + dy}`); } });
@@ -11799,7 +11822,8 @@ const SE_AUDIO = {
                 for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) if (!occupied.has(`${x},${y}`)) cells.push({ x, y });
                 if (!cells.length) break;
                 const cell = cells[Math.floor(Math.random() * cells.length)];
-                const e = JSON.parse(JSON.stringify(def));
+                // 0.869 (fixed by Pickle): 念のため増援個体からもストーリー専用の非殺傷フラグを落とす
+                const e = stripStoryOnlyEnemyFlags(JSON.parse(JSON.stringify(def)));
                 e.id = 'reinf_' + Date.now() + '_' + i;
                 e.x = cell.x; e.y = cell.y;
                 if (!e.maxHp) e.maxHp = e.hp;
