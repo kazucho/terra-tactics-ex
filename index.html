@@ -5195,7 +5195,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.874.221143';
+        const GAME_VERSION = '0.875.221143';
+        // 0.875.221143: [Pickle] smooth late-chapter story enemy scaling (Ch4-Ch8)
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
         const BUILD_NO = 872; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
@@ -11609,6 +11610,27 @@ const SE_AUDIO = {
             if (folBuilt._twinOwner) preloadPairFx('twin');
             if (folBuilt._luceOwner) preloadPairFx('lovers');
             state.enemies = JSON.parse(JSON.stringify(waveData.enemies));
+            // [Pickle] 0.875: Smooth steep late-chapter scaling in Story mode only (EXTRA/Endless/VS untouched)
+            if (!state.extra && state.endlessFloor === 0 && !state.tutorial) {
+                const _STORY_CH_MUL = [
+                    { hp: 1.00, atk: 1.00 }, // Ch1
+                    { hp: 1.00, atk: 1.00 }, // Ch2
+                    { hp: 1.00, atk: 1.00 }, // Ch3
+                    { hp: 0.85, atk: 0.88 }, // Ch4
+                    { hp: 0.80, atk: 0.85 }, // Ch5
+                    { hp: 0.72, atk: 0.80 }, // Ch6
+                    { hp: 0.68, atk: 0.78 }, // Ch7
+                    { hp: 0.65, atk: 0.75 }, // Ch8
+                ];
+                const _cm = _STORY_CH_MUL[state.chapterIndex] || _STORY_CH_MUL[_STORY_CH_MUL.length - 1];
+                if (_cm && (_cm.hp !== 1 || _cm.atk !== 1)) {
+                    state.enemies.forEach(e => {
+                        if (e.maxHp != null) e.maxHp = Math.max(1, Math.round(e.maxHp * _cm.hp));
+                        if (e.hp != null) e.hp = Math.max(1, Math.round(e.hp * _cm.hp));
+                        if (e.atk != null) e.atk = Math.max(1, Math.round(e.atk * _cm.atk));
+                    });
+                }
+            }
             state.enemies.forEach(e => {
                 if (e.statusResist === undefined) {
                     e.statusResist = Math.floor(Math.random() * 4) * 0.1;
