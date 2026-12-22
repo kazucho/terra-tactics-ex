@@ -1805,6 +1805,7 @@
                 w.id = e.id + '_wraith';
                 w.name = '死霊・' + e.name;
                 w._wraith = true;
+                w._wraithTurnsLeft = 1; // 0.870 (fixed by Pickle): 復活した死霊は1ターン経過で自動消滅（HP/ATK半減は維持）
                 w.tint = 'grayscale(0.55) brightness(1.25) hue-rotate(190deg) saturate(1.5)';
                 w.maxHp = Math.ceil((e.maxHp || 1) / 2); w.hp = w.maxHp;
                 w.atk = Math.ceil((e.atk || 0) / 2);
@@ -1818,6 +1819,24 @@
                 playSkillEffect([{ x: spot.x, y: spot.y }], 'dark', '#93c5fd');
             }
             if (raised) { buildTraitIndex(); renderUnits(); renderPartyBar(); if (state.chapterIndex === 6) state._ch7WraithRaised = true; }
+        }
+        // 0.870 (fixed by Pickle): sweepChapterWraiths で復活した死霊の残ターンを減らし、0以下になったら盤面から消滅させる（1ターン寿命）
+        function expireChapterWraiths() {
+            if (!state.enemies) return;
+            let expired = false;
+            for (const e of state.enemies) {
+                if (!e || !e._wraith || typeof e._wraithTurnsLeft !== 'number' || e.hp <= 0) continue;
+                e._wraithTurnsLeft -= 1;
+                if (e._wraithTurnsLeft <= 0) {
+                    e.hp = 0;
+                    expired = true;
+                    showFloatingText(e.x + 0.5, e.y, '死霊が消えた', '#93c5fd', '12px');
+                }
+            }
+            if (expired) {
+                state.enemies = state.enemies.filter(e => !(e && e._wraith && typeof e._wraithTurnsLeft === 'number' && e._wraithTurnsLeft <= 0));
+                renderUnits(); renderPartyBar(); calculateEnemyDangerZones(); renderDangerZones();
+            }
         }
         /* 【契約】convertAllyToEnemy(ally, owner) / restoreEnemyConverted(unit) / sweepEnemyConversions()
            役割：敵側の懐柔（Chapter 4 WAVE5の懐柔の術者）。命中した味方を敵陣営へ移し、術者の配下として戦わせる（味方側の懐柔・随行化の敵側対称化）。
@@ -5176,8 +5195,8 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.869.221143';
-        const BUILD_NO = 869; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const GAME_VERSION = '0.870.221143';
+        const BUILD_NO = 870; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -17917,7 +17936,7 @@ const SE_AUDIO = {
             });
             state.allies.forEach(a => { if ((a.jumpEvaT || 0) > 0) a.jumpEvaT -= 1; if ((a._fullCounterT || 0) > 0) a._fullCounterT -= 1; });
             stampFallenAllies();
-            if (!state.noTurnIncrement) { state.turn += 1; expireDecoys(); expireRisenRocks(); expireTempSprings(); }
+            if (!state.noTurnIncrement) { state.turn += 1; expireDecoys(); expireRisenRocks(); expireTempSprings(); expireChapterWraiths(); }
             state.noTurnIncrement = false;
             if (state.endlessFloor === 0 && !state.extra && !state.tutorial && state.turn > 15) { showGameOver(false, 'turnlimit'); return; }
             if (state.endlessFloor === 0 && !state.extra && !state.tutorial && state.turn === 10 && !state.reinforced) { state.reinforced = true; spawnReinforcements(); }
