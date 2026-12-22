@@ -1,5 +1,5 @@
-const CACHE = 'terra-tactics-ex-0.873.221143';
-const BUILD_NO = 873; // 0.872 (fixed by Pickle): index.html の BUILD_NO と一致させる
+const CACHE = 'terra-tactics-ex-0.874.221143';
+const BUILD_NO = 874; // 0.872 (fixed by Pickle): index.html の BUILD_NO と一致させる
 // legacy update-check token for clients up to v828: terra-tactics-ex-v872120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
