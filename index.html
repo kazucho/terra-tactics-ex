@@ -2669,6 +2669,11 @@ celes: {
                 full: 'assets/c8b382fcd230c750.webp',
                 icon: 'assets/cbd739e4391068ea.webp'
             },
+            // 0.896 [Pickleが修正]: Ch9/12/14・Ch8増援で使用される en_dragonsoul 未定義を既存 en_remnant アセットで解消
+            en_dragonsoul: {
+                full: 'assets/c8b382fcd230c750.webp',
+                icon: 'assets/cbd739e4391068ea.webp'
+            },
             en_heart: {
                 full: 'assets/93e757f02547c0f2.webp',
                 icon: 'assets/decfe3f736eb295e.webp'
@@ -5296,7 +5301,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.895.221143';
+        const GAME_VERSION = '0.896.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5305,7 +5310,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 895; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 896; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
