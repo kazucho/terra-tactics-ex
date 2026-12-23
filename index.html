@@ -5421,7 +5421,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.921.221143';
+        const GAME_VERSION = '0.922.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -11694,6 +11694,12 @@ const SE_AUDIO = {
            約束：進化と覚醒を同時に出さない（進化が覚醒を書き換える）。表示のみで判定・乱数に影響しない。進化表示ゲート（称号・ジョブ・スキル名の開示）とは独立で、進化の事実自体はバッジに出す。
            呼び出し元：図鑑詳細・編成画面・戦闘ステータス等の形態バッジ表示面。 */
         function formBadgeHtml(c) { if (isEvolved(c)) return '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white font-black">' + tk('s1375') + '</span>'; if (isAwakened(c)) return '<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500 text-white font-black">' + tk('s1200') + '</span>'; return ''; }
+        /* 【契約】jobBadgeOf(c)（0.922）
+           役割：詳細画面のジョブ表示名を決める共通判定。放浪者（free）はジョブ固有バッジではなく「放浪者」と表示し、他の放浪者キャラ（ジョブ側 badge が放浪者）と揃える。
+           入力：c＝キャラ（partyConfig要素または戦闘ユニット）。戻り値：表示用バッジ文字列（tt() で翻訳して使う）。
+           約束：表示のみで判定・乱数に影響しない。称号・ジョブ説明文は従来どおり。
+           呼び出し元：図鑑詳細（renderCollection）／編成詳細（renderFormation）／戦闘詳細（openBattleDetail）。 */
+        function jobBadgeOf(c) { if (c && c.free) return '放浪者'; const j = JOB_CLASSES[c && c.job] || JOB_CLASSES.warrior; return j.badge; }
         function disciplineStoryHtml(c) {
             const st = DISCIPLINE_STORY[c.id];
             if (!st) return '';
@@ -21381,7 +21387,7 @@ const SE_AUDIO = {
                             ${formalNameOf(c) ? `<span class="text-[10px] text-amber-100">${tk('s5361')}${tt(formalNameOf(c))}</span>` : ''}
                             ${codexUnowned ? '' : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${effectiveLevelOf(c.id)}</span>`}${formBadgeHtml(c)}
                         </div>
-                        <div class="text-slate-300 mt-1">${tt(job.badge)} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(c)].icon}${tt(WEAPONS[getWeaponOf(c)].name)}</div>
+                        <div class="text-slate-300 mt-1">${tt(jobBadgeOf(c))} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(c)].icon}${tt(WEAPONS[getWeaponOf(c)].name)}</div>
                         ${codexUnowned ? '' : `<div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `${tk('s1325')}${(getLevel(c.id) - 1) * 5}${tk('s1326')}` : ''} ・ ${c.free ? tk('s1323') : `${tk('s1324')}${job.moveTime.toFixed(1)}`}${tk('s1327')}${JOB_SKILL_RATE[dc.job] || 70}%</div>`}
                         <div class="mt-1"><span class="text-sky-300 font-bold">『${tt(dispSkillName(dc))}』</span> <span class="text-slate-400">${tt(pat.name)}：${tt(skillDescText(dc, pat))}</span></div>
                         ${skillRangeGridHtml(pat)}
@@ -22685,7 +22691,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                             <span class="text-[9px] px-1.5 py-0.5 rounded ${inParty ? 'bg-amber-400 text-black' : 'bg-slate-700 text-slate-300'} font-bold">${inParty ? tk('s1317') : tk('s1318')}</span>
                             <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/80 text-white font-black">Lv${effectiveLevelOf(c.id)}</span>${formBadgeHtml(c)}
                         </div>
-                        <div class="text-slate-300 mt-1">${tt(job.badge)} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(c)].icon}${tt(WEAPONS[getWeaponOf(c)].name)}</div>
+                        <div class="text-slate-300 mt-1">${tt(jobBadgeOf(c))} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(c)].icon}${tt(WEAPONS[getWeaponOf(c)].name)}</div>
                         <div class="text-slate-400 mt-0.5">HP ${effectiveStats(c).maxHp} ・ ATK ${effectiveStats(c).atk}${getLevel(c.id) > 1 ? `${tk('s1325')}${(getLevel(c.id) - 1) * 5}${tk('s1326')}` : ''} ・ ${c.free ? tk('s1323') : `${tk('s1324')}${job.moveTime.toFixed(1)}`}${tk('s1327')}${JOB_SKILL_RATE[dc.job] || 70}%</div>
                         <div class="flex gap-2 mt-1"><div class="flex-1 min-w-0"><span class="text-sky-300 font-bold">『${tt(dispSkillName(dc))}』</span> <span class="text-slate-400">${tt(pat.name)}：${tt(skillDescText(dc, pat))}</span></div><div class="shrink-0 -mt-1">${skillRangeGridHtml(pat)}</div></div>
                     </div>
@@ -24120,8 +24126,8 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                             <span class="text-[10px] text-amber-300">${tt(ally.title || '')}</span>
                             ${ally.level > 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${ally.level}</span>` : ''}${formBadgeHtml(ally)}
                         </div>
-                        <div class="text-slate-300 mt-1">${tt(job.badge)} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(ally)].icon}${tt(WEAPONS[getWeaponOf(ally)].name)}</div>
-                        <div class="text-slate-400 mt-0.5">HP ${ally.hp}/${ally.maxHp} ・ ATK ${ally.atk}${tk('s1328')}${job.moveTime.toFixed(1)}${tk('s1329')}${getSkillRate(ally)}%</div>
+                        <div class="text-slate-300 mt-1">${tt(jobBadgeOf(ally))} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(ally)].icon}${tt(WEAPONS[getWeaponOf(ally)].name)}</div>
+                        <div class="text-slate-400 mt-0.5">HP ${ally.hp}/${ally.maxHp} ・ ATK ${ally.atk}${ally.free ? tk('s1323') : `${tk('s1328')}${job.moveTime.toFixed(1)}`}${tk('s1329')}${getSkillRate(ally)}%</div>
                         <div class="mt-1"><span class="text-sky-300 font-bold">『${_trD ? tk('s3256') : tt(dispSkillName(ally))}』</span> <span class="text-slate-400">${tt(pat.name)}：${tt(skillDescText(ally, pat))}</span></div>
                         ${traits.length ? `<div class="mt-1 text-purple-300">${tk('s1316')}${traits.map(t => tt(t)).join(' ／ ')}</div>` : ''}
                         ${status.length ? `<div class="mt-1 text-emerald-300">${status.map(s => tf(s)).join(' ／ ')}</div>` : ''}
