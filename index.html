@@ -5405,7 +5405,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.914.221143';
+        const GAME_VERSION = '0.915.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5414,7 +5414,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 914; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 915; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -11576,6 +11576,22 @@ const SE_AUDIO = {
             renderNovelList();
         }
         function closeNovel() { document.getElementById('novel-screen').classList.add('hidden'); }
+        // 小説テキスト用：通常名モード（!state.devNames）のときは DEV_PAIRS の原作名→通常名へ安全に置換（Pickleが修正）
+        function novelText(raw) {
+            let s = tt(raw);
+            if (!s || typeof s !== 'string' || (state && state.devNames) || typeof DEV_PAIRS === 'undefined') return s;
+            const pairs = DEV_PAIRS.filter(p => p && p[0] && p[1] && p[0] !== p[1]).slice().sort((a, b) => b[1].length - a[1].length);
+            for (const [norm, orig] of pairs) {
+                if (!s.includes(orig)) continue;
+                if (orig.length <= 2) {
+                    const esc = orig.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    s = s.replace(new RegExp('(?<![ァ-ヴー])' + esc + '(?![ァ-ヴー])', 'g'), norm);
+                } else {
+                    s = s.split(orig).join(norm);
+                }
+            }
+            return s;
+        }
         function renderNovelList() {
             const list = document.getElementById('novel-list');
             const read = document.getElementById('novel-read');
@@ -11583,7 +11599,7 @@ const SE_AUDIO = {
             list.innerHTML = NOVEL_SECTIONS.map((s, i) => {
                 const open = novelGateOpen(s);
                 return `<button ${open ? `onclick="openNovelSection(${i})"` : 'disabled'} class="w-full text-left px-4 py-3 rounded-xl border ${open ? 'bg-slate-800/80 hover:bg-slate-700 border-amber-500/50' : 'bg-slate-900/60 border-slate-700 opacity-60'} transition">
-                    <span class="block font-black ${open ? 'text-amber-200' : 'text-slate-400'}">${tt(s.title)}</span>
+                    <span class="block font-black ${open ? 'text-amber-200' : 'text-slate-400'}">${novelText(s.title)}</span>
                     ${open ? '' : `<span class="block text-[11px] text-slate-500 mt-0.5">${tk('s6327')}：${tkf('s6328', s.gate)}</span>`}
                 </button>`;
             }).join('');
@@ -11595,11 +11611,11 @@ const SE_AUDIO = {
             const read = document.getElementById('novel-read');
             list.classList.add('hidden'); read.classList.remove('hidden');
             const body = s.blocks.map(b => b.t === 'img'
-                ? `<figure class="my-5"><img src="${(b.bg && STAGE_BG_ART[b.bg]) || (b.file && NOVEL_ART[b.file]) || ''}" alt="" class="w-full max-h-80 object-contain mx-auto rounded-xl border border-slate-600/60 bg-slate-950/40"><figcaption class="text-center text-[11px] text-slate-400 mt-1.5">${tt(b.cap)}</figcaption></figure>`
-                : `<p class="my-3 leading-7 text-[15px] text-slate-100 whitespace-pre-line">${tt(b.text)}</p>`).join('');
+                ? `<figure class="my-5"><img src="${(b.bg && STAGE_BG_ART[b.bg]) || (b.file && NOVEL_ART[b.file]) || ''}" alt="" class="w-full max-h-80 object-contain mx-auto rounded-xl border border-slate-600/60 bg-slate-950/40"><figcaption class="text-center text-[11px] text-slate-400 mt-1.5">${novelText(b.cap)}</figcaption></figure>`
+                : `<p class="my-3 leading-7 text-[15px] text-slate-100 whitespace-pre-line">${novelText(b.text)}</p>`).join('');
             const prev = idx > 0 ? `<button onclick="openNovelSection(${idx - 1})" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">${tk('s6330')}</button>` : '<span></span>';
             const next = (idx < NOVEL_SECTIONS.length - 1 && novelGateOpen(NOVEL_SECTIONS[idx + 1])) ? `<button onclick="openNovelSection(${idx + 1})" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">${tk('s6331')}</button>` : '<span></span>';
-            read.innerHTML = `<h3 class="text-lg font-black text-amber-200">${tt(s.title)}</h3>${body}
+            read.innerHTML = `<h3 class="text-lg font-black text-amber-200">${novelText(s.title)}</h3>${body}
                 <div class="flex items-center justify-between mt-6">${prev}<button onclick="renderNovelList()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-amber-200 text-xs font-bold">${tk('s6329')}</button>${next}</div>`;
             read.scrollTop = 0;
         }
