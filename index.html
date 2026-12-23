@@ -266,6 +266,19 @@
         .unit.skill-zoom.elem-dark .unit-inner { border-color: #a78bfa; box-shadow: 0 0 14px 3px rgba(167,139,250,0.95), 0 0 30px 9px rgba(139,92,246,0.55), inset 0 0 10px rgba(167,139,250,0.65); }
         .unit.skill-zoom.elem-none .unit-inner { border-color: #cbd5e1; box-shadow: 0 0 14px 3px rgba(203,213,225,0.95), 0 0 30px 9px rgba(148,163,184,0.55), inset 0 0 10px rgba(203,213,225,0.65); }
 
+        /* 跳躍ダイブ演出（leapDiveMove）：シュッと上へ消え、着地マスへ上から降りて現れる */
+        .unit.leap-out { animation: leapOutK 0.17s ease-in forwards; z-index: 46; }
+        .unit.leap-in { animation: leapInK 0.19s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; z-index: 46; }
+        @keyframes leapOutK {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-95%) scale(0.8); }
+        }
+        @keyframes leapInK {
+            0% { opacity: 0; transform: translateY(-95%) scale(0.8); }
+            72% { opacity: 1; transform: translateY(5%) scale(1.05); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
         /* 盤面チップ＆体力バー（マス比スケーリング） */
         .unit-chip {
             position: absolute; right: 2.5%; bottom: 0.75cqw; z-index: 10;
@@ -2950,7 +2963,7 @@ celes: {
             mine_ring: { name: '地雷設置', type: 'trap', mult: 2.0, desc: '周囲8マスに地雷を設置（敵が踏むと爆発）', getCells: (ux, uy) => { return [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             teleport_circle: { name: '集合転送', type: 'warp', mult: 1.0, desc: 'ターン終了時に仲間全員を自分の周囲に転送する', getCells: (ux, uy) => [{x: ux, y: uy}] },
             curse_cross: { name: '魂縛十字', type: 'damage', mult: 1.35, desc: '十字2マスを攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            camlan_dive: { name: '跳槍カムラン', type: 'damage', mult: 2.0, diveCross: 1.0, desc: '桂馬跳びのマスへ跳躍して槍を叩き込む。着地の衝撃は十字隣接の敵にも届く', getCells: (ux, uy) => [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            camlan_dive: { name: '跳槍カムラン', type: 'damage', mult: 2.0, diveCross: 1.0, diveLeap: true, desc: '桂馬跳びのマスへ跳躍して槍を叩き込む。着地の衝撃は十字隣接の敵にも届く', getCells: (ux, uy) => [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             swim_curse: { name: '呪縛連鎖', type: 'damage', mult: 1.35, desc: '気ままに1マス歩き、射程3以内の敵1体に呪縛連鎖を放つ。攻撃で死霊の刻印も刻む', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             sand_circle: { name: '砂浜の魔法陣', type: 'damage', mult: 2.0, desc: '気ままに1マス歩き、周囲2マス以内に魔法陣を描く。敵が踏むと爆発し、踏んだ敵に大ダメージ、周囲にも余波が広がる。50%で凍結', getCells: (ux, uy) => { const arr = []; for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) arr.push({x: ux + dx, y: uy + dy}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             suiton_vortex: { name: '水遁・渦影襲', type: 'damage', mult: 1.6, desc: '十字2マスに水の渦を巻き起こす。命中した敵を30%で凍結', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
@@ -2995,8 +3008,8 @@ celes: {
             sun_slash: { name: '十字2マス・陽焔の断', type: 'damage', mult: 1.9, desc: '自分中心の十字2マスを炎の剣で斬る。命中した敵を火傷させることがある', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (let d = 1; d <= 2; d++) arr.push({ x: ux + d, y: uy }, { x: ux - d, y: uy }, { x: ux, y: uy + d }, { x: ux, y: uy - d }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             galatine: { name: '十字2マス・ガラティン', type: 'damage', mult: 2.15, desc: '自分中心の十字2マスと斜めを炎の剣で斬る。命中した敵を火傷させることがある', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (let d = 1; d <= 2; d++) arr.push({ x: ux + d, y: uy }, { x: ux - d, y: uy }, { x: ux, y: uy + d }, { x: ux, y: uy - d }); for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             grail_lance: { name: '縦3列・血涙の聖槍', type: 'damage', mult: 1.7, centerPierce: true, grailDrop: true, cellMultOf: (ux, uy, cx, cy) => cx === ux ? 1 : 0.5, desc: '自分の左右1列を含む縦3列を雷槍で貫く（自分の列が最も強く、左右の列は弱まる）。自分の列は障壁と敵の強化を剥がして届く。命中するたび聖杯の雫が溜まる', getCells: (ux, uy) => { const arr = []; for (let dx = -1; dx <= 1; dx++) { const x = ux + dx; if (x < 0 || x >= COLS) continue; for (let y = 0; y < ROWS; y++) if (!(x === ux && y === uy)) arr.push({ x, y }); } return arr; } },
-            tenha_dive_evo: { name: '桂馬跳び・緋翼', type: 'damage', mult: 1.5, flameWave: 0.8, desc: '桂馬跳びのマスへ跳躍して槍を叩き込む。着地とともに炎の波が周囲へ広がる', getCells: (ux, uy) => [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
-            tenha_dive: { name: '天覇ダイブ', type: 'damage', mult: 1.5, desc: '最も手強い敵（ボス優先）へ最大4マス跳躍して叩き込む。着地の衝撃は周りの敵にも届く', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            tenha_dive_evo: { name: '桂馬跳び・緋翼', type: 'damage', mult: 1.5, flameWave: 0.8, diveLeap: true, desc: '桂馬跳びのマスへ跳躍して槍を叩き込む。着地とともに炎の波が周囲へ広がる', getCells: (ux, uy) => [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            tenha_dive: { name: '天覇ダイブ', type: 'damage', mult: 1.5, diveLeap: true, desc: '最も手強い敵（ボス優先）へ最大4マス跳躍して叩き込む。着地の衝撃は周りの敵にも届く', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             holy_cross_hybrid: { name: '聖なる十字', type: 'hybrid', mult: 1.1, desc: '十字2マスの敵に攻撃・味方に回復', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             glitch_cross: {
                 name: 'グリッチストライク',
@@ -5405,7 +5418,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.915.221143';
+        const GAME_VERSION = '0.916.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5414,7 +5427,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 915; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 916; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -15052,20 +15065,21 @@ const SE_AUDIO = {
                     const foes = living.filter(e => e.hp > 0);
                     if (foes.length) {
                         const t = foes.slice().sort((p, q) => ((isBossEnemy(q) ? 1 : 0) - (isBossEnemy(p) ? 1 : 0)) || (q.hp - p.hp))[0];
+                        let diveCell = null;
                         if (followerDist(a, t) > 1) {
-                            let bestCell = null, bestD = 1e9;
+                            let bestD = 1e9;
                             for (let cx = 0; cx < COLS; cx++) for (let cy = 0; cy < ROWS; cy++) {
                                 if (Math.abs(cx - a.x) + Math.abs(cy - a.y) > 4) continue;
                                 if (followerDist({ x: cx, y: cy }, t) !== 1) continue;
                                 if (followerBlocked(cx, cy, a)) continue;
                                 const d = Math.abs(cx - a.x) + Math.abs(cy - a.y);
-                                if (d < bestD) { bestD = d; bestCell = { x: cx, y: cy }; }
+                                if (d < bestD) { bestD = d; diveCell = { x: cx, y: cy }; }
                             }
-                            if (bestCell) { a.x = bestCell.x; a.y = bestCell.y; renderUnits(); await sleep(220); }
-                            else await freeMoveToward(a, t, 3);
+                            if (!diveCell) await freeMoveToward(a, t, 3);
                         }
-                        if (t.hp > 0 && followerDist(a, t) <= 1) {
+                        if (t.hp > 0 && (diveCell || followerDist(a, t) <= 1)) {
                             await freeCutinGate(a, a.skillName, 0.3);
+                            await leapDiveMove(a, diveCell || { x: a.x, y: a.y }, '#fb923c');
                             await freeHit(a, t, 1.5, '天覇ダイブ');
                             const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(a, e) <= 1);
                             for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 0.6, '着地の衝撃'); }
@@ -16790,6 +16804,9 @@ const SE_AUDIO = {
 
                     const theme = CUTIN_THEMES[ally.cutinTheme] || CUTIN_THEMES.crimson;
                     await dotGlowDwell(ally); // 保険：カットイン前で済んでいれば省略（v711）
+                    // 跳躍ダイブ系（ペルシヴァル跳槍カムラン・天覇ダイブ系）：位置は変わらなくても、
+                    // 飛び上がって消える→着地で現れる→攻撃範囲へ拳／衝撃波、の攻撃モーションを共通ヘルパーで出す
+                    if (skillInfo.diveLeap) await leapDiveMove(ally, { x: ally.x, y: ally.y }, (ELEMENTS[ally.element] || {}).color, targetCells);
                     flashSkillTiles(targetCells, theme.tileColor);
                     zoomSkillUser(ally);
                     if (skillInfo.type !== 'omni') playSkillEffect(targetCells, effectKindFor(ally, skillInfo), (ELEMENTS[ally.element] || {}).color);
@@ -18086,6 +18103,53 @@ const SE_AUDIO = {
             setTimeout(() => el.classList.remove('skill-zoom'), 900 * fxScale());
         }
 
+        /* 【契約】leapDiveMove(unit, dest, accent, shockCellsOverride)
+           役割：跳躍して着地する攻撃の共通演出。ユニットが上へシュッと移動しながら消え（leap-out）、
+           着地マスへ上から降りて現れ（leap-in）、降りた瞬間に周囲十字マスへ拳（blunt）エフェクトと
+           盤面の小さな揺れで着地衝撃波を出す。ヴァルハルト天覇ダイブ（放浪者）と敵の跳躍（leap）で共用する。
+           入力：unit＝跳ぶユニット／dest＝着地マス {x,y}（現在マスと同じならその場で跳んで着地）／
+           accent＝衝撃波の色（省略時は炎色）／shockCellsOverride＝衝撃波を出すマス一覧
+           （省略時は着地マス中心の十字。ペルシヴァル跳槍カムランのように位置が変わらず
+           攻撃範囲が桂馬マスの場合は、攻撃範囲マスを渡す）。
+           約束：見た目だけの変更。ダメージ・攻撃範囲・乱数の消費順序と回数を変えない
+           （blunt は FX_ART 画像経路で乱数を使わない）。待ちは飛び立ち＋着地の合計約360ms×fxScale のみで、
+           衝撃波FX（trackBoardFx 登録済み）の完了は待たずに解決へ進み、待ちを二重に積まない。
+           演出OFF（cutinSpeedMode===2）ではアニメーションと待ちを省き、即座に着地位置へ移る。
+           呼び出し元：freeUnitsAct（f11 ヴァルハルト）／敵ターン跳躍（enemy.leap）／
+           executeParticipantSkill（diveLeap パターン：ペルシヴァル跳槍カムラン・天覇ダイブ系、その場跳躍の攻撃モーション）。 */
+        async function leapDiveMove(unit, dest, accent, shockCellsOverride) {
+            if (!unit || !dest) return;
+            const shockCells = (shockCellsOverride && shockCellsOverride.length ? shockCellsOverride
+                : [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => ({ x: dest.x + dx, y: dest.y + dy })))
+                .filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS);
+            const land = () => {
+                unit.x = dest.x; unit.y = dest.y;
+                renderUnits();
+                playSkillEffect(shockCells, 'blunt', accent || '#fb923c');
+                if (boardEl) {
+                    boardEl.classList.add('board-shake');
+                    setTimeout(() => boardEl.classList.remove('board-shake'), 250 * fxScale());
+                }
+            };
+            if (state.cutinSpeedMode === 2) { land(); return; }
+            const outMs = 170 * fxScale(), inMs = 190 * fxScale();
+            const elOut = document.getElementById(unitElId(unit));
+            if (elOut) {
+                elOut.classList.remove('leap-in');
+                elOut.style.animationDuration = outMs + 'ms';
+                elOut.classList.add('leap-out');
+            }
+            await sleep(outMs);
+            land();
+            const elIn = document.getElementById(unitElId(unit));
+            if (elIn) {
+                elIn.style.animationDuration = inMs + 'ms';
+                elIn.classList.add('leap-in');
+                setTimeout(() => { elIn.classList.remove('leap-in'); elIn.style.animationDuration = ''; }, inMs + 30);
+            }
+            await sleep(inMs);
+        }
+
         // 盤上エフェクト用イラスト（黒背景のイラストをスクリーン合成で各マスにぴったり重ねる）
         const FX_ART = {
             slash: 'assets/dfe2628de7249a7e.webp',
@@ -18825,7 +18889,7 @@ const SE_AUDIO = {
                                     const d = Math.abs(cx - enemy.x) + Math.abs(cy - enemy.y);
                                     if (d < bestD) { bestD = d; bestCell = { x: cx, y: cy }; }
                                 }
-                                if (bestCell) { enemy.x = bestCell.x; enemy.y = bestCell.y; renderUnits(); await sleepFx(220); }
+                                if (bestCell) { await leapDiveMove(enemy, bestCell, (ELEMENTS[enemy.element] || {}).color); }
                             }
                         }
                     }
