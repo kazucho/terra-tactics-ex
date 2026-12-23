@@ -2970,10 +2970,10 @@ celes: {
             celes_thrust_evo: { name: '直線3マス・朝凪', type: 'damage', mult: 2.1, wraithBonus: 1.5, purifySkill: true, desc: '上下左右のうち敵が一番多い方向へ3マスと、その手前の左右へ剣を突き、光で死霊と懐柔を浄化する', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 3, true) },
             raven_wedge: { name: '直線2マス・楔抜き', type: 'damage', mult: 1.9, wallDamage: 1, desc: '上下左右のうち敵が一番多い方向へ2マスを剣で斬る。壁や魔法障壁にも傷を付ける', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 2, false) },
             raven_wedge_evo: { name: '直線2マス・祠の守り', type: 'damage', mult: 2.2, wallDamage: 1, desc: '上下左右のうち敵が一番多い方向へ2マスとその左右を剣で振るう。壁や魔法障壁にも傷を付ける', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 2, true) },
-            lake_slash: { name: '扇形・湖光の斬撃', type: 'damage', mult: 1.5, wetChance: 0.6, cleanseAllies: true, desc: '上下左右のうち敵が一番多い方向へ扇形範囲を斬る。命中した敵を濡らして攻撃力を下げ、範囲内の味方の状態異常を解く', getCells: (ux, uy) => fanCellsBestDir(ux, uy, 2, 1) },
-            arondight: { name: '扇形・アロンダイト', type: 'damage', mult: 1.75, wetChance: 0.8, cleanseAllies: true, desc: '上下左右のうち敵が一番多い方向へ広い扇形範囲を斬る。命中した敵を濡らして攻撃力を下げ、範囲内の味方の状態異常を解く', getCells: (ux, uy) => fanCellsBestDir(ux, uy, 3, 2) },
-            sun_slash: { name: '十字2マス・陽焔の断', type: 'damage', mult: 1.6, desc: '自分中心の十字2マスを炎の剣で斬る。命中した敵を火傷させることがある', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (let d = 1; d <= 2; d++) arr.push({ x: ux + d, y: uy }, { x: ux - d, y: uy }, { x: ux, y: uy + d }, { x: ux, y: uy - d }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            galatine: { name: '十字2マス・ガラティン', type: 'damage', mult: 1.85, desc: '自分中心の十字2マスと斜めを炎の剣で斬る。命中した敵を火傷させることがある', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (let d = 1; d <= 2; d++) arr.push({ x: ux + d, y: uy }, { x: ux - d, y: uy }, { x: ux, y: uy + d }, { x: ux, y: uy - d }); for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            lake_slash: { name: '扇形・湖光の斬撃', type: 'damage', mult: 1.8, wetChance: 0.6, cleanseAllies: true, desc: '上下左右のうち敵が一番多い方向へ扇形範囲を斬る。命中した敵を濡らして攻撃力を下げ、範囲内の味方の状態異常を解く', getCells: (ux, uy) => fanCellsBestDir(ux, uy, 2, 1) },
+            arondight: { name: '扇形・アロンダイト', type: 'damage', mult: 2.05, wetChance: 0.8, cleanseAllies: true, desc: '上下左右のうち敵が一番多い方向へ広い扇形範囲を斬る。命中した敵を濡らして攻撃力を下げ、範囲内の味方の状態異常を解く', getCells: (ux, uy) => fanCellsBestDir(ux, uy, 3, 2) },
+            sun_slash: { name: '十字2マス・陽焔の断', type: 'damage', mult: 1.9, desc: '自分中心の十字2マスを炎の剣で斬る。命中した敵を火傷させることがある', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (let d = 1; d <= 2; d++) arr.push({ x: ux + d, y: uy }, { x: ux - d, y: uy }, { x: ux, y: uy + d }, { x: ux, y: uy - d }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            galatine: { name: '十字2マス・ガラティン', type: 'damage', mult: 2.15, desc: '自分中心の十字2マスと斜めを炎の剣で斬る。命中した敵を火傷させることがある', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (let d = 1; d <= 2; d++) arr.push({ x: ux + d, y: uy }, { x: ux - d, y: uy }, { x: ux, y: uy + d }, { x: ux, y: uy - d }); for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             grail_lance: { name: '縦3列・血涙の聖槍', type: 'damage', mult: 1.7, centerPierce: true, grailDrop: true, cellMultOf: (ux, uy, cx, cy) => cx === ux ? 1 : 0.5, desc: '自分の左右1列を含む縦3列を雷槍で貫く（自分の列が最も強く、左右の列は弱まる）。自分の列は障壁と敵の強化を剥がして届く。命中するたび聖杯の雫が溜まる', getCells: (ux, uy) => { const arr = []; for (let dx = -1; dx <= 1; dx++) { const x = ux + dx; if (x < 0 || x >= COLS) continue; for (let y = 0; y < ROWS; y++) if (!(x === ux && y === uy)) arr.push({ x, y }); } return arr; } },
             tenha_dive_evo: { name: '桂馬跳び・緋翼', type: 'damage', mult: 1.5, flameWave: 0.8, desc: '桂馬跳びのマスへ跳躍して槍を叩き込む。着地とともに炎の波が周囲へ広がる', getCells: (ux, uy) => [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             tenha_dive: { name: '天覇ダイブ', type: 'damage', mult: 1.5, desc: '最も手強い敵（ボス優先）へ最大4マス跳躍して叩き込む。着地の衝撃は周りの敵にも届く', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
@@ -4221,7 +4221,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             },
             {
                 id: 'n2', name: 'ペルシヴァル', title: '蒼紫の竜騎士', job: 'lancer', element: 'thunder', weapon: 'spear',
-                maxHp: 520, hp: 520, atk: 112,
+                maxHp: 600, hp: 600, atk: 140,
                 skillName: '跳槍カムラン', skillPattern: 'camlan_dive', cutinTheme: 'lightning',
                 iconEmoji: '', customIconData: '', presetArt: 'lancer', customFullArtData: ''
             },
@@ -4337,8 +4337,8 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             { id: 'f27', name: 'ナギ', title: '竜墓の巫女', job: 'dragontombmaiden', element: 'ice', weapon: 'spear', maxHp: 580, atk: 120, skillName: '凪の槍波', skillPattern: 'nagi_trirow', cutinTheme: 'frost', iconEmoji: '', presetArt: 'nagi', free: false },
             { id: 'f28', name: 'セレス', title: '復興騎士', job: 'dawnknight', element: 'light', weapon: 'sword', maxHp: 560, atk: 135, skillName: '暁の突き', skillPattern: 'celes_thrust', cutinTheme: 'holy', iconEmoji: '', presetArt: 'celes', free: false },
             { id: 'f29', name: 'レイヴン', title: '楔の守り手', job: 'wedgescout', element: 'wind', weapon: 'sword', maxHp: 540, atk: 132, skillName: '楔抜き', skillPattern: 'raven_wedge', cutinTheme: 'emerald', iconEmoji: '', presetArt: 'raven', free: false },
-            { id: 'f30', name: 'ランスロット', title: '湖の騎士', job: 'lakeknight', element: 'ice', weapon: 'sword', maxHp: 560, atk: 128, skillName: '湖光の斬撃', skillPattern: 'lake_slash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'lancelot', free: false },
-            { id: 'f31', name: 'ガウェイン', title: '太陽の騎士', job: 'sunknight', element: 'fire', weapon: 'sword', maxHp: 550, atk: 135, skillName: '陽焔の断', skillPattern: 'sun_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'gawain', free: false },
+            { id: 'f30', name: 'ランスロット', title: '湖の騎士', job: 'lakeknight', element: 'ice', weapon: 'sword', maxHp: 620, atk: 145, skillName: '湖光の斬撃', skillPattern: 'lake_slash', cutinTheme: 'frost', iconEmoji: '', presetArt: 'lancelot', free: false },
+            { id: 'f31', name: 'ガウェイン', title: '太陽の騎士', job: 'sunknight', element: 'fire', weapon: 'sword', maxHp: 615, atk: 148, skillName: '陽焔の断', skillPattern: 'sun_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'gawain', free: false },
             { id: 'f32', name: 'ミオ', title: '竜墓の射手', job: 'tombarcher', element: 'ice', weapon: 'bow', maxHp: 520, atk: 118, skillName: '潮騒の矢', awSkillName: '心臓の矢', skillPattern: 'tide_tricolumn', cutinTheme: 'frost', iconEmoji: '', presetArt: 'mio', free: false },
             { id: 'f33', name: 'セドリック', title: '記録守', job: 'recordkeeper', element: 'light', weapon: 'sword', maxHp: 560, atk: 122, skillName: '銘刻の剣閃', awSkillName: '空席の銘閃', skillPattern: 'iai_row', cutinTheme: 'golden', iconEmoji: '', presetArt: 'cedric', free: false },
             { id: 'f34', name: 'テッサ', title: '鐘楼の見張り', job: 'bellkeeper', element: 'thunder', weapon: 'bow', maxHp: 500, atk: 120, skillName: '名簿の雷矢', awSkillName: '鐘楼の雷矢', skillPattern: 'tessa_arrow', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'tessa', free: false },
@@ -5281,7 +5281,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.891.221143';
+        const GAME_VERSION = '0.892.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5290,7 +5290,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 889; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 892; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
