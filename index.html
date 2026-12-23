@@ -5215,7 +5215,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.884.221143';
+        const GAME_VERSION = '0.885.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5224,7 +5224,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 884; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 885; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -6259,7 +6259,7 @@ const SE_AUDIO = {
                     2: [['L', 's3', 's4857'], ['L', 's4', 's6391'], ['L', 's3', 's6392'], ['L', 's1', 's4858']],
                     3: [['L', 's2', 's4860'], ['L', 's1', 's4862']],
                     4: [['E', 'en_valhart', 's2655'], ['L', 's1', 's2656'], ['E', 'en_valhart', 's2657'], ['L', 's3', 's2658'], ['L', 's2', 's2659'], ['L', 's1', 's4864']],
-                    5: [['E', 'en_twin_a', 's5040'], ['E', 'en_twin_b', 's5041'], ['E', 'en_twin_a', 's6393'], ['B', 'en_twin_a', 's5190'], ['L', 's1', 's6395'], ['LN', 'f11', 's6396'], ['LN', 'f11', 's6339'], ['L', 's1', 's6340'], ['LN', 'f11', 's6341'], ['L', 's1', 's6342'], ['LN', 'f11', 's5068'], ['L', 's1', 's4866'], ['L', 's2', 's4867']],
+                    5: [['E', 'en_twin_a', 's5040'], ['E', 'en_twin_b', 's5041'], ['L', 's1', 's6393'], ['B', 'en_twin_a', 's5190'], ['L', 's1', 's6395'], ['LN', 'f11', 's6396'], ['LN', 'f11', 's6339'], ['L', 's1', 's6340'], ['LN', 'f11', 's6341'], ['L', 's1', 's6342'], ['LN', 'f11', 's5068'], ['L', 's1', 's4866'], ['L', 's2', 's4867']],
                     6: [['E', 'en_bahamut', 's2660'], ['L', 's4', 's2661'], ['L', 's3', 's6343'], ['L', 's4', 's6438'], ['LN', 'f11', 's6439'], ['L', 's3', 's2662'], ['L', 's2', 's2663'], ['L', 's1', 's2664'], ['LN', 'f11', 's5069'], ['L', 's3', 's4868'], ['L', 's1', 's4869'], ['L', 's4', 's5074'], ['LN', 'f11', 's6332'], ['L', 's3', 's6333']]
                 }
             },
@@ -6366,7 +6366,7 @@ const SE_AUDIO = {
                     0: [['L', 's1', 's4668'], ['L', 's2', 's4669'], ['LN', 'f11', 's4670'], ['LN', 'f11', 's6348'], ['L', 's3', 's4671'], ['L', 's4', 's5111'], ['LN', 'f26', 's6402'], ['LN', 'f26', 's6350'], ['L', 's1', 's4672'], ['L', 's3', 's4886'], ['L', 's1', 's4887']],
                     1: [['L', 's1', 's4888'], ['L', 's3', 's4889'], ['L', 's1', 's4890']],
                     2: [['L', 's3', 's4891'], ['L', 's4', 's6431'], ['L', 's1', 's4892']],
-                    3: [['L', 's3', 's4894'], ['L', 's1', 's4895'], ['L', 's3', 's4896']],
+                    3: [['L', 's3', 's4894'], ['L', 's1', 's4895'], ['L', 'f27', 's4896']],
                     4: [['L', 's1', 's4897'], ['LN', 'f27', 's4898'], ['L', 's3', 's5095'], ['L', 's1', 's4899'], ['L', 's2', 's5096']],
                     6: [['E', 'en_tombguardian', 's4678'], ['L', 's1', 's4679'], ['E', 'en_tombguardian', 's4680'], ['L', 'f27', 's4681'], ['E', 'en_tombguardian', 's4682'], ['E', 'en_tombguardian', 's5102'], ['E', 'en_tombguardian', 's5104'], ['L', 's1', 's5105'], ['E', 'en_tombguardian', 's5106'], ['E', 'en_tombguardian', 's5198'], ['L', 's1', 's6403'], ['L', 's1', 's6351'], ['E', 'en_tombguardian', 's5103'], ['E', 'en_tombguardian', 's6442'], ['L', 's1', 's6443'], ['L', 's3', 's4900'], ['L', 's1', 's4901'], ['L', 'f27', 's6444']]
                 },
@@ -6712,7 +6712,7 @@ const SE_AUDIO = {
                 3: [['L', 'f30', 's5255'], ['L', 'f31', 's5256'], ['L', 's3', 's5257'], ['L', 's3', 's5258'], ['LN', 'f30', 's5259'], ['L', 's2', 's5260'], ['L', 's4', 's5261'], ['L', 's1', 's5262']],
                 4: [['LN', 'f30', 's5263'], ['L', 's3', 's6415'], ['L', 'f30', 's5264'], ['L', 'f31', 's5265'], ['L', 'f30', 's5267'], ['L', 'f30', 's6458'], ['L', 's2', 's5269'], ['LN', 'f31', 's6416'], ['L', 's1', 's5272']],
                 5: [['L', 'n4', 's5273'], ['L', 's3', 's5274'], ['L', 'n4', 's5275'], ['L', 'n4', 's5276'], ['L', 'n4', 's5277'], ['L', 'n4', 's5278'], ['L', 's4', 's5279'], ['LN', 'n4', 's6417'], ['L', 'n4', 's6362'], ['LN', 'n4', 's6459'], ['L', 's1', 's6363'], ['L', 'f11', 's6364'], ['L', 's1', 's6460'], ['LN', 'f26', 's5281'], ['L', 'n4', 's5282'], ['LN', 'n4', 's6418'], ['LN', 'n4', 's6419'], ['L', 's1', 's6461'], ['LN', 'n4', 's6420'], ['LN', 'n4', 's6421'], ['LN', 'n4', 's6462'], ['LN', 'p1', 's6463'], ['L', 's4', 's6464'], ['LN', 'p1', 's6422']],
-                6: [['L', 's3', 's5301'], ['L', 's1', 's5302'], ['L', 'f30', 's5303'], ['L', 'f31', 's5304'], ['L', 's3', 's5305'], ['L', 's3', 's5306'], ['L', 's2', 's5307'], ['L', 's1', 's5308']],
+                6: [['L', 'n4', 's5301'], ['L', 's1', 's5302'], ['L', 'f30', 's5303'], ['L', 'f31', 's5304'], ['L', 's3', 's5305'], ['L', 's3', 's5306'], ['L', 's2', 's5307'], ['L', 's1', 's5308']],
             },
             waves: [
                 {
