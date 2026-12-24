@@ -1231,7 +1231,7 @@
             orator: { name: '話術士', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.0, badge: '話術士', desc: '言葉で敵を懐柔する調停者。味方になった敵はそのステージの間、共に戦う。' },
             whitemage: { name: '白魔道士', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.5, badge: '白魔道士', desc: '野ばらの紋章を掲げる攻撃型の白魔道士。広範囲の攻撃白魔法ホーリーノヴァを放つ。攻撃魔法は範囲内の味方の死霊の刻印と魅了を解き、敵の死霊を浄化する。合言葉を知る者だけが仲間にできる。' },
             developer: { name: '開発者', moveTime: 5.0, directMult: 1.05, skillPowerMult: 1.45, badge: '開発者', desc: '世界の理を書き換える隠れ開発者。攻撃魔法は範囲内の味方の死霊の刻印と魅了を解き、敵の死霊を浄化する。15パズルの封印を解いた者だけが仲間にできる。' },
-            thief: { name: 'シーフ', moveTime: 6.0, directMult: 0.95, skillPowerMult: 1.35, badge: 'シーフ', desc: '短剣二本で前線に立つ戦闘特化のシーフ。クリティカル率30%、壁や岩越しにスニークアタック可。スキル【不意打ち×騙し討ち】は挟撃の対象1体への特大ダメージ（ウェポンスキル・単体特化）。' },
+            thief: { name: 'シーフ', moveTime: 6.0, directMult: 0.95, skillPowerMult: 1.35, badge: 'シーフ', desc: '短剣二本で前線に立つ戦闘特化のシーフ。クリティカル率30%、壁・岩越しのSAと味方1体越しのTAの両方が発動可能。スキル【不意打ち×騙し討ち】は挟撃の対象1体への特大ダメージ（ウェポンスキル・単体特化）。' },
             brawler: { name: '武闘家', moveTime: 4.5, directMult: 1.15, skillPowerMult: 1.2, badge: '武闘家', desc: '素手で戦う格闘家。攻撃を受けると即座に反撃するカウンターの達人で、隣接戦闘で真価を発揮する。' },
             dragonslayer: { name: 'ドラゴンスレイヤー', moveTime: 5.0, directMult: 1.0, skillPowerMult: 1.1, badge: '竜殺し', desc: '竜殺しの英雄。竜系の敵への全ダメージが上がる。ボス戦の切り札。' },
             pharmacist: { name: '薬師', moveTime: 5.0, directMult: 0.4, skillPowerMult: 1.0, badge: '薬師', desc: '薬草の知識で味方に再生（継続回復）を付与する癒し手。' },
@@ -1254,11 +1254,11 @@
             dragoon: { name: '竜騎士', moveTime: 5.5, directMult: 1.15, skillPowerMult: 1.3, badge: '竜騎士', desc: '桂馬跳びの軌道で離れた敵を貫く、空を駆ける槍騎士。' },
             summoner: { name: '召喚士', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.3, badge: '召喚士', desc: '精霊を召喚して自動攻撃させる。手数を増やす戦術の要。' },
             knight: { name: '重騎士', moveTime: 3.0, directMult: 1.15, skillPowerMult: 1.0, badge: '重騎士(3.0s)', desc: '操作時間は短いが最高峰のHPと防御力を誇る前衛の要。敵の攻撃を25%で見切って無効化し、反撃する。' },
-            scout: { name: '斥候', moveTime: 6.5, directMult: 0.75, skillPowerMult: 0.9, badge: '斥候(6.5s)', desc: '操作時間が非常に長く、盤面全体を組み替える運び屋' },
+            scout: { name: '斥候', moveTime: 6.5, directMult: 0.75, skillPowerMult: 0.9, badge: '斥候(6.5s)', desc: '操作時間が非常に長く、盤面全体を組み替える運び屋。味方1体越しにターミナルアタック可。' },
             warrior: { name: '戦士', moveTime: 4.5, directMult: 1.30, skillPowerMult: 1.1, badge: '戦士(4.5s)', desc: '直接の挟み撃ち物理火力に優れた万能アタッカー' },
             mage: { name: '魔導士', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.65, badge: '魔導士(4.5s)', desc: '直接打撃は弱いがチェーンで超威力の広範囲魔法を放つ' },
             healer: { name: '僧侶', moveTime: 4.5, directMult: 0.35, skillPowerMult: 1.45, badge: '僧侶(4.5s)', desc: 'チェーン発動で範囲内の味方を大きく回復する生命線' },
-            ninja: { name: '忍者', moveTime: 6.0, directMult: 0.9, skillPowerMult: 1.15, badge: '忍者(6.0s)', desc: '操作時間が長く発動率も高い。菱形の影牙で急所を突く影の仕事人。【空蝉】で敵の攻撃を2回まで完全回避し、影牙・菱襲の発動で分身を2回分に張り替える。分身が尽きた後も50%で回避する' },
+            ninja: { name: '忍者', moveTime: 6.0, directMult: 0.9, skillPowerMult: 1.15, badge: '忍者(6.0s)', desc: '味方1体越しにターミナルアタック可。操作時間が長く発動率も高い。菱形の影牙で急所を突く影の仕事人。【空蝉】で敵の攻撃を2回まで完全回避し、影牙・菱襲の発動で分身を2回分に張り替える。分身が尽きた後も50%で回避する' },
             samurai: { name: '侍', moveTime: 4.0, directMult: 1.25, skillPowerMult: 1.3, badge: '侍(4.0s)', desc: '横一列を薙ぎ払う居合の達人。一閃の高火力で戦線を断つ' },
             cavalry: { name: '騎兵', moveTime: 10, directMult: 1.1, skillPowerMult: 1.15, badge: '騎兵(10s)', desc: '操作時間は全職最長。縦列を貫く突撃槍で戦線を切り開く' },
             ranger: { name: 'レンジャー', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.2, badge: 'レンジャー(5.5s)', desc: '地形ギミック（トゲ床）のダメージを完全無効化する野戦の専門家。弓は距離2〜3で威力×2.0、距離1では×0.3、距離4以上では×0.9。攻撃が命中した相手の攻撃力を奪って自分のものにする' },
@@ -1322,13 +1322,13 @@
             dragoncommander: { name: '竜騎士団長', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.25, badge: '竜騎士団長', desc: '竜騎士団を束ねる団長。雷槍の三連柱で縦3列を貫き、その威圧は敵に挟撃を躊躇させる。' },
             dragontombmaiden: { name: '竜墓の巫女', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.2, badge: '竜墓の巫女', desc: '海の向こうの竜墓を守る戦巫女。凪の槍波で横3列を薙ぎ、竜墓の祈りで状態異常を受けにくい。' },
             dawnknight: { name: '復興騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '復興騎士', desc: '復興を担う光の騎士。暁の突きで一直線に貫き、朝の加護で傷を癒しながら戦い続ける。' },
-            wedgescout: { name: '楔の守り手', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '楔の守り手', desc: '楔を守る一族の末裔。壁や岩越しにスニークアタックを放つ斥候の剣技と、壁や障壁を砕く楔抜きで戦う。' },
+            wedgescout: { name: '楔の守り手', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '楔の守り手', desc: '楔を守る一族の末裔。壁・岩越しのSAと味方1体越しのTAを繰り出す斥候の剣技と、壁や障壁を砕く楔抜きで戦う。' },
             lakeknight: { name: '湖の騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '湖の騎士', desc: '湖の騎士。湖光の斬撃で敵を濡らして弱らせ、味方の状態異常を解く。折れぬ剣で致命傷を一度だけ耐える。' },
             sunknight: { name: '太陽の騎士', moveTime: 5.0, directMult: 1.2, skillPowerMult: 1.25, badge: '太陽の騎士', desc: '太陽の騎士。序盤に力を増し、傷つくほど燃え上がる。陽焔の断で敵を焼き払う。' },
             grailknight: { name: '聖杯騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.25, badge: '聖杯騎士', desc: 'ペルシヴァルの進化形。雷槍の聖杯騎士。血涙の聖槍で縦3列を貫き、中心の列は障壁と強化を剥がす。聖杯の雫が溜まると味方全体を癒す。' },
             royalknight: { name: '王国騎士団長', moveTime: 3.5, directMult: 1.2, skillPowerMult: 1.05, badge: '王国騎士団長', desc: 'カイトの進化形。王国の騎士団を束ねる白銀の団長。重騎士の堅牢さに守護とシールドバッシュを備え、王剣の一閃は広範囲を薙ぎ払う。' },
             swordmaster: { name: '剣聖', moveTime: 5.5, directMult: 1.2, skillPowerMult: 1.1, badge: '剣聖', desc: 'バルガスの進化形。重鎧と盾を捨て去り、片手剣一本に全てを懸ける剣聖。極めた見切りで敵の攻撃をかわして反撃し、絶影クロスで影をも断つ。' },
-            windscout: { name: '風霊の斥候', moveTime: 7.0, directMult: 0.8, skillPowerMult: 1.0, badge: '風霊の斥候', desc: 'スズの進化形。風の精霊に愛され、直線を駆け抜ける8連の風霊連斬を放つ。' },
+            windscout: { name: '風霊の斥候', moveTime: 7.0, directMult: 0.8, skillPowerMult: 1.0, badge: '風霊の斥候', desc: 'スズの進化形。風の精霊に愛され、味方1体越しにターミナルアタックを放ち、直線を駆け抜ける8連の風霊連斬を持つ。' },
             highpriestess: { name: '大神官長', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.5, badge: '大神官長', desc: 'ミリアの進化形。王国聖堂院の大神官長。大聖光は広く味方を癒し、聖なる加護の盾と一度だけの自動蘇生を授ける。' },
             bowcaptain: { name: '弓兵団長', moveTime: 5.5, directMult: 0.95, skillPowerMult: 1.25, badge: '弓兵団長', desc: 'レンの進化形。攻撃部隊の最高指揮官。その号令は味方全員の力を高め、天破の連弓は扇状に矢を降らせる。攻撃が命中した相手の攻撃力を奪って自分のものにする。' }
         };
@@ -1429,7 +1429,7 @@
             feathermage: { crit: 15, featherVolley: true, blind: 0.1 },
             hairmage: { crit: 5, tough: 0.3, hairRoot: true },
             clonemage: { crit: 10, cloneSummon: true, trueBody: true },
-            thief: { crit: 30, wallSneak: true },
+            thief: { crit: 30, wallSneak: true, allyTrick: true },
             salaryman: { crit: 0, debug: true },
             espercaller: { crit: 5 },
             holybeast: { crit: 15 },
@@ -1477,8 +1477,8 @@
             swimninja: { crit: 5, freeze: 0.3 },
             ranger:     { crit: 5, terrain: true, steal: true },
             tombarcher: { crit: 15, terrain: true, steal: true },
-            scout:      { crit: 25, slip: 0.05 },
-            ninja:      { crit: 25, bunshin: 2 },
+            scout:      { crit: 25, slip: 0.05, allyTrick: true },
+            ninja:      { crit: 25, bunshin: 2, allyTrick: true },
             samurai:    { crit: 20 },
             archer:     { crit: 35, chainFull: true, steal: true },
             lancer:     { crit: 10 },
@@ -1493,13 +1493,13 @@
             dragoncommander: { crit: 10, intimidate: true },
             dragontombmaiden: { crit: 10, ailmentResist: 0.5 },
             dawnknight: { crit: 10, dawnBlessing: 0.05 },
-            wedgescout: { crit: 10, wallCrit: 15, wallSneak: true },
+            wedgescout: { crit: 10, wallCrit: 15, wallSneak: true, allyTrick: true },
             lakeknight: { crit: 10, counter: 0.8, indomitable: true, twinSteam: true },
             sunknight: { crit: 15, burn: 0.3, desperate: true, sunBless: true, twinSteam: true },
             grailknight: { crit: 10, grail: true },
             royalknight: { crit: 5, guard: 0.6, shieldbash: 0.2 },
             swordmaster: { crit: 15 },
-            windscout: { crit: 35, slip: 0.08 },
+            windscout: { crit: 35, slip: 0.08, allyTrick: true },
             highpriestess: { crit: 10, healShield: 0.15, archRevive: true, holybane: true },
             bowcaptain: { crit: 35, chainFull: true, heroAura: true, terrain: true, steal: true }
         };
@@ -5422,7 +5422,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.934.221143';
+        const GAME_VERSION = '0.935.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5431,7 +5431,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 934; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 935; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -17705,17 +17705,46 @@ const SE_AUDIO = {
             }
             return best ? best.target : null;
         }
+        function allyTrickTargetOf(unit, targets) {
+            if (!unit || unit.hp <= 0) return null;
+            let best = null;
+            for (const t of targets) {
+                if (!t || t.hp <= 0) continue;
+                const sz = t.size || 1;
+                const usz = unit.size || 1;
+                for (let uy = unit.y; uy < unit.y + usz; uy++) for (let ux = unit.x; ux < unit.x + usz; ux++)
+                for (let ty = t.y; ty < t.y + sz; ty++) for (let tx = t.x; tx < t.x + sz; tx++) {
+                    if (tx !== ux && ty !== uy) continue;
+                    const dist = Math.abs(tx - ux) + Math.abs(ty - uy);
+                    if (dist !== 2) continue; // ターミナルアタックは攻撃者-味方1体-敵の連続3マスのみ
+                    const mx = ux + Math.sign(tx - ux), my = uy + Math.sign(ty - uy);
+                    const terr = getTerrainAt(mx, my);
+                    if (isWallTerrain(terr) || isBlockingTerrain(terr)) continue;
+                    const occ = getUnitAt(mx, my);
+                    if (!occ || occ.side !== 'ally' || !occ.unit || occ.unit.id === unit.id || occ.unit.hp <= 0) continue;
+                    const key = dist * 1000 + ty * COLS + tx;
+                    if (!best || key < best.key) best = { target: t, key };
+                }
+            }
+            return best ? best.target : null;
+        }
         // 【契約】wallSoloAttacks()
         // 役割：弓・槍の壁越し単独攻撃（スニークアタック。攻撃側キャンプ＝state.allies）。挟撃・チェーン解決の後、壁隣接攻撃の前に1人1回だけ行う。
         // 約束：判定は対象ごと（v866ユーザー決定）。挟撃・チェーンに参加したユニットも、まだ直接打撃していない対象へはスニークアタックできる。同じ対象への二重直接打撃は state._directHitPairs（攻撃者:対象）の対象単位ガードで防ぐ。スキルは1解決1回まで（state._anySkillUsed に記録済みのユニットは直接打撃のみ）。直接打撃は directContribOf＋弓適正距離（rangeTraitMult）で計算し、スキルは executeParticipantSkill の通常経路（発動抽選・範囲壁ダメージ込み）で解決する。スタン中・支援ゲストは攻撃しない。VSミラーでは陣営入替により敵軍も同じ経路を通る。
         // 呼び出し元：resolvePincerAttacks（自律ユニット行動後、wallAdjacencyAttacks の前）。
         async function wallSoloAttacks() {
-            const attackers = state.allies.filter(u => u.hp > 0 && (u.weapon === 'bow' || u.weapon === 'spear' || !!(JOB_TRAITS[u.job] || {}).wallSneak) && !u._support && !u._imperial && (u.stunT || 0) <= 0);
+            const attackers = state.allies.filter(u => u.hp > 0 && (u.weapon === 'bow' || u.weapon === 'spear' || !!(JOB_TRAITS[u.job] || {}).wallSneak || !!(JOB_TRAITS[u.job] || {}).allyTrick) && !u._support && !u._imperial && (u.stunT || 0) <= 0);
             for (const ally of attackers) {
                 if (ally.hp <= 0) continue;
-                const target = wallSoloTargetOf(ally, state.enemies.filter(e => e.hp > 0 && !e._folView && !(state._directHitPairs && state._directHitPairs.has(ally.id + ':' + e.id))));
+                const tr = JOB_TRAITS[ally.job] || {};
+                const canWall = ally.weapon === 'bow' || ally.weapon === 'spear' || !!tr.wallSneak;
+                const canTrick = !!tr.allyTrick;
+                const candidates = state.enemies.filter(e => e.hp > 0 && !e._folView && !(state._directHitPairs && state._directHitPairs.has(ally.id + ':' + e.id)));
+                let target = canWall ? wallSoloTargetOf(ally, candidates) : null;
+                let isTrick = false;
+                if (!target && canTrick) { target = allyTrickTargetOf(ally, candidates); isTrick = !!target; }
                 if (!target) continue;
-                showFloatingText(ally.x + 0.5, ally.y - 0.35, tk('s2611'), '#fde68a', '15px');
+                showFloatingText(ally.x + 0.5, ally.y - 0.35, isTrick ? 'ターミナルアタック！' : tk('s2611'), isTrick ? '#67e8f9' : '#fde68a', '15px');
                 const p = { enemyIds: new Set([target.id]), pincerAllyIds: new Set([ally.id]), allParticipants: new Set([ally.id]) };
                 const applySoloDirectHit = async (a) => {
                     if (target.hp <= 0 || a.hp <= 0) return false;
@@ -21209,6 +21238,7 @@ const SE_AUDIO = {
             if (t.dawnBlessing) traits.push(tk('s4778'));
             if (t.wallCrit) traits.push(tk('s5018'));
             if (t.wallSneak) traits.push('壁・岩越しにスニークアタック可');
+            if (t.allyTrick) traits.push('味方1体越しにターミナルアタック可');
             if (t.indomitable) traits.push(tk('s5342'));
             if (t.sunBless) traits.push(tk('s5343'));
             if (t.twinSteam) { traits.push(tk('s5344')); traits.push(tk('s5345')); traits.push(tk('s5346')); traits.push(tk('s5347')); }
