@@ -1,5 +1,8 @@
 # PINCER TACTICS Release Notes
 
+## v0.948.221143（Pickleが修正）
+- Chapter 8 全26体の敵の `cdMax` と初期 `cd` をそれぞれ −1 に短縮（雑魚22体 `adjacent`：`2/2 → 1/1`、ボス・守護者4体 `row`：`3/3 → 2/2`）。
+
 ## v0.947.221143（Pickleが修正）
 - Chapter 8 Stage 5「抜剣の儀式」でカイト（`s1`）を聖剣前に置いてもイベントが発火しない不具合を修正。`swordCeremonyCheck()` 内の未代入 `state.activeId` 参照を `state.allies.find(u => u.hp > 0 && charBaseId(u) === 's1')` に変更。
 
