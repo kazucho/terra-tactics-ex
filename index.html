@@ -1808,7 +1808,8 @@
            約束：Chapter 4・5のストーリー戦闘とChapter 7 WAVE3以降でのみ働く。Chapter 7では初回蘇生の印（_ch7WraithRaised）を立て、台詞は storyTurnGimmickCheck 側で1回だけ流す。対象は1体につき1回（_wraithRaised）。ボス・非殺傷・死霊自身・刻印済み（味方側蘇生が優先）・懐柔消滅・ミミック・随行ビュー・懐柔された味方は対象外。配置は死体マス優先、塞がれれば外周空きマス（raiseSpirit と同じ共通判定）。置き場が無ければ蘇生せず印も消費しない。死霊は光浄化で浄化でき、セレスの死霊特効の対象になる。乱数を消費しない。
            呼び出し元：sweepDeathMarks の各呼び出し直後（解決末尾・自律行動後）。 */
         function sweepChapterWraiths() {
-            if (state.extra || state.endlessFloor > 0 || state.tutorial || !(state.chapterIndex === 3 || state.chapterIndex === 4 || (state.chapterIndex === 6 && state.waveIndex >= 2))) return;
+            const hasCh5Morg = state.chapterIndex === 4 && (state.enemies || []).some(m => m && m.hp > 0 && m.presetArt === 'en_necromancer'); // 0.930 (Pickleが修正): Ch5は死霊術師モルグ生存中のみ死霊化
+            if (state.extra || state.endlessFloor > 0 || state.tutorial || !(state.chapterIndex === 3 || hasCh5Morg || (state.chapterIndex === 6 && state.waveIndex >= 2))) return;
             if (!state.enemies) return;
             let raised = false;
             for (const e of [...state.enemies]) {
@@ -1822,7 +1823,7 @@
                 w.id = e.id + '_wraith';
                 w.name = '死霊・' + e.name;
                 w._wraith = true;
-                w._wraithTurnsLeft = 1; // 0.870 (fixed by Pickle): 復活した死霊は1ターン経過で自動消滅（HP/ATK半減は維持）
+                w._wraithTurnsLeft = 2; // 0.930 (Pickleが修正): 復活した死霊は2ターン経過で自動消滅（HP/ATK半減は維持）
                 w.tint = 'grayscale(0.55) brightness(1.25) hue-rotate(190deg) saturate(1.5)';
                 w.maxHp = Math.ceil((e.maxHp || 1) / 2); w.hp = w.maxHp;
                 w.atk = Math.ceil((e.atk || 0) / 2);
@@ -5421,7 +5422,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.929.221143';
+        const GAME_VERSION = '0.930.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5430,7 +5431,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 929; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 930; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
