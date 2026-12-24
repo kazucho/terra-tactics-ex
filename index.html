@@ -1322,7 +1322,7 @@
             dragoncommander: { name: '竜騎士団長', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.25, badge: '竜騎士団長', desc: '竜騎士団を束ねる団長。雷槍の三連柱で縦3列を貫き、その威圧は敵に挟撃を躊躇させる。' },
             dragontombmaiden: { name: '竜墓の巫女', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.2, badge: '竜墓の巫女', desc: '海の向こうの竜墓を守る戦巫女。凪の槍波で横3列を薙ぎ、竜墓の祈りで状態異常を受けにくい。' },
             dawnknight: { name: '復興騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '復興騎士', desc: '復興を担う光の騎士。暁の突きで一直線に貫き、朝の加護で傷を癒しながら戦い続ける。' },
-            wedgescout: { name: '楔の守り手', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '楔の守り手', desc: '楔を守る一族の末裔。岩陰から急所を突く斥候の剣技と、壁や障壁へ傷を付ける楔抜きで戦う。' },
+            wedgescout: { name: '楔の守り手', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '楔の守り手', desc: '楔を守る一族の末裔。壁や岩越しにスニークアタックを放つ斥候の剣技と、壁や障壁を砕く楔抜きで戦う。' },
             lakeknight: { name: '湖の騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '湖の騎士', desc: '湖の騎士。湖光の斬撃で敵を濡らして弱らせ、味方の状態異常を解く。折れぬ剣で致命傷を一度だけ耐える。' },
             sunknight: { name: '太陽の騎士', moveTime: 5.0, directMult: 1.2, skillPowerMult: 1.25, badge: '太陽の騎士', desc: '太陽の騎士。序盤に力を増し、傷つくほど燃え上がる。陽焔の断で敵を焼き払う。' },
             grailknight: { name: '聖杯騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.25, badge: '聖杯騎士', desc: 'ペルシヴァルの進化形。雷槍の聖杯騎士。血涙の聖槍で縦3列を貫き、中心の列は障壁と強化を剥がす。聖杯の雫が溜まると味方全体を癒す。' },
@@ -1493,7 +1493,7 @@
             dragoncommander: { crit: 10, intimidate: true },
             dragontombmaiden: { crit: 10, ailmentResist: 0.5 },
             dawnknight: { crit: 10, dawnBlessing: 0.05 },
-            wedgescout: { crit: 10, wallCrit: 15 },
+            wedgescout: { crit: 10, wallCrit: 15, wallSneak: true },
             lakeknight: { crit: 10, counter: 0.8, indomitable: true, twinSteam: true },
             sunknight: { crit: 15, burn: 0.3, desperate: true, sunBless: true, twinSteam: true },
             grailknight: { crit: 10, grail: true },
@@ -3002,8 +3002,8 @@ celes: {
             nagi_trirow_evo: { name: '横3列・竜墓の祈り', type: 'damage', mult: 1.6, cleanseAllies: true, desc: '自分の上下1列を含む横3列へ槍波を放ち、範囲内の味方の状態異常を解く', getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) { const y = uy + dy; if (y < 0 || y >= ROWS) continue; for (let x = 0; x < COLS; x++) { if (x === ux && y === uy) continue; arr.push({ x, y }); } } return arr; } },
             celes_thrust: { name: '直線3マス・暁の突き', type: 'damage', mult: 1.9, wraithBonus: 1.5, desc: '上下左右のうち敵が一番多い方向へ3マスを剣で突く。死霊には追加ダメージを与える', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 3, false) },
             celes_thrust_evo: { name: '直線3マス・朝凪', type: 'damage', mult: 2.1, wraithBonus: 1.5, purifySkill: true, desc: '上下左右のうち敵が一番多い方向へ3マスと、その手前の左右へ剣を突き、光で死霊と懐柔を浄化する', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 3, true) },
-            raven_wedge: { name: '直線2マス・楔抜き', type: 'damage', mult: 1.9, wallDamage: 1, desc: '上下左右のうち敵が一番多い方向へ2マスを剣で斬る。壁や魔法障壁にも傷を付ける', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 2, false) },
-            raven_wedge_evo: { name: '直線2マス・祠の守り', type: 'damage', mult: 2.2, wallDamage: 1, desc: '上下左右のうち敵が一番多い方向へ2マスとその左右を剣で振るう。壁や魔法障壁にも傷を付ける', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 2, true) },
+            raven_wedge: { name: '直線2マス・楔抜き', type: 'damage', mult: 1.9, desc: '上下左右のうち敵が一番多い方向へ2マスを剣で斬る。壁や魔法障壁にも傷を付ける', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 2, false) },
+            raven_wedge_evo: { name: '直線2マス・祠の守り', type: 'damage', mult: 2.2, desc: '上下左右のうち敵が一番多い方向へ2マスとその左右を剣で振るう。壁や魔法障壁にも傷を付ける', getCells: (ux, uy) => thrustCellsBestDir(ux, uy, 2, true) },
             lake_slash: { name: '扇形・湖光の斬撃', type: 'damage', mult: 1.8, wetChance: 0.6, cleanseAllies: true, desc: '上下左右のうち敵が一番多い方向へ扇形範囲を斬る。命中した敵を濡らして攻撃力を下げ、範囲内の味方の状態異常を解く', getCells: (ux, uy) => fanCellsBestDir(ux, uy, 2, 1) },
             arondight: { name: '扇形・アロンダイト', type: 'damage', mult: 2.05, wetChance: 0.8, cleanseAllies: true, desc: '上下左右のうち敵が一番多い方向へ広い扇形範囲を斬る。命中した敵を濡らして攻撃力を下げ、範囲内の味方の状態異常を解く', getCells: (ux, uy) => fanCellsBestDir(ux, uy, 3, 2) },
             sun_slash: { name: '十字2マス・陽焔の断', type: 'damage', mult: 1.9, desc: '自分中心の十字2マスを炎の剣で斬る。命中した敵を火傷させることがある', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (let d = 1; d <= 2; d++) arr.push({ x: ux + d, y: uy }, { x: ux - d, y: uy }, { x: ux, y: uy + d }, { x: ux, y: uy - d }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
@@ -5422,7 +5422,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.932.221143';
+        const GAME_VERSION = '0.933.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5431,7 +5431,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 932; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 933; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -13161,7 +13161,7 @@ const SE_AUDIO = {
             if (!unit || !wall) return true;
             const w = unit.weapon;
             if (wall.type === 'barrier') return false; // 魔法障壁は誰も越えられない（弓・槍も不可）
-            return w === 'bow' || w === 'spear';
+            return w === 'bow' || w === 'spear' || !!(JOB_TRAITS[unit.job] || {}).wallSneak;
         }
         // 【契約】wallChainPass(unit, wall)
         // 役割：チェーンの線が壁を通過できるかの共通判定。
@@ -17710,7 +17710,7 @@ const SE_AUDIO = {
         // 約束：判定は対象ごと（v866ユーザー決定）。挟撃・チェーンに参加したユニットも、まだ直接打撃していない対象へはスニークアタックできる。同じ対象への二重直接打撃は state._directHitPairs（攻撃者:対象）の対象単位ガードで防ぐ。スキルは1解決1回まで（state._anySkillUsed に記録済みのユニットは直接打撃のみ）。直接打撃は directContribOf＋弓適正距離（rangeTraitMult）で計算し、スキルは executeParticipantSkill の通常経路（発動抽選・範囲壁ダメージ込み）で解決する。スタン中・支援ゲストは攻撃しない。VSミラーでは陣営入替により敵軍も同じ経路を通る。
         // 呼び出し元：resolvePincerAttacks（自律ユニット行動後、wallAdjacencyAttacks の前）。
         async function wallSoloAttacks() {
-            const attackers = state.allies.filter(u => u.hp > 0 && (u.weapon === 'bow' || u.weapon === 'spear') && !u._support && !u._imperial && (u.stunT || 0) <= 0);
+            const attackers = state.allies.filter(u => u.hp > 0 && (u.weapon === 'bow' || u.weapon === 'spear' || !!(JOB_TRAITS[u.job] || {}).wallSneak) && !u._support && !u._imperial && (u.stunT || 0) <= 0);
             for (const ally of attackers) {
                 if (ally.hp <= 0) continue;
                 const target = wallSoloTargetOf(ally, state.enemies.filter(e => e.hp > 0 && !e._folView && !(state._directHitPairs && state._directHitPairs.has(ally.id + ':' + e.id))));
@@ -21208,6 +21208,7 @@ const SE_AUDIO = {
             if (t.ailmentResist) traits.push(tk('s4697'));
             if (t.dawnBlessing) traits.push(tk('s4778'));
             if (t.wallCrit) traits.push(tk('s5018'));
+            if (t.wallSneak) traits.push('壁・岩越しにスニークアタック可');
             if (t.indomitable) traits.push(tk('s5342'));
             if (t.sunBless) traits.push(tk('s5343'));
             if (t.twinSteam) { traits.push(tk('s5344')); traits.push(tk('s5345')); traits.push(tk('s5346')); traits.push(tk('s5347')); }
