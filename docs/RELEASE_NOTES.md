@@ -1,5 +1,8 @@
 # PINCER TACTICS Release Notes
 
+## v0.947.221143（Pickleが修正）
+- Chapter 8 Stage 5「抜剣の儀式」でカイト（`s1`）を聖剣前に置いてもイベントが発火しない不具合を修正。`swordCeremonyCheck()` 内の未代入 `state.activeId` 参照を `state.allies.find(u => u.hp > 0 && charBaseId(u) === 's1')` に変更。
+
 ## v0.946.221143（Pickleが修正）
 - Chapter 8 Stage 5「抜剣の儀式」で全9席着席後にカイト（`s1`）が非表示のまま出現せず進行不能になる不具合を修正。`_swordStage = 1` 遷移時に `state._ceremonyCurrent = 's1'` → `ceremonyShowCurrent()` を呼び出し、カイトを表示（不在時は生成）・誘導台詞・下部主役カード・上部ガイド表示を切り替えるよう修正。`index.html` の `BUILD_NO` も `946` に統一。
 
