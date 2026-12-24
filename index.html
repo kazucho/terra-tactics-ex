@@ -5422,7 +5422,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.944.221143';
+        const GAME_VERSION = '0.945.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -13382,7 +13382,7 @@ const SE_AUDIO = {
         // 1回のドラッグで使える操作時間（秒）。チュートリアル中は初心者向けに2倍にする（基礎データは変更しない）
         function moveLimitFor(ally) {
             const jobInfo = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
-            return jobInfo.moveTime * (state.tutorial ? 2 : (state._ceremony ? 6 : 1)); // v812: 円卓ステージは席まで運ぶ時間を長く取る
+            return (ally && charBaseId(ally) === 'p2' ? 7.0 : jobInfo.moveTime) * (state.tutorial ? 2 : (state._ceremony ? 6 : 1)); // v812: 円卓ステージは席まで運ぶ時間を長く取る
         }
 
         function setupPointerEvents() {
@@ -16422,7 +16422,7 @@ const SE_AUDIO = {
             { id: 'mizuhaSpring', tryEvade(t, a, ctx, rs) { if (t.id === 'n12' && (getTerrainAt(t.x, t.y) || {}).type === 'spring') { showFloatingText(t.x + 0.5, t.y + 0.3, '地脈の守り!', '#4ade80', '14px'); return true; } return false; } },
             { id: 'suzuAfterimage', tryEvade(t, a, ctx, rs) { if (t.id === 's2' && !t._afterimageUsed) { t._afterimageUsed = true; showFloatingText(t.x + 0.5, t.y + 0.3, '残像! 回避', '#a5f3fc', '16px'); return true; } return false; } },
             { id: 'noxPhaseShift', tryEvade(t, a, ctx, rs) { if (t.id === 'n14' && Math.random() < 0.3 && phaseShiftAlly(t)) { showFloatingText(t.x + 0.5, t.y + 0.3, '位相ずらし!', '#c4b5fd', '14px'); return true; } return false; } },
-            { id: 'riinWind', tryEvade(t, a, ctx, rs) { if (t.id === 'p2' && Math.random() < 0.4) { showFloatingText(t.x + 0.5, t.y + 0.3, '風読み! 回避', '#a5f3fc', '16px'); return true; } return false; } },
+            { id: 'riinWind', tryEvade(t, a, ctx, rs) { if (t.id === 'p2' && Math.random() < 0.6) { showFloatingText(t.x + 0.5, t.y + 0.3, '風読み! 回避', '#a5f3fc', '16px'); return true; } return false; } },
             { id: 'mireilleTalk', tryEvade(t, a, ctx, rs) { if (t.id === 'n17' && Math.random() < 0.3) { if (a) a.atkDownT = Math.max(a.atkDownT || 0, 2); showFloatingText(t.x + 0.5, t.y + 0.3, '言いくるめた!', '#fcd34d', '16px'); return true; } return false; } },
             { id: 'percivalJump', tryEvade(t, a, ctx, rs) { if (t.id === 'n2' && (t.jumpEvaT || 0) > 0 && Math.random() < 0.5) { showFloatingText(t.x + 0.5, t.y + 0.3, 'ジャンプ! 回避', '#7dd3fc', '16px'); return true; } return false; } },
             { id: 'meliodasBanish', tryEvade(t, a, ctx, rs) { if (rs.fcRoll === 4 || rs.trRoll === 4) { showFloatingText(t.x + 0.5, t.y + 0.3, 'カウンターバニッシュ! 消失', '#e9d5ff', '16px'); return true; } return false; } },
@@ -18750,7 +18750,7 @@ const SE_AUDIO = {
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '残像! 回避', '#a5f3fc', '16px');
                             } else if (ally.id === 'n14' && Math.random() < 0.3 && phaseShiftAlly(ally)) {
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '位相ずらし!', '#c4b5fd', '14px');
-                            } else if (ally.id === 'p2' && Math.random() < 0.4) {
+                            } else if (ally.id === 'p2' && Math.random() < 0.6) {
                                 showFloatingText(ally.x + 0.5, ally.y + 0.3, '風読み! 回避', '#a5f3fc', '14px');
                             } else if (ally.id === 'n17' && Math.random() < 0.3) {
                                 enemy.atkDownT = Math.max(enemy.atkDownT || 0, 2);
@@ -21247,7 +21247,7 @@ const SE_AUDIO = {
             if (ch.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
             if (ch.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
             if (ch.id === 's4') traits.push('勇者の資質：スキルの威力がレベルに応じて上がる');
-            if (ch.id === 'p2') traits.push('風読み：攻撃を受けた時40%で回避する');
+            if (ch.id === 'p2') traits.push('風読み：攻撃を受けた時60%で回避する・操作時間7.0s');
             if (ch.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
             if (ch.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
             if (ch.id === 'f7') traits.push('引っ掻き返し：回避に成功した時、攻撃者を引っ掻いて反撃する');
@@ -23484,7 +23484,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                         ${statusOverlayHtml(ally)}
                         ${statusBadgesHtml(ally, ally._camp === 'F')}
                         <div class="unit-chip">
-                            ${elem.icon}${WEAPONS[getWeaponOf(ally)].icon}${ally._camp === 'F' ? '' : (ally.free ? '<span class="font-bold text-fuchsia-300">' + tk('s1386') + '</span>' : `<span class="font-mono font-bold">${job.moveTime.toFixed(1)}</span>`)}
+                            ${elem.icon}${WEAPONS[getWeaponOf(ally)].icon}${ally._camp === 'F' ? '' : (ally.free ? '<span class="font-bold text-fuchsia-300">' + tk('s1386') + '</span>' : `<span class="font-mono font-bold">${(charBaseId(ally) === 'p2' ? 7.0 : job.moveTime).toFixed(1)}</span>`)}
                         </div>
                         <div class="unit-hp">
                             <div class="${ally._camp === 'F' ? 'bg-gradient-to-r from-rose-600/90 to-red-400/90' : 'bg-emerald-400/90'} transition-all" style="width:${hpPct}%"></div>
@@ -23707,7 +23707,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="font-black text-base truncate text-slate-100">${tt(dispName(ally))}</span>${ally.level > 1 ? `<span class="text-xs text-amber-300 font-black shrink-0">Lv${ally.level}</span>` : ''}<span class="text-[10px] text-sky-300 border border-sky-700 rounded px-1 py-0.5 shrink-0">${tk('s2082')}</span>
                                 </div>
-                                <span class="text-sm font-bold text-amber-300 shrink-0">${job.moveTime.toFixed(1)}s</span>
+                                <span class="text-sm font-bold text-amber-300 shrink-0">${(charBaseId(ally) === 'p2' ? 7.0 : job.moveTime).toFixed(1)}s</span>
                             </div>
                             <div class="w-full h-2.5 bg-black rounded-full overflow-hidden">
                                 <div class="h-full ${hpPct < 30 ? 'bg-red-500' : 'bg-emerald-400'}" style="width:${hpPct}%"></div>
@@ -23729,7 +23729,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                                 ${thumb}
                                 <span class="font-bold truncate text-slate-100">${tt(dispName(ally))}</span>${ally._isClone ? `<span class="text-[8px] text-amber-300 border border-amber-800 rounded px-0.5 shrink-0">${tt('分身')}</span>` : ''}${ally.level > 1 ? `<span class="text-[9px] text-amber-300 font-black shrink-0">Lv${ally.level}</span>` : ''}<span class="text-[8px] text-sky-300 border border-sky-800 rounded px-0.5 shrink-0">${tk('s2082')}</span>
                             </div>
-                            <span class="text-[9px] text-amber-300 shrink-0">${job.moveTime.toFixed(1)}</span>
+                            <span class="text-[9px] text-amber-300 shrink-0">${(charBaseId(ally) === 'p2' ? 7.0 : job.moveTime).toFixed(1)}</span>
                         </div>
                         <div class="w-full h-1.5 bg-black rounded-full overflow-hidden">
                             <div class="h-full ${hpPct < 30 ? 'bg-red-500' : 'bg-emerald-400'}" style="width:${hpPct}%"></div>
@@ -24167,7 +24167,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                             ${ally.level > 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">Lv${ally.level}</span>` : ''}${formBadgeHtml(ally)}
                         </div>
                         <div class="text-slate-300 mt-1">${tt(jobBadgeOf(ally))} / ${elem.icon}${tt(elem.name)}${tk('s1311')} / ${WEAPONS[getWeaponOf(ally)].icon}${tt(WEAPONS[getWeaponOf(ally)].name)}</div>
-                        <div class="text-slate-400 mt-0.5">HP ${ally.hp}/${ally.maxHp} ・ ATK ${ally.atk}${ally.free ? tk('s1323') : `${tk('s1328')}${job.moveTime.toFixed(1)}`}${tk('s1329')}${getSkillRate(ally)}%</div>
+                        <div class="text-slate-400 mt-0.5">HP ${ally.hp}/${ally.maxHp} ・ ATK ${ally.atk}${ally.free ? tk('s1323') : `${tk('s1328')}${(charBaseId(ally) === 'p2' ? 7.0 : job.moveTime).toFixed(1)}`}${tk('s1329')}${getSkillRate(ally)}%</div>
                         <div class="mt-1"><span class="text-sky-300 font-bold">『${_trD ? tk('s3256') : tt(dispSkillName(ally))}』</span> <span class="text-slate-400">${tt(pat.name)}：${tt(skillDescText(ally, pat))}</span></div>
                         ${traits.length ? `<div class="mt-1 text-purple-300">${tk('s1316')}${traits.map(t => tt(t)).join(' ／ ')}</div>` : ''}
                         ${status.length ? `<div class="mt-1 text-emerald-300">${status.map(s => tf(s)).join(' ／ ')}</div>` : ''}
