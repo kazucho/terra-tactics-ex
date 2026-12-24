@@ -5422,7 +5422,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.940.221143';
+        const GAME_VERSION = '0.941.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -23691,28 +23691,53 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                 const hpPct = Math.max(0, (ally.hp / ally.maxHp) * 100);
 
                 const thumbSrc = iconSrcOf(ally);
-                const thumb = thumbSrc
-                    ? `<img src="${thumbSrc}" class="w-5 h-5 rounded object-cover"${shadowFoeStyleAttrOf(ally)}>`
-                    : `<span${shadowFoeStyleAttrOf(ally)}>${ally.iconEmoji}</span>`;
-
                 const card = document.createElement('div');
-                card.className = `p-1.5 rounded-lg border transition cursor-pointer active:scale-[0.98] ${isDead ? 'bg-slate-950/60 border-slate-800 opacity-40' : ally.free ? 'bg-slate-900/90 border-fuchsia-400/80' : 'bg-slate-900/90 border-[#8a6d2f]/70'}`;
-                card.innerHTML = `
-                    <div class="flex items-center justify-between text-[10px] mb-0.5 gap-1">
-                        <div class="flex items-center gap-1 truncate">
-                            ${thumb}
-                            <span class="font-bold truncate text-slate-100">${tt(dispName(ally))}</span>${ally._isClone ? `<span class="text-[8px] text-amber-300 border border-amber-800 rounded px-0.5 shrink-0">${tt('分身')}</span>` : ''}${ally.level > 1 ? `<span class="text-[9px] text-amber-300 font-black shrink-0">Lv${ally.level}</span>` : ''}<span class="text-[8px] text-sky-300 border border-sky-800 rounded px-0.5 shrink-0">${tk('s2082')}</span>
+                if (state._ceremony) {
+                    // 0.941: 儀式ステージ中は主役1枚を大きく表示（通常2行相当の高さに固定し盤面サイズを保つ）
+                    const bigThumb = thumbSrc
+                        ? `<img src="${thumbSrc}" class="w-16 h-16 rounded-xl object-cover border-2 border-[#c8a24a]/80 shadow-md shrink-0"${shadowFoeStyleAttrOf(ally)}>`
+                        : `<div class="w-16 h-16 rounded-xl border-2 border-[#c8a24a]/80 bg-slate-950/70 flex items-center justify-center text-3xl shrink-0"${shadowFoeStyleAttrOf(ally)}>${ally.iconEmoji}</div>`;
+                    card.className = `p-3 rounded-xl border-2 transition cursor-pointer active:scale-[0.99] min-h-[96px] flex items-center gap-3 ${isDead ? 'bg-slate-950/60 border-slate-800 opacity-40' : 'bg-slate-900/95 border-[#c8a24a]/85 shadow-lg'}`;
+                    card.innerHTML = `
+                        ${bigThumb}
+                        <div class="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="font-black text-base truncate text-slate-100">${tt(dispName(ally))}</span>${ally.level > 1 ? `<span class="text-xs text-amber-300 font-black shrink-0">Lv${ally.level}</span>` : ''}<span class="text-[10px] text-sky-300 border border-sky-700 rounded px-1 py-0.5 shrink-0">${tk('s2082')}</span>
+                                </div>
+                                <span class="text-sm font-bold text-amber-300 shrink-0">${job.moveTime.toFixed(1)}s</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-black rounded-full overflow-hidden">
+                                <div class="h-full ${hpPct < 30 ? 'bg-red-500' : 'bg-emerald-400'}" style="width:${hpPct}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-300">
+                                <span class="truncate">${elem.icon}${tt(job.name)} ${WEAPONS[getWeaponOf(ally)].icon}${tk('s2070')}${getSkillRate(ally)}%</span>
+                                <span class="shrink-0 font-bold text-slate-100">${ally.hp}/${ally.maxHp}</span>
+                            </div>
                         </div>
-                        <span class="text-[9px] text-amber-300 shrink-0">${job.moveTime.toFixed(1)}</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-black rounded-full overflow-hidden">
-                        <div class="h-full ${hpPct < 30 ? 'bg-red-500' : 'bg-emerald-400'}" style="width:${hpPct}%"></div>
-                    </div>
-                    <div class="flex justify-between text-[9px] font-mono text-slate-400 mt-0.5">
-                        <span>${elem.icon}${tt(job.name)} ${WEAPONS[getWeaponOf(ally)].icon}${tk('s2070')}${getSkillRate(ally)}%${ally.buffAtk > 1 ? tk('s2069') : ''}${folP.spirit && folP.spirit.ownerId === ally.id ? `${tk('s1339')}${folP.spirit.turnsLeft}` : ''}${folP.babySpirit && folP.babySpirit.ownerId === ally.id ? `${tk('s1340')}${folP.babySpirit.turnsLeft}` : ''}${(folP.charmed || []).some(c => c.ownerId === ally.id) ? ` ${tk('s2001')}${(folP.charmed || []).filter(c => c.ownerId === ally.id).length}` : ''}${folP.pet && folP.pet.ownerId === ally.id ? tk('s1341') : ''}${folP.golem && folP.golem.ownerId === ally.id ? tk('s1342') : ''}${(ally.bunshin || 0) > 0 ? `${tk('s1343')}${ally.bunshin}` : ''}</span>
-                        <span>${ally.hp}/${ally.maxHp}</span>
-                    </div>
-                `;
+                    `;
+                } else {
+                    const thumb = thumbSrc
+                        ? `<img src="${thumbSrc}" class="w-5 h-5 rounded object-cover"${shadowFoeStyleAttrOf(ally)}>`
+                        : `<span${shadowFoeStyleAttrOf(ally)}>${ally.iconEmoji}</span>`;
+                    card.className = `p-1.5 rounded-lg border transition cursor-pointer active:scale-[0.98] ${isDead ? 'bg-slate-950/60 border-slate-800 opacity-40' : ally.free ? 'bg-slate-900/90 border-fuchsia-400/80' : 'bg-slate-900/90 border-[#8a6d2f]/70'}`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between text-[10px] mb-0.5 gap-1">
+                            <div class="flex items-center gap-1 truncate">
+                                ${thumb}
+                                <span class="font-bold truncate text-slate-100">${tt(dispName(ally))}</span>${ally._isClone ? `<span class="text-[8px] text-amber-300 border border-amber-800 rounded px-0.5 shrink-0">${tt('分身')}</span>` : ''}${ally.level > 1 ? `<span class="text-[9px] text-amber-300 font-black shrink-0">Lv${ally.level}</span>` : ''}<span class="text-[8px] text-sky-300 border border-sky-800 rounded px-0.5 shrink-0">${tk('s2082')}</span>
+                            </div>
+                            <span class="text-[9px] text-amber-300 shrink-0">${job.moveTime.toFixed(1)}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-black rounded-full overflow-hidden">
+                            <div class="h-full ${hpPct < 30 ? 'bg-red-500' : 'bg-emerald-400'}" style="width:${hpPct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[9px] font-mono text-slate-400 mt-0.5">
+                            <span>${elem.icon}${tt(job.name)} ${WEAPONS[getWeaponOf(ally)].icon}${tk('s2070')}${getSkillRate(ally)}%${ally.buffAtk > 1 ? tk('s2069') : ''}${folP.spirit && folP.spirit.ownerId === ally.id ? `${tk('s1339')}${folP.spirit.turnsLeft}` : ''}${folP.babySpirit && folP.babySpirit.ownerId === ally.id ? `${tk('s1340')}${folP.babySpirit.turnsLeft}` : ''}${(folP.charmed || []).some(c => c.ownerId === ally.id) ? ` ${tk('s2001')}${(folP.charmed || []).filter(c => c.ownerId === ally.id).length}` : ''}${folP.pet && folP.pet.ownerId === ally.id ? tk('s1341') : ''}${folP.golem && folP.golem.ownerId === ally.id ? tk('s1342') : ''}${(ally.bunshin || 0) > 0 ? `${tk('s1343')}${ally.bunshin}` : ''}</span>
+                            <span>${ally.hp}/${ally.maxHp}</span>
+                        </div>
+                    `;
+                }
                 card.onclick = () => openBattleDetail(ally.id);
                 partyBar.appendChild(card);
             });
