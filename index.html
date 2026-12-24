@@ -5422,7 +5422,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.937.221143';
+        const GAME_VERSION = '0.938.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -23662,7 +23662,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
             partyBar.style.display = vsB466 ? 'none' : '';
             if (vsB466) return;
             const folP = playerFolOf();
-            const barAllies = playerPartyUnitsOf().filter(a => !a._support && !a._imperial && !a._allyGuest); // v781: ゲストは盤上のみ（下部ステータスに追加しない）
+            const barAllies = playerPartyUnitsOf().filter(a => !a._support && !a._imperial && !a._allyGuest && !a._storyJoin && !a._ceremony); // v781/0.938: ゲスト・お助け参戦・儀式ユニットは盤上のみ（下部ステータスに追加しない）
             partyBar.style.gridTemplateColumns = barAllies.length <= 4
                 ? `repeat(${Math.max(1, barAllies.length)}, minmax(0, 1fr))` : 'repeat(3, minmax(0, 1fr))';
             barAllies.forEach(ally => {
