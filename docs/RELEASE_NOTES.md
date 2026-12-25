@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.976.609478（2026-12-26、Pickleが修正）
+
+- **ストーリー中断再開時の背景復元修正**：`buildStorySnapshot()` に `floorTheme` を保存し、`resumeStory()` で正規の `applyFloorTheme()` を呼ぶように修正（既存セーブデータもフォールバックで正しい背景に復元）。
+
 ## 0.975.782423（2026-12-25、Pickleが修正）
 
 - **ストーリー中断再開の復元バグ修正**：`resumeStory()` のヘッダー更新を `updateHeaderUI()` に修正し、盤面背景・特性・危険ゾーン・BGM を復元。放浪者ゲスト配置後にも開始時スナップショットを更新するよう修正。
