@@ -959,8 +959,6 @@
             <button onclick="openChapterSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">story</button>
             <button onclick="openNovel()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#38bdf8; color:#7dd3fc;">novel</button>
             <button onclick="enterEndlessFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7; color:#d8b4fe;">endless</button>
-            <button id="endless-resume-btn" onclick="resumeEndless()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98] hidden" style="--acc:#a855f7; color:#e9d5ff;">再開</button>
-                <button id="story-resume-btn" onclick="resumeStory()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.15em] transition duration-150 hover:brightness-110 active:scale-[0.98] hidden" style="color: #fde68a; border-color: #38bdf8; text-shadow: 0 2px 6px rgba(0,0,0,0.8);">ストーリー再開</button>
             <p id="endless-best-label" class="h-4 -my-1.5 text-center text-[11px] text-violet-300"></p>
             <button onclick="openDisciplineSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e879f9; color:#f5d0fe;">discipline</button>
             <button onclick="openExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">extra battle</button>
@@ -5440,7 +5438,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.970.963760';
+        const GAME_VERSION = '0.971.605220';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5449,7 +5447,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 970; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 971; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -9377,7 +9375,7 @@ const SE_AUDIO = {
            役割：ストーリーのChapter選択画面。まずシーズン選択（シーズン1=Chapter 1〜8／シーズン2=Chapter 9〜16／シーズン3=Chapter 17〜24／シーズン4=Chapter 25〜32）を出し、選んだシーズンのChapter一覧を表示する（0.889：16章一列でスクロールできなかったため階層化）。解放済みChapterは編成画面へ進み、未解放は鍵表示で押せない。クリア済み表示（CLEAR）は出さない（v792：ユーザー決定で削除）。
            約束：解放判定は chapterUnlocked（前Chapterクリア記録）のみ。選択は pendingChapter に保持し、戦闘開始時に chapterIndex へ確定する。ボタンの表示は「Chapter N」のみで章タイトル（ch.title）は出さない（v762：装飾オーブに章タイトルが隠れるためユーザー決定で削除。ch.title 自体は Chapter 2 セットイントロのセット名として従来どおり使う）。ボタンには chapter-row を付け .title-btn の装飾オーブ（::before/::after）を出さず、残る文字（Chapter番号・解放条件・back）に装飾が重ならない。一覧はスクロール可能なコンテナに入れ、back はスクロールの外に常時表示する（Chapter一覧のbackはシーズン選択へ、シーズン選択のbackは画面を閉じる）。
            呼び出し元：タイトルの story ボタン／backFromFormationToTitle。 */
-        function openChapterSelect() {
+        function openChapterSelect() { if (typeof readStorySuspend === 'function' && readStorySuspend()) { resumeStory(); return; }
             renderChapterList();
             const bgImg = document.getElementById('chapter-select-bg');
             if (bgImg && !bgImg.src) { const t = document.querySelector('#title-screen img'); if (t) bgImg.src = t.src; }
@@ -12123,7 +12121,7 @@ const SE_AUDIO = {
             maybeSpawnImperials();
             captureEndlessSnapshot();
         }
-        function enterEndlessFormation() {
+        function enterEndlessFormation() { if (typeof readEndlessSuspend === 'function' && readEndlessSuspend()) { resumeEndless(); return; }
             initAudio();
             document.getElementById('title-screen').classList.add('hidden');
             state.formationFromTitle = true;
@@ -24620,6 +24618,8 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
         }
         function closeConfirm() { document.getElementById('confirm-modal').classList.add('hidden'); }
         function backToTitle() {
+            if (!state.isEndless && state.gameMode !== 'endless') { if (typeof clearStorySuspend === 'function') clearStorySuspend(); }
+            else { if (typeof clearEndlessSuspend === 'function') clearEndlessSuspend(); }
             closeConfirm();
             location.reload();
         }
