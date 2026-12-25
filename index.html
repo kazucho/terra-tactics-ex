@@ -5438,7 +5438,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.977.875122';
+        const GAME_VERSION = '0.978.941229';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5447,7 +5447,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 977; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 978; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -22020,10 +22020,14 @@ const SE_AUDIO = {
             return e.profile || ENEMY_PROFILES[e.key] || '';
         }
         function getEnemyCodex() {
+            // Pickleが修正: 味方ユニットとして取得可能なキャラのpresetArtを敵図鑑から除外
+            const _allyArtExclude = new Set(['dellons', 'eileene', 'jave', 'kris', 'rachel', 'rudy', 'spike', 'singreed', 'sinpride', 'sinwrath']);
+            try { (typeof getSummonPool === 'function' ? getSummonPool() : []).forEach(c => { if (c && c.presetArt) _allyArtExclude.add(c.presetArt); if (c && c.id) _allyArtExclude.add(c.id); }); } catch (e) {}
             const map = new Map();
             CHAPTERS.forEach((chDef, ci) => {
                 chDef.waves.forEach((w, wi) => {
                     w.enemies.forEach(e => {
+                        if (_allyArtExclude.has(e.presetArt)) return;
                         if (!map.has(e.presetArt)) {
                             map.set(e.presetArt, { key: e.presetArt, name: e.name, element: e.element, weapon: e.weapon, icon: e.icon, skillName: e.skillName, maxHp: e.maxHp, atk: e.atk, size: e.size || 1, cdMax: e.cdMax, pattern: e.pattern, knockback: e.effect === 'knockback', waves: [] });
                         }
@@ -22085,7 +22089,7 @@ const SE_AUDIO = {
             list.filter(e => seenSet.has(e.key)).forEach(e => { // v778：未遭遇のモンスターは出さない
                 const div = document.createElement('div');
                 div.className = `relative rounded-xl p-1.5 text-center cursor-pointer border transition bg-slate-900 border-slate-700 hover:border-rose-400 ${enemyCollectionFocus === e.key ? 'ring-2 ring-rose-400' : ''}`;
-                div.innerHTML = `<div class="h-14 flex items-center justify-center overflow-hidden">${e.tint ? `<span style="filter:${e.tint}; display:inline-block;">${enemyArtHtml(e.artKey || e.key, 'h-14 w-auto object-contain', false)}</span>` : enemyArtHtml(e.artKey || e.key, 'h-14 w-auto object-contain', false)}</div><div class="text-[10px] font-bold text-slate-100 truncate">${enemyDexNameOf(e)}</div><div class="text-[9px] text-rose-300 truncate">${e.boss ? 'ボス・' : ''}${e.endless ? 'エンドレス' : 'STAGE ' + e.waves.join('・')}</div>`;
+                div.innerHTML = `<div class="h-14 flex items-center justify-center overflow-hidden">${e.tint ? `<span style="filter:${e.tint}; display:inline-block;">${enemyArtHtml(e.artKey || e.key, 'h-14 w-auto object-contain', false)}</span>` : enemyArtHtml(e.artKey || e.key, 'h-14 w-auto object-contain', false)}</div><div class="text-[10px] font-bold text-slate-100 truncate">${enemyDexNameOf(e)}</div><div class="text-[9px] text-rose-300 truncate">${e.boss ? 'ボス' : ''}${e.endless ? (e.boss ? '・エンドレス' : 'エンドレス') : ''}</div>`;
                 div.onclick = () => { enemyCollectionFocus = e.key; renderEnemyCollection(); };
                 grid.appendChild(div);
             });
@@ -22104,7 +22108,7 @@ const SE_AUDIO = {
                             ${isBoss ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-600 text-white font-black">FINAL BOSS</span>' : ''}${e.endless && e.boss ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-violet-600 text-white font-black">ENDLESS BOSS</span>' : ''}
                             ${e.knockback ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-500 text-black font-black">吹き飛ばし攻撃</span>' : ''}
                         </div>
-                        <div class="text-slate-300 mt-1">${elem.icon}${tt(elem.name)}${tk('s1311')} / ${weap.icon}${tt(weap.name)} / ${tk('s1312')} ${e.endless ? (e.boss ? tk('s1319') : tk('s1320')) : 'STAGE ' + e.waves.join('・')}</div>
+                        <div class="text-slate-300 mt-1">${elem.icon}${tt(elem.name)}${tk('s1311')} / ${weap.icon}${tt(weap.name)}${e.endless ? ` / ${tk('s1312')} ${e.boss ? tk('s1319') : tk('s1320')}` : ''}</div>
                         <div class="text-slate-400 mt-0.5">HP ${e.maxHp} ・ ATK ${e.atk} ・ ${tk('s1313')} ${e.size}×${e.size} ・ ${tk('s1314')} ${e.cdMax}${tk('s1315')}</div>
                         <div class="mt-1"><span class="text-rose-300 font-bold">『${tt(e.skillName)}』</span> <span class="text-slate-400">${tt(ENEMY_PATTERN_JP[e.pattern] || e.pattern)}</span></div>
                         <div class="text-slate-400 mt-1.5 leading-relaxed">${enemyProfileOf(e)}</div>
