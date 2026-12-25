@@ -960,6 +960,7 @@
             <button onclick="openNovel()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#38bdf8; color:#7dd3fc;">novel</button>
             <button onclick="enterEndlessFormation()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7; color:#d8b4fe;">endless</button>
             <button id="endless-resume-btn" onclick="resumeEndless()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98] hidden" style="--acc:#a855f7; color:#e9d5ff;">再開</button>
+                <button id="story-resume-btn" onclick="resumeStory()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.15em] transition duration-150 hover:brightness-110 active:scale-[0.98] hidden" style="color: #fde68a; border-color: #38bdf8; text-shadow: 0 2px 6px rgba(0,0,0,0.8);">ストーリー再開</button>
             <p id="endless-best-label" class="h-4 -my-1.5 text-center text-[11px] text-violet-300"></p>
             <button onclick="openDisciplineSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e879f9; color:#f5d0fe;">discipline</button>
             <button onclick="openExtraSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#f59e0b; color:#fcd34d;">extra battle</button>
@@ -1182,9 +1183,12 @@
     <div id="confirm-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-[#181b24] border border-slate-600 rounded-xl max-w-xs w-full p-5 text-center space-y-4">
             <p class="text-sm font-bold text-slate-200" data-i18n="h0130">戦闘を中断して、タイトル画面に戻りますか？</p>
-            <div class="flex gap-3">
-                <button onclick="closeConfirm()" class="flex-1 py-2 rounded-lg bg-slate-700 text-xs font-bold" data-i18n="h0061">キャンセル</button>
-                <button onclick="backToTitle()" class="flex-1 py-2 rounded-lg bg-red-600 text-white text-xs font-bold" data-i18n="h0075">タイトルに戻る</button>
+            <div class="flex flex-col gap-2">
+                <button id="confirm-story-suspend-btn" onclick="suspendStoryToTitle()" class="hidden w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">中断セーブしてタイトルに戻る</button>
+                <div class="flex gap-3">
+                    <button onclick="closeConfirm()" class="flex-1 py-2 rounded-lg bg-slate-700 text-xs font-bold" data-i18n="h0061">キャンセル</button>
+                    <button onclick="backToTitle()" class="flex-1 py-2 rounded-lg bg-red-600 text-white text-xs font-bold" data-i18n="h0075">タイトルに戻る</button>
+                </div>
             </div>
         </div>
     </div>
@@ -5436,7 +5440,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.969.948961';
+        const GAME_VERSION = '0.970.963760';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5445,7 +5449,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 969; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 970; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5535,7 +5539,7 @@ const SE_AUDIO = {
             loadPartyFromStorage();
             applyModeQuery(); // 0.847: ?release / ?dev で開始モードを指定（紹介用URL）
             refreshVersionLabels();
-            refreshEndlessResumeBtn();
+            refreshEndlessResumeBtn(); if (typeof refreshStoryResumeBtn === 'function') refreshStoryResumeBtn();
             const ebl = document.getElementById('endless-best-label');
             if (ebl) ebl.textContent = state.bestEndless > 0 ? `ABYSS BEST — B${state.bestEndless}F CLEARED` : '';
             createGridCells();
@@ -12235,6 +12239,84 @@ const SE_AUDIO = {
             location.reload();
         }
         function abandonEndless() { clearEndlessSuspend(); location.reload(); }
+        // ===== ストーリー中断セーブ（0.970 Pickleが修正：エンドレスと同じ仕組み） =====
+        const STORY_SUSPEND_KEY = 'terra_tactics_ex_story_suspend_v1';
+        function clearStorySuspend() { try { localStorage.removeItem(STORY_SUSPEND_KEY); } catch (e) {} }
+        function readStorySuspend() {
+            try {
+                const s = JSON.parse(localStorage.getItem(STORY_SUSPEND_KEY) || 'null');
+                return (s && s.v === 1 && s.chapterIndex >= 0 && s.waveIndex >= 0 && Array.isArray(s.allies) && s.allies.length && Array.isArray(s.enemies)) ? s : null;
+            } catch (e) { return null; }
+        }
+        function buildStorySnapshot() {
+            return {
+                v: 1,
+                chapterIndex: state.chapterIndex,
+                waveIndex: state.waveIndex,
+                turn: state.turn || 1,
+                cols: COLS,
+                rows: ROWS,
+                allies: JSON.parse(JSON.stringify(state.allies || [])),
+                enemies: JSON.parse(JSON.stringify(state.enemies || [])),
+                terrain: JSON.parse(JSON.stringify(state.terrain || [])),
+                _s2Gimmick: state._s2Gimmick ? JSON.parse(JSON.stringify(state._s2Gimmick)) : null,
+                _s3Gimmick: state._s3Gimmick ? JSON.parse(JSON.stringify(state._s3Gimmick)) : null,
+                _s2Shown: !!state._s2Shown,
+                _seatGateStep: state._seatGateStep || 0,
+                _s2GateOpen: !!state._s2GateOpen,
+                savedAt: Date.now()
+            };
+        }
+        function suspendStoryToTitle() {
+            try {
+                const snap = (state._battleStartDone && state.allies && state.allies.length) ? buildStorySnapshot() : (state._storyStartSnapshot || buildStorySnapshot());
+                if (snap) localStorage.setItem(STORY_SUSPEND_KEY, JSON.stringify(snap));
+            } catch (e) {}
+            closeConfirm();
+            location.reload();
+        }
+        function refreshStoryResumeBtn() {
+            const btn = document.getElementById('story-resume-btn');
+            if (!btn) return;
+            const snap = readStorySuspend();
+            if (snap) {
+                btn.textContent = tt('ストーリー再開') + ' (Ch ' + (snap.chapterIndex + 1) + '-' + (snap.waveIndex + 1) + ' T' + (snap.turn || 1) + ')';
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+        function resumeStory() {
+            const snap = readStorySuspend();
+            if (!snap) { refreshStoryResumeBtn(); return; }
+            try {
+                state.isEndless = false;
+                state.gameMode = 'story';
+                state.chapterIndex = snap.chapterIndex;
+                state.waveIndex = snap.waveIndex;
+                state.turn = snap.turn || 1;
+                state.allies = JSON.parse(JSON.stringify(snap.allies));
+                state.enemies = JSON.parse(JSON.stringify(snap.enemies));
+                state.terrain = JSON.parse(JSON.stringify(snap.terrain || []));
+                state._s2Gimmick = snap._s2Gimmick || null;
+                state._s3Gimmick = snap._s3Gimmick || null;
+                state._s2Shown = !!snap._s2Shown;
+                state._seatGateStep = snap._seatGateStep || 0;
+                state._s2GateOpen = !!snap._s2GateOpen;
+                state._battleStartDone = true;
+                state.phase = 'PLAYER_IDLE';
+                if (typeof setBoardSize === 'function' && snap.cols && snap.rows) setBoardSize(snap.cols, snap.rows);
+                const ts = document.getElementById('title-screen'); if (ts) ts.classList.add('hidden');
+                const gs = document.getElementById('game-screen'); if (gs) gs.classList.remove('hidden');
+                const ch = document.getElementById('chapter-screen'); if (ch) ch.classList.add('hidden');
+                if (typeof updateHeaderTitle === 'function') updateHeaderTitle();
+                if (typeof renderAll === 'function') renderAll();
+                if (typeof showFloatingText === 'function') showFloatingText(COLS / 2, 4.2, tt('中断から再開しました'), '#7dd3fc', '16px', 2000);
+            } catch (e) {
+                clearStorySuspend();
+                refreshStoryResumeBtn();
+            }
+        }
         function refreshEndlessResumeBtn() {
             const btn = document.getElementById('endless-resume-btn');
             if (!btn) return;
@@ -12324,7 +12406,7 @@ const SE_AUDIO = {
                 const maxHp = Math.round(c.maxHp * levelMult(c.id));
                 return { ...JSON.parse(JSON.stringify(c)), maxHp, atk: Math.round(c.atk * levelMult(c.id)), level: effectiveLevelOf(c.id), hp: Math.max(0, Math.min(maxHp, (p.hp === undefined ? maxHp : p.hp))), sb: p.sb || 0, powerBoost: 0, buffAtk: 1, buffTurns: 0, x: idx + 1, y: 6 };
             }).filter(Boolean);
-            if (!state.allies.length) { document.getElementById('title-screen').classList.remove('hidden'); refreshEndlessResumeBtn(); return; }
+            if (!state.allies.length) { document.getElementById('title-screen').classList.remove('hidden'); refreshEndlessResumeBtn(); if (typeof refreshStoryResumeBtn === 'function') refreshStoryResumeBtn(); return; }
             if (Array.isArray(snap.partyIds) && snap.partyIds.length) state.partyIds = snap.partyIds.slice();
             state._runHp = Object.assign({}, snap.runHp || {});
             noteRunHp(); // 台帳（控え分含む）を復元し、出撃メンバーのHPを同期する。全滅・残り1人の判定は戦闘開始シーケンス側（descend と同一）で行う
@@ -12919,6 +13001,7 @@ const SE_AUDIO = {
             if (state._randomSpawn || (state.endlessFloor === 0 && !state.extra && !state.tutorial)) { state._randomSpawn = false; randomizeAllySpawns(); }
             if (waveData.allySpots) applyAllySpots(waveData); // v812: 分断盤面の味方配置（ランダム配置の上書き）
             spawnWaveClone(state.allies); // ラントの分身はWAVE開始時からプレイアブル＋1として付く
+            if (!state.isEndless && state.gameMode !== 'endless' && state.chapterIndex >= 0 && state.waveIndex >= 0 && !state.ceremony && typeof buildStorySnapshot === 'function') { try { state._storyStartSnapshot = buildStorySnapshot(); } catch (e) {} }
 
             buildTraitIndex();
             // v437: 酒バフはセットアップでは適用しない（コイントス前に出てしまうため）。
@@ -20256,7 +20339,7 @@ const SE_AUDIO = {
             const layer = document.getElementById('tutorial-layer');
             if (layer) layer.innerHTML = '';
             document.getElementById('title-screen').classList.remove('hidden');
-            refreshEndlessResumeBtn();
+            refreshEndlessResumeBtn(); if (typeof refreshStoryResumeBtn === 'function') refreshStoryResumeBtn();
             resetGame();
         }
 
@@ -24527,7 +24610,14 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
 
         
         
-        function confirmRetry() { document.getElementById('confirm-modal').classList.remove('hidden'); }
+        function confirmRetry() {
+            const sb = document.getElementById('confirm-story-suspend-btn');
+            if (sb) {
+                const isStoryBattle = (!state.isEndless && state.gameMode !== 'endless' && state.chapterIndex >= 0 && state.waveIndex >= 0 && state.allies && state.allies.length > 0 && state.enemies && state.enemies.length > 0 && !state.ceremony && !state.isCollab && !state.isTrial && !state.isDiscipline && !state.isFree);
+                sb.classList.toggle('hidden', !isStoryBattle);
+            }
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
         function closeConfirm() { document.getElementById('confirm-modal').classList.add('hidden'); }
         function backToTitle() {
             closeConfirm();
