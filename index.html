@@ -5436,7 +5436,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.966.327946';
+        const GAME_VERSION = '0.967.816156';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5445,7 +5445,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 966; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 967; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -12814,6 +12814,27 @@ const SE_AUDIO = {
                 const bossE = state.enemies.find(e => e.isBoss) || state.enemies[0];
                 const form = generateWallFormation(COLS, ROWS, domEl, { bossCell: bossE ? { x: bossE.x, y: bossE.y } : null, extraBlocked: blockedCells });
                 form.cells.forEach(c => state.terrain.push(c));
+            }
+            // 0.967 (Pickleが修正): Ch10以降（rock 2個以下・壁/障壁なし）の既存コピペrockを毎戦ランダム2〜3個（中央寄り y=2〜6）へ置換
+            if (state.chapterIndex >= 9) {
+                const _rocks = state.terrain.filter(t => t.type === 'rock');
+                const _hasWall = state.terrain.some(t => isWallTerrain(t) || t.type === 'barrier' || t.type === 'door');
+                if (_rocks.length <= 2 && !_hasWall) {
+                    state.terrain = state.terrain.filter(t => t.type !== 'rock');
+                    const _occ = new Set();
+                    state.terrain.forEach(t => _occ.add(t.x + ',' + t.y));
+                    state.enemies.forEach(e => { const s = e.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) _occ.add((e.x + dx) + ',' + (e.y + dy)); });
+                    const _cands = [];
+                    const _yMax = Math.min(6, ROWS - 3);
+                    for (let x = 0; x < COLS; x++) for (let y = 2; y <= _yMax; y++) {
+                        if (!_occ.has(x + ',' + y)) _cands.push({ x, y });
+                    }
+                    const _count = Math.min(_cands.length, Math.random() < 0.5 ? 2 : 3);
+                    for (let i = 0; i < _count; i++) {
+                        const pick = _cands.splice(Math.floor(Math.random() * _cands.length), 1)[0];
+                        state.terrain.push({ type: 'rock', x: pick.x, y: pick.y });
+                    }
+                }
             }
             if (!waveData.noShuffle) randomizeWaveLayout(); // v812: 分断盤面は敵配置をシャッフルしない
             state.mimicPresent = state.enemies.some(e => e.presetArt === 'en_mimic');
