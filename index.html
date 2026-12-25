@@ -5438,7 +5438,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.972.732782';
+        const GAME_VERSION = '0.973.476292';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5447,7 +5447,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 972; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 973; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10059,16 +10059,60 @@ const SE_AUDIO = {
                     (state.terrain || []).forEach(t => _occ.add(t.x + ',' + t.y));
                     (state.allies || []).forEach(a => { if (a.hp > 0) _occ.add(a.x + ',' + a.y); });
                     (state.enemies || []).forEach(e => { if (e.hp > 0) { const s = e.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) _occ.add((e.x + dx) + ',' + (e.y + dy)); } });
-                    const _cands = [];
-                    for (let x = 1; x < COLS - 1; x++) for (let y = 2; y <= Math.min(7, ROWS - 2); y++) {
-                        if (!_occ.has(x + ',' + y)) _cands.push({ x, y });
-                    }
-                    if (_cands.length) {
-                        const _p = _cands[Math.floor(Math.random() * _cands.length)];
-                        state.terrain.push({ type: 'wall', element: 'fire', x: _p.x, y: _p.y, hp: 2, _furnace: true });
-                        if (typeof renderTerrain === 'function') renderTerrain();
-                        try { playSE('rock'); } catch (e) {}
-                        if (typeof showFloatingText === 'function') showFloatingText(_p.x + 0.5, _p.y - 0.2, tt('炉壁がせり上がった！'), '#fdba74', '14px', 2000);
+                    // 0.973 (Pickleが修正): 11-6（炉の広間）は順番どおり横列/縦列の仕切り壁（切れ目あり）がせり上がる
+                    const _w116Patterns = {
+                        2: [[0,5],[2,5],[3,5],[4,5],[5,5],[7,5]],
+                        3: [[3,1],[3,3],[3,4],[3,5],[3,6],[3,8]],
+                        4: [[0,3],[1,3],[3,3],[4,3],[6,3],[7,3]],
+                        5: [[4,1],[4,2],[4,3],[4,5],[4,6],[4,7]]
+                    };
+                    if (_wIdx === 5 && _w116Patterns[state.turn]) {
+                        let _placed = 0;
+                        _w116Patterns[state.turn].forEach(([_px, _py]) => {
+                            if (_px < 0 || _py < 0 || _px >= COLS || _py >= ROWS) return;
+                            if (_occ.has(_px + ',' + _py)) return;
+                            state.terrain.push({ type: 'wall', element: 'fire', x: _px, y: _py, hp: 2, _furnace: true });
+                            _occ.add(_px + ',' + _py);
+                            _placed++;
+                        });
+                        if (_placed > 0) {
+                            if (typeof renderTerrain === 'function') renderTerrain();
+                            try { playSE('rock'); } catch (e) {}
+                            if (typeof showFloatingText === 'function') showFloatingText(COLS / 2, 4.2, tt('仕切りの炉壁がせり上がった！'), '#fdba74', '15px', 2400);
+                        }
+                    } else if (_wIdx === 4) {
+                        // 0.973 (Pickleが修正): 11-5（ドラン戦）は2Tごとにドランの周囲へ「上下」⇔「左右」交互の炉壁をせり上げる
+                        const _doran = (state.enemies || []).find(e => e.hp > 0 && ((e.name && String(e.name).includes('ドラン')) || (e.id && String(e.id).toLowerCase().includes('doran')) || e._nonKill));
+                        if (_doran) {
+                            const _phase = Math.floor((state.turn - 1) / 2) % 2; // 0: 上下に壁（左右空き）, 1: 左右に壁（上下空き）
+                            const _offsets = _phase === 0 ? [[0,-1],[0,1]] : [[-1,0],[1,0]];
+                            let _placed = 0;
+                            _offsets.forEach(([_dx, _dy]) => {
+                                const _px = _doran.x + _dx, _py = _doran.y + _dy;
+                                if (_px < 0 || _py < 0 || _px >= COLS || _py >= ROWS) return;
+                                if (_occ.has(_px + ',' + _py)) return;
+                                state.terrain.push({ type: 'wall', element: 'fire', x: _px, y: _py, hp: 2, _furnace: true });
+                                _occ.add(_px + ',' + _py);
+                                _placed++;
+                            });
+                            if (_placed > 0) {
+                                if (typeof renderTerrain === 'function') renderTerrain();
+                                try { playSE('rock'); } catch (e) {}
+                                if (typeof showFloatingText === 'function') showFloatingText(_doran.x + 0.5, _doran.y - 0.3, tt(_phase === 0 ? '炉壁が上下を塞いだ！' : '炉壁が左右を塞いだ！'), '#fdba74', '14px', 2100);
+                            }
+                        }
+                    } else {
+                        const _cands = [];
+                        for (let x = 1; x < COLS - 1; x++) for (let y = 2; y <= Math.min(7, ROWS - 2); y++) {
+                            if (!_occ.has(x + ',' + y)) _cands.push({ x, y });
+                        }
+                        if (_cands.length) {
+                            const _p = _cands[Math.floor(Math.random() * _cands.length)];
+                            state.terrain.push({ type: 'wall', element: 'fire', x: _p.x, y: _p.y, hp: 2, _furnace: true });
+                            if (typeof renderTerrain === 'function') renderTerrain();
+                            try { playSE('rock'); } catch (e) {}
+                            if (typeof showFloatingText === 'function') showFloatingText(_p.x + 0.5, _p.y - 0.2, tt('炉壁がせり上がった！'), '#fdba74', '14px', 2000);
+                        }
                     }
                 }
             }
