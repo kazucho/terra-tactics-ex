@@ -5436,7 +5436,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.967.816156';
+        const GAME_VERSION = '0.968.124291';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5445,7 +5445,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 967; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 968; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -12814,6 +12814,41 @@ const SE_AUDIO = {
                 const bossE = state.enemies.find(e => e.isBoss) || state.enemies[0];
                 const form = generateWallFormation(COLS, ROWS, domEl, { bossCell: bossE ? { x: bossE.x, y: bossE.y } : null, extraBlocked: blockedCells });
                 form.cells.forEach(c => state.terrain.push(c));
+            }
+            // 0.968 (Pickleが修正): 全灯ステージで namelamp を個数維持のまま毎戦ランダム配置（敵・既存地形と重複ゼロ、できる限り敵/他の灯から距離>=2）
+            {
+                const _lamps = state.terrain.filter(t => t.type === 'namelamp');
+                if (_lamps.length > 0) {
+                    const _lCount = _lamps.length;
+                    state.terrain = state.terrain.filter(t => t.type !== 'namelamp');
+                    const _lOcc = new Set();
+                    state.terrain.forEach(t => _lOcc.add(t.x + ',' + t.y));
+                    const _eCells = [];
+                    state.enemies.forEach(e => { const s = e.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) { _lOcc.add((e.x + dx) + ',' + (e.y + dy)); _eCells.push({ x: e.x + dx, y: e.y + dy }); } });
+                    const _yLo = Math.min(3, Math.max(0, ROWS - 1));
+                    const _yHi = Math.min(7, Math.max(_yLo, ROWS - 2));
+                    const _minDistE = (x, y) => _eCells.length ? Math.min(..._eCells.map(c => Math.abs(c.x - x) + Math.abs(c.y - y))) : 99;
+                    const _picked = [];
+                    const _tryPick = (minE, minL) => {
+                        const _cs = [];
+                        for (let x = 0; x < COLS; x++) for (let y = _yLo; y <= _yHi; y++) {
+                            if (_lOcc.has(x + ',' + y)) continue;
+                            if (_picked.some(p => p.x === x && p.y === y)) continue;
+                            if (_minDistE(x, y) < minE) continue;
+                            if (_picked.some(p => Math.abs(p.x - x) + Math.abs(p.y - y) < minL)) continue;
+                            _cs.push({ x, y });
+                        }
+                        while (_picked.length < _lCount && _cs.length) {
+                            const p = _cs.splice(Math.floor(Math.random() * _cs.length), 1)[0];
+                            if (_picked.some(q => Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < minL)) continue;
+                            _picked.push(p);
+                        }
+                    };
+                    _tryPick(2, 2);
+                    if (_picked.length < _lCount) _tryPick(1, 2);
+                    if (_picked.length < _lCount) _tryPick(1, 1);
+                    _picked.forEach(p => state.terrain.push({ type: 'namelamp', x: p.x, y: p.y, hp: 3 }));
+                }
             }
             // 0.967 (Pickleが修正): Ch10以降（rock 2個以下・壁/障壁なし）の既存コピペrockを毎戦ランダム2〜3個（中央寄り y=2〜6）へ置換
             if (state.chapterIndex >= 9) {
