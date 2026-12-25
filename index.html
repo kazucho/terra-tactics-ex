@@ -5438,7 +5438,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.974.403835';
+        const GAME_VERSION = '0.975.782423';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5447,7 +5447,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 974; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 975; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -12369,13 +12369,24 @@ const SE_AUDIO = {
                 state._seatGateStep = snap._seatGateStep || 0;
                 state._s2GateOpen = !!snap._s2GateOpen;
                 state._battleStartDone = true;
+            if (!state.isEndless && state.gameMode !== 'endless' && state.chapterIndex >= 0 && state.waveIndex >= 0 && !state.ceremony && typeof buildStorySnapshot === 'function') { try { state._storyStartSnapshot = buildStorySnapshot(); } catch (e) {} }
                 state.phase = 'PLAYER_IDLE';
                 if (typeof setBoardSize === 'function' && snap.cols && snap.rows) setBoardSize(snap.cols, snap.rows);
+                state.battleStarted = true;
                 const ts = document.getElementById('title-screen'); if (ts) ts.classList.add('hidden');
                 const gs = document.getElementById('game-screen'); if (gs) gs.classList.remove('hidden');
                 const ch = document.getElementById('chapter-screen'); if (ch) ch.classList.add('hidden');
-                if (typeof updateHeaderTitle === 'function') updateHeaderTitle();
+                if (typeof updateBoardAmbience === 'function') updateBoardAmbience();
+                try {
+                    const _bg = (typeof waveBgFor === 'function') ? waveBgFor(state.waveIndex) : null;
+                    if (_bg && typeof applyBoardBg === 'function') applyBoardBg(_bg);
+                } catch (e) {}
+                if (typeof markEnemiesSeen === 'function') markEnemiesSeen();
+                if (typeof buildTraitIndex === 'function') buildTraitIndex();
+                if (typeof calculateEnemyDangerZones === 'function') calculateEnemyDangerZones();
+                if (typeof updateHeaderUI === 'function') updateHeaderUI();
                 if (typeof renderAll === 'function') renderAll();
+                try { if (typeof startBGM === 'function') startBGM('battle'); } catch (e) {}
                 if (typeof showFloatingText === 'function') showFloatingText(COLS / 2, 4.2, tt('中断から再開しました'), '#7dd3fc', '16px', 2000);
             } catch (e) {
                 clearStorySuspend();
@@ -13199,6 +13210,7 @@ const SE_AUDIO = {
                 await sleep(500);
                 state.noTurnIncrement = true;
                 state._battleStartDone = true;
+            if (!state.isEndless && state.gameMode !== 'endless' && state.chapterIndex >= 0 && state.waveIndex >= 0 && !state.ceremony && typeof buildStorySnapshot === 'function') { try { state._storyStartSnapshot = buildStorySnapshot(); } catch (e) {} }
                 try { if (isVsBattle()) { vsMemo.introGate = false; vsPumpFlow(); playSE('gong_start'); } } catch (e) {}
                 proceedToEnemyTurn();
             }
