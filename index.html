@@ -9510,6 +9510,36 @@ const SE_AUDIO = {
            入力：lines=[{icon, name, text, shadow?}（バナー行。shadow 真で影色表示、v823） | {board:{x,y}, text, color, size, minMs}（盤面行）]。text/name は呼び出し側で翻訳済み（tk/tt）。
            約束：1行ずつ表示し、各行は表示時間（バナー max(3000, 文字数×90)／盤面 showEventLine の戻り値）だけ sleepFx 相当で待つ。バナー行はタップ／クリックで即座に次行へ進める（その行の残り時間を飛ばす）。全体を trackPresentation に登録し、後続画面が追い越さない。ゲーム状態を変更しない。乱数を消費しない。
            呼び出し元：extra2GuestSupport（シンフォギア要請／このすばW2浄化／トライガン各イベント）／trigunIntrusionCheck／nonKillStopCheck／storyEventSupport。 */
+        function splitDialoguePages(text, threshold = 32) {
+            const s = String(text ?? '').trim();
+            if (!s || s.length < threshold) return [s];
+            const isJp = /。/.test(s);
+            const parts = [];
+            let buf = '';
+            let depth = 0;
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (ch === '「' || ch === '『' || ch === '（' || ch === '(') depth++;
+                else if (ch === '」' || ch === '』' || ch === '）' || ch === ')') depth = Math.max(0, depth - 1);
+                if (depth === 0 && isJp && ch === '。') {
+                    const p = buf.trim();
+                    if (p) parts.push(p);
+                    buf = '';
+                    continue;
+                }
+                if (depth === 0 && !isJp && ch === '.' && (i + 1 >= s.length || s[i + 1] === ' ')) {
+                    const p = buf.trim();
+                    if (p) parts.push(p);
+                    buf = '';
+                    while (i + 1 < s.length && s[i + 1] === ' ') i++;
+                    continue;
+                }
+                buf += ch;
+            }
+            const tail = buf.trim();
+            if (tail) parts.push(tail);
+            return parts.length >= 2 ? parts : [s];
+        }
         async function playStageEventLines(lines) {
             const seq = (async () => {
                 for (const ln of (lines || [])) {
@@ -9518,16 +9548,19 @@ const SE_AUDIO = {
                         await sleepFx(bms);
                         continue;
                     }
-                    const ms = Math.max(3000, String(ln.text).length * 90);
-                    const el = buildGuestBannerEl(ln.icon, ln.name, ln.text, true, !!ln.shadow);
-                    if (!el) { await sleepFx(ms); continue; }
-                    popupLayer.appendChild(el);
-                    await new Promise(res => {
-                        let done = false;
-                        const finish = () => { if (done) return; done = true; try { el.remove(); } catch (e) {} res(); };
-                        el.addEventListener('click', finish);
-                        setTimeout(finish, ms * (typeof fxScale === 'function' ? fxScale() : 1));
-                    });
+                    const pages = splitDialoguePages(ln.text);
+                    for (const pageText of pages) {
+                        const ms = Math.max(3000, String(pageText).length * 90);
+                        const el = buildGuestBannerEl(ln.icon, ln.name, pageText, true, !!ln.shadow);
+                        if (!el) { await sleepFx(ms); continue; }
+                        popupLayer.appendChild(el);
+                        await new Promise(res => {
+                            let done = false;
+                            const finish = () => { if (done) return; done = true; try { el.remove(); } catch (e) {} res(); };
+                            el.addEventListener('click', finish);
+                            setTimeout(finish, ms * (typeof fxScale === 'function' ? fxScale() : 1));
+                        });
+                    }
                 }
             })();
             await trackPresentation(seq);
