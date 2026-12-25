@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.963.209927（2026-12-25、Pickleが修正）
+
+- **名の灯（`namelamp`）＆ `lampFinal` 追加・自動回復撤廃**：会話に合わせて Ch10-4・5・6 に各2個、Ch15-5 に7個、Ch15-6 に5個を配置し、`s2Gimmick: lampFinal`（全灯消滅で敗北・隣接敵で減少）を付与。あわせて `s2GimmickTurnStartCheck()` の味方隣接による灯自動回復を撤廃し、青→黄→赤→消灯の一方通行に変更（敵・既存地形と重複ゼロ）。
+
 ## 0.962.387290（2026-12-25、Pickleが修正）
 
 - **特殊地形アセット7枚実装**：`namelamp`（青HP3→黄HP2→赤HP1→消灯 `namelampoff`）、`crestmark`、`guardianmark`、`s3flag` を専用透過 WebP で `TERRAIN_ART`・`renderTerrain()` へ組み込み。
