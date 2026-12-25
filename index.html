@@ -4013,6 +4013,13 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             dooropen: 'assets/6fc1bb2c304a35a2.webp',
             wedge: 'assets/18f0482f612e2b0b.webp',
             seat: 'assets/4e88d2cf01de72a9.webp',
+            namelamp_hp3: 'assets/bf3c7de1f5acff81.webp',
+            namelamp_hp2: 'assets/544fa275ebf9b4ec.webp',
+            namelamp_hp1: 'assets/5438bceb777daf30.webp',
+            namelampoff: 'assets/55a4a321ed9efb52.webp',
+            crestmark: 'assets/a5cbfdef6efb5cdc.webp',
+            guardianmark: 'assets/5a7159e8a62a933c.webp',
+            s3flag: 'assets/f8e741ede13c7147.webp',
             wall_earth_hp3: 'assets/8da22bb13640108a.webp',
             wall_earth_hp2: 'assets/c50c03202f44348d.webp',
             wall_earth_hp1: 'assets/2757eff7e1e6f3e0.webp',
@@ -5429,7 +5436,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.961.221143';
+        const GAME_VERSION = '0.962.387290';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5438,7 +5445,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 961; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 962; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -23435,7 +23442,8 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
             const used = new Set();
             state.terrain.forEach(t => {
                 const wallKey = isWallTerrain(t) ? (t.type === 'barrier' ? 'wall_barrier' : 'wall_' + ((t.element || 'earth') === 'earth' && t.fist ? 'earthfist' : (t.element || 'earth'))) + '_hp' + Math.max(1, Math.min(3, t.hp == null ? 3 : t.hp)) : null;
-                const tArt = wallKey ? TERRAIN_ART[wallKey] : TERRAIN_ART[t.type];
+                const lampKey = t.type === 'namelamp' ? 'namelamp_hp' + Math.max(1, Math.min(3, t.hp == null ? 3 : t.hp)) : null;
+                const tArt = wallKey ? TERRAIN_ART[wallKey] : (lampKey ? TERRAIN_ART[lampKey] : TERRAIN_ART[t.type]);
                 const tSrc = Array.isArray(tArt) ? tArt[(t.x * 7 + t.y * 13) % tArt.length] : tArt;
                 const tkey = t.x + ',' + t.y + ',' + t.type + ',' + (t.element || '') + ',' + (t.fist ? 'fist' : '') + ',' + (t.hp == null ? '' : t.hp);
                 let el = existing.get(tkey);

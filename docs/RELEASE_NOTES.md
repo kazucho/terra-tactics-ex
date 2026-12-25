@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.962.387290（2026-12-25、Pickleが修正）
+
+- **特殊地形アセット7枚実装**：`namelamp`（青HP3→黄HP2→赤HP1→消灯 `namelampoff`）、`crestmark`、`guardianmark`、`s3flag` を専用透過 WebP で `TERRAIN_ART`・`renderTerrain()` へ組み込み。
+
 ## 0.961.221143（2026-12-25、Pickleが修正）
 
 - **会話バナーのアイコン左上固定**：`buildGuestBannerEl()` の `align-items:center` を `align-items:flex-start` に変更し、セリフの行数に関わらずアイコン位置がブレないよう整理。
