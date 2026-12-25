@@ -5438,7 +5438,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.971.605220';
+        const GAME_VERSION = '0.972.732782';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5447,7 +5447,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 971; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 972; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10049,6 +10049,29 @@ const SE_AUDIO = {
             await ch8WedgePulseCheck(); // v822: Chapter 8 楔の名喰い圧力
             ch8ThresholdCheck(); // v822: Chapter 8 無名の王の増援
             await s2GimmickTurnStartCheck(); // 0.894: シーズン2ギミック（目的表示・灯の回復・席門判定）
+            // 0.972 (Pickleが修正): Ch11（旧工房跡）の炉壁せり上がりギミック（11-1〜3: 3T / 11-4〜5: 2T / 11-6: 1T）
+            if (state.chapterIndex === 10 && !state.isEndless && state.turn >= 2 && state.allies && state.allies.length && state.enemies && state.enemies.length) {
+                const _wIdx = state.waveIndex || 0;
+                const _interval = _wIdx <= 2 ? 3 : (_wIdx <= 4 ? 2 : 1);
+                if (state._furnaceTurn !== state.turn && ((state.turn - 1) % _interval === 0)) {
+                    state._furnaceTurn = state.turn;
+                    const _occ = new Set();
+                    (state.terrain || []).forEach(t => _occ.add(t.x + ',' + t.y));
+                    (state.allies || []).forEach(a => { if (a.hp > 0) _occ.add(a.x + ',' + a.y); });
+                    (state.enemies || []).forEach(e => { if (e.hp > 0) { const s = e.size || 1; for (let dx = 0; dx < s; dx++) for (let dy = 0; dy < s; dy++) _occ.add((e.x + dx) + ',' + (e.y + dy)); } });
+                    const _cands = [];
+                    for (let x = 1; x < COLS - 1; x++) for (let y = 2; y <= Math.min(7, ROWS - 2); y++) {
+                        if (!_occ.has(x + ',' + y)) _cands.push({ x, y });
+                    }
+                    if (_cands.length) {
+                        const _p = _cands[Math.floor(Math.random() * _cands.length)];
+                        state.terrain.push({ type: 'wall', element: 'fire', x: _p.x, y: _p.y, hp: 2, _furnace: true });
+                        if (typeof renderTerrain === 'function') renderTerrain();
+                        try { playSE('rock'); } catch (e) {}
+                        if (typeof showFloatingText === 'function') showFloatingText(_p.x + 0.5, _p.y - 0.2, tt('炉壁がせり上がった！'), '#fdba74', '14px', 2000);
+                    }
+                }
+            }
             await s3GimmickTurnStartCheck(); // 0.903: シーズン3ギミック（旗取り・大将動揺）
         }
         /* 【契約】s2GimmickTurnStartCheck() / s2SeatGateCheck() / s2GimmickEnemyTurnEnd()（0.894 シーズン2ギミック）
