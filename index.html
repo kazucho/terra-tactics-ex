@@ -1326,7 +1326,7 @@
             lakeknight: { name: '湖の騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '湖の騎士', desc: '湖の騎士。湖光の斬撃で敵を濡らして弱らせ、味方の状態異常を解く。折れぬ剣で致命傷を一度だけ耐える。' },
             sunknight: { name: '太陽の騎士', moveTime: 5.0, directMult: 1.2, skillPowerMult: 1.25, badge: '太陽の騎士', desc: '太陽の騎士。序盤に力を増し、傷つくほど燃え上がる。陽焔の断で敵を焼き払う。' },
             grailknight: { name: '聖杯騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.25, badge: '聖杯騎士', desc: 'ペルシヴァルの進化形。雷槍の聖杯騎士。血涙の聖槍で縦3列を貫き、中心の列は障壁と強化を剥がす。聖杯の雫が溜まると味方全体を癒す。' },
-            royalknight: { name: '王国騎士団長', moveTime: 3.5, directMult: 1.2, skillPowerMult: 1.05, badge: '王国騎士団長', desc: 'カイトの進化形。王国の騎士団を束ねる白銀の団長。重騎士の堅牢さに守護とシールドバッシュを備え、王剣の一閃は広範囲を薙ぎ払う。' },
+            royalknight: { name: '王国騎士団長', moveTime: 3.5, directMult: 1.2, skillPowerMult: 1.2, badge: '王国騎士団長', desc: 'カイトの進化形。王国の騎士団を束ねる白銀の団長。重騎士の堅牢さに守護とシールドバッシュ、鞘の加護（毎ターン最大HP8%回復）を備え、王剣の一閃は広範囲を薙ぎ払う。' },
             swordmaster: { name: '剣聖', moveTime: 5.5, directMult: 1.2, skillPowerMult: 1.1, badge: '剣聖', desc: 'バルガスの進化形。重鎧と盾を捨て去り、片手剣一本に全てを懸ける剣聖。極めた見切りで敵の攻撃をかわして反撃し、絶影クロスで影をも断つ。' },
             windscout: { name: '風霊の斥候', moveTime: 7.0, directMult: 0.8, skillPowerMult: 1.0, badge: '風霊の斥候', desc: 'スズの進化形。風の精霊に愛され、味方1体越しにターミナルアタックを放ち、直線を駆け抜ける8連の風霊連斬を持つ。' },
             highpriestess: { name: '大神官長', moveTime: 5.0, directMult: 0.35, skillPowerMult: 1.5, badge: '大神官長', desc: 'ミリアの進化形。王国聖堂院の大神官長。大聖光は広く味方を癒し、聖なる加護の盾と一度だけの自動蘇生を授ける。' },
@@ -1497,7 +1497,7 @@
             lakeknight: { crit: 10, counter: 0.8, indomitable: true, twinSteam: true },
             sunknight: { crit: 15, burn: 0.3, desperate: true, sunBless: true, twinSteam: true },
             grailknight: { crit: 10, grail: true },
-            royalknight: { crit: 5, guard: 0.6, shieldbash: 0.2 },
+            royalknight: { crit: 5, guard: 0.6, shieldbash: 0.2, scabbardRegen: 0.08 },
             swordmaster: { crit: 15 },
             windscout: { crit: 35, slip: 0.08, allyTrick: true },
             highpriestess: { crit: 10, healShield: 0.15, archRevive: true, holybane: true },
@@ -1712,6 +1712,8 @@
         function wraithBonusMult(skillInfo, enemy) { return (skillInfo && skillInfo.wraithBonus && isWraithUnit(enemy)) ? skillInfo.wraithBonus : 1; }
         function legendMult(ally, enemy) { if (!ally._legendMult) buildTraitIndex(); return ally._legendMult ? ally._legendMult(enemy) : 1; }
         function legendSkillMult(ally, enemy) { if (!ally._legendSkillMult) buildTraitIndex(); return ally._legendSkillMult ? ally._legendSkillMult(enemy) : 1; }
+        // 0.952: Pickleが修正 — s1（カイト）・s4（レン）の「勇者の資質」を実装（Lv1=1.00、以降1Lvごとに+1%、最大+30%）
+        function heroAptitudeMult(ally) { if (!ally) return 1; const bid = charBaseId(ally); if (bid !== 's1' && bid !== 's4') return 1; const lv = Math.max(1, ally.level || (typeof effectiveLevelOf === 'function' ? effectiveLevelOf(bid) : 1)); return 1 + Math.min(0.30, (lv - 1) * 0.01); }
         const JOB_MITIGATION = { knight: 0.75, royalknight: 0.75 };
         function jobMitigationOf(ally) { return JOB_MITIGATION[ally.job] || 1.0; }
         function toughMult(ally) { if (ally._toughMult === undefined) buildTraitIndex(); return ally._toughMult !== undefined ? ally._toughMult : 1; }
@@ -3750,6 +3752,13 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
                 desc: '上下左右2マスまでの敵に、小さな魔力弾を8連射する',
                 getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 2; d++) { arr.push({x: ux, y: uy - d}, {x: ux, y: uy + d}, {x: ux - d, y: uy}, {x: ux + d, y: uy}); } return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); }
             },
+            excalibur_cross: { // 0.952: Pickleが修正 — 進化カイト専用スキル（バルガス進化前の grand_cross とは分離）
+                name: '十字2マス＋斜め・聖剣エクスカリバー',
+                type: 'damage',
+                mult: 2.15,
+                desc: '自分中心の十字2マスと斜めに王剣の渾身の一撃を薙ぎ払う',
+                getCells: (ux, uy) => { const arr = []; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); arr.push({x: ux + 1, y: uy + 1}, {x: ux + 1, y: uy - 1}, {x: ux - 1, y: uy + 1}, {x: ux - 1, y: uy - 1}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); }
+            },
             grand_cross: {
                 name: '十字1マス・グランドクロス',
                 type: 'damage',
@@ -5422,7 +5431,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.951.221143';
+        const GAME_VERSION = '0.952.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5431,7 +5440,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 951; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 952; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -17080,7 +17089,7 @@ const SE_AUDIO = {
                             const multiTileBonus = 1 + (hitTiles - 1) * 0.25;
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            let dmg = Math.round(ally.atk * skillInfo.mult * skillCellMultOf(skillInfo, ally, enemy) * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * pairGriefMult(ally) * terrainMult(ally, enemy) * wraithBonusMult(skillInfo, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy) * rangeTraitMult(ally, enemy) * swingMult(ally) * atkDownMult(ally));
+                            let dmg = Math.round(ally.atk * skillInfo.mult * skillCellMultOf(skillInfo, ally, enemy) * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * pairGriefMult(ally) * terrainMult(ally, enemy) * wraithBonusMult(skillInfo, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy) * heroAptitudeMult(ally) * rangeTraitMult(ally, enemy) * swingMult(ally) * atkDownMult(ally));
                             dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
                             applyDeathMark(ally, enemy);
@@ -17114,7 +17123,7 @@ const SE_AUDIO = {
                                 const multiTileBonus = 1 + (hitTiles - 1) * 0.25;
                                 const comboMult = addCombo(1);
                                 const critS = rollCrit(ally);
-                                let dmg = Math.round(ally.atk * mult * skillInfo.mult * skillCellMultOf(skillInfo, ally, enemy) * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * pairGriefMult(ally) * terrainMult(ally, enemy) * wraithBonusMult(skillInfo, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy) * rangeTraitMult(ally, enemy) * swingMult(ally) * atkDownMult(ally));
+                                let dmg = Math.round(ally.atk * mult * skillInfo.mult * skillCellMultOf(skillInfo, ally, enemy) * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * pairGriefMult(ally) * terrainMult(ally, enemy) * wraithBonusMult(skillInfo, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy) * heroAptitudeMult(ally) * rangeTraitMult(ally, enemy) * swingMult(ally) * atkDownMult(ally));
                                 if (jokerMult(ally) === 10) { dmg *= 10; showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.9, 'JOKER!', '#f0abfc', '17px'); }
                                 const wasAliveS = enemy.hp > 0;
                                 applyDeathMark(ally, enemy);
@@ -17194,7 +17203,7 @@ const SE_AUDIO = {
                             const elemMult = getElementMultiplier(effElementOf(ally), effElementOf(enemy)) * getWeaponMultiplier(ally, enemy);
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            let dmg = Math.round(ally.atk * skillInfo.mult * skillCellMultOf(skillInfo, ally, enemy) * jobInfo.skillPowerMult * elemMult * boost * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * pairGriefMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy) * rangeTraitMult(ally, enemy) * swingMult(ally) * atkDownMult(ally));
+                            let dmg = Math.round(ally.atk * skillInfo.mult * skillCellMultOf(skillInfo, ally, enemy) * jobInfo.skillPowerMult * elemMult * boost * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * pairGriefMult(ally) * terrainMult(ally, enemy) * dragonMult(ally, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy) * heroAptitudeMult(ally) * rangeTraitMult(ally, enemy) * swingMult(ally) * atkDownMult(ally));
                             dmg = applyPairBoost(ally, enemy, dmg);
                             const wasAliveS = enemy.hp > 0;
                             applyDeathMark(ally, enemy);
@@ -17461,7 +17470,7 @@ const SE_AUDIO = {
                             if (enemy.hp <= 0 || ally.hp <= 0) break;
                             const comboMult = addCombo(1);
                             const critS = rollCrit(ally);
-                            let dmg = Math.round(ally.atk * skillInfo.mult * skillCellMultOf(skillInfo, ally, enemy) * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * pairGriefMult(ally) * terrainMult(ally, enemy) * wraithBonusMult(skillInfo, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy) * rangeTraitMult(ally, enemy) * swingMult(ally) * atkDownMult(ally));
+                            let dmg = Math.round(ally.atk * skillInfo.mult * skillCellMultOf(skillInfo, ally, enemy) * jobInfo.skillPowerMult * elemMult * boost * multiTileBonus * comboMult * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * (critS ? 1.6 : 1) * desperateMult(ally) * pairGriefMult(ally) * terrainMult(ally, enemy) * wraithBonusMult(skillInfo, enemy) * legendMult(ally, enemy) * legendSkillMult(ally, enemy) * heroAptitudeMult(ally) * rangeTraitMult(ally, enemy) * swingMult(ally) * atkDownMult(ally));
                             dmg = applyPairBoost(ally, enemy, dmg);
 
                             const wasAliveS = enemy.hp > 0;
@@ -17937,6 +17946,13 @@ const SE_AUDIO = {
                     a.hp = Math.min(a.maxHp, a.hp + heal);
                     a.regenT--;
                     showFloatingText(a.x + 0.5, a.y + 0.2, `再生 +${heal}`, '#4ade80', '13px');
+                }
+                // 0.952: Pickleが修正 — 進化カイト（royalknight）の鞘の加護：毎ターン最大HPの8%を自動回復
+                const _scabR = (JOB_TRAITS[a.job] || {}).scabbardRegen;
+                if (_scabR && a.hp > 0 && a.hp < a.maxHp) {
+                    const sh = Math.max(1, Math.round(a.maxHp * _scabR));
+                    a.hp = Math.min(a.maxHp, a.hp + sh);
+                    showFloatingText(a.x + 0.5, a.y + 0.4, `鞘の加護 +${sh}`, '#86efac', '13px');
                 }
             });
             await sweepRevivesCamp(state.allies, state.enemies);
@@ -21225,6 +21241,7 @@ const SE_AUDIO = {
             // v0.937: 通常挟撃の槍貫通撤廃により削除
             if (t.delay) traits.push('スキルが命中した敵の攻撃カウントを+1遅延');
             if (t.desperate) traits.push('背水：HP50%以下で与ダメージが上がる');
+            if (t.scabbardRegen) traits.push(`鞘の加護：毎ターン最大HPの${Math.round(t.scabbardRegen * 100)}%を自動回復`);
             if (t.guard) { const gm = typeof t.guard === 'number' ? t.guard : 0.75; const gApplied = gm <= 0.6 ? 0.6 : gm; traits.push(`${tk('s1332')}${Math.round((1 - gApplied) * 100)}%`); }
             if (t.healShield) traits.push('聖なる加護：スキルで回復した味方に、最大HPの15%のシールドを付与する');
             if (t.drain) traits.push(`吸収：与ダメージの${Math.round(t.drain * 100)}%を回復`);
@@ -21296,10 +21313,10 @@ const SE_AUDIO = {
             if (ch.id === 'n26') traits.push('身代わり人形：スキル命中時にツギハギベアのデコイを設置（複数可・2ターンで消える）。近くの敵はデコイを優先して狙い、壊れると周囲に針爆発＋スリップ');
             if (ch.id === 'n27') traits.push('恋人の挟撃：天使ルーチェが付き従い、毎ターンダンテを回復する。2人で敵を挟むと『阻む者を滅する』（挟まれた敵全員と周囲に爆発ダメージ）');
             if (ch.id === 's1') traits.push('主人公の意地：HPが30%以下になると攻撃力が上がる');
-            if (ch.id === 's1') traits.push('勇者の資質：スキルの威力がレベルに応じて上がる');
+            if (ch.id === 's1') traits.push('勇者の資質：スキルの威力がレベルに応じて上がる（1Lvごとに+1%・最大+30%）');
             if (ch.id === 's2') traits.push('残像：戦闘中1回だけ、攻撃を完全に回避する');
             if (ch.id === 's4') traits.push('撃ち返し：攻撃を受けた時40%で弓で反撃する');
-            if (ch.id === 's4') traits.push('勇者の資質：スキルの威力がレベルに応じて上がる');
+            if (ch.id === 's4') traits.push('勇者の資質：スキルの威力がレベルに応じて上がる（1Lvごとに+1%・最大+30%）');
             if (ch.id === 'p2') traits.push('風読み：攻撃を受けた時60%で回避する・操作時間7.0s');
             if (ch.id === 'f1') traits.push('幻獣の反撃：攻撃を受けると、召喚中の幻獣が攻撃者に反撃する（威力半分）');
             if (ch.id === 'f5') traits.push('色香：ユウギリを攻撃した敵は35%で魅了され、1ターン行動不能になる');
@@ -21973,7 +21990,7 @@ const SE_AUDIO = {
         // ===== 進化（覚醒の上位ティア）：初期メンバー4人＋バルガス専用。修練クリア＋Lv20で進化し（v823）、ジョブ・基礎ステータス・スキル・姿が英雄のものへ変わる =====
         const EVOLVE_LEVEL = 20;
         const EVOLUTIONS = {
-            s1: { job: 'royalknight', title: '円卓の継承者', maxHp: 720, atk: 165, skillName: '聖剣エクスカリバー', skillPattern: 'grand_cross' },
+            s1: { job: 'royalknight', title: '円卓の継承者', maxHp: 720, atk: 165, skillName: '聖剣エクスカリバー', skillPattern: 'excalibur_cross' },
             s2: { job: 'windscout', title: '風霊に愛されし斥候', maxHp: 430, atk: 108, skillName: '斥候の誓い・シルフィードラッシュ', skillPattern: 'wind_rush' },
             s3: { job: 'highpriestess', title: '聖堂騎士団の大神官長', maxHp: 440, atk: 108, skillName: '祈りの誓い・グランドグレイス', skillPattern: 'goddess_grace' },
             s4: { job: 'bowcaptain', title: '攻撃部隊の最高指揮官', maxHp: 460, atk: 116, skillName: 'フェイルノート・スカイボレー', skillPattern: 'fan_dance' },
