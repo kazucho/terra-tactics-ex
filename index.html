@@ -5429,7 +5429,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.956.221143';
+        const GAME_VERSION = '0.957.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5438,7 +5438,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 956; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 957; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -16630,7 +16630,7 @@ const SE_AUDIO = {
             if (kx === 0 && ky === 0) ky = -1;
             if (kx !== 0 && ky !== 0) { if (Math.abs(enemy.x - ally.x) >= Math.abs(enemy.y - ally.y)) ky = 0; else kx = 0; }
             const nx = enemy.x + kx, ny = enemy.y + ky;
-            return { nx, ny, blocked: knockbackBlockedAt(nx, ny, enemy) || unitFootprintBlocked(enemy, nx, ny) };
+            return { kx, ky, nx, ny, blocked: knockbackBlockedAt(nx, ny, enemy) || unitFootprintBlocked(enemy, nx, ny) };
         }
         // 【契約】knockbackBlockedAt(nx, ny, self)
         // 役割：吹き飛ばし移動先の左上マスの塞がり判定（盤外・塞ぐ地形・他ユニット・随行）。
@@ -16674,16 +16674,34 @@ const SE_AUDIO = {
             if (typeof refreshChainBeams === 'function') refreshChainBeams();
             return true;
         }
+        // 0.957: Pickleが修正 — 吹き飛ばし先が塞がっていた場合、激突ダメージ後に直交2方向へランダム退避（全て埋まっていればデッドスポットで移動無し）
+        function knockbackSideDirs(kx, ky) {
+            const sides = (kx === 0) ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]];
+            return Math.random() < 0.5 ? sides : [sides[1], sides[0]];
+        }
         function knockbackEnemy(ally, enemy, color) {
-            const { nx, ny, blocked } = knockbackDestOf(ally, enemy);
+            const { kx, ky, nx, ny, blocked } = knockbackDestOf(ally, enemy);
             if (!blocked) {
                 enemy.x = nx; enemy.y = ny;
                 updateUnitElementPosition(enemy);
                 showFloatingText(nx + 0.5, ny + 0.3, '吹き飛ばし!', color, '13px');
+                if (typeof refreshChainBeams === 'function') refreshChainBeams();
             } else {
                 const crash = Math.round(ally.atk * 0.4);
                 landHit(enemy, ally, crash, 'crash');
                 showFloatingText(enemy.x + 0.5, enemy.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
+                if (enemy.hp > 0) {
+                    for (const [sx, sy] of knockbackSideDirs(kx, ky)) {
+                        const tx = enemy.x + sx, ty = enemy.y + sy;
+                        if (!knockbackBlockedAt(tx, ty, enemy) && !unitFootprintBlocked(enemy, tx, ty)) {
+                            enemy.x = tx; enemy.y = ty;
+                            updateUnitElementPosition(enemy);
+                            showFloatingText(tx + 0.5, ty + 0.3, '吹き飛ばし!', color, '13px');
+                            if (typeof refreshChainBeams === 'function') refreshChainBeams();
+                            break;
+                        }
+                    }
+                }
             }
         }
         // 【契約】clearAilmentsOf(u) / cleanseTargetsInCells(ally, skillInfo, targetCells) / applyAllyCleanse(ally, skillInfo, targetCells)
@@ -19194,6 +19212,24 @@ const SE_AUDIO = {
                                 const crash = Math.round(enemyAtkOf(enemy) * 0.4);
                                 ally.hp = Math.max(0, ally.hp - crash);
                                 showFloatingText(ally.x + 0.5, ally.y + 0.85, `激突! -${crash}`, '#fb923c', '13px');
+                                if (ally.hp > 0) {
+                                    for (const [sx, sy] of knockbackSideDirs(kx, ky)) {
+                                        const tx = ally.x + sx, ty = ally.y + sy;
+                                        const t2 = getTerrainAt(tx, ty);
+                                        if (!knockbackBlockedAt(tx, ty, ally) && !unitFootprintBlocked(ally, tx, ty)) {
+                                            ally.x = tx; ally.y = ty;
+                                            updateUnitElementPosition(ally);
+                                            playSE('swap');
+                                            showFloatingText(tx + 0.5, ty + 0.3, '吹き飛ばし!', '#fda4af', '13px');
+                                            if (t2 && t2.type === 'spike' && ally.job !== 'ranger' && !(JOB_TRAITS[ally.job] || {}).flying) {
+                                                const sd = Math.max(15, Math.round(ally.maxHp * 0.12));
+                                                ally.hp = Math.max(0, ally.hp - sd);
+                                                showFloatingText(tx + 0.5, ty + 0.85, `トゲ! -${sd}`, '#f87171', '12px');
+                                            }
+                                            break;
+                                        }
+                                    }
+                                }
                             }
                         }
                         renderUnits();
