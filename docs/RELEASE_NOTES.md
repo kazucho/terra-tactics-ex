@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.964.201325（2026-12-25、Pickleが修正）
+
+- **敵タイプ別移動歩数＋灯最優先化**：全ステージで `enemyMoveSteps(enemy)` を導入（`dagger` 5歩・`sword`/`spear`等 4歩・`staff`/大型 3歩）。あわせて `lampDefend` / `lampFinal` ステージでは挑発・身代わりが近くにない限り敵が最寄りの生存 `namelamp` 隣接マスへ BFS で接近するよう `moveEnemyAggressively()` を改修。
+
 ## 0.963.209927（2026-12-25、Pickleが修正）
 
 - **名の灯（`namelamp`）＆ `lampFinal` 追加・自動回復撤廃**：会話に合わせて Ch10-4・5・6 に各2個、Ch15-5 に7個、Ch15-6 に5個を配置し、`s2Gimmick: lampFinal`（全灯消滅で敗北・隣接敵で減少）を付与。あわせて `s2GimmickTurnStartCheck()` の味方隣接による灯自動回復を撤廃し、青→黄→赤→消灯の一方通行に変更（敵・既存地形と重複ゼロ）。

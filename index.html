@@ -5436,7 +5436,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.963.209927';
+        const GAME_VERSION = '0.964.201325';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5445,7 +5445,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 963; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 964; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -19552,8 +19552,54 @@ const SE_AUDIO = {
             enemy.x = best.x; enemy.y = best.y;
         }
 
+        // 0.964 (Pickleが修正): 敵タイプ別の移動歩数（dagger:5 / sword・spear等:4 / staff・大型size>=2:3）
+        function enemyMoveSteps(enemy) {
+            if (!enemy) return 3;
+            if ((enemy.size || 1) >= 2 || enemy.weapon === 'staff') return 3;
+            if (enemy.weapon === 'dagger') return 5;
+            return 4;
+        }
         async function moveEnemyAggressively(enemy) {
             if (enemy._noMove) return;
+            const maxSteps = enemyMoveSteps(enemy);
+            // 0.964 (Pickleが修正): 名の灯ギミック中は最寄りの生存灯への接近を最優先（挑発・身代わりが無い時のみ）
+            if (state._s2Gimmick && (state._s2Gimmick.kind === 'lampDefend' || state._s2Gimmick.kind === 'lampFinal')) {
+                const liveLamps = s2Lamps().filter(l => l.type === 'namelamp');
+                const tauntHit = state.allies.find(a => a.hp > 0 && (a.wallTauntT || 0) > 0 && (Math.abs(a.x - enemy.x) + Math.abs(a.y - enemy.y)) <= 6);
+                const decoyHit = (state.decoys || []).some(d => d.hp > 0 && d.x !== undefined && (Math.abs(d.x - enemy.x) + Math.abs(d.y - enemy.y)) <= 4);
+                if (liveLamps.length && !tauntHit && !decoyHit) {
+                    const isAdjLamp = (x, y) => liveLamps.some(l => Math.abs(l.x - x) + Math.abs(l.y - y) <= 1);
+                    if (isAdjLamp(enemy.x, enemy.y)) return;
+                    for (let step = 0; step < maxSteps; step++) {
+                        if (isAdjLamp(enemy.x, enemy.y)) break;
+                        const keyOf = (x, y) => x + ',' + y;
+                        const prev = new Map();
+                        const visited = new Set([keyOf(enemy.x, enemy.y)]);
+                        const queue = [{ x: enemy.x, y: enemy.y }];
+                        let goal = null;
+                        while (queue.length) {
+                            const cur = queue.shift();
+                            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                                const nx = cur.x + dx, ny = cur.y + dy, k = keyOf(nx, ny);
+                                if (visited.has(k)) continue;
+                                if (unitFootprintBlocked(enemy, nx, ny)) continue;
+                                visited.add(k); prev.set(k, cur);
+                                if (isAdjLamp(nx, ny)) { goal = { x: nx, y: ny }; queue.length = 0; break; }
+                                queue.push({ x: nx, y: ny });
+                            }
+                        }
+                        if (!goal) break;
+                        let stepTo = goal;
+                        while (prev.get(keyOf(stepTo.x, stepTo.y)) && keyOf(prev.get(keyOf(stepTo.x, stepTo.y)).x, prev.get(keyOf(stepTo.x, stepTo.y)).y) !== keyOf(enemy.x, enemy.y)) {
+                            stepTo = prev.get(keyOf(stepTo.x, stepTo.y));
+                        }
+                        if (stepTo.x === enemy.x && stepTo.y === enemy.y) break;
+                        enemy.x = stepTo.x; enemy.y = stepTo.y;
+                        renderUnits(); await sleepFx(130);
+                    }
+                    return;
+                }
+            }
             const canHitFrom = (x, y) => {
                 const kx = enemy.x, ky = enemy.y;
                 enemy.x = x; enemy.y = y;
@@ -19574,7 +19620,7 @@ const SE_AUDIO = {
             };
             if (canHitFrom(enemy.x, enemy.y)) { const bx0 = enemy.x, by0 = enemy.y; tryStepEnemySmartly(enemy); if (enemy.x !== bx0 || enemy.y !== by0) { renderUnits(); await sleepFx(130); } return; }
             // 攻撃が届かない間は2マス接近する（BFSで射程に入れる最短経路を進む）
-            for (let step = 0; step < 2; step++) {
+            for (let step = 0; step < maxSteps; step++) {
                 const size = enemy.size || 1;
                 const keyOf = (x, y) => x + ',' + y;
                 const prev = new Map();
