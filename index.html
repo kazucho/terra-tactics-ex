@@ -5429,7 +5429,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.960.221143';
+        const GAME_VERSION = '0.961.221143';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5438,7 +5438,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 960; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 961; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -9486,7 +9486,7 @@ const SE_AUDIO = {
             try {
                 if (typeof popupLayer === 'undefined' || !popupLayer || !popupLayer.appendChild) return null;
                 const el = document.createElement('div');
-                el.style.cssText = 'position:absolute;left:50%;top:5%;transform:translateX(-50%);width:min(92%,560px);display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:16px;background:rgba(5,10,24,0.92);border:1px solid ' + (shadow ? 'rgba(167,139,250,0.85)' : 'rgba(125,211,252,0.85)') + ';box-shadow:0 0 18px ' + (shadow ? 'rgba(139,92,246,0.5)' : 'rgba(56,189,248,0.5)') + ';z-index:30;pointer-events:' + (clickable ? 'auto;cursor:pointer;' : 'none;');
+                el.style.cssText = 'position:absolute;left:50%;top:5%;transform:translateX(-50%);width:min(92%,560px);display:flex;align-items:flex-start;gap:12px;padding:12px 18px 12px 12px;border-radius:16px;background:rgba(5,10,24,0.92);border:1px solid ' + (shadow ? 'rgba(167,139,250,0.85)' : 'rgba(125,211,252,0.85)') + ';box-shadow:0 0 18px ' + (shadow ? 'rgba(139,92,246,0.5)' : 'rgba(56,189,248,0.5)') + ';z-index:30;pointer-events:' + (clickable ? 'auto;cursor:pointer;' : 'none;');
                 el.innerHTML = (iconSrc ? `<img src="${iconSrc}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:1px solid ${shadow ? 'rgba(196,181,253,0.9)' : 'rgba(186,230,253,0.9)'};flex:none;">` : '') + `<span style="min-width:0;"><span style="display:block;color:${shadow ? '#a78bfa' : '#7dd3fc'};font-weight:900;font-size:12px;letter-spacing:0.08em;">${name}</span><span style="display:block;color:${shadow ? '#c4b5fd' : '#e0f2fe'};font-weight:900;font-size:18px;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,0.9);">${text}</span></span>`;
                 return el;
             } catch (e) { return null; }
