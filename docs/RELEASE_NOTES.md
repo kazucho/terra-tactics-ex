@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.965.978785（2026-12-25、Pickleが修正）
+
+- **大型敵の味方蹴散らし移動**：`size >= 2` の大型敵が移動する際、進行先の味方を空きマスへ弾き飛ばし **`ATK × 0.3`** の踏みつけダメージ（1ターンにつき1回まで）を与えながら踏み込む処理（`unitFootprintBlockedForMove()`・`trampleAlliesAt()`）を実装。
+
 ## 0.964.201325（2026-12-25、Pickleが修正）
 
 - **敵タイプ別移動歩数＋灯最優先化**：全ステージで `enemyMoveSteps(enemy)` を導入（`dagger` 5歩・`sword`/`spear`等 4歩・`staff`/大型 3歩）。あわせて `lampDefend` / `lampFinal` ステージでは挑発・身代わりが近くにない限り敵が最寄りの生存 `namelamp` 隣接マスへ BFS で接近するよう `moveEnemyAggressively()` を改修。
