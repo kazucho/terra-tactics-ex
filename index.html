@@ -1006,6 +1006,9 @@
                         </div>
                         <p id="code-status" class="text-[11px] text-rose-300 leading-relaxed min-h-[1em]"></p>
                     </div>
+                    <button onclick="closeSettings()" class="w-full py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-200 text-sm font-black active:scale-[0.98] transition" data-i18n="h0175">閉じる</button>
+                </div>
+            </div>
         </div>
         <div class="hidden">
         </div>
@@ -5379,14 +5382,14 @@ const SE_AUDIO = {
         let I18N_STR = {};
         try {
             const _xhr = new XMLHttpRequest();
-            _xhr.open('GET', 'data/str_jp.json?v=0.996.868346', false);
+            _xhr.open('GET', 'data/str_jp.json?v=0.997.341950', false);
             _xhr.send(null);
             if (_xhr.status === 200 || _xhr.status === 0) I18N_STR = JSON.parse(_xhr.responseText);
         } catch (e) {}
         const I18N_EN = {}; // 0.995 Pickleが修正: 英語辞書を撤去
         /* I18N_DICT_END *//* I18N_DICT_END *//* I18N_DICT_END */
         let LANG = 'jp';
-        LANG = 'jp'; // 0.996 Pickleが修正: JP固定徹底
+        LANG = 'jp'; // 0.997 Pickleが修正: JP固定徹底
         try { state.dot3d = localStorage.getItem('tt_dot3d') !== '0'; } catch (e) {}
         try { state.dexDotIcon = localStorage.getItem('tt_dexdot') === '1'; } catch (e) {}
         function tt(s) { return s; } // 0.995 Pickleが修正: 英語変換撤去・ゼロコスト直返し
@@ -5394,7 +5397,7 @@ const SE_AUDIO = {
         // 約束：未知IDはID自体を返す（表示で気づける）。文言変更はキー表側で行いIDは不変。
         function tk(id) { const e = I18N_STR[id]; return (typeof e === 'string') ? e : (Array.isArray(e) ? e[0] : id); } // 0.995 Pickleが修正: JPのみ直返し
         // 【契約】tkf(id, ...args): 位置引数テンプレート。jp/enの{0}{1}…をargsで置換（EN語順はen側で吸収）。未知IDはID自体を返す。名前等データ駆動引数は呼び出し側でtt()を通す。
-        function tkf(id, ...args) { const e = I18N_STR[id]; const s = (typeof e === 'string') ? e : (Array.isArray(e) ? e[0] : id); return s.replace(/\{(\d+)\}/g, (mm, n) => args[+n] !== undefined ? String(args[+n]) : mm); } // 0.996 Pickleが修正: 文字列辞書対応（e[0]で1文字化していたバグ修正）
+        function tkf(id, ...args) { const e = I18N_STR[id]; const s = (typeof e === 'string') ? e : (Array.isArray(e) ? e[0] : id); return s.replace(/\{(\d+)\}/g, (mm, n) => args[+n] !== undefined ? String(args[+n]) : mm); } // 0.997 Pickleが修正: 文字列辞書対応
         // 【契約】setLang(l): 言語切替の唯一の入口（Settings内トグルから）。入力='jp'|'en'。
         // 約束：tt_lang へ保存し applyLanguage で全画面＋開いているSettings表示へ即時反映する。
         function setLang(l) { LANG = 'jp'; try { localStorage.setItem('tt_lang', 'jp'); } catch (e) {} applyLanguage(); } // 0.995 Pickleが修正: JP固定
@@ -5451,7 +5454,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.996.868346';
+        const GAME_VERSION = '0.997.341950';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5460,7 +5463,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 996; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 997; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5739,7 +5742,7 @@ const SE_AUDIO = {
                     }
                 }
             } catch (e) {
-                // 0.996 Pickleが修正: 既存セーブがある状態で読み込み失敗したら上書き保存を絶対ブロックする
+                // 0.997 Pickleが修正: 既存セーブがある状態で読み込み失敗したら上書き保存を絶対ブロックする
                 try { if (localStorage.getItem(STORAGE_KEY)) state._saveBlockedByLoadError = true; } catch (_) {}
             }
             state.partyConfig = JSON.parse(JSON.stringify(DEFAULT_PARTY));
@@ -5752,7 +5755,7 @@ const SE_AUDIO = {
         }
 
         function savePartyToStorage() {
-            if (state._saveBlockedByLoadError) return false; // 0.996 Pickleが修正: 読込失敗時は既存セーブを上書きしない
+            if (state._saveBlockedByLoadError) return false; // 0.997 Pickleが修正: 読込失敗時は既存セーブを上書きしない
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: slimRosterForStorage(state.partyConfig), partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
                 return true;
