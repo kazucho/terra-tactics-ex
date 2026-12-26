@@ -5310,6 +5310,15 @@ const SE_AUDIO = {
                 customBgm.previewKey = null;
             }
             if (typeof customBgmActive === 'function' && customBgmActive(key)) { pauseBuiltinBgm(); playCustomBgm(key); return; }
+            // Pickleが修正: IndexedDB読込完了前にstartBGMが呼ばれた場合、完了後にカスタム曲へ自動切替
+            if (typeof customBgm !== 'undefined' && customBgm.enabled && typeof _customBgmInitPromise !== 'undefined' && _customBgmInitPromise && (!customBgm.slots[key] || !customBgm.slots[key].loaded)) {
+                _customBgmInitPromise.then(() => {
+                    if (customBgm.enabled && bgm.enabled && !customBgm.previewKey && bgm.pending === key && typeof customBgmActive === 'function' && customBgmActive(key)) {
+                        pauseBuiltinBgm();
+                        playCustomBgm(key);
+                    }
+                });
+            }
             if (customBgm.el) customBgm.el.pause();
             customBgm.playingKey = null;
             if (bgm.playing && bgm.track === key) return;
@@ -5438,7 +5447,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.979.217708';
+        const GAME_VERSION = '0.980.537227';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5447,7 +5456,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 979; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 980; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -22231,7 +22240,10 @@ const SE_AUDIO = {
         }
         // 【契約】initCustomBgm(): 起動時に保存済み全スロットを読み込む。読込完了時点で現在の場面に
         // 挿入曲があり全体有効・BGM ON・試聴中でなければ場面曲を切り替える。呼び出し元=initGame・全体トグル。
+        // Pickleが修正: initCustomBgmの読込完了Promiseを保持し、ロード直後/中断再開時のデフォルト曲固定を防ぐ
+        let _customBgmInitPromise = null;
         async function initCustomBgm() {
+            const p = (async () => {
             await Promise.all(CUSTOM_BGM_SLOTS.map(async ([key]) => {
                 try {
                     const rec = await customBgmIdb('get', key);
@@ -22246,6 +22258,9 @@ const SE_AUDIO = {
             }));
             if (customBgm.enabled && bgm.enabled && !customBgm.previewKey) startBGM(bgm.pending || 'title');
             renderSettings();
+            })();
+            _customBgmInitPromise = p;
+            return p;
         }
         // 【契約】renderSettings(): Settingsモーダルの動的表示（全体トグル・音量・17スロット一覧・状態文）を同期。
         function renderSettings() {
