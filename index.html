@@ -5447,7 +5447,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.985.598485';
+        const GAME_VERSION = '0.986.454465';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5456,7 +5456,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 985; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 986; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -16649,6 +16649,63 @@ const SE_AUDIO = {
            入力：attacker＝着弾した攻撃者、target＝被弾敵、dealt＝実際に減ったHP。
            約束：攻撃者は twinSteam 特性持ちのみ。追加ダメージは applyLethalGuards と nonKillHpAfter を通す。暗闇は applyBlindTo の共通判定。乱数は暗闇判定のみ。
            呼び出し元：landHit（通常経路／VS経路）。 */
+        // 0.986 (Pickleが修正): 水蒸気爆発と同方式の物語コンビ技6組（同一解決中に2人が同じ敵へ攻撃すると順序不問・1敵1回で発動）
+        const EXTRA_PAIR_BURSTS = [
+            { id: 'shield_grimoire', a: 'p1', b: 'n4', label: '盾と禁書！', color: '#c4b5fd', mult: 0.50, defDown: 2, healPct: 0, aoe: false },
+            { id: 'forest_mountain', a: 's2', b: 's4', label: '森と山の連射！', color: '#86efac', mult: 0.50, defDown: 0, healPct: 0, aoe: false },
+            { id: 'record_bell', a: 'f33', b: 'f34', label: '銘と鐘楼の記録！', color: '#fde68a', mult: 0.40, defDown: 2, healPct: 0, aoe: false },
+            { id: 'tomb_prayer', a: 'f27', b: 'f32', label: '竜墓の祈り！', color: '#7dd3fc', mult: 0.35, defDown: 0, healPct: 0.10, aoe: false },
+            { id: 'dragon_impact', a: 'f26', b: 'n2', label: '竜騎士の衝撃！', color: '#fda4af', mult: 0.35, defDown: 0, healPct: 0, aoe: true },
+            { id: 'guide_arrow', a: 'f35', b: 'f36', label: '帰り道の目印！', color: '#cbd5e1', mult: 0.40, defDown: 0, healPct: 0.08, aoe: false }
+        ];
+        function extraPairBurstCheck(attacker, target, dealt) {
+            if (!attacker || !target || target.hp <= 0 || !(dealt > 0)) return;
+            if (!state.allies || !state.allies.includes(attacker)) return;
+            if (!state.enemies || !state.enemies.includes(target)) return;
+            const aid = typeof charBaseId === 'function' ? charBaseId(attacker) : attacker.id;
+            if (!aid) return;
+            if (!state._pairBurstHits) state._pairBurstHits = new Map();
+            if (!state._pairBurstDone) state._pairBurstDone = new Set();
+            let hitMap = state._pairBurstHits.get(target.id);
+            if (!hitMap) { hitMap = new Map(); state._pairBurstHits.set(target.id, hitMap); }
+            hitMap.set(aid, attacker);
+            for (const cfg of EXTRA_PAIR_BURSTS) {
+                const doneKey = target.id + ':' + cfg.id;
+                if (state._pairBurstDone.has(doneKey)) continue;
+                const uA = hitMap.get(cfg.a), uB = hitMap.get(cfg.b);
+                if (!uA || !uB) continue;
+                state._pairBurstDone.add(doneKey);
+                const cx = target.x + (target.size || 1) / 2;
+                const rawDmg = Math.max(1, Math.round(attacker.atk * cfg.mult));
+                showFloatingText(cx, target.y - 0.55, tt(cfg.label), cfg.color, '15px');
+                if (cfg.aoe) {
+                    (state.enemies || []).forEach(e => {
+                        if (e.hp <= 0) return;
+                        const dx = Math.max(e.x - target.x, target.x - (e.x + (e.size || 1) - 1), 0);
+                        const dy = Math.max(e.y - target.y, target.y - (e.y + (e.size || 1) - 1), 0);
+                        if (Math.max(dx, dy) <= 1) {
+                            const ex = applyLethalGuards(e, rawDmg);
+                            e.hp = nonKillHpAfter(e, ex);
+                            showFloatingText(e.x + (e.size || 1) / 2, e.y + 0.25, `-${ex}`, cfg.color, '13px');
+                        }
+                    });
+                } else {
+                    const extra = applyLethalGuards(target, rawDmg);
+                    target.hp = nonKillHpAfter(target, extra);
+                    showFloatingText(cx, target.y + 0.3, `-${extra}`, cfg.color, '14px');
+                }
+                if (cfg.defDown > 0) target.defDownT = Math.max(target.defDownT || 0, cfg.defDown);
+                if (cfg.healPct > 0) {
+                    [uA, uB].forEach(u => {
+                        if (u && u.hp > 0 && u.hp < u.maxHp) {
+                            const h = Math.max(1, Math.round(u.maxHp * cfg.healPct));
+                            u.hp = Math.min(u.maxHp, u.hp + h);
+                            showFloatingText(u.x + 0.5, u.y - 0.2, `+${h}`, '#86efac', '13px');
+                        }
+                    });
+                }
+            }
+        }
         function steamBurstCheck(attacker, target, dealt) {
             if (!attacker || !target || target.hp <= 0 || !(dealt > 0)) return;
             if (!(JOB_TRAITS[attacker.job] || {}).twinSteam) return;
@@ -16716,7 +16773,7 @@ const SE_AUDIO = {
                     const ctx = buildDefenderCtx(target);
                     const mit = defenderMitigationMult(target, ctx);
                     const dmg = Math.round(amount * mit);
-                    const _rr = resolveDefenderReaction(target, attacker, dmg, ctx, cause, amount, mit); steamBurstCheck(attacker, target, _rr.dealt); return _rr;
+                    const _rr = resolveDefenderReaction(target, attacker, dmg, ctx, cause, amount, mit); steamBurstCheck(attacker, target, _rr.dealt); if (typeof extraPairBurstCheck === 'function') extraPairBurstCheck(attacker, target, _rr.dealt); return _rr;
                 }
             }
             if (extra2AquaPurify(target, attacker, cause)) amount = target.hp;
@@ -16732,7 +16789,7 @@ const SE_AUDIO = {
             amount = applyLethalGuards(target, amount);
             const before = target.hp;
             target.hp = Math.max(0, target.hp - amount);
-            steamBurstCheck(attacker, target, before - target.hp);
+            steamBurstCheck(attacker, target, before - target.hp); if (typeof extraPairBurstCheck === 'function') extraPairBurstCheck(attacker, target, before - target.hp);
             return { dealt: before - target.hp, killed: before > 0 && target.hp <= 0, evaded: false, absorbed: 0, reacted: _weaponCut || _clampReacted, weaponCut: _weaponCut };
         }
         /* 【契約】buildDefenderCtx（防御側の盤面文脈の構築／第2段フェーズB第1増分）
@@ -18316,7 +18373,7 @@ const SE_AUDIO = {
             state._directHitPairs = new Set();
             state._physSkillUsed = new Set();
             state._anySkillUsed = new Set(); // v866: スキル使用済み（全種別。スニークアタックのスキル1解決1回判定に使う）
-            state._steamElem = new Map(); state._steamDone = new Set(); // v812 蒸気爆発の記録は解決ごとに初期化
+            state._steamElem = new Map(); state._steamDone = new Set(); state._pairBurstHits = new Map(); state._pairBurstDone = new Set(); // v812 蒸気爆発 + 0.986 新コンビ技の記録を初期化
             clearChainFxLayers();
             const pincers = detectPincers(); s3CollapseCheck(pincers); // 0.903: 崩し（プレイヤー挟撃時のみ）／威圧（v826）：威圧持ちが関与する挟撃では相手参加者のスキル発動率が下がる（getSkillRate の共通判定）
             // v866 追い打ち：吹き飛ばし等で敵が動いて新たに成立した挟撃・追込を、解決の後段で再判定して追撃する。判定は対象ごと（既に直接打撃した攻撃者:対象ペアへは二重に出さない）。位置が変わった敵を含む新規ペアだけが対象で、最大3巡まで。
