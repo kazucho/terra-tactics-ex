@@ -5476,7 +5476,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.992.493803';
+        const GAME_VERSION = '0.993.837354';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5485,7 +5485,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 992; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 993; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5637,6 +5637,77 @@ const SE_AUDIO = {
                 if (rn && ex.name === rn[0]) ex.name = rn[1];
             });
         }
+        // 0.993 Pickleが修正: カスタムキャラ画像（icon/full/cutin）を localStorage から完全分離し IndexedDB へ正規化
+        const CUSTOM_ART_DB_NAME = 'pincer-tactics-custom-art';
+        const CUSTOM_ART_STORE = 'arts';
+        function customArtDb() {
+            return new Promise((resolve, reject) => {
+                if (typeof indexedDB === 'undefined') { reject(new Error('no idb')); return; }
+                const req = indexedDB.open(CUSTOM_ART_DB_NAME, 1);
+                req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(CUSTOM_ART_STORE)) req.result.createObjectStore(CUSTOM_ART_STORE); };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        function customArtIdb(op, key, val) {
+            return customArtDb().then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction(CUSTOM_ART_STORE, op === 'get' || op === 'getAll' ? 'readonly' : 'readwrite');
+                const st = tx.objectStore(CUSTOM_ART_STORE);
+                let r;
+                if (op === 'get') r = st.get(key);
+                else if (op === 'put') r = st.put(val, key);
+                else if (op === 'del') r = st.delete(key);
+                else if (op === 'keys') r = st.getAllKeys();
+                r.onsuccess = () => resolve(r.result);
+                r.onerror = () => reject(r.error);
+            }));
+        }
+        function saveCustomArt(charId, kind, dataUrl) {
+            if (!charId || !kind) return Promise.resolve();
+            const k = charId + ':' + kind;
+            return (dataUrl ? customArtIdb('put', k, dataUrl) : customArtIdb('del', k)).catch(() => {});
+        }
+        function slimRosterForStorage(roster) {
+            return (roster || []).map(c => {
+                const out = {};
+                for (const [k, v] of Object.entries(c)) {
+                    if (k === 'customIconData' || k === 'customFullArtData' || k === 'customCutinData' || k === 'customAwIconData' || k === 'customAwFullArtData') continue;
+                    if (typeof v === 'string' && v.startsWith('data:')) continue;
+                    out[k] = v;
+                }
+                return out;
+            });
+        }
+        function hydrateCustomArtsFromIdb() {
+            return customArtIdb('keys').then(async (keys) => {
+                if (!Array.isArray(keys) || !keys.length) return;
+                let changed = false;
+                for (const key of keys) {
+                    const idx = String(key).indexOf(':');
+                    if (idx <= 0) continue;
+                    const id = String(key).slice(0, idx);
+                    const kind = String(key).slice(idx + 1);
+                    const c = (state.partyConfig || []).find(x => x.id === id);
+                    if (!c) continue;
+                    const val = await customArtIdb('get', key).catch(() => null);
+                    if (!val) continue;
+                    if (kind === 'icon' && !c.customIconData) { c.customIconData = val; changed = true; }
+                    else if (kind === 'full' && !c.customFullArtData) { c.customFullArtData = val; changed = true; }
+                    else if (kind === 'cutin' && !c.customCutinData) { c.customCutinData = val; changed = true; }
+                }
+                if (changed && typeof renderAll === 'function') { try { renderAll(); } catch (e) {} }
+            }).catch(() => {});
+        }
+        function migrateInlineCustomArtsToIdb(roster) {
+            let migrated = false;
+            (roster || []).forEach(c => {
+                if (!c || !c.id) return;
+                if (c.customIconData && c.customIconData.startsWith('data:')) { saveCustomArt(c.id, 'icon', c.customIconData); migrated = true; }
+                if (c.customFullArtData && c.customFullArtData.startsWith('data:')) { saveCustomArt(c.id, 'full', c.customFullArtData); migrated = true; }
+                if (c.customCutinData && c.customCutinData.startsWith('data:')) { saveCustomArt(c.id, 'cutin', c.customCutinData); migrated = true; }
+            });
+            if (migrated) setTimeout(() => { try { savePartyToStorage(); } catch (e) {} }, 50);
+        }
         function loadPartyFromStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -5672,6 +5743,8 @@ const SE_AUDIO = {
                         normalizeRosterJobs();
                         applyDevNames(state.devNames);
                         if (state.skinPacks && state.skinPacks.length) { state.skinPacks.forEach(k => captureOrigProfiles(SKIN_PACKS[k])); refreshSkinNames(); }
+                        migrateInlineCustomArtsToIdb(state.partyConfig);
+                        hydrateCustomArtsFromIdb();
                         return;
                     }
                     if (Array.isArray(parsed) && parsed.length === 4) {
@@ -5702,14 +5775,14 @@ const SE_AUDIO = {
 
         function savePartyToStorage() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: state.partyConfig, partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: slimRosterForStorage(state.partyConfig), partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
                 return true;
             } catch (e) {
                 // 0.991 Pickleが修正: 容量超過時は中断セーブを退避削除して本体セーブ（クリア履歴含む）を再試行する
                 try {
                     localStorage.removeItem(STORY_SUSPEND_KEY);
                     localStorage.removeItem(SUSPEND_KEY);
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: state.partyConfig, partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: slimRosterForStorage(state.partyConfig), partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
                     return true;
                 } catch (e2) {}
                 showFloatingText(3, 4, '画像サイズが大きすぎるため一部省略して保存しました', '#f87171', '12px');
@@ -23864,6 +23937,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
             if (kind === 'icon') ed.customIconData = '';
             else if (kind === 'cutin') ed.customCutinData = '';
             else ed.customFullArtData = '';
+            saveCustomArt(ed.id, kind, ''); // 0.993 Pickleが修正: IndexedDB から削除
             renderPartyEditor();
         }
 
@@ -23890,13 +23964,15 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
 
                     // 透過PNGを保つためwebpまたはpngで出力
                     const dataUrl = canvas.toDataURL('image/webp', 0.82);
+                    const ed = state.partyConfig[state.editingIndex];
                     if (kind === 'icon') {
-                        state.partyConfig[state.editingIndex].customIconData = dataUrl;
+                        ed.customIconData = dataUrl;
                     } else if (kind === 'cutin') {
-                        state.partyConfig[state.editingIndex].customCutinData = dataUrl;
+                        ed.customCutinData = dataUrl;
                     } else {
-                        state.partyConfig[state.editingIndex].customFullArtData = dataUrl;
+                        ed.customFullArtData = dataUrl;
                     }
+                    saveCustomArt(ed.id, kind, dataUrl); // 0.993 Pickleが修正: IndexedDB へ保存（localStorage 非保存）
                     renderPartyEditor();
                 };
                 img.src = e.target.result;
