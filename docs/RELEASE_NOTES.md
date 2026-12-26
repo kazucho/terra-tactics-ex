@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.984.938256（2026-12-26、Pickleが修正）
+
+- **Ch11〜Ch32 全敵射程の一括整理（Ch1〜10準拠）**：全875体を漏れなく再割り振り（`spear`→`col` / `bow`→`row` / `staff`→`around` / `dagger`→`range2`、`sword` 等は `adjacent` 維持）。`adjacent` 769体（87%）→ 383体（43%）。
+
 ## 0.983.213533（2026-12-26、Pickleが修正）
 
 - **Ch11〜16 敵射程の武器種別分散**：`range2` パターンを追加し、Ch11〜16 の `adjacent` 敵を武器種ごとに割り振り（`dagger`→`range2` 18件 / `spear`→`row` 2件 / `staff`→`nova5` 2件 / `sword` 維持 12件）。
