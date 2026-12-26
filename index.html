@@ -1006,6 +1006,35 @@
                         </div>
                         <p id="code-status" class="text-[11px] text-rose-300 leading-relaxed min-h-[1em]"></p>
                     </div>
+                    <div class="space-y-2 border-t border-slate-700/80 pt-3">
+                        <div class="text-sm font-black text-slate-200">クリア章の復元（開放やり直し）</div>
+                        <div class="flex gap-2">
+                            <select id="chapter-restore-select" class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-slate-100 text-sm font-bold">
+                                <option value="0">選択してください</option>
+                                <option value="1">Ch 1 クリア済（Ch 2 開放）</option>
+                                <option value="2">Ch 1〜2 クリア済（Ch 3 開放）</option>
+                                <option value="3">Ch 1〜3 クリア済（Ch 4 開放）</option>
+                                <option value="4">Ch 1〜4 クリア済（Ch 5 開放）</option>
+                                <option value="5">Ch 1〜5 クリア済（Ch 6 開放）</option>
+                                <option value="6">Ch 1〜6 クリア済（Ch 7 開放）</option>
+                                <option value="7">Ch 1〜7 クリア済（Ch 8 開放）</option>
+                                <option value="8">Ch 1〜8 クリア済（Ch 9 / S2 開放）</option>
+                                <option value="9">Ch 1〜9 クリア済（Ch 10 開放）</option>
+                                <option value="10">Ch 1〜10 クリア済（Ch 11 開放）</option>
+                                <option value="11">Ch 1〜11 クリア済（Ch 12 開放）</option>
+                                <option value="12">Ch 1〜12 クリア済（Ch 13 開放）</option>
+                                <option value="13">Ch 1〜13 クリア済（Ch 14 開放）</option>
+                                <option value="14">Ch 1〜14 クリア済（Ch 15 開放）</option>
+                                <option value="15">Ch 1〜15 クリア済（Ch 16 開放）</option>
+                                <option value="16">Ch 1〜16 クリア済（Ch 17 / S3 開放）</option>
+                                <option value="24">Ch 1〜24 クリア済（Ch 25 / S4 開放）</option>
+                                <option value="31">Ch 1〜31 クリア済（Ch 32 開放）</option>
+                                <option value="32">全章（Ch 1〜32）クリア済</option>
+                            </select>
+                            <button onclick="applyChapterRestoreFromSettings()" class="shrink-0 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-black active:scale-95 transition">復元</button>
+                        </div>
+                        <p id="chapter-restore-status" class="text-[11px] text-slate-400 leading-relaxed min-h-[1em]"></p>
+                    </div>
                     <button onclick="closeSettings()" class="w-full py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-200 text-sm font-black active:scale-[0.98] transition" data-i18n="h0175">閉じる</button>
                 </div>
             </div>
@@ -5447,7 +5476,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.991.498279';
+        const GAME_VERSION = '0.992.493803';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5456,7 +5485,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 991; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 992; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -12317,7 +12346,7 @@ const SE_AUDIO = {
                 waveIndex: state.waveIndex || 0,
                 floorTheme: state.floorTheme || null,
                 allies: state.allies.map(stripSavedUnit),
-                enemies: JSON.parse(JSON.stringify(state.enemies || [])),
+                enemies: slimSnapshot(state.enemies || []),
                 terrain: JSON.parse(JSON.stringify(state.terrain || [])),
                 fol,
                 lastMovedId: state.lastMovedId || null,
@@ -12349,7 +12378,7 @@ const SE_AUDIO = {
         function captureEndlessSnapshot() {
             state._endlessStartSnapshot = buildEndlessSnapshot('start');
             // 0.990 Pickleが修正: フロア開始スナップショットを自動保存（アプリ終了・リロード時も復帰可能、手動中断は引き続き上書き）
-            try { if (state._endlessStartSnapshot) { const slim = JSON.parse(JSON.stringify(state._endlessStartSnapshot)); if (Array.isArray(slim.party)) slim.party.forEach(p => { delete p.customIconData; delete p.customFullArtData; }); localStorage.setItem(SUSPEND_KEY, JSON.stringify(slim)); } } catch (e) {} // 0.991 Pickleが修正: エンドレス自動保存も軽量化
+            try { if (state._endlessStartSnapshot) localStorage.setItem(SUSPEND_KEY, JSON.stringify(slimSnapshot(state._endlessStartSnapshot))); } catch (e) {} // 0.992 Pickleが修正: エンドレス自動保存も完全軽量化
         }
         function clearEndlessSuspend() { try { localStorage.removeItem(SUSPEND_KEY); } catch (e) {} }
         function readEndlessSuspend() { try { const s = JSON.parse(localStorage.getItem(SUSPEND_KEY) || 'null'); return (s && s.floor > 0 && Array.isArray(s.party) && s.party.length) ? s : null; } catch (e) { return null; } }
@@ -12371,7 +12400,7 @@ const SE_AUDIO = {
         }
         function suspendEndlessToTitle() {
             const snap = (state._battleStartDone && state.phase === 'PLAYER_IDLE') ? buildEndlessSnapshot('mid') : state._endlessStartSnapshot;
-            if (snap) { try { localStorage.setItem(SUSPEND_KEY, JSON.stringify(snap)); } catch (e) {} }
+            if (snap) { try { localStorage.setItem(SUSPEND_KEY, JSON.stringify(slimSnapshot(snap))); } catch (e) {} }
             location.reload();
         }
         function suspendBetweenFloors(nextFloor) {
@@ -12389,12 +12418,42 @@ const SE_AUDIO = {
                 return (s && s.v === 1 && s.chapterIndex >= 0 && s.waveIndex >= 0 && Array.isArray(s.allies) && s.allies.length && Array.isArray(s.enemies)) ? s : null;
             } catch (e) { return null; }
         }
+        function slimSnapshot(obj) {
+            // 0.992 Pickleが修正: スナップショットから画像base64/dataURL等の重いデータを全階層で完全除外し、戦闘ステートのみ保存する
+            return JSON.parse(JSON.stringify(obj, (k, v) => {
+                if (typeof v === 'string' && v.startsWith('data:')) return undefined;
+                if (k === 'customIconData' || k === 'customFullArtData' || k === 'iconData' || k === 'fullArtData' || k === 'customArt' || k === 'customBg') return undefined;
+                return v;
+            }));
+        }
+        function applyChapterRestoreFromSettings() {
+            // 0.992 Pickleが修正: 設定画面からクリア済みチャプターを一括復元（データ消失時の救済）
+            const sel = document.getElementById('chapter-restore-select');
+            const st = document.getElementById('chapter-restore-status');
+            if (!sel) return;
+            const maxCleared = parseInt(sel.value, 10) || 0;
+            if (!state.clearedChapters) state.clearedChapters = {};
+            if (maxCleared <= 0) {
+                if (st) { st.textContent = tt('復元する章を選んでください'); st.className = 'text-[11px] text-amber-300 leading-relaxed min-h-[1em]'; }
+                return;
+            }
+            for (let c = 1; c <= maxCleared; c++) state.clearedChapters[c] = true;
+            const ok = (typeof savePartyToStorage === 'function') ? savePartyToStorage() : true;
+            if (st) {
+                st.textContent = ok
+                    ? ('Ch 1〜' + maxCleared + ' をクリア済みに設定しました（Ch ' + Math.min(maxCleared + 1, 32) + ' まで開放）')
+                    : tt('保存に失敗しました（空き容量を確認してください）');
+                st.className = ok
+                    ? 'text-[11px] text-emerald-300 leading-relaxed min-h-[1em]'
+                    : 'text-[11px] text-rose-300 leading-relaxed min-h-[1em]';
+            }
+        }
         function saveStoryStartAuto() {
             // 0.990 Pickleが修正: ステージ開始スナップショットを自動保存（手動中断はそのまま上書き）
             try {
                 if (state.isEndless || state.gameMode === 'endless' || state.chapterIndex < 0 || state.waveIndex < 0 || state.ceremony || state.tutorial || state.extra) return;
                 state._storyStartSnapshot = buildStorySnapshot();
-                if (state._storyStartSnapshot) localStorage.setItem(STORY_SUSPEND_KEY, JSON.stringify(state._storyStartSnapshot));
+                if (state._storyStartSnapshot) localStorage.setItem(STORY_SUSPEND_KEY, JSON.stringify(slimSnapshot(state._storyStartSnapshot)));
             } catch (e) {}
         }
         function buildStorySnapshot() {
@@ -12405,7 +12464,7 @@ const SE_AUDIO = {
                 turn: state.turn || 1,
                 cols: COLS,
                 rows: ROWS,
-                allies: (state.allies || []).map(a => { const c = JSON.parse(JSON.stringify(a)); delete c.customIconData; delete c.customFullArtData; delete c.iconData; delete c.fullArtData; return c; }), // 0.991 Pickleが修正: 重い画像base64を自動保存から除外
+                allies: slimSnapshot(state.allies || []), // 0.992 Pickleが修正: dataURL/画像系を完全除外
                 enemies: JSON.parse(JSON.stringify(state.enemies || [])),
                 terrain: JSON.parse(JSON.stringify(state.terrain || [])),
                 _s2Gimmick: state._s2Gimmick ? JSON.parse(JSON.stringify(state._s2Gimmick)) : null,
@@ -12420,7 +12479,7 @@ const SE_AUDIO = {
         function suspendStoryToTitle() {
             try {
                 const snap = (state._battleStartDone && state.allies && state.allies.length) ? buildStorySnapshot() : (state._storyStartSnapshot || buildStorySnapshot());
-                if (snap) localStorage.setItem(STORY_SUSPEND_KEY, JSON.stringify(snap));
+                if (snap) localStorage.setItem(STORY_SUSPEND_KEY, JSON.stringify(slimSnapshot(snap)));
             } catch (e) {}
             closeConfirm();
             location.reload();
