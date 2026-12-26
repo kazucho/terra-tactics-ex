@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.994.644018（2026-12-26、Pickleが修正）
+
+- **埋め込み base64 画像を `assets/` へ外部化**：`104`箇所（ユニーク `104`枚）を `assets/<hash>.webp` へ分離し、`index.html` を `11.96 MB → 5.57 MB` に軽量化。
+
 ## 0.993.837354（2026-12-26、Pickleが修正）
 
 - **カスタムキャラ画像を `IndexedDB` へ正規化**：`localStorage` の `partyConfig` から base64 画像を完全撤去し、既存データも初回読込時に自動移行。
