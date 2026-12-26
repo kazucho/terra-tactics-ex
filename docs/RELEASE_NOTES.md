@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.985.598485（2026-12-26、Pickleが修正）
+
+- **Ch11 テッサ予告バナーの顔アイコン修正**：未定義 `unitIconSrc()` → 正規ヘルパー `guestDisplayOf('f34')` に変更し、顔アイコンが表示されるよう修正。
+
 ## 0.984.938256（2026-12-26、Pickleが修正）
 
 - **Ch11〜Ch32 全敵射程の一括整理（Ch1〜10準拠）**：全875体を漏れなく再割り振り（`spear`→`col` / `bow`→`row` / `staff`→`around` / `dagger`→`range2`、`sword` 等は `adjacent` 維持）。`adjacent` 769体（87%）→ 383体（43%）。
