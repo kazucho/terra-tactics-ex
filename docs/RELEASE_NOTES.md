@@ -1,5 +1,9 @@
 # PINCER TACTICS Release Notes
 
+## 0.995.498255（2026-12-26、Pickleが修正）
+
+- **英語対応を撤去し、日本語辞書のみ `data/str_jp.json` へ外出し**：`index.html` を `5.57 MB → 3.28 MB` に大幅軽量化。
+
 ## 0.994.644018（2026-12-26、Pickleが修正）
 
 - **埋め込み base64 画像を `assets/` へ外部化**：`104`箇所（ユニーク `104`枚）を `assets/<hash>.webp` へ分離し、`index.html` を `11.96 MB → 5.57 MB` に軽量化。
