@@ -5447,7 +5447,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.986.454465';
+        const GAME_VERSION = '0.987.289911';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5456,7 +5456,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 986; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 987; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -16651,12 +16651,12 @@ const SE_AUDIO = {
            呼び出し元：landHit（通常経路／VS経路）。 */
         // 0.986 (Pickleが修正): 水蒸気爆発と同方式の物語コンビ技6組（同一解決中に2人が同じ敵へ攻撃すると順序不問・1敵1回で発動）
         const EXTRA_PAIR_BURSTS = [
-            { id: 'shield_grimoire', a: 'p1', b: 'n4', label: '盾と禁書！', color: '#c4b5fd', mult: 0.50, defDown: 2, healPct: 0, aoe: false },
-            { id: 'forest_mountain', a: 's2', b: 's4', label: '森と山の連射！', color: '#86efac', mult: 0.50, defDown: 0, healPct: 0, aoe: false },
-            { id: 'record_bell', a: 'f33', b: 'f34', label: '銘と鐘楼の記録！', color: '#fde68a', mult: 0.40, defDown: 2, healPct: 0, aoe: false },
-            { id: 'tomb_prayer', a: 'f27', b: 'f32', label: '竜墓の祈り！', color: '#7dd3fc', mult: 0.35, defDown: 0, healPct: 0.10, aoe: false },
-            { id: 'dragon_impact', a: 'f26', b: 'n2', label: '竜騎士の衝撃！', color: '#fda4af', mult: 0.35, defDown: 0, healPct: 0, aoe: true },
-            { id: 'guide_arrow', a: 'f35', b: 'f36', label: '帰り道の目印！', color: '#cbd5e1', mult: 0.40, defDown: 0, healPct: 0.08, aoe: false }
+            { id: 'shield_grimoire', a: 'p1', b: 'n4', label: '黒盾の盟約', color: '#c4b5fd', mult: 0.50, defDown: 2, healPct: 0, aoe: false },
+            { id: 'forest_mountain', a: 's2', b: 's4', label: '緑影・連矢', color: '#86efac', mult: 0.50, defDown: 0, healPct: 0, aoe: false },
+            { id: 'record_bell', a: 'f33', b: 'f34', label: '刻鐘の銘', color: '#fde68a', mult: 0.40, defDown: 2, healPct: 0, aoe: false },
+            { id: 'tomb_prayer', a: 'f27', b: 'f32', label: '竜墓の鎮祈', color: '#7dd3fc', mult: 0.35, defDown: 0, healPct: 0.10, aoe: false },
+            { id: 'dragon_impact', a: 'f26', b: 'n2', label: '双竜墜撃', color: '#fda4af', mult: 0.35, defDown: 0, healPct: 0, aoe: true },
+            { id: 'guide_arrow', a: 'f35', b: 'f36', label: '帰路の標矢', color: '#cbd5e1', mult: 0.40, defDown: 0, healPct: 0.08, aoe: false }
         ];
         function extraPairBurstCheck(attacker, target, dealt) {
             if (!attacker || !target || target.hp <= 0 || !(dealt > 0)) return;
@@ -16722,14 +16722,14 @@ const SE_AUDIO = {
             state._steamDone.add(target.id);
             const extra = applyLethalGuards(target, Math.max(1, Math.round(attacker.atk * 0.6)));
             const cx = target.x + (target.size || 1) / 2;
-            showFloatingText(cx, target.y - 0.4, tk('s5352'), '#fda4af', '15px');
+            showFloatingText(cx, target.y - 0.4, tt('蒼陽霧爆'), '#fda4af', '15px'); // 0.987 Pickleが修正
             target.hp = nonKillHpAfter(target, extra);
             showFloatingText(cx, target.y + 0.3, `-${extra}`, '#fb923c', '14px');
             state.enemies.forEach(e => {
                 if (e.hp <= 0) return;
                 const dx = Math.max(e.x - target.x, target.x - (e.x + (e.size || 1) - 1), 0);
                 const dy = Math.max(e.y - target.y, target.y - (e.y + (e.size || 1) - 1), 0);
-                if (Math.max(dx, dy) <= 1) applyBlindTo(e, tk('s5352'), 1, 1);
+                if (Math.max(dx, dy) <= 1) applyBlindTo(e, tt('蒼陽霧爆'), 1, 1); // 0.987 Pickleが修正
             });
             renderUnits(); renderPartyBar();
         }
