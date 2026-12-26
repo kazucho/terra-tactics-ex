@@ -5447,7 +5447,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '0.990.342864';
+        const GAME_VERSION = '0.991.498279';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5456,7 +5456,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 990; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 991; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5676,7 +5676,13 @@ const SE_AUDIO = {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: state.partyConfig, partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
                 return true;
             } catch (e) {
-                // 容量超過時フォールバック
+                // 0.991 Pickleが修正: 容量超過時は中断セーブを退避削除して本体セーブ（クリア履歴含む）を再試行する
+                try {
+                    localStorage.removeItem(STORY_SUSPEND_KEY);
+                    localStorage.removeItem(SUSPEND_KEY);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: state.partyConfig, partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
+                    return true;
+                } catch (e2) {}
                 showFloatingText(3, 4, '画像サイズが大きすぎるため一部省略して保存しました', '#f87171', '12px');
                 return false;
             }
@@ -12343,7 +12349,7 @@ const SE_AUDIO = {
         function captureEndlessSnapshot() {
             state._endlessStartSnapshot = buildEndlessSnapshot('start');
             // 0.990 Pickleが修正: フロア開始スナップショットを自動保存（アプリ終了・リロード時も復帰可能、手動中断は引き続き上書き）
-            try { if (state._endlessStartSnapshot) localStorage.setItem(SUSPEND_KEY, JSON.stringify(state._endlessStartSnapshot)); } catch (e) {}
+            try { if (state._endlessStartSnapshot) { const slim = JSON.parse(JSON.stringify(state._endlessStartSnapshot)); if (Array.isArray(slim.party)) slim.party.forEach(p => { delete p.customIconData; delete p.customFullArtData; }); localStorage.setItem(SUSPEND_KEY, JSON.stringify(slim)); } } catch (e) {} // 0.991 Pickleが修正: エンドレス自動保存も軽量化
         }
         function clearEndlessSuspend() { try { localStorage.removeItem(SUSPEND_KEY); } catch (e) {} }
         function readEndlessSuspend() { try { const s = JSON.parse(localStorage.getItem(SUSPEND_KEY) || 'null'); return (s && s.floor > 0 && Array.isArray(s.party) && s.party.length) ? s : null; } catch (e) { return null; } }
@@ -12399,7 +12405,7 @@ const SE_AUDIO = {
                 turn: state.turn || 1,
                 cols: COLS,
                 rows: ROWS,
-                allies: JSON.parse(JSON.stringify(state.allies || [])),
+                allies: (state.allies || []).map(a => { const c = JSON.parse(JSON.stringify(a)); delete c.customIconData; delete c.customFullArtData; delete c.iconData; delete c.fullArtData; return c; }), // 0.991 Pickleが修正: 重い画像base64を自動保存から除外
                 enemies: JSON.parse(JSON.stringify(state.enemies || [])),
                 terrain: JSON.parse(JSON.stringify(state.terrain || [])),
                 _s2Gimmick: state._s2Gimmick ? JSON.parse(JSON.stringify(state._s2Gimmick)) : null,
@@ -12439,7 +12445,7 @@ const SE_AUDIO = {
                 state.chapterIndex = snap.chapterIndex;
                 state.waveIndex = snap.waveIndex;
                 state.turn = snap.turn || 1;
-                state.allies = JSON.parse(JSON.stringify(snap.allies));
+                state.allies = JSON.parse(JSON.stringify(snap.allies)).map(a => { const pc = (state.partyConfig || []).find(x => x.id === (a.srcId || a.id)); if (pc) { if (pc.customIconData) a.customIconData = pc.customIconData; if (pc.customFullArtData) a.customFullArtData = pc.customFullArtData; } return a; }); // 0.991 Pickleが修正: 画像はpartyConfigから復元
                 state.enemies = JSON.parse(JSON.stringify(snap.enemies));
                 state.terrain = JSON.parse(JSON.stringify(snap.terrain || []));
                 state._s2Gimmick = snap._s2Gimmick || null;
