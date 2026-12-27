@@ -1,5 +1,10 @@
 # PINCER TACTICS Release Notes
 
+## 1.007.492618（2026-12-27、Pickleが修正）
+- **Ch11-5・11-6 のドラン強化**：`ch11w5e0` の HP を `2,680 → 5,200`、`ch11w6e0` の HP を `2,770 → 5,500` に引き上げ（周囲の雑魚 2,680〜2,970 よりタフな中ボスに）。`ch11w4e0`（11-4）等ほかの敵は不変
+- **Ch11-5 の炉壁せり上がり早期化**：`_wIdx === 4` は `state.turn >= 2 && state.turn % 2 === 0` で 2T・4T・6T… 発火（従来 3T・5T・7T…）。テッサの予告（`_wIdxP === 4`）も `_nextT % 2 === 0` に揃え、1T・3T・5T… に予告。上下⇔左右の交互位相は `Math.floor((turn - 2) / 2) % 2` に揃え、2T=上下・4T=左右・6T=上下… と予告と実発火の方向が一致
+- 他ステージ（Ch11-1〜4・11-6・Ch19・Ch22）の周期は不変
+
 ## 1.006.584217（2026-12-27、Pickleが修正）
 - 召喚プール57体の一括先読みを廃止：`preloadStoryWaveAssets()`／`preloadChapterPrepAssets()` から `_assetPrefetchSummonPool()` 呼び出しを削除し、`collectChapterAssets()` の既定動作も召喚プールを含めない（明示オプション `opts.includeSummonPool` のときだけ全プールを追加、`noSummon` が優先）
 - 魔導書の事前抽選＋1体だけ先読み：`rollGrimoireCandidate(pool)`（`openGrimoire()` と同じ確率ロジック：未所持20%優先・残りは全プール均等）と `preparePendingGrimoire()` を新設。抽選結果は `state._pendingGrimoireCharId` に保持（`localStorage` には保存しない）し、その1体の立ち絵（修練クリア済みなら覚醒／進化姿・カットイン）だけを `preloadAssetUrls([...], { priority: true })` で裏先読み
