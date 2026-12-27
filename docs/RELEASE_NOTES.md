@@ -1,5 +1,13 @@
 # PINCER TACTICS Release Notes
 
+## 1.004.731842（2026-12-27、Pickleが修正）
+- 守るオブジェクト画像4枚を黒背景フラッドフィル透過の 256×256 WebP へ（`defend_cart`・`defend_grain`・`defend_archive`・`defend_spring`）、`renderTerrain()` で画像＋残り耐久（hp/maxHp）表示
+- 属性壁の共通ギミック（`attributeWallPlace`／吹き飛ばし（マンハッタン距離1→2）／属性状態異常の必中付与／テッサ f34 の事前予告）を新設し、Ch11 炉壁（fire）・Ch19 氷壁（ice）・Ch22 雷壁／炎壁（thunder／fire）へ適用（ユニットのいるマスにも壁を出し、地形・灯・防衛対象・旗は避ける）
+- 防衛ギミック（1.002 灯ルールの共通化）：`defend_cart`／`defend_grain`／`defend_archive`／`defend_spring`（hp3/maxHp3、隣接味方で回復・隣接敵で減少、全壊で敗北）を Ch17-1・Ch18-1・Ch19-2・Ch20-3・Ch20-5・Ch21-2 へ配置
+- Ch17-1 に欠落していた `s3flag` (3,5) を補完（`s3Gimmick.flag: true` と整合）
+- 敵AIが防衛オブジェクトへの隣接を灯と同じく最優先で狙う／`loadWave` で属性壁の発火記録をWAVEごとにリセット
+- 検証：WebP 4枚（256×256 RGBA・透過確認）／`str_jp.json` 8,084キー・非文字列0／`<div>` 395/395／JS括弧0残／配置6ステージ衝突0／「ターン」語なし／`BUILD_NO = 1004`・`GAME_VERSION = 1.004.731842`・`CACHE = terra-tactics-ex-1.004.731842`／※Node.js不在のため `node --check` 未実施
+
 ## 1.003.482719（2026-12-27、Pickleが修正）
 - Ch6-3 開始前の双星早名乗り（`s6455`〜`s6457`）削除・決着時の重複名乗り（`s6386` / `s6414`）整理
 - Ch6-6 の兄弟早バレ（`s6364`・`s6460`）削除、着席誓い（`s5288`）の「兄の座る場所」→「俺の座る場所」、Ch7-6 開始前（`s6474`）調整
