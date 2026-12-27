@@ -1226,10 +1226,10 @@
             oiran: { name: '花魁', moveTime: 5.0, directMult: 0.4, skillPowerMult: 1.0, badge: '放浪者', desc: '歩く先々に魅力を振り撒く花魁ユウギリ。味方フェイズ、魅了が成功するまでは敵に近づき、成功すると気ままに歩き出す。隣り合った敵を魅了して1ターン動きを止める。挟撃・チェーンには参加しない放浪者。' },
             copycat: { name: 'ものまね師', moveTime: 5.0, directMult: 0.9, skillPowerMult: 1.0, badge: '放浪者', desc: '素顔を見た者はいない、千の仮面のものまね師ミミル。味方フェイズに仲間の誰かのスキルをランダムで真似て放つ（回復も真似る。威力は75%。召喚・懐柔系は真似られず失敗する）。何を真似るかは本人にも分からない。挟撃・チェーンには参加しない放浪者。' },
             blackcat: { name: '黒猫', moveTime: 6.0, directMult: 0.9, skillPowerMult: 1.0, badge: '放浪者', desc: '金の目を持つ黒猫クロ。気まぐれに歩き回り、時々昼寝し、時々引っ掻き回す。小さくて敵の攻撃をかわしやすい。挟撃・チェーンには参加しない放浪者。' },
-            bountyhunter: { name: '賞金稼ぎ', moveTime: 5.5, directMult: 1.1, skillPowerMult: 1.15, badge: '放浪者', desc: '賞金首だけを狙う一匹狼ホーク。味方フェイズに最も手強い敵（ボス優先）へ狙いを定め、クロスボウで撃つ。ボスには追加ダメージ。挟撃・チェーンには参加しない放浪者。' },
+            bountyhunter: { name: '賞金稼ぎ', moveTime: 5.5, directMult: 1.1, skillPowerMult: 1.15, badge: '放浪者', desc: '賞金首だけを狙う一匹狼ホーク。味方フェイズに最も手強い敵（ボス優先）へ狙いを定め、クロスボウで撃つ。ボスには追加ダメージ。最優先の敵へ届かない時は届く敵のうち近い敵を狙う。挟撃・チェーンには参加しない放浪者。' }, // 1.008 (Pickleが修正): 最優先の敵へ届かない時は近い敵へフォールバック（freeUnitsAct の f8）
             swimknight: { name: '水着騎士', moveTime: 5.5, directMult: 1.1, skillPowerMult: 1.2, badge: '放浪者', desc: '真夏の重騎士バルガス。目隠しのスイカ割りを楽しむあまり戦場に迷い込んだ。味方フェイズに気ままに歩き回るが、スイカ割りと同じく周りの声援でターンごとに敵へ寄っていく確率が上がっていく。隣り合った敵を木剣で叩く（目隠しゆえ時々空振り）。挟撃・チェーンには参加しない放浪者。' },
             fireworker: { name: '花火師', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.2, badge: '放浪者', desc: 'バルガスと浜辺に遊びに来たプリム。テンションが上がりすぎて戦場でも花火を打ちまくる。味方フェイズ、25%の確率で敵へ近づき、それ以外は花火に夢中でふらふら歩き回る。届く範囲の敵に花火を打ち込む（爆風は周りの敵にも広がる）。挟撃・チェーンには参加しない放浪者。' },
-            crimsondragoon: { name: '緋の竜騎士', moveTime: 5.5, directMult: 1.15, skillPowerMult: 1.3, badge: '放浪者', desc: 'カイトの兄。竜騎士団を離れ、終焉竜への道を守っていた。STAGE 5で倒すと仲間になる放浪者。味方フェイズに最も手強い敵（ボス優先）へ最大4マス跳躍して天覇ダイブを放ち、着地の衝撃は周りの敵にも届く。挟撃・チェーンには参加しない。' },
+            crimsondragoon: { name: '緋の竜騎士', moveTime: 5.5, directMult: 1.15, skillPowerMult: 1.3, badge: '放浪者', desc: 'カイトの兄。竜騎士団を離れ、終焉竜への道を守っていた。STAGE 5で倒すと仲間になる放浪者。味方フェイズに最も手強い敵（ボス優先）へ最大4マス跳躍して天覇ダイブを放ち、着地の衝撃は周りの敵にも届く。最優先の敵へ届かない時は近い敵を狙う。Chapter 8クリア後、カイトと両名を編成すると、カイトと敵を挟める位置へ跳んで「双剣の誓い」（威力×1.25）をヴァルハルト側から発動する。挟撃・チェーンには参加しない。' }, // 1.008 (Pickleが修正): フォールバック＋双剣の誓いはヴァルハルト側（freeUnitsAct の f11）からのみ
             geomancer: { name: '風水師', moveTime: 5.5, directMult: 0.35, skillPowerMult: 1.0, badge: '風水師', desc: '地脈を読み、戦場に霊泉を生み出す地形の魔術師。スキル命中時に泥濘で敵の足を止める。' },
             karakuri: { name: 'からくり師', moveTime: 5.0, directMult: 0.9, skillPowerMult: 1.0, badge: 'からくり師', desc: '地雷を仕掛ける罠の専門家。敵の足元に死を置く。' },
             warper: { name: '空間魔道士', moveTime: 6.0, directMult: 0.35, skillPowerMult: 1.0, badge: '空間魔道士', desc: 'ターン終了時に仲間全員を自分の周囲へ転送する、次元を操る魔道士。' },
@@ -1446,10 +1446,10 @@
             oiran: { crit: 10 },
             copycat: { crit: 10 },
             blackcat: { crit: 20 },
-            bountyhunter: { crit: 15 },
+            bountyhunter: { crit: 15 }, // 1.008 (Pickleが修正): 最優先へ届かない時は届く敵のうち近い敵を狙う（freeUnitsAct の f8）
             swimknight: { crit: 10 },
             fireworker: { crit: 15 },
-            crimsondragoon: { crit: 15, flying: true },
+            crimsondragoon: { crit: 15, flying: true }, // 1.008 (Pickleが修正): 最優先へ届かない時は近い敵を狙う。双剣の誓いはヴァルハルト側（freeUnitsAct の f11）からのみ発動
             trainee: { crit: 35 }, apprenticemage: { crit: 35 },
             knight: { crit: 5, shieldbash: 0.2 },
             wallknight: { crit: 5, guard2: true, shieldbash: 0.2 },
@@ -1607,6 +1607,7 @@
            役割：ペア連携（双星 f30×f31／兄弟 s1×f11）の相方解決を一本化する共通判定。双星連携（v812）の twinPartnerUnit を一般化した。
            入力：unit＝対象ユニット。pairLinkOf は所属リンク定義（{a,b,kind,unlock,partyOnly}）、pairPartnerUnit は所属陣営の実ユニット一覧から生存している相方を返す。
            約束：unlock を持つリンク（兄弟）は開示章クリア後だけ有効（兄弟は Chapter 8クリア後）。partyOnly のリンク（兄弟）は、相方解決の時点で両名とも編成（state.partyIds）に入っている場合だけ相方を返す（ゲスト・放浪者のヴァルハルトでは連携しない。2026-12-19ユーザー決定）。陣営に依存しない（VSの敵陣営でも対称）。乱数を消費しない。
+           1.008 (Pickleが修正)：兄弟連携「双剣の誓い」はヴァルハルト側（freeUnitsAct の f11 → brothersOathSpot）からのみ発動し、pairEndpointLink からは brothers を返さない（二重発動防止）。partyOnly（両名とも編成）は維持する。
            呼び出し元：pairCoverAdjust／twinSoloMult（twinPartnerUnit 経由）／pairEndpointLink。 */
         const PAIR_LINK_DEFS = [
             { a: 'f30', b: 'f31', kind: 'twin' },
@@ -1638,10 +1639,11 @@
             if (link.partyOnly && !pairInParty(partner)) return null;
             return partner;
         }
-        /* 【契約】pairOperableUnit(u) / pairEndpointLink(endpointUnits)（v822 連携発動の共通判定）
+        /* 【契約】pairOperableUnit(u) / pairEndpointLink(endpointUnits)（v822 連携発動の共通判定／1.008 (Pickleが修正) 兄弟連携はヴァルハルト側のみ）
            役割：挟撃グループの端点集合から、発動するペア連携を返す共通判定。連携はプレイヤーの操作で作った挟撃の両端点に両名が立つ時だけ発動する（放浪者の偶然発動は設計原則に反するため除外する）。
            入力：endpointUnits＝挟撃端点のユニット実体一覧（pincerAllyIds の解決結果）。
-           約束：端点に両名が含まれ、両名とも操作可能（free でない・随行ビューでない・味方ゲストでない・儀式ユニットでない）な場合だけ発動する。partyOnly のリンク（兄弟）は両名とも編成（state.partyIds）に入っていることも必須とする（ゲスト・放浪者・ストーリー操作参戦のヴァルハルトでは発動しない）。双星はストーリー操作参戦（_storyJoin、プレイヤー操作）でも従来どおり発動する。乱数を消費しない。
+           約束：端点に両名が含まれ、両名とも操作可能（free でない・随行ビューでない・味方ゲストでない・儀式ユニットでない）な場合だけ発動する。partyOnly のリンクは両名とも編成（state.partyIds）に入っていることも必須とする。双星はストーリー操作参戦（_storyJoin、プレイヤー操作）でも従来どおり発動する。乱数を消費しない。
+           1.008 (Pickleが修正)：兄弟連携（kind === 'brothers'、双剣の誓い）はここでは発動させない（プレイヤー操作の挟撃＝カイト側では brothers を返さない）。双剣の誓いはヴァルハルト側（freeUnitsAct の f11 → brothersOathSpot）からのみ発動し、二重発動を防ぐ。双星（twin）は従来どおり。
            呼び出し元：resolvePincerAttacks の挟撃グループ処理。 */
         function pairOperableUnit(u) {
             return !!u && u.hp > 0 && !u.free && !u._folView && !u._allyGuest && !u._ceremony;
@@ -1650,6 +1652,7 @@
             const units = (endpointUnits || []).filter(Boolean);
             for (const link of PAIR_LINK_DEFS) {
                 if (!pairLinkActive(link)) continue;
+                if (link.kind === 'brothers') continue; // 1.008 (Pickleが修正): 兄弟連携はヴァルハルト側（freeUnitsAct の f11）からのみ発動。カイト側の挟撃解決では発動させない（二重発動防止）
                 const ua = units.find(u => charBaseId(u) === link.a);
                 const ub = units.find(u => charBaseId(u) === link.b);
                 if (!ua || !ub) continue;
@@ -3020,7 +3023,7 @@ celes: {
             galatine: { name: '十字2マス・ガラティン', type: 'damage', mult: 2.15, desc: '自分中心の十字2マスと斜めを炎の剣で斬る。命中した敵を火傷させることがある', getCells: (ux, uy) => { const arr = [{ x: ux, y: uy }]; for (let d = 1; d <= 2; d++) arr.push({ x: ux + d, y: uy }, { x: ux - d, y: uy }, { x: ux, y: uy + d }, { x: ux, y: uy - d }); for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             grail_lance: { name: '縦3列・血涙の聖槍', type: 'damage', mult: 1.7, centerPierce: true, grailDrop: true, cellMultOf: (ux, uy, cx, cy) => cx === ux ? 1 : 0.5, desc: '自分の左右1列を含む縦3列を雷槍で貫く（自分の列が最も強く、左右の列は弱まる）。自分の列は障壁と敵の強化を剥がして届く。命中するたび聖杯の雫が溜まる', getCells: (ux, uy) => { const arr = []; for (let dx = -1; dx <= 1; dx++) { const x = ux + dx; if (x < 0 || x >= COLS) continue; for (let y = 0; y < ROWS; y++) if (!(x === ux && y === uy)) arr.push({ x, y }); } return arr; } },
             tenha_dive_evo: { name: '桂馬跳び・緋翼', type: 'damage', mult: 1.5, flameWave: 0.8, diveLeap: true, desc: '桂馬跳びのマスへ跳躍して槍を叩き込む。着地とともに炎の波が周囲へ広がる', getCells: (ux, uy) => [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
-            tenha_dive: { name: '天覇ダイブ', type: 'damage', mult: 1.5, diveLeap: true, desc: '最も手強い敵（ボス優先）へ最大4マス跳躍して叩き込む。着地の衝撃は周りの敵にも届く', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
+            tenha_dive: { name: '天覇ダイブ', type: 'damage', mult: 1.5, diveLeap: true, desc: '最も手強い敵（ボス優先）へ最大4マス跳躍して叩き込む。届かない時は近い敵を狙う。着地の衝撃は周りの敵にも届く。Chapter 8クリア後、カイトと両名を編成するとカイトと敵を挟める位置へ跳び「双剣の誓い」で威力が上がる（ヴァルハルト側から発動）', getCells: (ux, uy) => [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) }, // 1.008 (Pickleが修正): フォールバック＋双剣の誓い（ヴァルハルト側）を説明へ反映
             holy_cross_hybrid: { name: '聖なる十字', type: 'hybrid', mult: 1.1, desc: '十字2マスの敵に攻撃・味方に回復', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             glitch_cross: {
                 name: 'グリッチストライク',
@@ -5464,7 +5467,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.007.492618';
+        const GAME_VERSION = '1.008.739241';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5473,7 +5476,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1007; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1008; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -7404,7 +7407,7 @@ const SE_AUDIO = {
                 {'board': [8, 10], 'title': '鉄火町の門', 'enemies': [{'id': 'ch11w1e0', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2320, 'hp': 2320, 'atk': 238, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w1e1', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2420, 'hp': 2420, 'atk': 238, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w1e2', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2520, 'hp': 2520, 'atk': 238, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w1e3', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2320, 'hp': 2320, 'atk': 238, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w1e4', 'presetArt': 'en_ironwolf_heavy', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の重装兵', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2420, 'hp': 2420, 'atk': 238, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
                 {'board': [8, 10], 'title': '旧工房の外郭', 'enemies': [{'id': 'ch11w2e0', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2410, 'hp': 2410, 'atk': 239, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w2e1', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2510, 'hp': 2510, 'atk': 239, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w2e2', 'presetArt': 'en_ironwolf_heavy', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の重装兵', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2610, 'hp': 2610, 'atk': 239, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w2e3', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2410, 'hp': 2410, 'atk': 239, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w2e4', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2510, 'hp': 2510, 'atk': 239, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
                 {'board': [8, 10], 'title': '炉壁の迷路', 'enemies': [{'id': 'ch11w3e0', 'presetArt': 'en_ironwolf_heavy', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の重装兵', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2500, 'hp': 2500, 'atk': 240, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch11w3e1', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2600, 'hp': 2600, 'atk': 240, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w3e2', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2700, 'hp': 2700, 'atk': 240, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w3e3', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2500, 'hp': 2500, 'atk': 240, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w3e4', 'presetArt': 'en_ironwolf_heavy', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の重装兵', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2600, 'hp': 2600, 'atk': 240, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
-                {'board': [8, 10], 'title': '点呼の声', 'enemies': [{'id': 'ch11w4e0', 'presetArt': 'en_doran', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': 'ドラン', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2590, 'hp': 2590, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w4e1', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2690, 'hp': 2690, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w4e2', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2790, 'hp': 2790, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w4e3', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2590, 'hp': 2590, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w4e4', 'presetArt': 'en_ironwolf_heavy', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の重装兵', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2690, 'hp': 2690, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
+                {'board': [8, 10], 'title': '点呼の声', 'enemies': [{'id': 'ch11w4e0', 'presetArt': 'en_doran', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': 'ドラン', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 4900, 'hp': 4900, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w4e1', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2690, 'hp': 2690, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w4e2', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2790, 'hp': 2790, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w4e3', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2590, 'hp': 2590, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w4e4', 'presetArt': 'en_ironwolf_heavy', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の重装兵', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2690, 'hp': 2690, 'atk': 241, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
                 {'board': [8, 10], 'title': '名を呼ぶな', 'enemies': [{'id': 'ch11w5e0', 'presetArt': 'en_doran', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': 'ドラン', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 5200, 'hp': 5200, 'atk': 242, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w5e1', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2780, 'hp': 2780, 'atk': 242, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w5e2', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2880, 'hp': 2880, 'atk': 242, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w5e3', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2680, 'hp': 2680, 'atk': 242, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w5e4', 'presetArt': 'en_ironwolf_heavy', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の重装兵', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2780, 'hp': 2780, 'atk': 242, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
                 {'board': [8, 10], 'title': '旧工房跡の炉', 'enemies': [{'id': 'ch11w6boss', 'presetArt': 'en_guardgolem', 'cutinTheme': 'violet', 'skillName': '炉の守り', 'name': '炉の守り像', 'weapon': 'sword', 'icon': '', 'element': 'fire', 'size': 2, 'maxHp': 10300, 'hp': 10300, 'atk': 275, 'cdMax': 3, 'cd': 3, 'x': 3, 'y': 1, 'pattern': 'adjacent', 'statusResist': 0.3, '_nonKill': true}, {'id': 'ch11w6e0', 'presetArt': 'en_doran', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': 'ドラン', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 5500, 'hp': 5500, 'atk': 243, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w6e1', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2870, 'hp': 2870, 'atk': 243, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch11w6e2', 'presetArt': 'en_ironwolf_scout', 'cutinTheme': 'violet', 'skillName': '鉄狼の牙', 'name': '鉄狼の斥候', 'weapon': 'sword', 'icon': '', 'element': 'thunder', 'size': 1, 'maxHp': 2970, 'hp': 2970, 'atk': 243, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1, '_nonKill': true}, {'id': 'ch11w6e3', 'presetArt': 'en_furnaceshadow', 'cutinTheme': 'violet', 'skillName': '炉壁の爪', 'name': '炉壁の影', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2770, 'hp': 2770, 'atk': 243, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]}
             ]
@@ -16268,6 +16271,36 @@ const SE_AUDIO = {
             showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.1, label, '#fef08a', '14px');
             return true;
         }
+        /* 【契約】brothersOathSpot(unit, kaito, enemies)（1.008 (Pickleが修正)：双剣の誓い・ヴァルハルト側の着地探し）
+           役割：ヴァルハルト（f11）が「カイト（s1）と敵を挟める」着地点を探す。水平は同じ y で敵がカイトと着地点の間（着地点は敵の左端／右端に隣接、カイトは敵の反対側）、垂直は同じ x で同様。サイズ2以上の敵は占有マス全体（enemy.x <= ex < enemy.x + size 等）で判定する。
+           入力：unit＝跳躍するヴァルハルト、kaito＝盤上の生存カイト、enemies＝優先順（ボス優先・HP降順）に並べた生存敵。
+           約束：着地点は空きマスでユニットからマンハッタン距離4以内、または現在地（距離0）。同じ敵では一番近いマスを選び、優先順で最初に見つかった敵を返す。乱数を消費しない。
+           呼び出し元：freeUnitsAct の f11 ヴァルハルト（ヴァルハルト側からのみ。resolvePincerAttacks の挟撃解決では brothers を発動しない）。 */
+        function brothersOathSpot(unit, kaito, enemies) {
+            if (!unit || !kaito || kaito.hp <= 0) return null;
+            for (const e of (enemies || [])) {
+                if (!e || e.hp <= 0) continue;
+                const sz = e.size || 1;
+                let best = null, bestD = 1e9;
+                const tryCell = (cx, cy) => {
+                    if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS) return;
+                    const d = Math.abs(cx - unit.x) + Math.abs(cy - unit.y);
+                    if (d > 4 || d >= bestD) return;
+                    if (d > 0 && followerBlocked(cx, cy, unit)) return;
+                    bestD = d; best = { x: cx, y: cy };
+                };
+                if (kaito.y >= e.y && kaito.y < e.y + sz) {
+                    if (kaito.x >= e.x + sz) tryCell(e.x - 1, kaito.y);
+                    if (kaito.x <= e.x - 1) tryCell(e.x + sz, kaito.y);
+                }
+                if (kaito.x >= e.x && kaito.x < e.x + sz) {
+                    if (kaito.y >= e.y + sz) tryCell(kaito.x, e.y - 1);
+                    if (kaito.y <= e.y - 1) tryCell(kaito.x, e.y + sz);
+                }
+                if (best) return { enemy: e, cell: best };
+            }
+            return null;
+        }
         // 【契約】freeUnitsAct()
         // 役割：放浪者（free）の自律行動の共通経路。挟撃解決の後に呼ばれ、放浪者ごとに移動・攻撃を行う。
         // 約束：行動プロファイルの解決は charBaseId(a)（srcId／_cloneOf 優先）で行い、味方ゲスト（id='f11_guest' 等、v773でAI放浪者化）も本体の放浪者プロファイルで行動する。専用プロファイルの無い放浪者は汎用行動（最寄りの敵へ3歩接近。roamerKeepDist 指定パターンは freeMoveToSkillRange で間合いを保つ位置へ移動→自スキルを executeParticipantSkill の roamer ゲートで実行→不発時は隣接一撃）で行動し、ゲスト専用の移動ロジックは持たない。召喚・懐柔系スキル（summon／persuade／soul_offer／obedience／summonClone）は roamer ゲートで発動しない。挟撃・チェーンの参加可否は detectPincers の放浪者規則（端点・チェーン不可、区間・線を切る）に従う。
@@ -16404,8 +16437,34 @@ const SE_AUDIO = {
                 } else if (baseId === 'f8') {
                     const bosses = living.filter(e => isBossEnemy(e));
                     const cand = bosses.length ? bosses : living;
-                    const target = cand.reduce((m, e) => e.hp > m.hp ? e : m, cand[0]);
-                    const _hawkInRange = () => skillPatternOf(a).getCells(a.x, a.y).some(c => c.x >= target.x && c.x < target.x + (target.size || 1) && c.y >= target.y && c.y < target.y + (target.size || 1));
+                    const _hawkTop = cand.reduce((m, e) => e.hp > m.hp ? e : m, cand[0]);
+                    // 1.008 (Pickleが修正): 最優先（ボス優先・HP降順）の敵へ今ターンの移動歩数（3 * ROAMER_STEP_MULT）内で射程（skillPatternOf(a).getCells）に入れない時は、
+                    // 届く敵のうち一番近い敵（距離同点はボス優先・HP降順）へターゲットを切り替えて撃つ。誰も届かない時だけ最優先の敵へ従来どおり接近する。
+                    const _hawkPat = skillPatternOf(a);
+                    const _hawkCovers = (ux, uy, enemy) => _hawkPat.getCells(ux, uy).some(c => c.x >= enemy.x && c.x < enemy.x + (enemy.size || 1) && c.y >= enemy.y && c.y < enemy.y + (enemy.size || 1));
+                    const _hawkReach = (enemy) => {
+                        // 今いるマスから 3 * ROAMER_STEP_MULT 歩以内に到達できる空きマスのうち、スキル範囲に enemy が入るマスがあれば届く
+                        const dist = new Map([[a.x + ',' + a.y, 0]]);
+                        const queue = [{ x: a.x, y: a.y }];
+                        while (queue.length) {
+                            const c = queue.shift();
+                            const d = dist.get(c.x + ',' + c.y);
+                            if (_hawkCovers(c.x, c.y, enemy)) return true;
+                            if (d >= 3 * ROAMER_STEP_MULT) continue;
+                            for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1]]) {
+                                const nx = c.x + dx, ny = c.y + dy, k = nx + ',' + ny;
+                                if (dist.has(k) || followerBlocked(nx, ny, a)) continue;
+                                dist.set(k, d + 1); queue.push({ x: nx, y: ny });
+                            }
+                        }
+                        return false;
+                    };
+                    let target = _hawkTop;
+                    if (!_hawkReach(_hawkTop)) {
+                        const _alt = living.filter(e => e.hp > 0 && e !== _hawkTop && _hawkReach(e));
+                        if (_alt.length) target = _alt.slice().sort((p, q) => (followerDist(a, p) - followerDist(a, q)) || ((isBossEnemy(q) ? 1 : 0) - (isBossEnemy(p) ? 1 : 0)) || (q.hp - p.hp))[0];
+                    }
+                    const _hawkInRange = () => _hawkCovers(a.x, a.y, target);
                     let _hawkSteps = 3 * ROAMER_STEP_MULT;
                     while (_hawkSteps-- > 0 && target.hp > 0 && !_hawkInRange()) {
                         let step = followerDist(a, target) > 2 ? bfsFirstStep(a, target, 2) : null;
@@ -16470,23 +16529,53 @@ const SE_AUDIO = {
                 } else if (baseId === 'f11') {
                     const foes = living.filter(e => e.hp > 0);
                     if (foes.length) {
-                        const t = foes.slice().sort((p, q) => ((isBossEnemy(q) ? 1 : 0) - (isBossEnemy(p) ? 1 : 0)) || (q.hp - p.hp))[0];
-                        let diveCell = null;
-                        if (followerDist(a, t) > 1) {
-                            let bestD = 1e9;
-                            for (let cx = 0; cx < COLS; cx++) for (let cy = 0; cy < ROWS; cy++) {
-                                if (Math.abs(cx - a.x) + Math.abs(cy - a.y) > 4) continue;
-                                if (followerDist({ x: cx, y: cy }, t) !== 1) continue;
-                                if (followerBlocked(cx, cy, a)) continue;
-                                const d = Math.abs(cx - a.x) + Math.abs(cy - a.y);
-                                if (d < bestD) { bestD = d; diveCell = { x: cx, y: cy }; }
+                        const _f11Rank = (p, q) => ((isBossEnemy(q) ? 1 : 0) - (isBossEnemy(p) ? 1 : 0)) || (q.hp - p.hp);
+                        const _f11Top = foes.slice().sort(_f11Rank)[0];
+                        let t = _f11Top, diveCell = null, oath = false;
+                        // 1.008 (Pickleが修正) 双剣の誓い：ヴァルハルト側からのみ発動（resolvePincerAttacks 側の pairEndpointLink は brothers を発動しない＝二重発動防止）。
+                        // Ch8クリア後（pairLinkActive）＋カイト(s1)と両名編成（pairInParty）＋カイトが盤上に生存している時だけ、カイトと敵を挟める跳躍先（空きマス・マンハッタン距離4以内、または現在地）を最優先で探す。
+                        const _f11Bro = PAIR_LINK_DEFS.find(l => l.kind === 'brothers');
+                        const _f11Kaito = state.allies.find(u => u !== a && u.hp > 0 && charBaseId(u) === 's1');
+                        if (_f11Bro && pairLinkActive(_f11Bro) && pairInParty(a) && _f11Kaito && pairInParty(_f11Kaito)) {
+                            const _oathSpot = brothersOathSpot(a, _f11Kaito, foes.slice().sort(_f11Rank));
+                            if (_oathSpot) { t = _oathSpot.enemy; diveCell = _oathSpot.cell; oath = true; }
+                        }
+                        if (!oath) {
+                            // 1.008 (Pickleが修正) 通常フォールバック：最優先（ボス優先・HP降順）の敵が今ターン届く（跳躍圏内に着地できる／隣接）なら従来どおり狙う。
+                            // 届かない時は、今ターン届く敵のうち一番近い敵（距離同点はボス優先・HP降順）へ切り替える。誰も届かない時だけ最優先の敵へ向かって接近する。
+                            const _f11DiveTo = (enemy) => {
+                                let cell = null, bestD = 1e9;
+                                for (let cx = 0; cx < COLS; cx++) for (let cy = 0; cy < ROWS; cy++) {
+                                    if (Math.abs(cx - a.x) + Math.abs(cy - a.y) > 4) continue;
+                                    if (followerDist({ x: cx, y: cy }, enemy) !== 1) continue;
+                                    if (followerBlocked(cx, cy, a)) continue;
+                                    const d = Math.abs(cx - a.x) + Math.abs(cy - a.y);
+                                    if (d < bestD) { bestD = d; cell = { x: cx, y: cy }; }
+                                }
+                                return cell;
+                            };
+                            const _topDive = followerDist(a, _f11Top) <= 1 ? null : _f11DiveTo(_f11Top);
+                            if (followerDist(a, _f11Top) <= 1 || _topDive) {
+                                t = _f11Top; diveCell = _topDive;
+                            } else {
+                                const _reachable = foes.filter(e => e !== _f11Top).map(e => {
+                                    const c = followerDist(a, e) <= 1 ? null : _f11DiveTo(e);
+                                    return (followerDist(a, e) <= 1 || c) ? { enemy: e, cell: c } : null;
+                                }).filter(Boolean).sort((x, y) => (followerDist(a, x.enemy) - followerDist(a, y.enemy)) || _f11Rank(x.enemy, y.enemy));
+                                if (_reachable.length) { t = _reachable[0].enemy; diveCell = _reachable[0].cell; }
+                                else { t = _f11Top; diveCell = null; }
                             }
-                            if (!diveCell) await freeMoveToward(a, t, 3);
+                            if (!diveCell && followerDist(a, t) > 1) await freeMoveToward(a, t, 3);
                         }
                         if (t.hp > 0 && (diveCell || followerDist(a, t) <= 1)) {
                             await freeCutinGate(a, a.skillName, 0.3);
                             await leapDiveMove(a, diveCell || { x: a.x, y: a.y }, '#fb923c');
-                            await freeHit(a, t, 1.5, '天覇ダイブ');
+                            if (oath) {
+                                // 1.008 (Pickleが修正): 双剣の誓い演出（tk('s6285') 水色/金色フロート＋playSE('cutin')）
+                                showFloatingText(t.x + (t.size || 1) / 2, t.y - 0.6, tk('s6285'), '#fde68a', '17px', 2000);
+                                playSE('cutin');
+                            }
+                            await freeHit(a, t, oath ? 1.5 * 1.25 : 1.5, '天覇ダイブ');
                             const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(a, e) <= 1);
                             for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 0.6, '着地の衝撃'); }
                         }
@@ -19344,7 +19433,7 @@ const SE_AUDIO = {
                 const participants = [...p.allParticipants]
                     .map(id => state.allies.find(a => a.id === id))
                     .filter(Boolean);
-                { // v822 ペア連携：連携の両名が挟撃端点のグループでは、対象敵の受け流し・反撃を無効化する。兄弟連携「双剣の誓い」は編成内両名＋プレイヤー操作の挟撃端点でのみ発動し、兄弟の直接打撃を強める
+                { // v822 ペア連携：連携の両名が挟撃端点のグループでは、対象敵の受け流し・反撃を無効化する。1.008 (Pickleが修正): 兄弟連携「双剣の誓い」はヴァルハルト側（freeUnitsAct の f11 → brothersOathSpot）からのみ発動し、ここでは pairEndpointLink が brothers を返さない（カイト側の挟撃解決では二重発動しない）。双星（twin）は従来どおり
                     const _epUnits = [...p.pincerAllyIds].map(id => state.allies.find(a => a.id === id)).filter(Boolean);
                     const _link = pairEndpointLink(_epUnits);
                     state._pairCounterNegate = _link ? new Set(livingEnemies.map(e => e.id)) : null;
@@ -19382,7 +19471,7 @@ const SE_AUDIO = {
                     const contributions = [];
                     pincerAttackers.forEach(ally => {
                         const dc = directContribOf(ally, enemy);
-                        if (state._brothersOath && state._brothersOath.has(enemy.id) && (charBaseId(ally) === 's1' || charBaseId(ally) === 'f11')) dc.contrib = Math.round(dc.contrib * 1.25); // v822 双剣の誓い：兄弟の直接打撃を強める（乱数の消費順序は directContribOf のまま）
+                        if (state._brothersOath && state._brothersOath.has(enemy.id) && (charBaseId(ally) === 's1' || charBaseId(ally) === 'f11')) dc.contrib = Math.round(dc.contrib * 1.25); // v822 双剣の誓い：兄弟の直接打撃を強める（乱数の消費順序は directContribOf のまま。1.008 (Pickleが修正): brothers は pairEndpointLink が返さないため _brothersOath は立たず、この補正はヴァルハルト側 f11 の発動に一本化）
                         contributions.push({ ally, contrib: dc.contrib, crit: dc.crit });
                     });
                     directPlans.set(enemy.id, { contributions, comboMult: null, done: new Set() });
