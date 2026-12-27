@@ -1,5 +1,12 @@
 # PINCER TACTICS Release Notes
 
+## 1.009.385162（2026-12-27、Pickleが修正）
+- **お助けヴァルハルトでも兄弟連携「双剣の誓い」**：`PAIR_LINK_DEFS` の `brothers`（`s1×f11`）から `partyOnly: true` を外した。Ch8クリア後なら、編成外のお助けゲストのヴァルハルト（`f11`、`_allyGuest`）でも、盤上に生存中のカイト（`s1`）がいれば「双剣の誓い」を発動する（`freeUnitsAct` の f11 発動条件を `pairLinkActive(_f11Bro) && _f11Kaito` に変更し、`pairInParty` を外した）
+- 二重発動防止（`pairEndpointLink` が `kind === 'brothers'` を除外し、ヴァルハルト側からのみ発動）は `1.008` のまま維持。双星 `twin`（`f30×f31`）は従来どおり。`pairPartnerUnit` 経由のかばい合い `pairCoverAdjust` も `partyOnly` 解除と整合（編成不問で相方を解決）
+- 演出・倍率は `1.008` と同じ：「双剣の誓い！」フロート（`tk('s6285')`、`#fde68a`、17px、2000ms）＋`playSE('cutin')`、天覇ダイブ ×1.25（1.5→1.875）、着地の衝撃 0.6
+- `JOB_CLASSES.crimsondragoon.desc`・`SKILLS.tenha_dive.desc` を「カイトと両名を編成すると」→「カイトが盤上にいると（お助けゲストでも）」へ更新し、関連コメントに `1.009 (Pickleが修正)` を追記
+- 検証：`<body>` 内 `<div>` 395/395／括弧残り0／QuickJS 全スクリプトパース成功／お助けゲスト f11（`partyIds` に `f11` なし・`_allyGuest`）＋Ch8クリア＋盤上に生存カイトで「双剣の誓い！」フロート＋`cutin` SE＋天覇ダイブ 1.875（×1.25）／Ch8未クリアはゲストでも通常フォールバック 1.5 のまま／`pairEndpointLink` は brothers を返さず twin は従来どおり／`pairCoverAdjust` 例外なし／セーブ保護3関数不変／台詞・説明文・リリースノートに「ターン」なし／※Node.js不在のため `node --check` 未実施
+
 ## 1.008.739241（2026-12-27、Pickleが修正）
 - **Ch11-4 ドランの HP 引き上げ**：`ch11w4e0` の HP を `2,590 → 4,900` に（11-4 の雑魚最大 2,790 より頼もしい HP。他の敵は不変）
 - **放浪者AIのフォールバック**（f11 ヴァルハルト／f8 ホーク）：最優先（ボス優先・HP降順）の敵が今の手番では届かない（f11 は跳躍圏＝マンハッタン距離4以内・隣接の外、f8 は移動歩数 `3 * ROAMER_STEP_MULT` 内で射程外）ときは、届く敵のうち一番近い敵（距離同点はボス優先・HP降順）へ切り替える。誰も届かないときだけ最優先の敵へ接近
