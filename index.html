@@ -973,7 +973,8 @@
             <button onclick="openPuzzle()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#8b5cf6; color:#c4b5fd;">15 puzzle</button>
             <button id="settings-btn" onclick="openSettings()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;" data-i18n="h0223">Settings</button>
         </div>
-        <!-- Settingsモーダル（言語＋挿入BGM＋データリセット案内） -->
+        <!-- Settingsモーダル（挿入BGM＋データリセット案内） -->
+        <!-- 1.013 (Pickleが修正): 残りの言語切替えUI（lang-btn-jp / lang-btn-en）は撤去（JP固定） -->
         <div id="settings-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black/85 backdrop-blur-md p-3">
             <div class="bg-[#161923] border border-amber-500/50 rounded-2xl w-[22rem] max-w-[94vw] max-h-[92vh] overflow-y-auto shadow-2xl">
                 <div class="px-4 py-3 bg-[#10121a] border-b border-slate-700 flex items-center justify-between">
@@ -981,13 +982,6 @@
                     <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-2xl font-bold px-2">&times;</button>
                 </div>
                 <div class="p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div class="text-sm font-black text-slate-200" data-i18n="h0234">言語</div>
-                        <div class="flex gap-1.5">
-                            <button id="lang-btn-jp" onclick="setLang('jp')" class="px-4 py-1.5 rounded-md font-cinzel font-bold text-xs tracking-widest border transition bg-amber-400/90 text-slate-900 border-amber-200">JP</button>
-                            <button id="lang-btn-en" onclick="setLang('en')" class="px-4 py-1.5 rounded-md font-cinzel font-bold text-xs tracking-widest border transition bg-[#050410]/55 text-slate-300 border-slate-500/60">EN</button>
-                        </div>
-                    </div>
                     <div class="pt-3 border-t border-slate-700/70 space-y-3">
                     <div class="text-sm font-black text-slate-200" data-i18n="h0224">挿入BGM</div>
                     <p class="text-[11px] text-slate-400 leading-relaxed" data-i18n="h0233">場面ごとに好きな曲を選んでループ再生できます</p>
@@ -5503,7 +5497,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.012.743829';
+        const GAME_VERSION = '1.013.629481';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5512,7 +5506,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1012; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1013; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5857,14 +5851,17 @@ const SE_AUDIO = {
             } catch (e) {}
             return { cleared: count, chapter: max };
         }
-        // 【契約】rotateSaveBackup()（1.011 Pickleが修正）
-        //   役割：Chapterクリア確定時（grantChapterClearReward の savePartyToStorage 直後）に、
-        //         現在の STORAGE_KEY の生データを3世代バックアップへシフトする（bak2→bak3、bak1→bak2、prevRaw→bak1）。
-        //         世代1＝直近クリア章、世代2＝1つ前、世代3＝2つ前の章クリア時点（_bak_meta に日時・クリア章数・最大クリア章を記録）。
+        // 【契約】rotateSaveBackup(reasonLabel)（1.011 Pickleが修正／1.013 Pickleが修正: ラベル対応）
+        //   役割：Chapterクリア確定時（grantChapterClearReward の savePartyToStorage 直後）・EXTRAクリア時・
+        //         エンドレス最高記録更新時・VS記録更新時に、現在の STORAGE_KEY の生データを3世代バックアップへシフトする
+        //         （bak2→bak3、bak1→bak2、prevRaw→bak1）。世代1＝直近のクリア／記録更新時点、世代2＝1つ前、世代3＝2つ前。
+        //         _bak_meta に日時・クリア章数・最大クリア章（と任意で短いラベル label）を記録する。
+        //   入力：reasonLabel（省略可）＝'EXTRAクリア時点'／'エンドレス' + floor + 'F更新'／'VS' + state.vsBest + '記録更新'などの短いラベル。
+        //         省略時は label を保存せず、従来どおり ChXクリア時点 表示になる（Chapterクリア経路と完全後方互換）。
         //   約束：state._saveBlockedByLoadError === true の保護中は何もしない。通常の savePartyToStorage() からは呼ばない。
         //         prevRaw が空・validateSaveBackupText 不合格（破損・形式不正）・直前の bak1 と同一なら何もしない。
         //         既存の bak も validateSaveBackupText 合格のものだけシフトする。localStorage 例外は投げず false。
-        function rotateSaveBackup() {
+        function rotateSaveBackup(reasonLabel) {
             try {
                 if (state._saveBlockedByLoadError) return false; // 1.011 (Pickleが修正): 上書き保護中は何もしない
                 const prevRaw = localStorage.getItem(STORAGE_KEY);
@@ -5881,8 +5878,10 @@ const SE_AUDIO = {
                 if (ok1) localStorage.setItem(SAVE_BACKUP_KEYS[1], bak1); else localStorage.removeItem(SAVE_BACKUP_KEYS[1]);
                 localStorage.setItem(SAVE_BACKUP_KEYS[0], prevRaw);
                 const cur = saveBackupClearedInfo();
+                const entry = { ts: Date.now(), cleared: cur.cleared, chapter: cur.chapter };
+                if (typeof reasonLabel === 'string' && reasonLabel) entry.label = reasonLabel; // 1.013 (Pickleが修正): EXTRA／エンドレス／VS の短いラベル
                 const meta = [
-                    { ts: Date.now(), cleared: cur.cleared, chapter: cur.chapter },
+                    entry,
                     ok1 ? (oldMeta[0] || null) : null,
                     ok2 ? (oldMeta[1] || null) : null
                 ];
@@ -5971,8 +5970,10 @@ const SE_AUDIO = {
                 });
             } catch (e) {}
         }
-        // 【契約】renderSaveBackupSlots()（1.011 Pickleが修正）
+        // 【契約】renderSaveBackupSlots()（1.011 Pickleが修正／1.013 Pickleが修正: meta.label 対応）
         //   役割：3世代自動バックアップのうち実在する正常な世代だけ「世代N（ChXクリア時点・HH:MM）から復元」ボタンを
+        //         1.013: meta.label があれば優先（例：「世代1（EXTRAクリア時点・HH:MM）から復元」「世代1（エンドレス5F更新・HH:MM）から復元」
+        //         「世代1（VS3記録更新・HH:MM）から復元」）。label が無ければ従来の ChXクリア時点／N章クリア時点 形式。
         //         設定画面（#save-backup-slots）と上書き保護オーバーレイ（#save-error-backup-slots）へ描画する。
         //   入力：なし（localStorage の SAVE_BACKUP_KEYS と SAVE_BACKUP_META_KEY を読む）。
         //   約束：DOMが無くても例外を出さない。存在しない・不正な世代は表示しない。localStorage を変更しない。
@@ -5985,12 +5986,17 @@ const SE_AUDIO = {
                     try { raw = localStorage.getItem(SAVE_BACKUP_KEYS[i]); } catch (e) {}
                     if (!raw || !validateSaveBackupText(raw).ok) continue;
                     let label = '';
+                    let slotLabel = ''; // 1.013 (Pickleが修正): meta.label（EXTRAクリア時点 等）があれば優先
                     const e = meta[i];
                     let ts = 0, cleared = 0, chapter = 0; // 1.011 (Pickleが修正): 日時＋クリア章の短い情報
                     if (typeof e === 'number') { ts = e; }
-                    else if (e && typeof e === 'object') { ts = Number(e.ts) || 0; cleared = Number(e.cleared) || 0; chapter = Number(e.chapter) || 0; }
+                    else if (e && typeof e === 'object') {
+                        ts = Number(e.ts) || 0; cleared = Number(e.cleared) || 0; chapter = Number(e.chapter) || 0;
+                        if (typeof e.label === 'string' && e.label) slotLabel = e.label;
+                    }
                     const parts = [];
-                    if (chapter > 0) parts.push('Ch' + chapter + 'クリア時点');
+                    if (slotLabel) parts.push(slotLabel);
+                    else if (chapter > 0) parts.push('Ch' + chapter + 'クリア時点');
                     else if (cleared > 0) parts.push(cleared + '章クリア時点');
                     if (ts) {
                         const d = new Date(ts);
@@ -8365,9 +8371,11 @@ const SE_AUDIO = {
         function vsRecordUpdate(wins) {
             const tier = vsTitleTierFor(wins);
             let newTitle = '';
-            if (tier > (state.vsTitleTier || 0)) { state.vsTitleTier = tier; newTitle = VS_TITLES[tier]; }
-            if (wins > (state.vsBest || 0)) state.vsBest = wins;
+            let recordUpdated = false; // 1.013 (Pickleが修正): vsBest／vsTitleTier が更新された時だけバックアップを回す
+            if (tier > (state.vsTitleTier || 0)) { state.vsTitleTier = tier; newTitle = VS_TITLES[tier]; recordUpdated = true; }
+            if (wins > (state.vsBest || 0)) { state.vsBest = wins; recordUpdated = true; }
             savePartyToStorage();
+            if (recordUpdated) { try { rotateSaveBackup('VS' + (state.vsBest || 0) + '記録更新'); } catch (e) {} } // 1.013 (Pickleが修正): VS記録更新の保存直後に3世代バックアップを更新
             return newTitle;
         }
         function launchVsBattle() {
@@ -13115,7 +13123,10 @@ const SE_AUDIO = {
             if (state.waveIndex < ex.waves.length - 1) {
                 state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.4)); });
                 trigunSaveGuestHp(); // v752: 40%回復後のゲストHPを保存する（編成変更経由でも回復が効く）
-                if (ex.waves[state.waveIndex].reward) await extraRewardDrop(ex.waves[state.waveIndex]); // 0.841: 報酬は対象WAVEクリアに付く
+                if (ex.waves[state.waveIndex].reward) {
+                    await extraRewardDrop(ex.waves[state.waveIndex]); // 0.841: 報酬は対象WAVEクリアに付く
+                    try { rotateSaveBackup('EXTRAクリア時点'); } catch (e) {} // 1.013 (Pickleが修正): EXTRAステージクリア（報酬WAVE）の保存直後に3世代バックアップを更新
+                }
                 startBGM('victory');
                 const modal = document.getElementById('overlay-modal');
                 document.getElementById('modal-title').textContent = tf('STAGE CLEAR!');
@@ -13161,6 +13172,8 @@ const SE_AUDIO = {
                 modalV.classList.remove('hidden');
                 return;
             }
+            // 1.013 (Pickleが修正): EXTRAカテゴリ全WAVE制覇（クリア報酬の保存完了後、VSはこの上で別処理）に3世代バックアップを更新
+            try { rotateSaveBackup('EXTRAクリア時点'); } catch (e) {}
             state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.4)); });
             // カテゴリ全WAVE制覇＝エンディング画面へ（ドロップ等のクリア演出はこの前に完了済み）
             showExtraEnding();
@@ -13578,7 +13591,7 @@ const SE_AUDIO = {
         async function handleEndlessFloorClear() {
             const floor = state.endlessFloor;
             state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.4)); });
-            if (floor > (state.bestEndless || 0)) { state.bestEndless = floor; savePartyToStorage(); }
+            if (floor > (state.bestEndless || 0)) { state.bestEndless = floor; savePartyToStorage(); try { rotateSaveBackup('エンドレス' + floor + 'F更新'); } catch (e) {} } // 1.013 (Pickleが修正): エンドレス最高記録更新の保存直後に3世代バックアップを更新
             let johnnyDropped = false;
             if (!state.ownedIds.includes('k8') && Math.random() < 0.01) {
                 const johnny = state.partyConfig.find(c => c.id === 'k8');
