@@ -5469,7 +5469,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.009.385162';
+        const GAME_VERSION = '1.010.647283';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5478,7 +5478,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1009; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1010; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10495,9 +10495,9 @@ const SE_AUDIO = {
             }
             await s3GimmickTurnStartCheck(); // 0.903: シーズン3ギミック（旗取り・大将動揺）
         }
-        /* 【契約】s2GimmickTurnStartCheck() / s2SeatGateCheck() / s2GimmickEnemyTurnEnd()（0.894 シーズン2ギミック）
+        /* 【契約】s2GimmickTurnStartCheck() / s2SeatGateCheck() / s2GimmickEnemyTurnEnd()（0.894 シーズン2ギミック／1.010 (Pickleが修正) 席門を2人儀式＋中央開放演出へ刷新）
            役割：WAVE定義 s2Gimmick を読む共通処理。kind 'lampDefend'（Ch10名の灯：灯を守って defendTurns ターン耐えればクリア）／
-                 'seatGate'（Ch14席門：カイトが紋章マス、ヴァルハルトが守護者マスに立ち、間が遮られていなければ障壁の列が開く）／
+                 'seatGate'（Ch14席門：1.010 (Pickleが修正) カイト→紋章マス、ヴァルハルト→守護者マスの順に1人ずつ置く2人儀式フェイズ。2人が着いたら y=5 の障壁8枚が中央から左右ペアで1段ずつ消えて開く）／
                  'lampFinal'（Ch16名前を呼ぶ：灯が全て消えると敗北。0.963で味方隣接による自動回復を撤廃）。
                  1.004 (Pickleが修正): 防衛オブジェクト（defend_cart/defend_grain/defend_archive/defend_spring、_isDefendObj）は s2Gimmick を持たなくても
                  s2GimmickPlayerTurnEnd／s2GimmickEnemyTurnEnd が共通処理する（隣接味方数で回復・最大 maxHp／隣接敵数で減少／全壊で defeat・reason 'defend'）。
@@ -10545,8 +10545,109 @@ const SE_AUDIO = {
         function s2SeatGateGuide() {
             const msg = state._seatGateStep ? tt('次はヴァルハルトを光る守護者マスへ！') : tt('まずカイトを光る紋章マスへ！');
             if (typeof phaseLabel !== 'undefined' && phaseLabel) phaseLabel.textContent = msg;
-            showFloatingText(COLS / 2, 4.2, msg, '#fde68a', '16px', 2400);
+            // 1.010 (Pickleが修正): 同じ案内文が続けて呼ばれた時（判定直後＋setPlayerReady）は浮き文字を二重に出さない
+            const _nowG = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+            if (state._seatGateGuideMsg !== msg || _nowG - (state._seatGateGuideAt || 0) > 800) {
+                state._seatGateGuideMsg = msg; state._seatGateGuideAt = _nowG;
+                showFloatingText(COLS / 2, 4.2, msg, '#fde68a', '16px', 2400);
+            }
             renderTerrain();
+        }
+        /* 【契約】s2SeatGatePhase()（1.010 Pickleが修正: Ch14「席門」の2人儀式フェイズ）
+           役割：席門フェイズ中（s2Gimmick.kind === 'seatGate' かつ席門がまだ開いていない）かを返す共通判定。
+           約束：読むだけ。乱数を消費しない。
+           呼び出し元：storyGuestSupport／finishPlayerMove／setPlayerReady／proceedToEnemyTurn／loneAllyDefeat／runBattleStartSequence。 */
+        function s2SeatGatePhase() {
+            return !!(state._s2Gimmick && state._s2Gimmick.kind === 'seatGate' && !state._s2GateOpen);
+        }
+        /* 【契約】seatGateCellTaken(x, y, self) / seatGateFreeCellNear(cx, cy, self)（1.010 Pickleが修正）
+           役割：席門が開いた直後、隠していた仲間を主役2人と被らない近くの空きマスへそっとずらすための共通判定。
+           約束：盤外・塞ぐ地形・生存中の味方（self以外）・敵・随行のいるマスは占有。乱数を消費しない。
+           呼び出し元：s2SeatGateOpen。 */
+        function seatGateCellTaken(x, y, self) {
+            if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
+            if (isBlockingTerrain(getTerrainAt(x, y))) return true;
+            if (state.allies.some(a => a !== self && a.hp > 0 && a.x === x && a.y === y)) return true;
+            if (state.enemies.some(e => e.hp > 0 && x >= e.x && x < e.x + (e.size || 1) && y >= e.y && y < e.y + (e.size || 1))) return true;
+            if (followerAt(x, y)) return true;
+            return false;
+        }
+        function seatGateFreeCellNear(cx, cy, self) {
+            for (let r = 1; r <= COLS + ROWS; r++) {
+                for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+                    if (Math.abs(dx) + Math.abs(dy) !== r) continue;
+                    const x = cx + dx, y = cy + dy;
+                    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) continue;
+                    if (!seatGateCellTaken(x, y, self)) return { x, y };
+                }
+            }
+            return { x: cx, y: cy };
+        }
+        /* 【契約】seatGateSpawn() / s2SeatGateOnMoveEnd() / s2SeatGateOpen() / s2SeatGateCheck()（1.010 Pickleが修正: Ch14-3 席門の2人儀式＋中央開放演出）
+           役割：Ch14「席門」を木村さんの確定仕様「1人ずつ操作してマスに置き、壁が扉のように真ん中から1つずつ消えて開く」へ刷新する。
+                 seatGateSpawn＝開始時配置。カイト（s1）・ヴァルハルト（f11）以外の味方（放浪者・お助けゲスト含む）を _seatGateHidden で盤面から隠し、
+                 2人だけを free=false・_seatGateActor にして紋章（1,7）手前（2,8）／守護者（6,7）手前（5,8）に置く（編成に居れば重複させず、居なければゲスト表示から生成）。
+                 s2SeatGateOnMoveEnd＝席門フェイズ中のドラッグ完了処理（2人を置くまで挟撃解決・敵フェイズへ進めず、続けて次の1人をドラッグできるよう操作へ戻す）。
+                 s2SeatGateCheck＝1人目（カイト→紋章）で _seatGateStep=1・_seated、2人目（ヴァルハルト→守護者）で開扉演出。
+                 s2SeatGateOpen＝y=5 の席門障壁8枚を (3,4)→(2,5)→(1,6)→(0,7) の中央から左右ペアで1段ずつ消し、元の free と隠していた味方を戻す。
+           約束：席門フェイズ中は _seatGateHidden の味方を描画・衝突・freeUnitsAct・敵AI・勝敗判定から外す。障壁（_seatGate）は開扉演出まで壊れない。
+                 乱数を消費しない。
+           呼び出し元：storyGuestSupport（seatGateSpawn）／finishPlayerMove（s2SeatGateOnMoveEnd）／s2GimmickTurnStartCheck・s2SeatGateOnMoveEnd（s2SeatGateCheck）。 */
+        function seatGateSpawn() {
+            if (!s2SeatGatePhase()) return;
+            [['s1', 2, 8], ['f11', 5, 8]].forEach(([cid, sx, sy]) => {
+                let u = state.allies.find(a => a.hp > 0 && charBaseId(a) === cid);
+                if (!u) {
+                    u = allyGuestUnit(cid, state._storyGuestHp, null); // 1.010 (Pickleが修正): 編成外・ゲスト不在でもゲスト表示から用意する
+                    if (!u) return;
+                    u.id = cid + '_guest';
+                    state.allies.push(u);
+                }
+                u._seatGateOrigFree = !!u.free; // 1.010 (Pickleが修正): 席門フェイズの間だけ free=false（ドラッグ可能）にし、開扉後に元へ戻す
+                u.free = false;
+                u._seatGateActor = true;
+                delete u._seated;
+                u.x = sx; u.y = sy;
+            });
+            state.allies.forEach(a => { if (!a._seatGateActor) a._seatGateHidden = true; });
+            state._seatGateStep = 0;
+            delete state._seatGateGuideMsg; state._seatGateGuideAt = 0;
+            state._s2Shown = true; // 1.010 (Pickleが修正): 開始ガイドは s2SeatGateGuide が出す（通常の手番開始メッセージを二重表示しない）
+            buildTraitIndex(); renderTerrain(); renderUnits(); renderPartyBar();
+        }
+        async function s2SeatGateOnMoveEnd() {
+            const opened = await s2SeatGateCheck();
+            if (opened) return true; // 1.010 (Pickleが修正): 席門が開いた瞬間は、そのまま通常の解決（挟撃→敵フェイズ）へ続ける
+            await setPlayerReady(true); // 1.010 (Pickleが修正): 2人を置き終えるまで手番を進めず、続けて次の1人をドラッグできるよう操作へ戻す
+            return false;
+        }
+        async function s2SeatGateOpen() {
+            if (state._s2GateOpen) return;
+            playSE('holy');
+            showFloatingText(COLS / 2, 4.2, tt('席門が開いた！'), '#fde68a', '18px', 3000);
+            // 1.010 (Pickleが修正): 扉のように、真ん中（x=3,4）から左右ペアで1段ずつ席門の障壁を消して開く
+            const dropPair = (xs) => { state.terrain = (state.terrain || []).filter(t => !(t.type === 'barrier' && t._seatGate && xs.includes(t.x))); renderTerrain(); };
+            dropPair([3, 4]); await sleep(180);
+            dropPair([2, 5]); await sleep(180);
+            dropPair([1, 6]); await sleep(180);
+            dropPair([0, 7]); await sleep(220);
+            state._s2GateOpen = true;
+            // 主役2人の臨時の固定を解き、元の free（編成カイト=操作可／ヴァルハルト・お助けゲスト=放浪者）へ戻す
+            state.allies.forEach(a => {
+                if (!a._seatGateActor) return;
+                if (a._seatGateOrigFree !== undefined) a.free = !!a._seatGateOrigFree;
+                delete a._seatGateOrigFree; delete a._seatGateActor; delete a._seated;
+            });
+            // 隠していた仲間・お助けゲスト・放浪者を全員戻す（主役2人と被る子だけ近くの空きマスへ）
+            const hiddenOnes = state.allies.filter(a => a._seatGateHidden);
+            hiddenOnes.forEach(a => { delete a._seatGateHidden; });
+            hiddenOnes.forEach(a => {
+                if (a.hp <= 0) return;
+                if (seatGateCellTaken(a.x, a.y, a)) { const c = seatGateFreeCellNear(a.x, a.y, a); a.x = c.x; a.y = c.y; }
+            });
+            try { displaceFollowers(); } catch (e) {}
+            renderTerrain(); renderUnits(); renderPartyBar();
+            await sleep(150);
         }
         async function s2SeatGateCheck() {
             const g = state._s2Gimmick;
@@ -10560,19 +10661,13 @@ const SE_AUDIO = {
             if (!state._seatGateStep) {
                 if (kaito.x !== crest.x || kaito.y !== crest.y) { s2SeatGateGuide(); return false; }
                 state._seatGateStep = 1; kaito._seated = true;
-                const g = guestDisplayOf('s1');
-                await playStageEventLines([{ icon: g.icon, name: tt(g.name), text: tt('紋章に立った。次はヴァルハルト、守護者の場所へ！') }]);
+                const gd = guestDisplayOf('s1');
+                await playStageEventLines([{ icon: gd.icon, name: tt(gd.name), text: tt('紋章に立った。次はヴァルハルト、守護者の場所へ！') }]);
                 s2SeatGateGuide(); renderUnits();
                 return false;
             }
             if (valhalt.x !== guard.x || valhalt.y !== guard.y) { s2SeatGateGuide(); return false; }
-            if (lineCutByObstacle(kaito.x, kaito.y, valhalt.x, valhalt.y, kaito)) return false;
-            state._s2GateOpen = true;
-            state.terrain = state.terrain.filter(t => !(t.type === 'barrier' && t._seatGate));
-            renderTerrain(); renderUnits();
-            playSE('holy');
-            showFloatingText(COLS / 2, 4.2, tt('席門が開いた！'), '#fde68a', '18px', 3000);
-            await sleep(500);
+            await s2SeatGateOpen(); // 1.010 (Pickleが修正): 中央開放演出（2人以外は隠れているので遮り判定は不要＝必ず開く）
             return true;
         }
         // 1.002 Pickleが修正: プレイヤーターン終了時に、生存している灯へ隣接する味方数だけ回復（最大3、消灯後は復活なし）
@@ -11732,7 +11827,7 @@ const SE_AUDIO = {
         function ch2ValhaltInParty() { return state.allies.some(a => !a._allyGuest && charBaseId(a) === 'f11'); }
         /* 【契約】storyGuestSupport()
            役割：ストーリーChapterの味方ゲスト配置。Chapter 2 WAVE4〜6の回想再演の役はヴァルハルト本人であり、セリフもヴァルハルト本人が話す（v782。モノマネ代役は廃止）。Chapter 3 WAVE6〜7はナギが味方ゲストとして参戦する。Chapter 4は全ステージでセレスが味方ゲストとして参戦する（0.861。第1ステージの加勢台詞に対応）。Chapter 7はWAVE3以降ナギ、WAVE4以降ミオが味方ゲストとして参戦し、WAVE6は扉儀式の配置（doorCeremonySpawn）を行う。
-           約束：ヴァルハルト本人（f11）が編成に居れば追加ゲストは出さず、編成のヴァルハルトがそのまま役を担う。ヴァルハルト不在時のみ、ヴァルハルト本人の味方ゲスト（AI放浪者、姿・技は本人のもの）が参戦する。Chapter 3のナギは allyGuestSpawn の同一表示抑止により、編成本人と重複しない。HP引き継ぎは state._storyGuestHp 台帳（KO時は次WAVEで最大HP30%復帰）。ゲストは下部ステータスにカードを出さない（renderPartyBar の _allyGuest 除外）。Chapter 1・EXTRA・エンドレスでは発火しない。
+           約束：ヴァルハルト本人（f11）が編成に居れば追加ゲストは出さず、編成のヴァルハルトがそのまま役を担う。ヴァルハルト不在時のみ、ヴァルハルト本人の味方ゲスト（AI放浪者、姿・技は本人のもの）が参戦する。Chapter 3のナギは allyGuestSpawn の同一表示抑止により、編成本人と重複しない。HP引き継ぎは state._storyGuestHp 台帳（KO時は次WAVEで最大HP30%復帰）。ゲストは下部ステータスにカードを出さない（renderPartyBar の _allyGuest 除外）。Chapter 1・EXTRA・エンドレスでは発火しない。1.010 (Pickleが修正): 席門ステージ（s2Gimmick.kind === 'seatGate'）はゲスト配置の直後に seatGateSpawn を呼び、カイト・ヴァルハルトの2人儀式フェイズへ入る。
            呼び出し元：runBattleStartSequence（extra2GuestSupport の直後、会話より前）。 */
         async function storyGuestSupport() {
             if (state.extra || state.endlessFloor > 0 || state.tutorial) return;
@@ -11781,6 +11876,7 @@ const SE_AUDIO = {
             if (_guestTable && _guestTable[state.waveIndex]) {
                 allyGuestSpawn(_guestTable[state.waveIndex], state._storyGuestHp, null); // 0.886: Chapter 10以降はCHAPTERS guests表で話者を盤面配置（編成内同一表示は抑止）
             }
+            if (s2SeatGatePhase()) seatGateSpawn(); // 1.010 (Pickleが修正): Chapter 14 WAVE3「席門」は2人儀式フェイズ（カイト・ヴァルハルト以外を隠し、紋章／守護者の2人だけを操作可能に）
         }
         /* 【契約】storyEventSupport()
            役割：ストーリーのWAVE開始会話を CHAPTERS[ch].events 表から流す。行形式は ['L',味方id,キー]／['LN',味方id,キー]（通常アイコン固定）／['E',敵presetArt,キー]。Chapter 3 WAVE6は、ナギのゲスト参戦と編成本人の案内を切り替える。
@@ -13913,7 +14009,7 @@ const SE_AUDIO = {
             trigunSaveGuestHp(); // v752: ゲストは毎WAVE再配置するため、除去前にHPを引き継ぎ台帳へ保存する
             storyGuestSaveHp(); // v758: ストーリーゲストも同様に保存する
             state.allies = state.allies.filter(a => !a._support && !a._imperial && !a._isClone && !a._allyGuest && !a._storyJoin && !a._ceremony);
-            state.allies.forEach(a => { delete a._ceremonyHidden; delete a._seated; }); // 0.899: 儀式の非表示・固定を次WAVEへ持ち越さない
+            state.allies.forEach(a => { delete a._ceremonyHidden; delete a._seated; delete a._seatGateHidden; delete a._seatGateActor; delete a._seatGateOrigFree; }); // 0.899: 儀式の非表示・固定を次WAVEへ持ち越さない。1.010 (Pickleが修正): 席門フェイズの一時フラグも次WAVEへ持ち越さない
             updateBoardAmbience();
             applyFloorTheme(state.extra && state.extra.tile ? state.extra.tile : pickFloorTheme(idx));
             const waveData = state.endlessFloor > 0 ? state.dynamicWave : (state.extra ? state.extra.waves[idx] : storyWaves()[idx]);
@@ -14208,7 +14304,7 @@ const SE_AUDIO = {
             }
             dismissWaveSplash();
             if (loneAllyDefeat() && state.enemies.some(e => e.hp > 0)) { showGameOver(true); return; }
-            const playerFirst = state._ceremony ? true : await playCoinToss(); // v812: 円卓ステージは敵なしのため先攻固定
+            const playerFirst = (state._ceremony || s2SeatGatePhase()) ? true : await playCoinToss(); // v812: 円卓ステージは敵なしのため先攻固定／1.010 (Pickleが修正): 席門の2人儀式フェイズも先攻固定（敵フェイズを挟まない）
             // 戦闘開始の帯＋余韻を挟んでから操作開始（初ターンの帯はこの帯が兼ねるため setPlayerReady 側の帯は出さない）
             await showBattleBand('戦闘開始');
             // v437: 戦闘開始が確定してから酒バフを抽選・適用・告知する
@@ -14485,6 +14581,7 @@ const SE_AUDIO = {
             dbg3log('READY');
             // （セットアップ時はコイントス後に runBattleStartSequence 側で予約する）
             if (!isSetup) schedulePlayerAutoAdvance();
+            if (state._battleStartDone && s2SeatGatePhase()) s2SeatGateGuide(); // 1.010 (Pickleが修正): 席門フェイズ中は今どちらの主役を置くかを案内する
         }
 
         // ==========================================
@@ -14611,6 +14708,7 @@ const SE_AUDIO = {
         function damageWall(wall, amount, ally) {
             if (!wall) return false;
             if (!state.terrain.includes(wall)) return false;
+            if (wall._seatGate) { showFloatingText(wall.x + 0.5, wall.y, '0', '#e2e8f0', '15px'); return false; } // 1.010 (Pickleが修正): 席門の障壁は中央開放演出まで破壊不可（HP不変）
             if (!(amount > 0)) { showFloatingText(wall.x + 0.5, wall.y, '0', '#e2e8f0', '15px'); return false; }
             wall.hp = (wall.hp == null ? 3 : wall.hp) - amount;
             if (wall.hp <= 0) {
@@ -14705,7 +14803,7 @@ const SE_AUDIO = {
 
         function getUnitAt(x, y) {
             for (const a of state.allies) {
-                if (a.hp > 0 && !a._ceremonyHidden && a.x === x && a.y === y) return { unit: a, side: 'ally' };
+                if (a.hp > 0 && !a._ceremonyHidden && !a._seatGateHidden && a.x === x && a.y === y) return { unit: a, side: 'ally' };
             }
             for (const e of state.enemies) {
                 if (e.hp > 0) {
@@ -14741,7 +14839,8 @@ const SE_AUDIO = {
                 if (ally.free) return;
                 if (ally._seated) return; // v812: 着席した騎士は固定
                 if (state._ceremony && state._ceremonyCurrent && charBaseId(ally) !== state._ceremonyCurrent) { ceremonyGuide(); return; } // 0.899: 円卓は1人ずつ順番に
-                if (state._s2Gimmick && state._s2Gimmick.kind === 'seatGate' && !state._s2GateOpen && charBaseId(ally) !== (state._seatGateStep ? 'f11' : 's1')) { s2SeatGateGuide(); return; }
+                if (ally._seatGateHidden) return; // 1.010 (Pickleが修正): 席門フェイズで隠している味方は操作対象にしない
+                if (s2SeatGatePhase() && charBaseId(ally) !== (state._seatGateStep ? 'f11' : 's1')) { s2SeatGateGuide(); return; } // 1.010 (Pickleが修正): 席門は1人ずつ順番に（まずカイト→次にヴァルハルト）
                 // チュートリアル: ロック中の味方はドラッグ開始不可（グレー表示と対のゲート）
                 if (state.tutorial && !tutorialCanDrag(ally)) return;
                 // VS：行動不可（凍結・感電・魅了）・足止め・遅延中の味方はドラッグ開始不可（敵AIの movers と同じ共通判定）。
@@ -14877,7 +14976,7 @@ const SE_AUDIO = {
         function followerActive(f) {
             if (!f || f.hp <= 0 || f.x === undefined) return false;
             if (f.turnsLeft !== undefined && f.turnsLeft <= 0) return false;
-            if (f.ownerId) { const o = state.allies.find(a => a.id === f.ownerId); if (!o || o.hp <= 0) return false; }
+            if (f.ownerId) { const o = state.allies.find(a => a.id === f.ownerId); if (!o || o.hp <= 0 || o._seatGateHidden) return false; } // 1.010 (Pickleが修正): 席門フェイズで隠している味方の随行は盤上に無いものとして扱う
             return true;
         }
         function followerAt(x, y) {
@@ -14914,14 +15013,14 @@ const SE_AUDIO = {
             const out = [];
             if (state.spirit && state.spirit.turnsLeft > 0 && state.spirit.hp > 0 && state.spirit.x !== undefined) out.push(state.spirit);
             if (state.babySpirit && state.babySpirit.turnsLeft > 0 && state.babySpirit.hp > 0 && state.babySpirit.x !== undefined) out.push(state.babySpirit);
-            if (state.pet && state.pet.hp > 0 && state.pet.x !== undefined) { const o = state.allies.find(a => a.id === state.pet.ownerId); if (o && o.hp > 0) out.push(state.pet); }
-            if (state.golem && state.golem.hp > 0 && state.golem.x !== undefined) { const o = state.allies.find(a => a.id === state.golem.ownerId); if (o && o.hp > 0) out.push(state.golem); }
-            if (state.knight && state.knight.hp > 0 && state.knight.x !== undefined) { const o = state.allies.find(a => a.id === state.knight.ownerId); if (o && o.hp > 0) out.push(state.knight); }
+            if (state.pet && state.pet.hp > 0 && state.pet.x !== undefined) { const o = state.allies.find(a => a.id === state.pet.ownerId); if (o && o.hp > 0 && !o._seatGateHidden) out.push(state.pet); }
+            if (state.golem && state.golem.hp > 0 && state.golem.x !== undefined) { const o = state.allies.find(a => a.id === state.golem.ownerId); if (o && o.hp > 0 && !o._seatGateHidden) out.push(state.golem); }
+            if (state.knight && state.knight.hp > 0 && state.knight.x !== undefined) { const o = state.allies.find(a => a.id === state.knight.ownerId); if (o && o.hp > 0 && !o._seatGateHidden) out.push(state.knight); }
             (state.charmed || []).forEach(ch => { if (ch.hp > 0 && ch.x !== undefined) out.push(ch); });
             if (state.esper && state.esper.hp > 0 && state.esper.x !== undefined) out.push(state.esper);
-            if (state.twin && state.twin.hp > 0 && state.twin.x !== undefined) { const o = state.allies.find(a => a.id === state.twin.ownerId); if (o && o.hp > 0) out.push(state.twin); }
-            if (state.luce && state.luce.hp > 0 && state.luce.x !== undefined) { const o = state.allies.find(a => a.id === state.luce.ownerId); if (o && o.hp > 0) out.push(state.luce); }
-            (state.decoys || []).forEach(d => { if (d.hp > 0 && d.x !== undefined) { const o = state.allies.find(a => a.id === d.ownerId); if (o && o.hp > 0) out.push(d); } });
+            if (state.twin && state.twin.hp > 0 && state.twin.x !== undefined) { const o = state.allies.find(a => a.id === state.twin.ownerId); if (o && o.hp > 0 && !o._seatGateHidden) out.push(state.twin); }
+            if (state.luce && state.luce.hp > 0 && state.luce.x !== undefined) { const o = state.allies.find(a => a.id === state.luce.ownerId); if (o && o.hp > 0 && !o._seatGateHidden) out.push(state.luce); }
+            (state.decoys || []).forEach(d => { if (d.hp > 0 && d.x !== undefined) { const o = state.allies.find(a => a.id === d.ownerId); if (o && o.hp > 0 && !o._seatGateHidden) out.push(d); } });
             (state.train || []).forEach(f => { if (f.hp > 0 && f.x !== undefined) out.push(f); });
             return out;
         }
@@ -15123,7 +15222,8 @@ const SE_AUDIO = {
             if (state.tutorial && await tutorialOnMoveEnd()) return;
             // v812 円卓ステージ: 移動完了を着席判定へ委譲する（挟撃解決・敵ターンは行わない）
             if (state._ceremony) { await ceremonyOnMoveEnd(); return; }
-            await s2SeatGateCheck(); // 0.894: Ch14席門（移動完了時点で連携成立なら即開く）
+            // 1.010 (Pickleが修正): Ch14席門は2人儀式フェイズ。2人を置き終えるまで挟撃解決・敵フェイズ・手番経過へ進めない（開いた瞬間だけそのまま通常解決へ続く）
+            if (s2SeatGatePhase()) { if (!(await s2SeatGateOnMoveEnd())) return; }
             await s3FlagCheck(); // 0.903: 旗取り（移動完了時点で旗に立てば義勇兵加勢）
 
             // 霊泉（回復＋スキル強化床）チェック
@@ -16308,7 +16408,7 @@ const SE_AUDIO = {
         // 約束：行動プロファイルの解決は charBaseId(a)（srcId／_cloneOf 優先）で行い、味方ゲスト（id='f11_guest' 等、v773でAI放浪者化）も本体の放浪者プロファイルで行動する。専用プロファイルの無い放浪者は汎用行動（最寄りの敵へ3歩接近。roamerKeepDist 指定パターンは freeMoveToSkillRange で間合いを保つ位置へ移動→自スキルを executeParticipantSkill の roamer ゲートで実行→不発時は隣接一撃）で行動し、ゲスト専用の移動ロジックは持たない。召喚・懐柔系スキル（summon／persuade／soul_offer／obedience／summonClone）は roamer ゲートで発動しない。挟撃・チェーンの参加可否は detectPincers の放浪者規則（端点・チェーン不可、区間・線を切る）に従う。
         // 呼び出し元：挟撃解決後の自律ユニット行動フェイズ。
         async function freeUnitsAct() {
-            const frees = state.allies.filter(a => a.free && a.hp > 0);
+            const frees = state.allies.filter(a => a.free && a.hp > 0 && !a._seatGateHidden); // 1.010 (Pickleが修正): 席門フェイズで隠している放浪者・ゲストは行動しない
             for (const a of frees) {
                 if (!state.enemies.some(e => e.hp > 0)) break;
                 if (a.hp <= 0) continue;
@@ -19309,7 +19409,7 @@ const SE_AUDIO = {
             const foes = state.enemies.filter(e => e.hp > 0 && (e.weapon === 'bow' || e.weapon === 'spear') && !e._folView && (e.stunT || 0) <= 0);
             for (const foe of foes) {
                 if (foe.hp <= 0) continue;
-                const target = wallSoloTargetOf(foe, state.allies.filter(a => a.hp > 0 && !(state._foeHitPairs && state._foeHitPairs.has(foe.id + ':' + a.id))));
+                const target = wallSoloTargetOf(foe, state.allies.filter(a => a.hp > 0 && !a._seatGateHidden && !(state._foeHitPairs && state._foeHitPairs.has(foe.id + ':' + a.id)))); // 1.010 (Pickleが修正): 席門フェイズで隠している味方は狙わない
                 if (!target) continue;
                 showFloatingText(foe.x + (foe.size || 1) / 2, foe.y - 0.35, tk('s2611'), '#fde68a', '15px');
                 if ((foe.blindT || 0) > 0 && Math.random() < 0.5) {
@@ -20131,6 +20231,7 @@ const SE_AUDIO = {
            呼び出し元：戦闘開始シーケンス／エンドレス復元／敵ターン終了・単独攻撃後の再判定。 */
         function loneAllyDefeat() {
             if (state._ceremony) return false;
+            if (s2SeatGatePhase()) return false; // 1.010 (Pickleが修正): 席門の2人儀式フェイズ中は残り1人判定で敗北にしない
             if (countStandingAllies() > 1) return false;
             const last = state.allies.find(a => a.hp > 0);
             return !last || !last.free;
@@ -20365,6 +20466,7 @@ const SE_AUDIO = {
         }
 
         async function proceedToEnemyTurn() {
+            if (s2SeatGatePhase()) return; // 1.010 (Pickleが修正): 席門フェイズ中は敵フェイズへ進めない
             // チュートリアル中は敵ターンを実行せず、解決後のステップ判定だけを行う
             if (state._mirrorFoeTurn) return; // v502: ミラーの相手ターン解決の末尾からの再入を止める
             if (isMirrorBattle() && state.foeCamp) { await mirrorFoeTurn(); return; }
@@ -20508,7 +20610,7 @@ const SE_AUDIO = {
                         const cellsNow = getEnemyAttackCells(enemy);
                         const canHit0 = cellsNow.some(cell => { const occ = getUnitAt(cell.x, cell.y); return (occ && occ.side === 'ally') || targetableFollowers().some(f => f.x === cell.x && f.y === cell.y); });
                         if (!canHit0) {
-                            const diveTargets = state.allies.filter(a => a.hp > 0);
+                            const diveTargets = state.allies.filter(a => a.hp > 0 && !a._seatGateHidden); // 1.010 (Pickleが修正): 席門フェイズで隠している味方は狙わない
                             if (diveTargets.length) {
                                 const t = diveTargets.find(a => (a.wallTauntT || 0) > 0) || diveTargets.slice().sort((p, q) => q.hp - p.hp)[0];
                                 let bestCell = null, bestD = 1e9;
@@ -20814,7 +20916,7 @@ const SE_AUDIO = {
         function pairFlankCells(enemy, partner) {
             const cells = [];
             for (const a of state.allies) {
-                if (a.hp <= 0) continue;
+                if (a.hp <= 0 || a._seatGateHidden) continue; // 1.010 (Pickleが修正): 席門フェイズで隠している味方は挟み対象に数えない
                 const dirs = [];
                 if (partner.y === a.y && partner.x !== a.x) dirs.push([a.x - Math.sign(partner.x - a.x), a.y]);
                 if (partner.x === a.x && partner.y !== a.y) dirs.push([a.x, a.y - Math.sign(partner.y - a.y)]);
@@ -20838,7 +20940,7 @@ const SE_AUDIO = {
             enemy.x = kx; enemy.y = ky;
             const pCells = getEnemyAttackCells(partner);
             for (const a of state.allies) {
-                if (a.hp <= 0 || !cells.some(c => c.x === a.x && c.y === a.y)) continue;
+                if (a.hp <= 0 || a._seatGateHidden || !cells.some(c => c.x === a.x && c.y === a.y)) continue; // 1.010 (Pickleが修正): 席門フェイズで隠している味方は狙わない
                 if (state._twinHitSet && state._twinHitSet.has(a.id)) return true; // 相方が当てた対象へ重ねる（双星の挟撃×1.5が成立する）
                 if (pCells.some(c => c.x === a.x && c.y === a.y)) return true; // 相方と同じ対象を両方で狙える
             }
@@ -20865,7 +20967,7 @@ const SE_AUDIO = {
             enemy.x = kx; enemy.y = ky;
             const pCells = getEnemyAttackCells(partner);
             for (const a of state.allies) {
-                if (a.hp <= 0 || !cells.some(c => c.x === a.x && c.y === a.y)) continue;
+                if (a.hp <= 0 || a._seatGateHidden || !cells.some(c => c.x === a.x && c.y === a.y)) continue; // 1.010 (Pickleが修正): 席門フェイズで隠している味方は狙わない
                 if (state._twinHitSet && state._twinHitSet.has(a.id)) score += 700;
                 else if (pCells.some(c => c.x === a.x && c.y === a.y)) score += 500;
             }
@@ -20878,7 +20980,7 @@ const SE_AUDIO = {
         function twinCoordScore(enemy, x, y) { return pairCoordScore(enemy, x, y); }
         function tryStepEnemySmartly(enemy) {
             const size = enemy.size || 1;
-            const allies = state.allies.filter(a => a.hp > 0);
+            const allies = state.allies.filter(a => a.hp > 0 && !a._seatGateHidden); // 1.010 (Pickleが修正): 席門フェイズで隠している味方は敵AIの評価対象にしない
             const tauntFoe = allies.find(a => (a.wallTauntT || 0) > 0);
             if (!allies.length) { tryStepEnemyRandomly(enemy); return; }
             const cands = [{ x: enemy.x, y: enemy.y }];
@@ -20999,7 +21101,7 @@ const SE_AUDIO = {
             const _defHunt = s2DefendObjs(); // 1.004 (Pickleが修正): 防衛オブジェクトも灯と同じく最優先で隣接を狙う
             if ((state._s2Gimmick && (state._s2Gimmick.kind === 'lampDefend' || state._s2Gimmick.kind === 'lampFinal')) || _defHunt.length) {
                 const liveLamps = s2Lamps().filter(l => l.type === 'namelamp').concat(_defHunt);
-                const tauntHit = state.allies.find(a => a.hp > 0 && (a.wallTauntT || 0) > 0 && (Math.abs(a.x - enemy.x) + Math.abs(a.y - enemy.y)) <= 6);
+                const tauntHit = state.allies.find(a => a.hp > 0 && !a._seatGateHidden && (a.wallTauntT || 0) > 0 && (Math.abs(a.x - enemy.x) + Math.abs(a.y - enemy.y)) <= 6);
                 const decoyHit = (state.decoys || []).some(d => d.hp > 0 && d.x !== undefined && (Math.abs(d.x - enemy.x) + Math.abs(d.y - enemy.y)) <= 4);
                 if (liveLamps.length && !tauntHit && !decoyHit) {
                     const isAdjLamp = (x, y) => liveLamps.some(l => Math.abs(l.x - x) + Math.abs(l.y - y) <= 1);
@@ -21040,16 +21142,16 @@ const SE_AUDIO = {
                 enemy.x = x; enemy.y = y;
                 const cells = getEnemyAttackCells(enemy);
                 enemy.x = kx; enemy.y = ky;
-                const tauntFoe = state.allies.find(a => a.hp > 0 && (a.wallTauntT || 0) > 0);
+                const tauntFoe = state.allies.find(a => a.hp > 0 && !a._seatGateHidden && (a.wallTauntT || 0) > 0);
                 if (tauntFoe && (Math.abs(tauntFoe.x - kx) + Math.abs(tauntFoe.y - ky)) <= 6) return cells.some(c => c.x === tauntFoe.x && c.y === tauntFoe.y);
                 if ((state.decoys || []).some(d => d.hp > 0 && d.x !== undefined && (Math.abs(d.x - kx) + Math.abs(d.y - ky)) <= 4)) return cells.some(c => (state.decoys || []).some(d => d.hp > 0 && c.x === d.x && c.y === d.y));
                 // 賞金稼ぎ（_huntVash）はヴァッシュの射程を「届く」の基準にする（挑発・人形ゲートより下。届かなければ従来の接近評価がヴァッシュへ寄せる）
                 if (enemy._huntVash) {
-                    const _huntT2 = state.allies.find(a => a.hp > 0 && a._allyGuest && a.srcId === 'f8') || state.allies.find(a => a.hp > 0 && (a.srcId === 'f8' || a.id === 'f8'));
+                    const _huntT2 = state.allies.find(a => a.hp > 0 && !a._seatGateHidden && a._allyGuest && a.srcId === 'f8') || state.allies.find(a => a.hp > 0 && !a._seatGateHidden && (a.srcId === 'f8' || a.id === 'f8'));
                     if (_huntT2) return cells.some(c => c.x === _huntT2.x && c.y === _huntT2.y);
                 }
                 if (targetableFollowers().some(f => cells.some(c => c.x === f.x && c.y === f.y))) return 2;
-                const hitAllies = state.allies.filter(a => a.hp > 0 && cells.some(c => c.x === a.x && c.y === a.y));
+                const hitAllies = state.allies.filter(a => a.hp > 0 && !a._seatGateHidden && cells.some(c => c.x === a.x && c.y === a.y));
                 if (hitAllies.length) return pairPincerAt(enemy, x, y) ? 3 : 2; // v808/v822: ペア連携の挟撃完成マスは最上位ティア3
                 return 0;
             };
@@ -25241,7 +25343,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
 
             // 味方ユニット描画
             state.allies.forEach(ally => {
-                if (ally.hp <= 0 || ally._ceremonyHidden) return;
+                if (ally.hp <= 0 || ally._ceremonyHidden || ally._seatGateHidden) return; // 1.010 (Pickleが修正): 席門フェイズで隠している味方は盤面に出さない
                 const elem = elemDefOf(effElementOf(ally));
                 const job = JOB_CLASSES[ally.job] || JOB_CLASSES.warrior;
                 const hpPct = Math.max(0, (ally.hp / ally.maxHp) * 100);
@@ -25369,6 +25471,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
             (state.spirits || []).forEach((f, i) => followerList.push({ f, kind: 'wraith' + i }));
             const folFoeCamp = isMirrorBattle() && !!(state.allies[0] && state.allies[0]._camp === 'F');
             followerList.forEach(({ f, kind }) => {
+                if (f.ownerId) { const _sgOwn = state.allies.find(a => a.id === f.ownerId); if (_sgOwn && _sgOwn._seatGateHidden) return; } // 1.010 (Pickleが修正): 席門フェイズで隠している味方の随行は描画しない
                 if (f.x === undefined) {
                     const o = state.allies.find(a => a.id === f.ownerId);
                     if (o) { const c = freeCellNear(o.x, o.y, f); f.x = c.x; f.y = c.y; } else { f.x = 0; f.y = ROWS - 1; }

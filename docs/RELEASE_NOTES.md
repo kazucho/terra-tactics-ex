@@ -1,5 +1,14 @@
 # PINCER TACTICS Release Notes
 
+## 1.010.647283（2026-12-27、Pickleが修正）
+- **Ch14-3「席門」を2人儀式＋中央開放演出に刷新**：木村さんの確定仕様「1人ずつ操作してマスに置いて、壁が扉のように真ん中から1つずつ消えて開く」に合わせ、複雑な退避・ドラッグロック・放浪者AI例外を撤去。開始時はカイト（`s1`）・ヴァルハルト（`f11`）以外の味方全員（放浪者・お助けゲスト含む）を `_seatGateHidden` で盤面から隠し、2人だけを操作可能（`free: false`・`_seatGateActor`）にして紋章手前 `(2,8)`／守護者手前 `(5,8)` に配置する（編成に居れば重複させず元の `free` を `_seatGateOrigFree` に退避、居なければゲスト表示から生成）
+- **1人ずつ置くだけの安全な儀式フェイズ**：`_seatGateStep === 0` はカイトを `crestmark (1,7)` へ、`1` はヴァルハルトを `guardianmark (6,7)` へ。席門が開くまで挟撃解決・敵フェイズ・手番経過へ進まず（`s2SeatGateOnMoveEnd`／`proceedToEnemyTurn` ガード／先攻固定）、1人置いた直後も続けて2人目をドラッグできる。ガイドは Step 0「まずカイトを光る紋章マスへ！」／Step 1「次はヴァルハルトを光る守護者マスへ！」
+- **障壁は破壊不可**：`_seatGate: true` の障壁8枚は `damageWall` で弾き、HP不変（開扉演出で消えるまで壊れない）
+- **中央から左右ペアで1段ずつ消える開扉演出**：2人が着いたら `playSE('holy')`＋「席門が開いた！」→ `(3,4) → (2,5) → (1,6) → (0,7)` の順に `sleep(180/180/180/220)` を挟んで削除し `renderTerrain()`。開ききったら `_s2GateOpen = true`、2人の `free` を元へ戻し `_seated` を解除、隠していた味方全員を再表示（主役2人と被る味方は近くの空きマスへ、随行は `displaceFollowers`）
+- **漏れ防止**：`_seatGateHidden` を `renderUnits`（本体・随行）／`getUnitAt`／`onPointerDown`／`freeUnitsAct`／`followerActive`・`targetableFollowers`／敵AIの各対象抽出／`loneAllyDefeat` から除外。WAVE遷移（`loadWave`）で `_seatGateHidden`・`_seatGateActor`・`_seatGateOrigFree` を掃除
+- **回帰確認**：Ch6-6（円卓・`seat`）・Ch7-6（扉・`door`）・Ch8-5（抜剣・`sword`）の `_ceremony` と通常障壁（`_seatGate` なし）は従来どおり
+- 検証：`<body>` 内 `<div>` 395/395／括弧残り0／QuickJS 全スクリプトパース成功／2人儀式フェイズ・障壁破壊不可・Step 0→1・中央開放演出の順序と復帰・通常障壁/`_ceremony` 回帰なしをQuickJSで実関数テスト／セーブ保護3関数不変／台詞・リリースノートに「ターン」なし／※Node.js不在のため `node --check` 未実施
+
 ## 1.009.385162（2026-12-27、Pickleが修正）
 - **お助けヴァルハルトでも兄弟連携「双剣の誓い」**：`PAIR_LINK_DEFS` の `brothers`（`s1×f11`）から `partyOnly: true` を外した。Ch8クリア後なら、編成外のお助けゲストのヴァルハルト（`f11`、`_allyGuest`）でも、盤上に生存中のカイト（`s1`）がいれば「双剣の誓い」を発動する（`freeUnitsAct` の f11 発動条件を `pairLinkActive(_f11Bro) && _f11Kaito` に変更し、`pairInParty` を外した）
 - 二重発動防止（`pairEndpointLink` が `kind === 'brothers'` を除外し、ヴァルハルト側からのみ発動）は `1.008` のまま維持。双星 `twin`（`f30×f31`）は従来どおり。`pairPartnerUnit` 経由のかばい合い `pairCoverAdjust` も `partyOnly` 解除と整合（編成不問で相方を解決）
