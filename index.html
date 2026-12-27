@@ -1012,8 +1012,38 @@
                         </div>
                         <p id="code-status" class="text-[11px] text-rose-300 leading-relaxed min-h-[1em]"></p>
                     </div>
+                    <!-- 1.011 (Pickleが修正): セーブ診断・バックアップ -->
+                    <div class="pt-3 mt-1 border-t border-slate-700/70 space-y-2">
+                        <div class="text-sm font-black text-slate-200">セーブ診断・バックアップ</div>
+                        <div id="save-diag-status" class="text-[11px] text-slate-300 leading-relaxed break-words">—</div>
+                        <!-- 1.011 (Pickleが修正): 3世代自動バックアップの復元ボタン（renderSaveBackupSlots が生成） -->
+                        <p id="save-backup-slots" class="flex flex-col gap-1"></p>
+                        <div class="flex gap-2">
+                            <button onclick="exportSaveJson()" class="flex-1 px-3 py-2 rounded-lg bg-sky-600/90 hover:brightness-110 text-white text-xs font-black active:scale-95 transition">JSON書き出し（バックアップ）</button>
+                            <button onclick="importSaveJson()" class="flex-1 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-200 text-xs font-black active:scale-95 transition">JSON読み込み（復元）</button>
+                        </div>
+                        <input id="save-json-file" type="file" accept=".json,application/json" class="hidden" onchange="handleSaveJsonFile(this)">
+                        <button onclick="copySaveJsonToClipboard()" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] font-bold active:scale-95 transition">書き出せない時はクリップボードへコピー</button>
+                        <p id="save-diag-msg" class="text-[11px] text-amber-200 leading-relaxed min-h-[1em]"></p>
+                    </div>
                     <button onclick="closeSettings()" class="w-full py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-200 text-sm font-black active:scale-[0.98] transition" data-i18n="h0175">閉じる</button>
                 </div>
+            </div>
+        </div>
+        <!-- 1.011 (Pickleが修正): セーブ読込失敗時の上書き保護オーバーレイ（ゲーム本編・初期タイトル操作に入らない） -->
+        <div id="save-error-overlay" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/90 backdrop-blur-md p-3">
+            <div class="bg-[#161923] border-2 border-rose-500/70 rounded-2xl w-[24rem] max-w-[94vw] max-h-[92vh] overflow-y-auto shadow-2xl p-5 space-y-3">
+                <h2 class="text-base font-black text-rose-300">セーブデータの読み込みに失敗しました（既存データは上書き保護中）</h2>
+                <p class="text-[11px] text-slate-300 leading-relaxed">セーブデータは消えていません。生データを書き出して控えを取るか、バックアップから復元してください。このままでは自動保存を行いません。</p>
+                <div id="save-error-diag" class="text-[11px] text-amber-200 leading-relaxed break-words bg-slate-900/70 border border-slate-700 rounded-lg p-2"></div>
+                <!-- 1.011 (Pickleが修正): 3世代自動バックアップの復元ボタン（renderSaveBackupSlots が生成） -->
+                <p id="save-error-backup-slots" class="flex flex-col gap-1"></p>
+                <button onclick="location.reload()" class="w-full py-2.5 rounded-lg bg-amber-500/90 hover:brightness-110 text-slate-900 text-sm font-black active:scale-[0.98] transition">再読み込み</button>
+                <button onclick="exportSaveJson()" class="w-full py-2.5 rounded-lg bg-sky-600/90 hover:brightness-110 text-white text-sm font-black active:scale-[0.98] transition">生データを書き出し（バックアップ）</button>
+                <button onclick="importSaveJson()" class="w-full py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-200 text-sm font-black active:scale-[0.98] transition">バックアップから復元</button>
+                <input id="save-error-file" type="file" accept=".json,application/json" class="hidden" onchange="handleSaveJsonFile(this)">
+                <button onclick="copySaveJsonToClipboard()" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] font-bold active:scale-95 transition">書き出せない時はクリップボードへコピー</button>
+                <p id="save-error-msg" class="text-[11px] text-rose-300 leading-relaxed min-h-[1em]"></p>
             </div>
         </div>
         <div class="hidden">
@@ -1215,6 +1245,9 @@
             }
         }
         const STORAGE_KEY = 'terra_tactics_ex_party_v1';
+        // 1.011 (Pickleが修正): 3世代自動バックアップ。各キーに STORAGE_KEY と同じ生JSON文字列をそのまま保存し、日時は _bak_meta に [ts1, ts2, ts3] で持つ
+        const SAVE_BACKUP_KEYS = [STORAGE_KEY + '_bak1', STORAGE_KEY + '_bak2', STORAGE_KEY + '_bak3'];
+        const SAVE_BACKUP_META_KEY = STORAGE_KEY + '_bak_meta';
         const FORMATION_PRESET_KEY = 'terra_tactics_ex_formations_v1';
 
         // ジョブ（クラス）定義
@@ -5469,7 +5502,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.010.647283';
+        const GAME_VERSION = '1.011.528394';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5478,7 +5511,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1010; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1011; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5585,6 +5618,8 @@ const SE_AUDIO = {
                     openCollection();
                 }
             } catch (e) {}
+            // 1.011 (Pickleが修正): 既存セーブの読込失敗（上書き保護中）なら本編・タイトル操作に入らずエラーオーバーレイで止める（初回起動・正常読込では何もしない）
+            try { showSaveErrorOverlayIfNeeded(); } catch (e) {}
         }
 
         function normalizeRosterJobs() {
@@ -5702,8 +5737,12 @@ const SE_AUDIO = {
             if (migrated) setTimeout(() => { try { savePartyToStorage(); } catch (e) {} }, 50);
         }
         function loadPartyFromStorage() {
+            // 1.011 (Pickleが修正): 読込結果の診断（生データ有無・文字数・例外・保護状態・フォールバック理由・時刻）を state._saveLoadDiag に必ず残す
+            const diag = { hasRaw: false, rawLen: 0, error: '', blocked: false, fallback: '', loadedAt: '' };
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
+                diag.hasRaw = !!raw; // 1.011 (Pickleが修正)
+                diag.rawLen = raw ? raw.length : 0; // 1.011 (Pickleが修正)
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.roster) && parsed.roster.length) {
@@ -5738,6 +5777,10 @@ const SE_AUDIO = {
                         if (state.skinPacks && state.skinPacks.length) { state.skinPacks.forEach(k => captureOrigProfiles(SKIN_PACKS[k])); refreshSkinNames(); }
                         try { migrateInlineCustomArtsToIdb(state.partyConfig); } catch (e) {}
                         try { hydrateCustomArtsFromIdb(); } catch (e) {}
+                        diag.fallback = ''; // 1.011 (Pickleが修正): 正常読込
+                        diag.blocked = !!state._saveBlockedByLoadError; // 1.011 (Pickleが修正)
+                        diag.loadedAt = new Date().toISOString(); // 1.011 (Pickleが修正)
+                        state._saveLoadDiag = diag; // 1.011 (Pickleが修正)
                         return;
                     }
                     if (Array.isArray(parsed) && parsed.length === 4) {
@@ -5753,12 +5796,22 @@ const SE_AUDIO = {
                         state.clearedChapters = {};
                         state.partyIds = roster.slice(STARTER_IDS.length, STARTER_IDS.length + 4).map(c => c.id);
                         normalizeRosterJobs();
+                        diag.fallback = ''; // 1.011 (Pickleが修正): 旧4人配列から移行して読込成功
+                        diag.blocked = !!state._saveBlockedByLoadError; // 1.011 (Pickleが修正)
+                        diag.loadedAt = new Date().toISOString(); // 1.011 (Pickleが修正)
+                        state._saveLoadDiag = diag; // 1.011 (Pickleが修正)
                         return;
                     }
+                    diag.fallback = 'bad_format'; // 1.011 (Pickleが修正): 生データはあるが形式が読めない
+                    state._saveBlockedByLoadError = true; // 1.011 (Pickleが修正): 読めない既存セーブも上書き保護する
+                } else {
+                    diag.fallback = 'empty'; // 1.011 (Pickleが修正): 生データなし（初回起動）
                 }
             } catch (e) {
                 // 0.997 Pickleが修正: 既存セーブがある状態で読み込み失敗したら上書き保存を絶対ブロックする
                 try { if (localStorage.getItem(STORAGE_KEY)) state._saveBlockedByLoadError = true; } catch (_) {}
+                diag.error = (e && e.message !== undefined) ? String(e.message) : String(e); // 1.011 (Pickleが修正): 例外内容を残す
+                diag.fallback = 'exception'; // 1.011 (Pickleが修正): 読込例外で初期パーティへフォールバック
             }
             state.partyConfig = JSON.parse(JSON.stringify(DEFAULT_PARTY));
             state.ownedIds = STARTER_IDS.slice();
@@ -5767,24 +5820,390 @@ const SE_AUDIO = {
             state.clearedChapters = {};
             state.rosterFocusId = 's1';
             applyDevNames(state.devNames);
+            diag.blocked = !!state._saveBlockedByLoadError; // 1.011 (Pickleが修正)
+            if (!diag.loadedAt) diag.loadedAt = new Date().toISOString(); // 1.011 (Pickleが修正)
+            state._saveLoadDiag = diag; // 1.011 (Pickleが修正)
         }
 
+        // 1.011 (Pickleが修正): 3世代自動バックアップのメタ（[{ts, cleared, chapter}]×3）を読む
+        function readSaveBackupMeta() {
+            try {
+                const m = JSON.parse(localStorage.getItem(SAVE_BACKUP_META_KEY) || '[]');
+                return Array.isArray(m) ? m : [];
+            } catch (e) { return []; }
+        }
+        // 1.011 (Pickleが修正): 3世代自動バックアップのメタを1世代分だけ空にする（容量超過時の退避削除用）
+        function clearSaveBackupMetaSlot(idx) {
+            try {
+                const meta = readSaveBackupMeta();
+                while (meta.length < SAVE_BACKUP_KEYS.length) meta.push(null);
+                meta[idx] = null;
+                localStorage.setItem(SAVE_BACKUP_META_KEY, JSON.stringify(meta.slice(0, SAVE_BACKUP_KEYS.length)));
+            } catch (e) {}
+        }
+        // 1.011 (Pickleが修正): 現在のクリア章の短い情報（クリア章数と最大クリア章番号）を返す
+        function saveBackupClearedInfo() {
+            let count = 0, max = 0;
+            try {
+                const cc = (state.clearedChapters && typeof state.clearedChapters === 'object') ? state.clearedChapters : {};
+                for (const k of Object.keys(cc)) {
+                    if (!cc[k]) continue;
+                    count++;
+                    const n = parseInt(k, 10);
+                    if (n > max) max = n;
+                }
+            } catch (e) {}
+            return { cleared: count, chapter: max };
+        }
+        // 【契約】rotateSaveBackup()（1.011 Pickleが修正）
+        //   役割：Chapterクリア確定時（grantChapterClearReward の savePartyToStorage 直後）に、
+        //         現在の STORAGE_KEY の生データを3世代バックアップへシフトする（bak2→bak3、bak1→bak2、prevRaw→bak1）。
+        //         世代1＝直近クリア章、世代2＝1つ前、世代3＝2つ前の章クリア時点（_bak_meta に日時・クリア章数・最大クリア章を記録）。
+        //   約束：state._saveBlockedByLoadError === true の保護中は何もしない。通常の savePartyToStorage() からは呼ばない。
+        //         prevRaw が空・validateSaveBackupText 不合格（破損・形式不正）・直前の bak1 と同一なら何もしない。
+        //         既存の bak も validateSaveBackupText 合格のものだけシフトする。localStorage 例外は投げず false。
+        function rotateSaveBackup() {
+            try {
+                if (state._saveBlockedByLoadError) return false; // 1.011 (Pickleが修正): 上書き保護中は何もしない
+                const prevRaw = localStorage.getItem(STORAGE_KEY);
+                if (typeof prevRaw !== 'string' || !prevRaw) return false;
+                if (!validateSaveBackupText(prevRaw).ok) return false;
+                const bak1 = localStorage.getItem(SAVE_BACKUP_KEYS[0]);
+                if (bak1 === prevRaw) return false; // 直前の世代1と同じ内容ならシフトしない
+                const bak2 = localStorage.getItem(SAVE_BACKUP_KEYS[1]);
+                const oldMeta = readSaveBackupMeta();
+                const ok1 = !!(bak1 && validateSaveBackupText(bak1).ok);
+                const ok2 = !!(bak2 && validateSaveBackupText(bak2).ok);
+                // 奥（3世代前）から書く：途中で容量超過しても手前の有効な世代を壊しにくい
+                if (ok2) localStorage.setItem(SAVE_BACKUP_KEYS[2], bak2); else localStorage.removeItem(SAVE_BACKUP_KEYS[2]);
+                if (ok1) localStorage.setItem(SAVE_BACKUP_KEYS[1], bak1); else localStorage.removeItem(SAVE_BACKUP_KEYS[1]);
+                localStorage.setItem(SAVE_BACKUP_KEYS[0], prevRaw);
+                const cur = saveBackupClearedInfo();
+                const meta = [
+                    { ts: Date.now(), cleared: cur.cleared, chapter: cur.chapter },
+                    ok1 ? (oldMeta[0] || null) : null,
+                    ok2 ? (oldMeta[1] || null) : null
+                ];
+                localStorage.setItem(SAVE_BACKUP_META_KEY, JSON.stringify(meta));
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
         function savePartyToStorage() {
             if (state._saveBlockedByLoadError) return false; // 0.997 Pickleが修正: 読込失敗時は既存セーブを上書きしない
+            const nextJson = JSON.stringify({ roster: slimRosterForStorage(state.partyConfig), partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] });
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: slimRosterForStorage(state.partyConfig), partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
+                localStorage.setItem(STORAGE_KEY, nextJson);
                 return true;
             } catch (e) {
                 // 0.991 Pickleが修正: 容量超過時は中断セーブを退避削除して本体セーブ（クリア履歴含む）を再試行する
                 try {
                     localStorage.removeItem(STORY_SUSPEND_KEY);
                     localStorage.removeItem(SUSPEND_KEY);
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: slimRosterForStorage(state.partyConfig), partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] }));
+                    localStorage.setItem(STORAGE_KEY, nextJson);
                     return true;
                 } catch (e2) {}
+                // 1.011 (Pickleが修正): それでも容量超過なら3世代バックアップを3→2の順に削って本体セーブを再試行（本体セーブが最優先）
+                for (const _bakIdx of [2, 1]) {
+                    try {
+                        localStorage.removeItem(SAVE_BACKUP_KEYS[_bakIdx]);
+                        clearSaveBackupMetaSlot(_bakIdx);
+                        localStorage.setItem(STORAGE_KEY, nextJson);
+                        return true;
+                    } catch (e3) {}
+                }
                 showFloatingText(3, 4, '画像サイズが大きすぎるため一部省略して保存しました', '#f87171', '12px');
                 return false;
             }
+        }
+
+        // ============================================================
+        // 1.011 (Pickleが修正): セーブ診断・上書き保護オーバーレイ・JSONバックアップ
+        //   読込失敗を黙って握りつぶさず state._saveLoadDiag に残し、既存データがあるときは
+        //   初期パーティで遊ばせず #save-error-overlay で止める。書き出しは生データを最優先で救出する。
+        // ============================================================
+        // 【契約】readSaveRawInfo()
+        //   役割：localStorage の生セーブの有無・文字数・概算容量(KB)を返す。
+        //   入力：なし。約束：localStorage が投げても例外を外へ出さず { hasRaw:false, rawLen:0, kb:0 } を返す。
+        function readSaveRawInfo() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (typeof raw === 'string' && raw.length) {
+                    return { hasRaw: true, rawLen: raw.length, kb: Math.round(raw.length * 2 / 102.4) / 10 };
+                }
+            } catch (e) {}
+            return { hasRaw: false, rawLen: 0, kb: 0 };
+        }
+        // 【契約】saveDiagLines()
+        //   役割：セーブ診断の表示行（1〜3行）を返す。設定画面とエラーオーバーレイで共用。
+        //   入力：なし（state._saveLoadDiag / state._saveBlockedByLoadError を参照）。約束：例外を投げない。
+        function saveDiagLines() {
+            const info = readSaveRawInfo();
+            const d = state._saveLoadDiag || {};
+            const owned = Array.isArray(state.ownedIds) ? state.ownedIds.length : 0;
+            const cleared = (state.clearedChapters && typeof state.clearedChapters === 'object')
+                ? Object.keys(state.clearedChapters).filter(function (k) { return !!state.clearedChapters[k]; }).length : 0;
+            const status = state._saveBlockedByLoadError ? '上書き保護中（読込失敗・自動保存停止中）' : (info.hasRaw ? '正常' : '未保存');
+            const out = [];
+            out.push('状態: ' + status);
+            out.push('容量: 約 ' + info.kb + ' KB（生データ ' + info.rawLen + ' 文字）・所持キャラ ' + owned + ' 人・クリア章 ' + cleared + ' 章');
+            if (d.error) out.push('読込エラー: ' + d.error);
+            else if (d.fallback === 'bad_format') out.push('読込結果: セーブデータの形式が読めません（上書き保護中）');
+            return out;
+        }
+        // 【契約】renderSaveDiag()
+        //   役割：設定画面の「セーブ診断・バックアップ」欄（#save-diag-status）を最新にする。
+        //   入力：なし。呼び出し元：openSettings()（設定画面を開いた時）。約束：DOMが無くても例外を出さない。
+        function renderSaveDiag() {
+            try { renderSaveBackupSlots(); } catch (e) {} // 1.011 (Pickleが修正): 3世代バックアップの復元ボタンも最新化
+            try {
+                const el = document.getElementById('save-diag-status');
+                if (!el) return;
+                el.textContent = '';
+                saveDiagLines().forEach(function (t, i) {
+                    const row = document.createElement('div');
+                    if (i === 0 || t.indexOf('読込エラー') === 0 || t.indexOf('読込結果') === 0) row.className = 'text-rose-300';
+                    row.textContent = t;
+                    el.appendChild(row);
+                });
+            } catch (e) {}
+        }
+        // 【契約】renderSaveBackupSlots()（1.011 Pickleが修正）
+        //   役割：3世代自動バックアップのうち実在する正常な世代だけ「世代N（ChXクリア時点・HH:MM）から復元」ボタンを
+        //         設定画面（#save-backup-slots）と上書き保護オーバーレイ（#save-error-backup-slots）へ描画する。
+        //   入力：なし（localStorage の SAVE_BACKUP_KEYS と SAVE_BACKUP_META_KEY を読む）。
+        //   約束：DOMが無くても例外を出さない。存在しない・不正な世代は表示しない。localStorage を変更しない。
+        function renderSaveBackupSlots() {
+            try {
+                const meta = readSaveBackupMeta();
+                const btns = [];
+                for (let i = 0; i < SAVE_BACKUP_KEYS.length; i++) {
+                    let raw = null;
+                    try { raw = localStorage.getItem(SAVE_BACKUP_KEYS[i]); } catch (e) {}
+                    if (!raw || !validateSaveBackupText(raw).ok) continue;
+                    let label = '';
+                    const e = meta[i];
+                    let ts = 0, cleared = 0, chapter = 0; // 1.011 (Pickleが修正): 日時＋クリア章の短い情報
+                    if (typeof e === 'number') { ts = e; }
+                    else if (e && typeof e === 'object') { ts = Number(e.ts) || 0; cleared = Number(e.cleared) || 0; chapter = Number(e.chapter) || 0; }
+                    const parts = [];
+                    if (chapter > 0) parts.push('Ch' + chapter + 'クリア時点');
+                    else if (cleared > 0) parts.push(cleared + '章クリア時点');
+                    if (ts) {
+                        const d = new Date(ts);
+                        if (!isNaN(d.getTime())) {
+                            const hh = d.getHours() < 10 ? '0' + d.getHours() : '' + d.getHours();
+                            const mm = d.getMinutes() < 10 ? '0' + d.getMinutes() : '' + d.getMinutes();
+                            parts.push(hh + ':' + mm);
+                        }
+                    }
+                    if (parts.length) label = '（' + parts.join('・') + '）';
+                    btns.push('<button onclick="restoreSaveBackupSlot(' + i + ')" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-emerald-500/50 text-emerald-200 text-[11px] font-bold active:scale-95 transition">世代' + (i + 1) + label + 'から復元</button>');
+                }
+                const html = btns.join('');
+                ['save-backup-slots', 'save-error-backup-slots'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.innerHTML = html;
+                });
+            } catch (e) {}
+        }
+        // 【契約】restoreSaveBackupSlot(idx)（1.011 Pickleが修正）
+        //   役割：3世代バックアップの idx（0〜2＝世代1〜3）を STORAGE_KEY へ復元し、上書き保護を解除して再読込する。
+        //   入力：idx＝世代インデックス（0始まり）。約束：生データが無い・不正な世代や confirm キャンセル時は何も変更しない。
+        //   戻り値：{ ok, error, applied }。
+        function restoreSaveBackupSlot(idx) {
+            const i = Number(idx);
+            if (!(i >= 0 && i < SAVE_BACKUP_KEYS.length) || Math.floor(i) !== i) {
+                setSaveDiagMsg('復元できる世代がありません', true);
+                return { ok: false, error: 'invalid slot', applied: false };
+            }
+            let raw = null;
+            try { raw = localStorage.getItem(SAVE_BACKUP_KEYS[i]); } catch (e) {}
+            const v = validateSaveBackupText(raw);
+            if (!v.ok) {
+                setSaveDiagMsg('世代' + (i + 1) + 'のバックアップがありません: ' + v.error, true);
+                return { ok: false, error: v.error, applied: false };
+            }
+            let yes = false;
+            try { yes = (typeof confirm === 'function') ? !!confirm('セーブデータを世代' + (i + 1) + 'のバックアップで上書きして復元しますか？') : false; } catch (e) { yes = false; }
+            if (!yes) {
+                setSaveDiagMsg('復元をキャンセルしました', false);
+                return { ok: true, error: '', applied: false };
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY, v.text);
+                state._saveBlockedByLoadError = false;
+                try { if (typeof location !== 'undefined' && location.reload) location.reload(); } catch (e) {}
+                return { ok: true, error: '', applied: true };
+            } catch (e) {
+                const msg = (e && e.message) ? e.message : String(e);
+                setSaveDiagMsg('復元に失敗しました: ' + msg, true);
+                return { ok: false, error: msg, applied: false };
+            }
+        }
+        // 【契約】setSaveDiagMsg(msg, isErr)
+        //   役割：設定画面とエラーオーバーレイの通知行へ結果を出す。
+        function setSaveDiagMsg(msg, isErr) {
+            try {
+                const cls = 'text-[11px] leading-relaxed min-h-[1em] ' + (isErr ? 'text-rose-300' : 'text-emerald-300');
+                const a = document.getElementById('save-diag-msg'); if (a) { a.textContent = msg || ''; a.className = cls; }
+                const b = document.getElementById('save-error-msg'); if (b) { b.textContent = msg || ''; b.className = cls; }
+            } catch (e) {}
+        }
+        // 【契約】buildSaveExportText()
+        //   役割：JSON書き出しの文字列を決める。localStorage の生データを最優先で返すので、読込失敗（上書き保護中）でも
+        //         既存データをそのまま救出できる。生データが無いときだけ現在の状態から保存オブジェクトを組む。
+        function buildSaveExportText() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (typeof raw === 'string' && raw.length) return raw;
+            } catch (e) {}
+            return JSON.stringify({ roster: slimRosterForStorage(state.partyConfig), partyIds: state._disciplinePartyBackup ? state._disciplinePartyBackup : state.partyIds, ownedIds: state.ownedIds, levels: state.levels, evolved: state.evolved || {}, disciplineCleared: state.disciplineCleared || {}, clearedChapters: state.clearedChapters || {}, newIds: state.newIds, bestEndless: state.bestEndless || 0, vsBest: state.vsBest || 0, vsTitleTier: state.vsTitleTier || 0, tutorialCleared: state.tutorialCleared ? 1 : 0, seenEnemies: state.seenEnemies || [], devNames: state.devNames ? 1 : 0, devNamesSet: state.devNamesSet ? 1 : 0, symphoSkin: state.symphoSkin ? 1 : 0, skinPack: state.skinPack || '', skinPacks: state.skinPacks || [] });
+        }
+        // 【契約】saveBackupFileName(date)
+        //   役割：書き出しファイル名 terra-tactics-save-YYYYMMDD-HHMMSS.json を作る。
+        function saveBackupFileName(d) {
+            const p = function (n) { return n < 10 ? '0' + n : '' + n; };
+            const t = d || new Date();
+            return 'terra-tactics-save-' + t.getFullYear() + p(t.getMonth() + 1) + p(t.getDate()) + '-' + p(t.getHours()) + p(t.getMinutes()) + p(t.getSeconds()) + '.json';
+        }
+        // 【契約】copySaveJsonToClipboard(preText)
+        //   役割：セーブJSONをクリップボードへコピーする（ダウンロードが効かない Android WebView 等向けの控え）。
+        function copySaveJsonToClipboard(preText) {
+            try {
+                const text = (typeof preText === 'string') ? preText : buildSaveExportText();
+                if (!text) { setSaveDiagMsg('コピーできるセーブデータがありません', true); return false; }
+                if (typeof navigator === 'undefined' || !navigator.clipboard || !navigator.clipboard.writeText) {
+                    setSaveDiagMsg('この環境ではクリップボードにコピーできません。JSON書き出しを使ってください', true);
+                    return false;
+                }
+                navigator.clipboard.writeText(text).then(function () {
+                    setSaveDiagMsg('セーブデータをクリップボードにコピーしました（' + text.length + '文字）', false);
+                }, function (e) {
+                    setSaveDiagMsg('コピーに失敗しました: ' + ((e && e.message) ? e.message : e), true);
+                });
+                return true;
+            } catch (e) {
+                setSaveDiagMsg('コピーに失敗しました: ' + ((e && e.message) ? e.message : e), true);
+                return false;
+            }
+        }
+        // 【契約】exportSaveJson()
+        //   役割：セーブデータを terra-tactics-save-YYYYMMDD-HHMMSS.json としてダウンロードする。
+        //   約束：上書き保護中（state._saveBlockedByLoadError）でも localStorage の生データをそのまま書き出す。
+        //         ダウンロードできない環境ではクリップボードへコピーし、結果を通知行へ出す。
+        function exportSaveJson() {
+            try {
+                const text = buildSaveExportText();
+                if (!text) { setSaveDiagMsg('書き出せるセーブデータがありません', true); return false; }
+                const name = saveBackupFileName(new Date());
+                let downloaded = false;
+                try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL && typeof document !== 'undefined' && document.createElement) {
+                        const blob = new Blob([text], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url; a.download = name;
+                        document.body.appendChild(a); a.click();
+                        if (a.parentNode) a.parentNode.removeChild(a); else if (a.remove) a.remove();
+                        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+                        downloaded = true;
+                    }
+                } catch (e) { downloaded = false; }
+                if (downloaded) {
+                    setSaveDiagMsg('書き出しました: ' + name + '（' + text.length + '文字）', false);
+                    return true;
+                }
+                return copySaveJsonToClipboard(text);
+            } catch (e) {
+                setSaveDiagMsg('書き出しに失敗しました: ' + ((e && e.message) ? e.message : e), true);
+                return false;
+            }
+        }
+        // 【契約】validateSaveBackupText(text)
+        //   役割：バックアップJSON文字列の最低限の形式チェック。合格なら { ok:true, text, parsed }、不合格なら { ok:false, error }。
+        //   約束：localStorage を一切変更しない（判定のみ）。
+        function validateSaveBackupText(text) {
+            if (typeof text !== 'string' || !text.trim()) return { ok: false, error: 'ファイルが空です', text: '' };
+            let parsed;
+            try { parsed = JSON.parse(text); } catch (e) { return { ok: false, error: 'JSONとして読めません（' + ((e && e.message) ? e.message : e) + '）', text: '' }; }
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ok: false, error: 'セーブデータの形式ではありません', text: '' };
+            if (!Array.isArray(parsed.roster) || !parsed.roster.length) return { ok: false, error: 'roster（キャラ一覧）がありません', text: '' };
+            return { ok: true, error: '', text: text.trim(), parsed: parsed };
+        }
+        // 【契約】applySaveJsonBackupText(text)
+        //   役割：検証合格したバックアップだけ、確認のうえ localStorage へ上書き保存し state._saveBlockedByLoadError を解除して再読込する。
+        //   約束：不合格・キャンセル時は上書きしない。戻り値 { ok, error, applied }。
+        function applySaveJsonBackupText(text) {
+            const v = validateSaveBackupText(text);
+            if (!v.ok) { setSaveDiagMsg('バックアップとして使えません: ' + v.error, true); return { ok: false, error: v.error, applied: false }; }
+            let yes = false;
+            try { yes = (typeof confirm === 'function') ? !!confirm('現在のセーブデータを読み込んだバックアップで上書きしますか？') : false; } catch (e) { yes = false; }
+            if (!yes) { setSaveDiagMsg('復元をキャンセルしました', false); return { ok: true, error: '', applied: false }; }
+            try {
+                localStorage.setItem(STORAGE_KEY, v.text);
+                state._saveBlockedByLoadError = false;
+                try { if (typeof location !== 'undefined' && location.reload) location.reload(); } catch (e) {}
+                return { ok: true, error: '', applied: true };
+            } catch (e) {
+                const msg = (e && e.message) ? e.message : String(e);
+                setSaveDiagMsg('保存に失敗しました: ' + msg, true);
+                return { ok: false, error: msg, applied: false };
+            }
+        }
+        // 【契約】handleSaveJsonFile(input)
+        //   役割：隠しファイル入力で選ばれた JSON を読み、applySaveJsonBackupText へ渡す。
+        function handleSaveJsonFile(input) {
+            try {
+                const file = input && input.files && input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function () {
+                    try { applySaveJsonBackupText(String(reader.result || '')); } catch (e) { setSaveDiagMsg('読み込みに失敗しました: ' + ((e && e.message) ? e.message : e), true); }
+                    try { input.value = ''; } catch (e) {}
+                };
+                reader.onerror = function () { setSaveDiagMsg('ファイルを読めませんでした', true); try { input.value = ''; } catch (e) {} };
+                reader.readAsText(file);
+            } catch (e) { setSaveDiagMsg('読み込みに失敗しました: ' + ((e && e.message) ? e.message : e), true); }
+        }
+        // 【契約】importSaveJson()
+        //   役割：JSON読み込み（復元）のファイル選択を開く。エラーオーバーレイ表示中はオーバーレイ側の入力を開く。
+        function importSaveJson() {
+            try {
+                const ov = document.getElementById('save-error-overlay');
+                const inOverlay = !!(ov && ov.classList && !ov.classList.contains('hidden'));
+                const input = document.getElementById(inOverlay ? 'save-error-file' : 'save-json-file');
+                if (input) { input.value = ''; input.click(); }
+            } catch (e) {}
+        }
+        // 【契約】showSaveErrorOverlayIfNeeded()
+        //   役割：既存セーブの読込失敗で上書き保護中（state._saveBlockedByLoadError）のとき、起動直後に最前面の
+        //         #save-error-overlay を出して本編・タイトル操作へ入らせない。
+        //   約束：初回起動（fallback 'empty'）・正常読込では何もせず false。DOMが無くても例外を出さない。
+        function showSaveErrorOverlayIfNeeded() {
+            try {
+                const ov = document.getElementById('save-error-overlay');
+                if (!ov) return false;
+                if (state._saveBlockedByLoadError) {
+                    const box = document.getElementById('save-error-diag');
+                    if (box) {
+                        box.textContent = '';
+                        saveDiagLines().forEach(function (t) {
+                            const row = document.createElement('div');
+                            row.textContent = t;
+                            box.appendChild(row);
+                        });
+                    }
+                    try { renderSaveBackupSlots(); } catch (e) {} // 1.011 (Pickleが修正): 3世代バックアップの復元ボタンを表示
+                    ov.classList.remove('hidden'); ov.classList.add('flex');
+                    state._saveErrorOverlayShown = true; // 1.011 (Pickleが修正)
+                    return true;
+                }
+                ov.classList.add('hidden'); ov.classList.remove('flex');
+                state._saveErrorOverlayShown = false; // 1.011 (Pickleが修正)
+                return false;
+            } catch (e) { return false; }
         }
 
         // ストーリー敗北時の「STAGE 1から再挑戦」＝セット開始としてイントロを挟む
@@ -21355,6 +21774,7 @@ const SE_AUDIO = {
         /* 【契約】grantChapterClearReward(ch)
            役割：Chapterクリア記録（clearedChapters[ch+1]）と初回クリア報酬を付与する。Chapter 2初回はガルバン加入（ヴァルハルトのレベル引き上げは0.844で廃止。覚醒は修練クリアで解放、v823）。Chapter 6初回は進化表示ゲート解除に伴い、保存レベル20以上＋修練クリア済みのゲート対象へ進化演出を出す。Chapter 7初回はミオ（f32）加入。Chapter 8初回は加入なしで、兄弟連携技「双剣の誓い」の習得を告知する（有効化は chapterCleared(8) の連携判定）。
            約束：報酬は初回クリアのみ。再挑戦ではクリア記録の保存だけ行い、報酬は再付与しない。編成全員へのレベル付与はしない。
+          1.011 (Pickleが修正): クリア確定（初回報酬の反映後）に rotateSaveBackup() を呼び、3世代バックアップを更新する。
            呼び出し元：handleWaveClearInner。 */
         async function grantChapterClearReward(ch) {
             if (!state.clearedChapters) state.clearedChapters = {};
@@ -21363,7 +21783,7 @@ const SE_AUDIO = {
             savePartyToStorage();
             // 1.005 (Pickleが修正): 次章が解放されたら、次の章の introArt・W1 を軽く先読みする
             try { if (ch + 1 < CHAPTERS.length) preloadAssetUrls(collectChapterPeekAssets(ch + 1)); } catch (e) {}
-            if (!firstClear) return;
+            if (!firstClear) { try { rotateSaveBackup(); } catch (e) {} return; } // 1.011 (Pickleが修正): 再挑戦クリアでも世代1を更新（同一内容ならスキップ）
             if (ch === 1) {
                 // 0.844: ヴァルハルトのLv6自動引き上げ（旧・Lv6覚醒時代の名残）を廃止。覚醒は修練クリアのみ（v823）。
                 await grantCharById('f26');
@@ -21408,6 +21828,7 @@ const SE_AUDIO = {
             if (ch === 14) {
                 await grantCharById('f36'); // 0.886: Chapter 15初回クリアで名なしの射手正式加入
             }
+            try { rotateSaveBackup(); } catch (e) {} // 1.011 (Pickleが修正): 初回報酬の加入・保存まで終わった章クリア確定状態を世代1へ
         }
         /* 【契約】showChapterEnding(ch)
            役割：Chapter別エンディングを表示する。Chapter 1は従来のエンディング、Chapter 2以降は章の絵・題・本文と「タイトルへ戻る」「もう一度挑戦」を出す。
@@ -22502,6 +22923,62 @@ const SE_AUDIO = {
             modal.classList.remove('hidden');
         }
 
+        // 1.011 (Pickleが修正): コード適用の結果をモーダル表示する共通ヘルパー（DOMが無くても例外を出さない）
+        function showCodeResultModal(title, desc) {
+            try {
+                const modal = document.getElementById('overlay-modal');
+                const mt = document.getElementById('modal-title');
+                const md = document.getElementById('modal-desc');
+                const mc = document.getElementById('modal-choices');
+                if (!modal || !mt || !md || !mc) return false;
+                mt.textContent = title;
+                md.textContent = desc;
+                mc.innerHTML = `<button onclick="document.getElementById('overlay-modal').classList.add('hidden')" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">${tk('h0175')}</button>`;
+                modal.classList.remove('hidden');
+                return true;
+            } catch (e) { return false; }
+        }
+        // 開発者用デバッグ（隠し・救済）：Settingsコード「chN」（1.011 Pickleが修正）
+        // 役割：Chapter 1〜N をクリア済み開放し、そこまでのストーリー加入キャラ（CHAPTER_JOIN_IDS）をまとめて所持へ追加する。
+        //       データ消失・進行不能時の救済用（強制編成・レベル変更・修練/進化フラグ変更はしない）。
+        // 入力：n＝最終Chapter番号（1始まり。1〜CHAPTERS.length にクランプ）。
+        // 約束：clearedChapters は 1始まりの章番号キーで true にする（chapterCleared と同じ形式）。
+        //       CHAPTER_JOIN_IDS（0始まり）のうち RETIRED_IDS・partyConfig に無いID・既所持は追加しない。
+        //       savePartyToStorage() が false（上書き保護中）なら保存されない旨を結果に明記する。乱数を消費しない。
+        // 呼び出し元：applyCode（chN）。
+        function debugUnlockChapters(n) {
+            const target = Math.max(1, Math.min(CHAPTERS.length, Math.floor(Number(n)) || 0));
+            if (!state.clearedChapters || typeof state.clearedChapters !== 'object' || Array.isArray(state.clearedChapters)) state.clearedChapters = {};
+            for (let c = 1; c <= target; c++) state.clearedChapters[c] = true;
+            const joinSeen = new Set();
+            const addedIds = [];
+            const joinIds = [];
+            for (let i = 0; i < target; i++) {
+                const ids = (typeof CHAPTER_JOIN_IDS === 'object' && CHAPTER_JOIN_IDS && Array.isArray(CHAPTER_JOIN_IDS[i])) ? CHAPTER_JOIN_IDS[i] : [];
+                for (const id of ids) {
+                    if (joinSeen.has(id)) continue;
+                    joinSeen.add(id);
+                    if (RETIRED_IDS.includes(id)) continue;
+                    const c = state.partyConfig.find(x => x.id === id);
+                    if (!c) continue;
+                    joinIds.push(id);
+                    if (state.ownedIds.includes(id)) continue;
+                    state.ownedIds.push(id);
+                    if (!state.newIds.includes(id)) state.newIds.push(id);
+                    addedIds.push(id);
+                }
+            }
+            const saved = savePartyToStorage();
+            try { renderAll(); } catch (e) {}
+            try { if (typeof renderChapterList === 'function') renderChapterList(); } catch (e) {}
+            try { renderSaveDiag(); } catch (e) {}
+            const addedNames = addedIds.map(id => { const c = state.partyConfig.find(x => x.id === id); return c ? c.name : id; }).join('、');
+            let msg = 'Chapter 1〜' + target + ' を開放し、加入キャラ ' + joinIds.length + '人を追加しました（新規 ' + addedIds.length + '人）';
+            if (addedNames) msg += '：' + addedNames;
+            if (!saved) msg += ' ※上書き保護中のため保存されません';
+            showCodeResultModal('Chapter開放（救済）', msg);
+            return 'chapter:' + target;
+        }
         // 開発者用デバッグ（隠し）：Settingsコードの数字（カイト）／「キャラ名＋数字」でレベルを指定値にする（1〜75）。
         // レベル適用は通常のレベルアップ経路（宝箱・重複取得と同じ state.levels 更新＋savePartyToStorage＋playSummonSequence）に合わせ、
         // 覚醒・進化のクロッシング演出は修練クリア状態と before/after から判定される（v823）。
@@ -23565,6 +24042,7 @@ const SE_AUDIO = {
         // コード入力（applyCode）が隠しコマンド全ての唯一の入口。改名欄では発動しない。
         function openSettings() {
             renderSettings();
+            try { renderSaveDiag(); } catch (e) {} // 1.011 (Pickleが修正): 設定画面を開いた時にセーブ診断を最新化
             const m = document.getElementById('settings-modal');
             if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
         }
@@ -24125,11 +24603,11 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
         //       コードはスキンパック5種（SKIN_PACKSのkeyword、トグル・複数同時有効・重複は後優先・解除で残りへ戻る）、
         //       「リセット」/「reset」、「dev」、「ALL」（全キャラ取得）、隠しキャラ解放コード表 CODE_GRANTS、
         //       実在キャラの正式名（そのキャラ解放。スキン適用中も元名・スキン名の両方で解決）、パズルコード、数字（カイトのレベル指定）、
-        //       「キャラ名＋数字」（そのキャラのレベル指定）。
+        //       「キャラ名＋数字」（そのキャラのレベル指定）、救済「chN」（Chapter 1〜N の開放＋加入キャラ追加。大文字小文字不問）。
         // 入力：raw＝入力文字列（前後空白可、reset/dev/ALL/tanaka/johnnyは大文字小文字不問）。
         // 約束：改名欄では一切発動しない（改名は通常の名前変更のみ）。カイトの表示名は変えない。
         //       戻り値は 'skin:<pack>:on|off' / 'reset' / 'dev' / 'all' / 'grant:<id>' / 'puzzle' /
-        //       'level:<id>:<lv>' / 'invalid' / 'empty'。
+        //       'level:<id>:<lv>' / 'chapter:<N>' / 'chapter:invalid' / 'invalid' / 'empty'。
         // 呼び出し元：applyCodeFromSettings（Settingsの適用ボタン・Enterキー）
         const CODE_GRANTS = {
             'のばら': 'k10', 'tanaka': 'f4', 'ドバイ': 'f4', 'johnny': 'k8', 'ストラテジスト': 'k8',
@@ -24174,6 +24652,16 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                     else { valid = false; break; }
                 }
                 if (valid) { debugGrantAllChars(lvDelta, grantDis, lvSet); return 'all'; }
+            }
+            // 1.011 (Pickleが修正): 救済コマンド chN（例: ch13 / ch99 / CH 5）。Chapter 1〜N を開放し、そこまでの加入キャラを追加
+            const chMatch = code.match(/^ch\s*(\d+)$/i);
+            if (chMatch) {
+                const chNum = parseInt(chMatch[1], 10);
+                if (!chNum || chNum < 1) {
+                    showCodeResultModal('救済コマンド', '1以上の Chapter 番号を指定してください（例: ch13 / ch99）');
+                    return 'chapter:invalid';
+                }
+                return debugUnlockChapters(chNum);
             }
             if (['とくれせんたぼーび', 'とくせれんたぼーび'].includes(code)) { openPuzzle(); return 'puzzle'; }
             const grantId = CODE_GRANTS[code] || CODE_GRANTS[code.toLowerCase()];
