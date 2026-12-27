@@ -5497,7 +5497,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.013.629481';
+        const GAME_VERSION = '1.014.582914';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5506,7 +5506,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1013; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1014; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -9830,6 +9830,7 @@ const SE_AUDIO = {
         /* 【契約】buildExtraRun(catIdx)
            役割：EXTRAカテゴリの全WAVEを平坦化したランを構築する（0.841でステージ階層を畳んだ。報酬は旧ステージ最終WAVEの reward に付く）。
            入力：catIdx＝EXTRA_CATS の添字。約束：敵の強さ（atkM・stageIdx由来の倍率）・GMG編成・報酬条件は従来のステージ単位の値のまま各WAVEへ引き継ぐ。VSは従来どおり生成する。
+           1.014 (Pickleが修正): vsRandom 分岐の各WAVEは reward: { firstReward: null, dropRate: 1.0 } を持ち、VS勝利時に ex.pool（出現相手）から100%ドロップする。
            呼び出し元：編成確定時のEXTRA開始。 */
         function buildExtraRun(catIdx) {
             const cat = EXTRA_CATS[catIdx];
@@ -9842,7 +9843,9 @@ const SE_AUDIO = {
                     waves: gen.waves.map(w => ({
                         title: w.title, board: w.board || null,
                         terrain: JSON.parse(JSON.stringify(w.terrain || [])),
-                        enemies: w.foes.map(f => JSON.parse(JSON.stringify(f)))
+                        enemies: w.foes.map(f => JSON.parse(JSON.stringify(f))),
+                        // 1.014 (Pickleが修正): VSは勝利時に ex.pool（出現相手）から必ず1人ドロップ（firstReward なし・dropRate 1.0）。reward 欠落で extraRewardDrop が落ちていた
+                        reward: { firstReward: null, dropRate: 1.0 }
                     }))
                 };
             }
@@ -9873,10 +9876,11 @@ const SE_AUDIO = {
         /* 【契約】extraRewardDrop(wave)
            役割：報酬WAVE（旧ステージ最終WAVE）クリア時のキャラドロップ（初回確定報酬／抽選）を実行する。
            入力：wave＝クリアしたWAVE（reward を持つ）。約束：報酬条件・抽選率・プールは従来のステージ単位の値のまま。乱数は従来と同じ箇所で消費する。
+           1.014 (Pickleが修正): reward は省略可（wave.reward が無くても rw = {} で落ちずに既定値で動く）。VSの各WAVEは reward: { firstReward: null, dropRate: 1.0 } で ex.pool から100%ドロップ。
            呼び出し元：handleExtraClear。 */
         async function extraRewardDrop(wave) {
             const ex = state.extra;
-            const rw = wave.reward;
+            const rw = (wave && wave.reward) || {}; // 1.014 (Pickleが修正): reward 未定義のWAVEでも落ちないようにガード
             let dropped = null;
             if (rw.firstReward && !state.ownedIds.includes(rw.firstReward)) dropped = rw.firstReward;
             const pool = wave.pool || ex.pool;
@@ -16808,6 +16812,7 @@ const SE_AUDIO = {
             return true;
         }
         /* 【契約】brothersOathSpot(unit, kaito, enemies)（1.008 (Pickleが修正)：双剣の誓い・ヴァルハルト側の着地探し）
+           1.014 (Pickleが修正): カイトが敵の占有マスに隣接しているときのみ（===）挟み成立。間に空白マスがある遠隔配置では発動しない。
            役割：ヴァルハルト（f11）が「カイト（s1）と敵を挟める」着地点を探す。水平は同じ y で敵がカイトと着地点の間（着地点は敵の左端／右端に隣接、カイトは敵の反対側）、垂直は同じ x で同様。サイズ2以上の敵は占有マス全体（enemy.x <= ex < enemy.x + size 等）で判定する。
            入力：unit＝跳躍するヴァルハルト、kaito＝盤上の生存カイト、enemies＝優先順（ボス優先・HP降順）に並べた生存敵。
            約束：着地点は空きマスでユニットからマンハッタン距離4以内、または現在地（距離0）。同じ敵では一番近いマスを選び、優先順で最初に見つかった敵を返す。乱数を消費しない。
@@ -16825,13 +16830,14 @@ const SE_AUDIO = {
                     if (d > 0 && followerBlocked(cx, cy, unit)) return;
                     bestD = d; best = { x: cx, y: cy };
                 };
+                // 1.014 (Pickleが修正): カイトが敵の占有マスに隣接しているときのみ（===）挟み成立。間に空白マスや別ユニットがある遠隔配置（>= / <=）では発動しない
                 if (kaito.y >= e.y && kaito.y < e.y + sz) {
-                    if (kaito.x >= e.x + sz) tryCell(e.x - 1, kaito.y);
-                    if (kaito.x <= e.x - 1) tryCell(e.x + sz, kaito.y);
+                    if (kaito.x === e.x + sz) tryCell(e.x - 1, kaito.y);
+                    if (kaito.x === e.x - 1) tryCell(e.x + sz, kaito.y);
                 }
                 if (kaito.x >= e.x && kaito.x < e.x + sz) {
-                    if (kaito.y >= e.y + sz) tryCell(kaito.x, e.y - 1);
-                    if (kaito.y <= e.y - 1) tryCell(kaito.x, e.y + sz);
+                    if (kaito.y === e.y + sz) tryCell(kaito.x, e.y - 1);
+                    if (kaito.y === e.y - 1) tryCell(kaito.x, e.y + sz);
                 }
                 if (best) return { enemy: e, cell: best };
             }
