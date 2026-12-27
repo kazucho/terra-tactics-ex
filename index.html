@@ -5464,7 +5464,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.004.731842';
+        const GAME_VERSION = '1.005.619428';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5473,7 +5473,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1004; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1005; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -9495,6 +9495,13 @@ const SE_AUDIO = {
            呼び出し元：タイトルの story ボタン／backFromFormationToTitle。 */
         function openChapterSelect() { if (typeof readStorySuspend === 'function' && readStorySuspend()) { resumeStory(); return; }
             renderChapterList();
+            // 1.005 (Pickleが修正): 章選択画面では、次に選ぶ可能性が高い解放済み章（最初の未クリア章）のイントロ・W1を軽く先読み
+            try {
+                let peekCh = -1;
+                for (let i = 0; i < CHAPTERS.length; i++) { if (chapterUnlocked(i) && !chapterCleared(i + 1)) { peekCh = i; break; } }
+                if (peekCh < 0) peekCh = CHAPTERS.length - 1;
+                preloadAssetUrls(collectChapterPeekAssets(peekCh));
+            } catch (e) {}
             const bgImg = document.getElementById('chapter-select-bg');
             if (bgImg && !bgImg.src) { const t = document.querySelector('#title-screen img'); if (t) bgImg.src = t.src; }
             const sp = document.getElementById('chapter-sparks');
@@ -13162,15 +13169,22 @@ const SE_AUDIO = {
             // 公開ビルドで assets/ パスになったものだけを先読み対象にする
             return collectWaveAssetValues().filter(v => !v.startsWith('data:'));
         }
+        // 1.005 (Pickleが修正): 共通プリローダ preloadAssetUrls へ委譲（スマート先読みと同じ URL を二重取得しない）。
+        // assets/ で始まる URL は preloadAssetUrls が4並列で fetch し、SW の terra-assets-v1 に乗せて完了を待つ。
+        // assets/ 以外の相対 URL が混ざった場合だけ、従来どおり cache を確認して直接取得する。
         async function prefetchWaveAssets() {
             try {
-                if (typeof caches === 'undefined' || typeof fetch !== 'function') return;
                 const urls = collectWaveAssetUrls();
                 if (!urls.length) return;
+                const assetUrls = urls.filter(u => normalizeAssetPreloadUrl(u));
+                const otherUrls = urls.filter(u => !normalizeAssetPreloadUrl(u));
+                if (assetUrls.length) await preloadAssetUrls(assetUrls);
+                if (!otherUrls.length) return;
+                if (typeof caches === 'undefined' || typeof fetch !== 'function') return;
                 const base = (typeof location !== 'undefined' && location.href) ? location.href.replace(/[^/]*$/, '') : '';
                 const cache = await caches.open('terra-assets-v1');
                 const missing = [];
-                for (const u of urls) {
+                for (const u of otherUrls) {
                     const abs = /^https?:\/\//.test(u) ? u : base + u;
                     if (!(await cache.match(abs))) missing.push(abs);
                 }
@@ -13184,6 +13198,425 @@ const SE_AUDIO = {
                     }));
                 }
             } catch (e) { /* 先読みはベストエフォート（失敗分は使用時にキャッシュされる） */ }
+        }
+
+        // ==========================================
+        // スマート画像プリロード（1.005 Pickleが修正）
+        // 役割：地形・敵・背景・イントロ・キャラ・カットイン・戦闘後の宝箱／魔導書／召喚キャラなど、
+        //       実際に使う assets/ URL だけをデータ構造からロジカルに抽出し、重複排除して
+        //       同時4本の並列 fetch で裏先読みする（sw.js の terra-assets-v1 が /assets/ を自動保存）。
+        // 約束：失敗・未定義キーは静かに無視し、ゲーム進行・通信を邪魔しない。起動時の一括先読みはしない。
+        // ==========================================
+        const ASSET_PRELOAD_CONCURRENCY = 4;
+        let _assetPreloadQueue = [];
+        let _assetPreloadActive = 0;
+        const _assetPreloadPending = new Set();
+        const _assetPreloadWaiters = new Map();
+        const _assetPreloadLocalSeen = new Set();
+        const _ASSET_WALL_ELEMENTS = ['earth', 'earthfist', 'fire', 'ice', 'thunder', 'barrier'];
+        // 1.005 (Pickleが修正): 章クリアの初回加入キャラ（grantChapterClearReward／maybeGrantValhart と対応。chIdx は0始まり）
+        const CHAPTER_JOIN_IDS = {
+            0: ['f11'],        // Ch1 W5（maybeGrantValhart）
+            1: ['f26'],        // Ch2 クリア（ガルバン）
+            2: ['f27'],        // Ch3 クリア（ナギ）
+            3: ['f28'],        // Ch4 クリア（セレス）
+            4: ['f29'],        // Ch5 クリア（レイヴン）
+            5: ['f30', 'f31'], // Ch6 クリア（ランスロット・ガウェイン）
+            6: ['f32'],        // Ch7 クリア（ミオ）
+            8: ['f33'],        // Ch9 クリア（セドリック）
+            9: ['f34'],        // Ch10 クリア（テッサ）
+            10: ['f35'],       // Ch11 クリア（ヒルダ）
+            14: ['f36']        // Ch15 クリア（名なしの射手）
+        };
+
+        function _assetPreloadRoot() {
+            if (typeof window !== 'undefined' && window) return window;
+            if (typeof globalThis !== 'undefined' && globalThis) return globalThis;
+            return null;
+        }
+        /* 【契約】normalizeAssetPreloadUrl(v)
+           役割：先読み対象を 'assets/' で始まる相対 URL へ正規化する（? と # の後ろは落とす）。
+           約束：'assets/' で始まらない値・data: URL・空・空白入り・undefined/null 混入は null を返して捨てる。 */
+        function normalizeAssetPreloadUrl(v) {
+            if (typeof v !== 'string') return null;
+            const s = v.trim();
+            if (!s || s.startsWith('data:')) return null;
+            const u = s.split('#')[0].split('?')[0];
+            if (!u.startsWith('assets/') || u.length <= 7) return null;
+            if (/\s/.test(u)) return null;
+            if (u.indexOf('undefined') >= 0 || u.indexOf('null') >= 0) return null;
+            return u;
+        }
+        /* 【契約】_assetPreloadSeenSet()
+           役割：重複排除用の window._preloadedAssetUrls（Set）を返す（無ければ作る）。
+           約束：window が無いテスト環境では内部 Set へフォールバックする。 */
+        function _assetPreloadSeenSet() {
+            const root = _assetPreloadRoot();
+            if (!root) return _assetPreloadLocalSeen;
+            if (!root._preloadedAssetUrls || typeof root._preloadedAssetUrls.has !== 'function' || typeof root._preloadedAssetUrls.add !== 'function') {
+                root._preloadedAssetUrls = new Set();
+            }
+            return root._preloadedAssetUrls;
+        }
+        function _assetPreloadFinish(url) {
+            _assetPreloadPending.delete(url);
+            const arr = _assetPreloadWaiters.get(url);
+            if (arr) { _assetPreloadWaiters.delete(url); arr.forEach(fn => { try { fn(); } catch (e) {} }); }
+        }
+        /* 【契約】_pumpAssetPreload()
+           役割：キューから最大 ASSET_PRELOAD_CONCURRENCY（4）本まで取り出し、fetch(url, {credentials:'same-origin'}) を裏実行する。
+           約束：成功・失敗に関わらず必ず次のキューへ進み、失敗しても例外を投げない。 */
+        function _pumpAssetPreload() {
+            if (typeof fetch !== 'function') {
+                while (_assetPreloadQueue.length) _assetPreloadFinish(_assetPreloadQueue.shift());
+                return;
+            }
+            while (_assetPreloadActive < ASSET_PRELOAD_CONCURRENCY && _assetPreloadQueue.length) {
+                const url = _assetPreloadQueue.shift();
+                _assetPreloadActive++;
+                let done = false;
+                const finish = () => { if (done) return; done = true; _assetPreloadActive--; _assetPreloadFinish(url); _pumpAssetPreload(); };
+                try {
+                    Promise.resolve(fetch(url, { credentials: 'same-origin' })).then(finish, finish);
+                } catch (e) { _assetPreloadActive--; _assetPreloadFinish(url); }
+            }
+        }
+        function _waitAssetPreload(url) {
+            if (!_assetPreloadPending.has(url)) return Promise.resolve();
+            return new Promise(resolve => {
+                const arr = _assetPreloadWaiters.get(url);
+                if (arr) arr.push(resolve); else _assetPreloadWaiters.set(url, [resolve]);
+            });
+        }
+        /* 【契約】preloadAssetUrls(urls, opts)（1.005 Pickleが修正）
+           役割：assets/ URL を裏で先読みする共通入口。window._preloadedAssetUrls（Set）で先読み済み・進行中の
+                 URL を重複排除し、同時 fetch を最大4本に保つ。
+           入力：urls＝文字列配列（assets/ 以外・空・data: は無視）／opts.priority=true でキューの先頭へ回す。
+           約束：失敗しても reject しない（静かに無視）。返り値の Promise は渡した URL 群の処理が済むと解決する。
+                 乱数を消費しない・state を書き換えない。
+           呼び出し元：prefetchWaveAssets／preloadStoryWaveAssets／preloadChapterPrepAssets／openChapterSelect／grantChapterClearReward。 */
+        function preloadAssetUrls(urls, opts) {
+            const waits = [];
+            try {
+                const seen = _assetPreloadSeenSet();
+                const list = Array.isArray(urls) ? urls : (urls == null ? [] : (typeof urls === 'string' ? [urls] : Array.from(urls)));
+                const added = [];
+                for (const v of list) {
+                    const u = normalizeAssetPreloadUrl(v);
+                    if (!u) continue;
+                    if (!seen.has(u)) { seen.add(u); _assetPreloadPending.add(u); added.push(u); }
+                    waits.push(_waitAssetPreload(u));
+                }
+                if (added.length) {
+                    if (opts && opts.priority) _assetPreloadQueue.unshift(...added);
+                    else _assetPreloadQueue.push(...added);
+                    _pumpAssetPreload();
+                }
+            } catch (e) { /* 先読みはベストエフォート */ }
+            if (!waits.length) return Promise.resolve();
+            return Promise.all(waits).then(() => undefined, () => undefined);
+        }
+
+        function _assetPushUnique(out, seen, v) {
+            const u = normalizeAssetPreloadUrl(v);
+            if (u && !seen.has(u)) { seen.add(u); out.push(u); }
+        }
+        function _assetFindChar(id) {
+            if (!id || typeof id !== 'string') return null;
+            try {
+                if (typeof state !== 'undefined' && state && Array.isArray(state.partyConfig)) {
+                    const c = state.partyConfig.find(p => p && p.id === id);
+                    if (c) return c;
+                }
+                if (typeof DEFAULT_PARTY !== 'undefined' && Array.isArray(DEFAULT_PARTY)) {
+                    const d = DEFAULT_PARTY.find(p => p && p.id === id);
+                    if (d) return d;
+                }
+            } catch (e) {}
+            return null;
+        }
+        /* 【契約】_assetCollectPresetKey(key, out, seen)
+           役割：敵プリセット（presetArt）1種の画像 URL（アイコン・大型／ボス立ち絵・覚醒／進化姿・カットイン）を集める。 */
+        function _assetCollectPresetKey(key, out, seen) {
+            if (!key || typeof key !== 'string') return;
+            try {
+                const a = (typeof PRESET_ART !== 'undefined' && PRESET_ART) ? PRESET_ART[key] : null;
+                if (a) { ['icon', 'full', 'awIcon', 'awFull', 'evoIcon', 'evoFull'].forEach(k => _assetPushUnique(out, seen, a[k])); }
+                if (typeof CUTIN_ART !== 'undefined' && CUTIN_ART) _assetPushUnique(out, seen, CUTIN_ART[key]);
+            } catch (e) {}
+        }
+        /* 【契約】_assetCollectCharAll(c, out, seen)（1.005 Pickleが修正）
+           役割：キャラ1体分の画像 URL（今の姿のアイコン・立ち絵・カットイン、ドット絵（3Dドット演出・ドットアイコン）、
+                 修練クリア済みなら覚醒／進化の姿とカットイン）を集める。
+           約束：存在しない絵・data: URL・カスタム画像は静かに捨てる。state は読むだけ。 */
+        function _assetCollectCharAll(c, out, seen) {
+            if (!c) return;
+            try {
+                const a = (typeof artEntryOf === 'function' ? artEntryOf(c) : null) || ((typeof PRESET_ART !== 'undefined' && c.presetArt && PRESET_ART[c.presetArt]) || {});
+                // 表示中の姿（スキンパック・覚醒・進化・カスタム画像は各ヘルパーが反映）
+                _assetPushUnique(out, seen, typeof iconSrcOf === 'function' ? iconSrcOf(c) : a.icon);
+                _assetPushUnique(out, seen, typeof fullSrcOf === 'function' ? fullSrcOf(c) : a.full);
+                _assetPushUnique(out, seen, a.icon);
+                _assetPushUnique(out, seen, a.full);
+                _assetPushUnique(out, seen, typeof cutinArtOf === 'function' ? cutinArtOf(c) : null);
+                // ドット絵（盤面の3Dドット演出・ドットアイコン切替）
+                const de = (typeof dotEntryOf === 'function') ? dotEntryOf(c) : null;
+                if (de) { ['icon', 'full', 'awIcon', 'awFull', 'evoIcon', 'evoFull'].forEach(k => _assetPushUnique(out, seen, de[k])); }
+                // 覚醒・進化（修練クリア済みのキャラは、その姿とカットインも使う）
+                const baseId = (typeof charBaseId === 'function') ? charBaseId(c) : (c.srcId || c.id || '');
+                const discCleared = (typeof disciplineClearedOf === 'function') ? disciplineClearedOf(baseId) : false;
+                if (discCleared) {
+                    if (a.awFull || a.awIcon) {
+                        _assetPushUnique(out, seen, a.awIcon); _assetPushUnique(out, seen, a.awFull);
+                        _assetPushUnique(out, seen, typeof awCutinSrcOf === 'function' ? awCutinSrcOf(c) : null);
+                    }
+                    if (a.evoFull || a.evoIcon) {
+                        _assetPushUnique(out, seen, a.evoIcon); _assetPushUnique(out, seen, a.evoFull);
+                        _assetPushUnique(out, seen, typeof evoCutinSrcOf === 'function' ? evoCutinSrcOf(c) : null);
+                        _assetPushUnique(out, seen, typeof cutinArtOf === 'function' ? cutinArtOf(c) : null);
+                    }
+                }
+                _assetPushUnique(out, seen, c.customIconData);
+                _assetPushUnique(out, seen, c.customFullArtData);
+                _assetPushUnique(out, seen, c.customCutinData);
+            } catch (e) {}
+        }
+        /* 【契約】_assetCollectCharIcon(c, out, seen)
+           役割：イベント／勝利後イベントの話者バナーに使うアイコン絵だけを集める（立ち絵は使わない）。 */
+        function _assetCollectCharIcon(c, out, seen) {
+            if (!c) return;
+            try {
+                const a = (typeof artEntryOf === 'function' ? artEntryOf(c) : null) || ((typeof PRESET_ART !== 'undefined' && c.presetArt && PRESET_ART[c.presetArt]) || {});
+                _assetPushUnique(out, seen, typeof iconSrcOf === 'function' ? iconSrcOf(c) : a.icon);
+                _assetPushUnique(out, seen, a.icon);
+                _assetPushUnique(out, seen, a.awIcon);
+            } catch (e) {}
+        }
+        function _assetCollectWallArts(element, out, seen) {
+            if (typeof TERRAIN_ART === 'undefined' || !TERRAIN_ART) return;
+            const key = 'wall_' + element;
+            for (const hp of [1, 2, 3]) _assetPushUnique(out, seen, TERRAIN_ART[key + '_hp' + hp]);
+        }
+        /* 【契約】_assetCollectTerrainType(type, out, seen)
+           役割：地形種別1つ分の画像 URL を集める（灯は hp3/2/1/off、扉は開いた後、聖剣は抜いた後も含む）。 */
+        function _assetCollectTerrainType(type, out, seen) {
+            if (!type || typeof type !== 'string' || typeof TERRAIN_ART === 'undefined' || !TERRAIN_ART) return;
+            try {
+                if (type === 'namelamp' || type === 'namelampoff') {
+                    ['namelamp_hp3', 'namelamp_hp2', 'namelamp_hp1', 'namelampoff'].forEach(k => _assetPushUnique(out, seen, TERRAIN_ART[k]));
+                    return;
+                }
+                if (type === 'wall' || type === 'barrier') { _assetCollectWallArts(type === 'barrier' ? 'barrier' : 'earth', out, seen); return; }
+                const a = TERRAIN_ART[type];
+                if (Array.isArray(a)) a.forEach(v => _assetPushUnique(out, seen, v));
+                else _assetPushUnique(out, seen, a);
+                if (type === 'door') _assetPushUnique(out, seen, TERRAIN_ART.dooropen);
+                if (type === 'sword') _assetPushUnique(out, seen, TERRAIN_ART.swordgone);
+            } catch (e) {}
+        }
+        /* 【契約】_assetCollectEventSpeakers(lines, out, seen)
+           役割：events／afterEvents の行（['L'|'LN'|'V', キャラID, key] / ['E'|'B', presetArt, key] / ['N', 名前, key]）から
+                 話者のキャラ絵・敵アイコンを集める。N（名前だけ）は画像なしでスキップ。 */
+        function _assetCollectEventSpeakers(lines, out, seen) {
+            if (!Array.isArray(lines)) return;
+            for (const ln of lines) {
+                if (!Array.isArray(ln)) continue;
+                const kind = ln[0], ref = ln[1];
+                if (kind === 'E' || kind === 'B') _assetCollectPresetKey(ref, out, seen);
+                else if (kind === 'L' || kind === 'LN' || kind === 'V') { const c = _assetFindChar(ref); if (c) _assetCollectCharIcon(c, out, seen); }
+            }
+        }
+        /* 【契約】_collectPartyAssetUrls(out, seen)
+           役割：現在の編成（state.partyIds → state.partyConfig）と出撃中の味方（state.allies）の
+                 アイコン・立ち絵・カットイン・ドット絵を集める。ゲストは guests／events 側で拾う。 */
+        function _collectPartyAssetUrls(out, seen) {
+            try {
+                if (typeof state === 'undefined' || !state) return;
+                const cfg = Array.isArray(state.partyConfig) ? state.partyConfig : [];
+                if (state.partyIds && state.partyIds.length) {
+                    for (const id of state.partyIds) { const c = cfg.find(x => x && x.id === id); if (c) _assetCollectCharAll(c, out, seen); }
+                } else if (state.ownedIds && state.ownedIds.length) {
+                    for (const id of state.ownedIds.slice(0, 6)) { const c = cfg.find(x => x && x.id === id); if (c) _assetCollectCharAll(c, out, seen); }
+                }
+                if (Array.isArray(state.allies)) {
+                    for (const a of state.allies) {
+                        if (!a || a._allyGuest || a._ceremony || a._imperial) continue;
+                        _assetCollectCharAll(a, out, seen);
+                    }
+                }
+            } catch (e) {}
+        }
+        /* 【契約】_assetCollectSummonChar(c, out, seen)
+           役割：魔導書（召喚）で出るキャラの演出画像（立ち絵＝fullSrcOf、修練クリア済みなら覚醒／進化姿とカットイン）を集める。 */
+        function _assetCollectSummonChar(c, out, seen) {
+            if (!c) return;
+            try {
+                const a = (typeof artEntryOf === 'function' ? artEntryOf(c) : null) || ((typeof PRESET_ART !== 'undefined' && c.presetArt && PRESET_ART[c.presetArt]) || {});
+                _assetPushUnique(out, seen, a.full);
+                _assetPushUnique(out, seen, typeof fullSrcOf === 'function' ? fullSrcOf(c) : a.full);
+                const baseId = (typeof charBaseId === 'function') ? charBaseId(c) : (c.id || '');
+                const discCleared = (typeof disciplineClearedOf === 'function') ? disciplineClearedOf(baseId) : false;
+                if (discCleared) {
+                    _assetPushUnique(out, seen, a.awFull);
+                    if (typeof EVOLUTIONS !== 'undefined' && EVOLUTIONS[baseId]) _assetPushUnique(out, seen, a.evoFull);
+                    _assetPushUnique(out, seen, typeof cutinArtOf === 'function' ? cutinArtOf(c) : null);
+                    if (typeof evoCutinSrcOf === 'function') _assetPushUnique(out, seen, evoCutinSrcOf(c));
+                    _assetPushUnique(out, seen, typeof AWAKEN_FX_ART !== 'undefined' ? AWAKEN_FX_ART : null);
+                }
+            } catch (e) {}
+        }
+        function _collectSummonPoolAssetUrls(out, seen) {
+            try {
+                const pool = (typeof getSummonPool === 'function') ? getSummonPool() : [];
+                for (const c of (pool || [])) _assetCollectSummonChar(c, out, seen);
+            } catch (e) {}
+        }
+        /* 【契約】collectChapterAssets(chIdx, waveIdx, opts)（1.005 Pickleが修正）
+           役割：章（と指定 WAVE）で使う画像 URL を CHAPTERS の実データからロジカルに抽出し、重複を除いて返す。
+                 ・章イントロ／エンディング（introArt・endingArt → STAGE_BG_ART）
+                 ・WAVE背景（wave_chN_wM → STAGE_BG_ART、無ければ STAGE_ART）と床（floors → FLOOR_ART）
+                 ・WAVEの敵（presetArt → PRESET_ART の icon/full/aw/evo ＋ CUTIN_ART）
+                 ・地形（TERRAIN_ART：岩・泉・灯hp3/2/1/off・防衛・旗・席・扉・聖剣・楔）＋属性壁6種（earth/earthfist/fire/ice/thunder/barrier × hp1..3）
+                 ・お助けゲスト（ch.guests[wi]）、events／afterEvents の話者、storyJoin、章クリア加入（CHAPTER_JOIN_IDS）
+                 ・戦闘後の宝箱・魔導書・報酬演出（SUMMON_BOOK/CHEST の閉・開、AWAKEN_FX_ART、COIN_ART）
+                 ・現在の編成／出撃予定味方（state.partyIds・state.allies）
+                 ・召喚（魔導書）で出る可能性のあるキャラ（getSummonPool）
+           入力：chIdx＝章インデックス（0始まり）／waveIdx＝WAVEインデックス（省略・null なら章の全WAVE）。
+                 opts＝{ noSummon, noParty, noEvents, noJoins, noReward } の任意フラグ（既定はすべて含む）。
+           約束：返り値は 'assets/' で始まる相対 URL の重複なし配列のみ。未知の定義・未定義キーは黙ってスキップし例外を投げない。
+                 乱数を消費しない・state を書き換えない。
+           呼び出し元：preloadStoryWaveAssets／preloadChapterPrepAssets／collectChapterPeekAssets。 */
+        function collectChapterAssets(chIdx, waveIdx, opts) {
+            const out = [];
+            const seen = new Set();
+            const o = opts || {};
+            try {
+                const CH = (typeof CHAPTERS !== 'undefined') ? CHAPTERS : null;
+                const ch = (CH && typeof chIdx === 'number' && chIdx >= 0) ? CH[chIdx] : null;
+                if (!ch || !Array.isArray(ch.waves)) return out;
+                const add = (v) => _assetPushUnique(out, seen, v);
+                const addChar = (id) => { const c = _assetFindChar(id); if (c) _assetCollectCharAll(c, out, seen); };
+                const bg = (typeof STAGE_BG_ART !== 'undefined' && STAGE_BG_ART) ? STAGE_BG_ART : {};
+                const stageArt = (typeof STAGE_ART !== 'undefined' && Array.isArray(STAGE_ART)) ? STAGE_ART : [];
+                const floors = (typeof FLOOR_ART !== 'undefined' && FLOOR_ART) ? FLOOR_ART : {};
+                const nWaves = ch.waves.length;
+                // 1) 章イントロ・エンディング
+                if (ch.introArt) add(bg[ch.introArt]);
+                if (ch.endingArt) add(bg[ch.endingArt]);
+                // 2) 対象WAVE（未指定なら章の全WAVE）
+                const hasWave = (typeof waveIdx === 'number' && waveIdx >= 0);
+                const waves = hasWave ? (waveIdx < nWaves ? [waveIdx] : []) : ch.waves.map((_, i) => i);
+                // 3) WAVEごとの背景・床
+                waves.forEach(wi => {
+                    add(bg['wave_ch' + (chIdx + 1) + '_w' + (wi + 1)] || stageArt[wi]);
+                    const fl = ch.floors && ch.floors[wi];
+                    if (fl) add(floors[fl]);
+                });
+                // 4) 各WAVEの敵・地形・ゲスト・イベント話者・storyJoin・加入
+                waves.forEach(wi => {
+                    const w = ch.waves[wi] || {};
+                    (w.enemies || []).forEach(e => {
+                        if (!e) return;
+                        _assetCollectPresetKey(e.presetArt, out, seen);
+                        if (e.icon) add(e.icon);
+                        if (e.id && typeof DOT_ART !== 'undefined' && DOT_ART && DOT_ART[e.id]) {
+                            const d = DOT_ART[e.id]; ['icon', 'full', 'awIcon', 'awFull', 'evoIcon', 'evoFull'].forEach(k => add(d[k]));
+                        }
+                    });
+                    (w.terrain || []).forEach(t => {
+                        if (!t) return;
+                        _assetCollectTerrainType(t.type, out, seen);
+                        if (t.type === 'wall') _assetCollectWallArts(t.fist ? 'earthfist' : (t.element || 'earth'), out, seen);
+                    });
+                    // 属性壁はギミックで隆起／回転する（壁ドラフト・Ch3/Ch7の属性壁・1.004の属性壁・大地隆起）ため6種×hp1..3を常に含める
+                    _ASSET_WALL_ELEMENTS.forEach(el => _assetCollectWallArts(el, out, seen));
+                    if (!o.noEvents) {
+                        // お助けゲスト（guests）
+                        ((ch.guests && ch.guests[wi]) || []).forEach(addChar);
+                        // イベント／勝利後イベントの話者
+                        _assetCollectEventSpeakers(ch.events && ch.events[wi], out, seen);
+                        _assetCollectEventSpeakers(ch.afterEvents && ch.afterEvents[wi], out, seen);
+                        // 操作可能参戦（storyJoin）
+                        (w.storyJoin || []).forEach(addChar);
+                    }
+                    // 章クリア／ステージ加入（grantChapterClearReward・maybeGrantValhart と対応）
+                    if (!o.noJoins) {
+                        const joins = (typeof CHAPTER_JOIN_IDS === 'object' && CHAPTER_JOIN_IDS && CHAPTER_JOIN_IDS[chIdx]) || [];
+                        if (joins.length) {
+                            const joinWave = (chIdx === 0) ? 4 : (nWaves - 1);
+                            if (wi === joinWave) joins.forEach(addChar);
+                        }
+                    }
+                });
+                // 5) 戦闘後の宝箱・魔導書・報酬演出（全WAVE共通）
+                if (!o.noReward) {
+                    add(typeof SUMMON_BOOK_ART !== 'undefined' ? SUMMON_BOOK_ART : null);
+                    add(typeof SUMMON_BOOK_OPEN_ART !== 'undefined' ? SUMMON_BOOK_OPEN_ART : null);
+                    add(typeof CHEST_CLOSED_ART !== 'undefined' ? CHEST_CLOSED_ART : null);
+                    add(typeof CHEST_OPEN_ART !== 'undefined' ? CHEST_OPEN_ART : null);
+                    add(typeof AWAKEN_FX_ART !== 'undefined' ? AWAKEN_FX_ART : null);
+                    if (typeof COIN_ART !== 'undefined' && COIN_ART) { add(COIN_ART.heads); add(COIN_ART.tails); }
+                }
+                // 6) 現在の編成／出撃予定味方
+                if (!o.noParty) _collectPartyAssetUrls(out, seen);
+                // 7) 召喚（魔導書）で出る可能性のあるキャラ
+                if (!o.noSummon) _collectSummonPoolAssetUrls(out, seen);
+            } catch (e) {}
+            return out;
+        }
+        /* 【契約】collectChapterPeekAssets(chIdx)（1.005 Pickleが修正）
+           役割：次章解放・章選択時に軽く先読みする、章イントロ・W1の背景・床・敵・地形だけの URL 群。
+           約束：編成味方・召喚候補・報酬演出・イベント話者は含めない（重いものは出撃準備・戦闘開始時に回す）。 */
+        function collectChapterPeekAssets(chIdx) {
+            try {
+                return collectChapterAssets(chIdx, 0, { noEvents: true, noJoins: true, noReward: true, noParty: true, noSummon: true });
+            } catch (e) { return []; }
+        }
+        function _assetPrefetchSummonPool() {
+            try {
+                const out = []; const seen = new Set();
+                _collectSummonPoolAssetUrls(out, seen);
+                if (out.length) preloadAssetUrls(out);
+            } catch (e) {}
+        }
+        /* 【契約】preloadStoryWaveAssets(chIdx, wi)（1.005 Pickleが修正）
+           役割：戦闘開始（loadWave）時に、いまのWAVEを最優先・次のWAVE・召喚候補を裏で先読みする。
+           呼び出し元：loadWave（ストーリーのみ）／openFormation（次ステージへの編成変更時）。 */
+        function preloadStoryWaveAssets(chIdx, wi) {
+            try {
+                const CH = (typeof CHAPTERS !== 'undefined') ? CHAPTERS : null;
+                const ch = CH ? CH[chIdx] : null;
+                if (!ch || !Array.isArray(ch.waves)) return;
+                // いまのWAVE（最優先：キュー先頭へ）——敵・地形・ゲスト・話者・編成味方・宝箱/魔導書
+                preloadAssetUrls(collectChapterAssets(chIdx, wi, { noSummon: true }), { priority: true });
+                // 次のWAVE（先読み）
+                if (wi + 1 < ch.waves.length) preloadAssetUrls(collectChapterAssets(chIdx, wi + 1, { noSummon: true }));
+                // 召喚（魔導書）で出る可能性のあるキャラは最後に並べる
+                _assetPrefetchSummonPool();
+            } catch (e) {}
+        }
+        /* 【契約】preloadChapterPrepAssets(ch)（1.005 Pickleが修正）
+           役割：章選択・出撃準備画面を開いたときに、選択中の章のイントロ・全WAVEの背景/床・W1の敵/地形/ゲスト/話者/編成味方＋召喚候補を裏で先読みする。
+           呼び出し元：openFormation（state.pendingChapter があるとき）。 */
+        function preloadChapterPrepAssets(ch) {
+            try {
+                const CH = (typeof CHAPTERS !== 'undefined') ? CHAPTERS : null;
+                const c = CH ? CH[ch] : null;
+                if (!c || !Array.isArray(c.waves)) return;
+                const arr = collectChapterAssets(ch, 0, { noSummon: true });
+                // 章の全WAVEの背景・床も（安いので）
+                try {
+                    for (let i = 1; i < c.waves.length; i++) {
+                        const k = 'wave_ch' + (ch + 1) + '_w' + (i + 1);
+                        const b = (typeof STAGE_BG_ART !== 'undefined' && STAGE_BG_ART) ? (STAGE_BG_ART[k] || ((typeof STAGE_ART !== 'undefined' && STAGE_ART) ? STAGE_ART[i] : null)) : null;
+                        if (b) arr.push(b);
+                        const fl = c.floors && c.floors[i];
+                        if (fl && typeof FLOOR_ART !== 'undefined' && FLOOR_ART && FLOOR_ART[fl]) arr.push(FLOOR_ART[fl]);
+                    }
+                } catch (e) {}
+                preloadAssetUrls(arr);
+                _assetPrefetchSummonPool();
+            } catch (e) {}
         }
 
         // EXTRA／エンドレスの開始時だけ、味方の初期位置を下側3行の中でランダムに散らす（地形・敵のマスは避ける）
@@ -13611,6 +14044,8 @@ const SE_AUDIO = {
             startBGM(state.extra ? extraBGMKey() : state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (waveData.bgm || (idx >= storyWaves().length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5))));
             // WAVE先読み: このWAVEで使う画像・効果音のキャッシュを裏で開始（完了はコイントスの前に待つ）
             state._wavePrefetch = prefetchWaveAssets();
+            // 1.005 (Pickleが修正): スマート画像プリロード。いまのWAVE（最優先）＋次のWAVE＋戦闘後の宝箱・魔導書・出るキャラを裏で先読み
+            if (!state.extra && state.endlessFloor === 0 && !state.tutorial) { try { preloadStoryWaveAssets(state.chapterIndex, idx); } catch (e) {} }
             if (isMirrorBattle()) setupMirrorVs();
             runBattleStartSequence(idx);
         }
@@ -20673,6 +21108,8 @@ const SE_AUDIO = {
             const firstClear = !state.clearedChapters[ch + 1];
             state.clearedChapters[ch + 1] = true;
             savePartyToStorage();
+            // 1.005 (Pickleが修正): 次章が解放されたら、次の章の introArt・W1 を軽く先読みする
+            try { if (ch + 1 < CHAPTERS.length) preloadAssetUrls(collectChapterPeekAssets(ch + 1)); } catch (e) {}
             if (!firstClear) return;
             if (ch === 1) {
                 // 0.844: ヴァルハルトのLv6自動引き上げ（旧・Lv6覚醒時代の名残）を廃止。覚醒は修練クリアのみ（v823）。
@@ -23653,6 +24090,11 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
             } else if (!state.rosterFocusId || !state.partyConfig.some(c => c.id === state.rosterFocusId)) {
                 state.rosterFocusId = (state.partyConfig.find(c => c.id === 's1') || state.partyConfig[0]).id;
             }
+            // 1.005 (Pickleが修正): 出撃準備（編成画面）を開いたら、選択中の章／次ステージの画像を裏で先読みする
+            try {
+                if (state.pendingChapter !== null && state.pendingChapter !== undefined && state.pendingChapter >= 0) preloadChapterPrepAssets(state.pendingChapter);
+                else if (state.pendingWave !== null && state.pendingWave !== undefined && !state.extra && state.endlessFloor === 0 && !state.tutorial) preloadStoryWaveAssets(state.chapterIndex, state.pendingWave);
+            } catch (e) {}
             applyDisciplinePartyLock();
             renderFormation();
             document.getElementById('formation-screen').classList.remove('hidden');

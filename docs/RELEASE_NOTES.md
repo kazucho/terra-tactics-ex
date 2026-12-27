@@ -1,5 +1,12 @@
 # PINCER TACTICS Release Notes
 
+## 1.005.619428（2026-12-27、Pickleが修正）
+- スマート画像プリロード新設：`preloadAssetUrls(urls, opts)`（`assets/` だけを正規化抽出・`window._preloadedAssetUrls`（Set）で重複排除・同時4本の並列 `fetch(url,{credentials:'same-origin'})`・`priority` で先頭キュー・失敗は静かに無視）
+- 章／ステージ単位の抽出 `collectChapterAssets(chIdx, waveIdx, opts)`：章イントロ／背景／床、敵の presetArt（icon/full/aw/evo＋CUTIN_ART）、地形（`namelamp_hp3/2/1/off`・`defend_*`・`s3flag`・岩・扉・聖剣・属性壁6種×hp3段階）、`guests`・`events`/`afterEvents` 話者・`storyJoin`・章クリア加入（`CHAPTER_JOIN_IDS`）、宝箱／魔導書（閉・開）・`AWAKEN_FX_ART`・`COIN_ART`、編成／出撃予定味方（`partyIds`・`allies`）、召喚プール57体の立ち絵
+- 発火：章選択（次に選ぶ解放済み章の intro・W1 を軽く）／出撃準備 `openFormation`（選択中の章の intro・全WAVE背景・W1 一式）／`loadWave`（いまのWAVEを最優先＋次のWAVE＋召喚候補）／`grantChapterClearReward`（次章解放時に次の章の intro・W1 を軽く）
+- `prefetchWaveAssets()` は `preloadAssetUrls()` へ委譲し、同じ URL の二重取得を防止
+- 検証：Ch1・Ch11・Ch17・Ch19・Ch22 で抽出件数 128〜203（全部ゼロ重複・全件 `assets/<hash>.webp`・リモート assets 3,715件と照合して欠損0）／並列上限4・重複排除・失敗時サイレント・priority を QuickJS で確認／`<div>` 395/395／`str_jp.json` 8,084キー・非文字列0／QuickJS 全スクリプトパース成功／`BUILD_NO = 1005`・`GAME_VERSION = 1.005.619428`・`CACHE = terra-tactics-ex-1.005.619428`／※Node.js不在のため `node --check` 未実施
+
 ## 1.004.731842（2026-12-27、Pickleが修正）
 - 守るオブジェクト画像4枚を黒背景フラッドフィル透過の 256×256 WebP へ（`defend_cart`・`defend_grain`・`defend_archive`・`defend_spring`）、`renderTerrain()` で画像＋残り耐久（hp/maxHp）表示
 - 属性壁の共通ギミック（`attributeWallPlace`／吹き飛ばし（マンハッタン距離1→2）／属性状態異常の必中付与／テッサ f34 の事前予告）を新設し、Ch11 炉壁（fire）・Ch19 氷壁（ice）・Ch22 雷壁／炎壁（thunder／fire）へ適用（ユニットのいるマスにも壁を出し、地形・灯・防衛対象・旗は避ける）
