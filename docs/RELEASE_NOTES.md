@@ -1,5 +1,11 @@
 # PINCER TACTICS Release Notes
 
+## 1.012.743829（2026-12-27、Pickleが修正）
+- **devモード限定「Commands」全コマンドリファレンスページ**：`#title-screen` の「official site」リンクの隣に `<a id="commands-link" href="commands.html" target="_blank" rel="noopener">Commands</a>` を追加（初期状態 `hidden`）。共通関数 `refreshCommandsLink()` を新設し、`state.devNames === true` の時だけ表示（OFF では `hidden`）。`applyDevNames()` 末尾（`loadPartyFromStorage`・`applyModeQuery`・`toggleDevNames` の全切替経路）と `initGame()` 末尾から呼ぶ。`<div>` 開閉は 402/402 のまま、`closeSettings()` の「閉じる」ボタン無傷
+- **`commands.html` 新規**：ダーク系1カラムの静的ページ（外部CSS・画像なし、スマホ幅対応、上部に「← ゲームに戻る」）。v1011 の `applyCode()`・`CODE_GRANTS`・`updateCharField()` を実データで全件確認し、基本・救済・モードコマンド9項目（`ALL` 引数なし／`ALL +N|-N|N [dis]`／`chN`／`dev`／数字のみ／キャラ名のみ／スキンパック6種／15パズルコード／`リセット`・`reset`）、キャラ名コマンド（`キャラ名 [+N|-N|N] [dis]` と図鑑の名前変更欄の `[+N|-N|N] [dis]`）、`CODE_GRANTS` 全51件（コード名・キャラID・表示名（通常）・原作名（dev ON））を収録
+- バージョン：`index.html` の `GAME_VERSION = '1.012.743829'`・`BUILD_NO = 1012`、`sw.js` の `CACHE = 'terra-tactics-ex-1.012.743829'`・`BUILD_NO = 1012`
+- 検証：`<body>` 内 `<div>` 402/402（v1011 と同数）／`closeSettings()`「閉じる」健在／`GAME_VERSION`・`BUILD_NO`・`CACHE` 一致／新規 `data:image/` なし（1件・`formation-start-btn` のみ）／括弧残り0／QuickJS 全インラインスクリプトの `new Function` パース成功／`commands.html` に `CODE_GRANTS` 全51件と `chN`・`ALL`・`dev`・キャラ名コマンドが載っていることを確認／QuickJS 実 `refreshCommandsLink()`・実 `applyDevNames()` テストで `state.devNames === true` で表示・`false` で `hidden` になることを確認／追加した文言・新リリースノートの禁忌語検査 0件／※環境に Node.js がないため `node --check` は未実施（QuickJS 構文検査と動作テストで代替）
+
 ## 1.011.528394（2026-12-27、Pickleが修正）
 - **セーブ読込失敗の「見える化」と診断記録**：`loadPartyFromStorage()` が例外を握りつぶして黙って初期パーティで起動していたのを改め、`state._saveLoadDiag` に `hasRaw`（生データ有無）・`rawLen`（生データ文字数）・`error`（例外メッセージ）・`blocked`（上書き保護中か）・`fallback`（`'empty'`／`'bad_format'`／`'exception'`／正常時 `''`）・`loadedAt`（読込時刻）を必ず記録する
 - **既存セーブ読込失敗時は本編に入らない専用オーバーレイ `#save-error-overlay`（最前面 `z-[200]`）**：`state._saveBlockedByLoadError === true` のとき、起動直後（`initGame()` 末尾の `showSaveErrorOverlayIfNeeded()`）に「セーブデータの読み込みに失敗しました（既存データは上書き保護中）」と診断情報（生データ文字数・例外メッセージ）を表示し、①再読み込み（`location.reload()`）②生データを書き出し（`exportSaveJson()`）③バックアップから復元（`importSaveJson()`）の3ボタンを出す。初期パーティのまま遊ばせて上書き事故を招かない。初回起動（`fallback === 'empty'`）と正常読込では従来どおり初期パーティ／既存セーブで通常起動する

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Commands — PINCER TACTICS</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d1017; color: #d7dee9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif; line-height: 1.7; font-size: 15px; }
+  main { max-width: 780px; margin: 0 auto; padding: 20px 16px 48px; }
+  a { color: #7dd3fc; }
+  .back { display: inline-block; font-size: 13px; text-decoration: none; margin-bottom: 10px; }
+  .back:hover { text-decoration: underline; }
+  h1 { font-size: 22px; margin: 6px 0 4px; color: #fcd34d; letter-spacing: .02em; }
+  .lead { color: #94a3b8; font-size: 13px; margin: 0 0 24px; }
+  h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #263041; color: #fcd34d; }
+  h3 { font-size: 14px; margin: 18px 0 6px; color: #cbd5e1; }
+  p { margin: 6px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: #1a2030; border: 1px solid #2b3446; border-radius: 4px; padding: 1px 5px; color: #fde68a; }
+  .tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 8px 0 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 520px; }
+  th, td { border: 1px solid #263041; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #151b28; color: #cbd5e1; font-weight: 700; white-space: nowrap; }
+  td code { white-space: nowrap; }
+  .note { color: #94a3b8; font-size: 12px; margin-top: 4px; }
+  ul { margin: 6px 0; padding-left: 1.3em; }
+  li { margin: 3px 0; }
+  footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid #263041; color: #64748b; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← ゲームに戻る</a>
+  <h1>Commands — 全コマンドリファレンス</h1>
+  <p class="lead">PINCER TACTICS の dev モード用コマンド一覧。Settings の「コード入力」に入力して「適用」（Enter でも可）。</p>
+
+  <h2>1. 基本・救済・モードコマンド</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>コマンド</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><code>ALL</code></td><td>全キャラクターを取得（引数なし）。</td></tr>
+        <tr><td><code>ALL +N</code><br><code>ALL -N</code><br><code>ALL N</code><br><code>ALL dis</code></td><td>所持中のキャラだけに適用。<code>+N</code>＝レベル+N、<code>-N</code>＝レベル-N、<code>N</code>＝レベルを N に設定（1〜75）、<code>dis</code>＝修練（限界突破）クリア。指定は半角スペース区切りで順不同（組み合わせ可）。例: <code>ALL +5</code> / <code>ALL 30</code> / <code>ALL +5 dis</code></td></tr>
+        <tr><td><code>chN</code></td><td>例: <code>ch13</code> / <code>ch99</code>。Chapter 1〜N をクリア済みにして、そこまでのストーリー加入キャラを追加（N は 1〜32 に丸め、0 以下は無効）。<code>ch 13</code> のように空白可、大文字小文字不問。</td></tr>
+        <tr><td><code>dev</code></td><td>原作名表示 ↔ 通常名表示を切り替え（再入力で反転）。トップページの Commands リンクも dev 中だけ表示。大文字小文字不問。</td></tr>
+        <tr><td>数字のみ（例: <code>30</code>）</td><td>先頭キャラ（カイト）のレベルを指定値に変更（1〜75）。</td></tr>
+        <tr><td>キャラ名のみ（例: <code>フリーレン</code>）</td><td>そのキャラを取得（未所持なら追加、所持済みならメッセージ表示）。通常名・原作名どちらでも指定可。</td></tr>
+        <tr><td>スキンパック（6種）</td><td>次のキーワードを入力するたびに有効／解除を切り替え（複数同時に有効可）。<br><code>シンフォギア</code> / <code>聖歌戦記</code>、<code>このすば</code> / <code>祝福の世界</code>、<code>フェアリーテイル</code> / <code>妖精の翼</code>、<code>転スラ</code> / <code>魔物の国</code>、<code>トライガン</code> / <code>砂塵の銃士</code>、<code>まどマギ</code> / <code>魔法少女</code></td></tr>
+        <tr><td><code>とくれせんたぼーび</code><br><code>とくせれんたぼーび</code></td><td>15パズルを開く。</td></tr>
+        <tr><td><code>リセット</code><br><code>reset</code></td><td>セーブデータを初期化（確認あり）。<code>reset</code> は大文字小文字不問。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. キャラ名コマンド</h2>
+  <h3>Settings の「コード入力」</h3>
+  <p><code>キャラ名 [+N|-N|N] [dis]</code> — そのキャラを取得（未所持なら追加）し、レベル・修練を指定。指定は半角スペース区切りで順不同、大文字小文字不問。</p>
+  <ul>
+    <li><code>+N</code> / <code>-N</code>：現在のレベルから増減（1〜75）</li>
+    <li><code>N</code>：レベルを N に設定（1〜75）</li>
+    <li><code>dis</code>：修練（限界突破）クリア</li>
+  </ul>
+  <p>例: <code>モルガナ +6 dis</code> / <code>カイト 30</code> / <code>フリーレン +3</code></p>
+  <p class="note">空白なしで名前の直後に数字を続ける <code>キャラ名30</code> の形も可。キャラ名は通常名・原作名どちらでも指定可。</p>
+
+  <h3>図鑑の名前変更欄</h3>
+  <p><code>[+N|-N|N] [dis]</code> — 数字と <code>dis</code> だけを入力すると、名前は変えずにそのキャラのレベル／修練だけを変更。</p>
+  <p>例: <code>+6</code> / <code>30</code> / <code>+6 dis</code></p>
+  <p class="note">キャラ名を書くと改名になるので注意（この欄はキャラ名コマンドを受け付けない）。</p>
+
+  <h2>3. 隠しキャラ／個別コード（CODE_GRANTS 全51件）</h2>
+  <p class="note">Settings の「コード入力」に入力。未所持なら取得、所持済みなら所持済みメッセージ。英字コード（<code>tanaka</code>、<code>johnny</code> など）は大文字小文字不問。同じキャラに複数のコードがある場合あり。</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>コード</th><th>キャラID</th><th>表示名（通常）</th><th>原作名（dev ON）</th></tr></thead>
+      <tbody>
+        <tr><td><code>のばら</code></td><td><code>k10</code></td><td>ロゼッタ</td><td>ロゼッタ</td></tr>
+        <tr><td><code>tanaka</code></td><td><code>f4</code></td><td>タナカ</td><td>タナカ</td></tr>
+        <tr><td><code>ドバイ</code></td><td><code>f4</code></td><td>タナカ</td><td>タナカ</td></tr>
+        <tr><td><code>johnny</code></td><td><code>k8</code></td><td>ジョニー</td><td>ジョニー</td></tr>
+        <tr><td><code>ストラテジスト</code></td><td><code>k8</code></td><td>ジョニー</td><td>ジョニー</td></tr>
+        <tr><td><code>水着バルガス</code></td><td><code>f9</code></td><td>水着バルガス</td><td>水着バルガス</td></tr>
+        <tr><td><code>水着プリム</code></td><td><code>f10</code></td><td>水着プリム</td><td>水着プリム</td></tr>
+        <tr><td><code>水着リリム</code></td><td><code>f12</code></td><td>水着リリム</td><td>水着リリム</td></tr>
+        <tr><td><code>水着ミコト</code></td><td><code>f13</code></td><td>水着ミコト</td><td>水着ミコト</td></tr>
+        <tr><td><code>水着ティア</code></td><td><code>f14</code></td><td>水着ティア</td><td>水着ティア</td></tr>
+        <tr><td><code>水着モルガナ</code></td><td><code>f15</code></td><td>水着モルガナ</td><td>水着モルガナ</td></tr>
+        <tr><td><code>水着シノブ</code></td><td><code>f16</code></td><td>水着シノブ</td><td>水着シノブ</td></tr>
+        <tr><td><code>水着セラ</code></td><td><code>f17</code></td><td>水着セラ</td><td>水着セラ</td></tr>
+        <tr><td><code>水着セシル</code></td><td><code>f18</code></td><td>水着セシル</td><td>水着セシル</td></tr>
+        <tr><td><code>水着ノワール</code></td><td><code>f19</code></td><td>水着ノワール</td><td>水着ノワール</td></tr>
+        <tr><td><code>ルディ</code></td><td><code>k1</code></td><td>ロドリック</td><td>ルディ</td></tr>
+        <tr><td><code>クリス</code></td><td><code>k2</code></td><td>セヴェリン</td><td>クリス</td></tr>
+        <tr><td><code>デロンズ</code></td><td><code>k3</code></td><td>ダリオン</td><td>デロンズ</td></tr>
+        <tr><td><code>スパイク</code></td><td><code>k4</code></td><td>スヴェン</td><td>スパイク</td></tr>
+        <tr><td><code>ジェイブ</code></td><td><code>k5</code></td><td>ドレイク</td><td>ジェイブ</td></tr>
+        <tr><td><code>レイチェル</code></td><td><code>k6</code></td><td>セラフィナ</td><td>レイチェル</td></tr>
+        <tr><td><code>アイリーン</code></td><td><code>k7</code></td><td>アストリッド</td><td>アイリーン</td></tr>
+        <tr><td><code>シャントット</code></td><td><code>k11</code></td><td>リーゼロッテ</td><td>シャントット</td></tr>
+        <tr><td><code>オーッホッホッホ</code></td><td><code>k11</code></td><td>リーゼロッテ</td><td>シャントット</td></tr>
+        <tr><td><code>フリーレン</code></td><td><code>k12</code></td><td>エルフリーデ</td><td>フリーレン</td></tr>
+        <tr><td><code>フェルン</code></td><td><code>k13</code></td><td>ヴィオラ</td><td>フェルン</td></tr>
+        <tr><td><code>シュタルク</code></td><td><code>k14</code></td><td>ブルーノ</td><td>シュタルク</td></tr>
+        <tr><td><code>ザイン</code></td><td><code>k15</code></td><td>クレメンス</td><td>ザイン</td></tr>
+        <tr><td><code>ヒンメル</code></td><td><code>k16</code></td><td>アーデル</td><td>ヒンメル</td></tr>
+        <tr><td><code>ハイター</code></td><td><code>k17</code></td><td>ゴットハルト</td><td>ハイター</td></tr>
+        <tr><td><code>アイゼン</code></td><td><code>k18</code></td><td>ドラン</td><td>アイゼン</td></tr>
+        <tr><td><code>アウラ</code></td><td><code>k19</code></td><td>リリス</td><td>アウラ</td></tr>
+        <tr><td><code>ユーベル</code></td><td><code>k20</code></td><td>ルクレツィア</td><td>ユーベル</td></tr>
+        <tr><td><code>デンケン</code></td><td><code>k21</code></td><td>コンラート</td><td>デンケン</td></tr>
+        <tr><td><code>メトーデ</code></td><td><code>k22</code></td><td>アマーリエ</td><td>メトーデ</td></tr>
+        <tr><td><code>ゲナウ</code></td><td><code>k23</code></td><td>エルンスト</td><td>ゲナウ</td></tr>
+        <tr><td><code>ゼンゼ</code></td><td><code>k24</code></td><td>マルガレーテ</td><td>ゼンゼ</td></tr>
+        <tr><td><code>ラント</code></td><td><code>k25</code></td><td>カスパール</td><td>ラント</td></tr>
+        <tr><td><code>リオ</code></td><td><code>p16</code></td><td>リオ</td><td>リオ</td></tr>
+        <tr><td><code>ブラックジャック</code></td><td><code>p16</code></td><td>リオ</td><td>リオ</td></tr>
+        <tr><td><code>ロリバルガス</code></td><td><code>p14</code></td><td>幼バルガス</td><td>幼バルガス</td></tr>
+        <tr><td><code>ロリモルガナ</code></td><td><code>n23</code></td><td>幼モルガナ</td><td>幼モルガナ</td></tr>
+        <tr><td><code>ロリリリム</code></td><td><code>n28</code></td><td>幼リリム</td><td>幼リリム</td></tr>
+        <tr><td><code>ロリミコト</code></td><td><code>n29</code></td><td>幼ミコト</td><td>幼ミコト</td></tr>
+        <tr><td><code>ロリティア</code></td><td><code>n30</code></td><td>幼ティア</td><td>幼ティア</td></tr>
+        <tr><td><code>ナギ</code></td><td><code>f27</code></td><td>ナギ</td><td>ナギ</td></tr>
+        <tr><td><code>セレス</code></td><td><code>f28</code></td><td>セレス</td><td>セレス</td></tr>
+        <tr><td><code>レイヴン</code></td><td><code>f29</code></td><td>レイヴン</td><td>レイヴン</td></tr>
+        <tr><td><code>ランスロット</code></td><td><code>f30</code></td><td>ランスロット</td><td>ランスロット</td></tr>
+        <tr><td><code>ガウェイン</code></td><td><code>f31</code></td><td>ガウェイン</td><td>ガウェイン</td></tr>
+        <tr><td><code>ミオ</code></td><td><code>f32</code></td><td>ミオ</td><td>ミオ</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    このページは dev モードのときだけトップページに表示されるコマンドリファレンスです。内容は v1.012.743829 の実装（applyCode / CODE_GRANTS / updateCharField）を元にまとめています。
+  </footer>
+</main>
+</body>
+</html>
