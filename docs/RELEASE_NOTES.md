@@ -1,5 +1,11 @@
 # PINCER TACTICS Release Notes
 
+## 1.006.584217（2026-12-27、Pickleが修正）
+- 召喚プール57体の一括先読みを廃止：`preloadStoryWaveAssets()`／`preloadChapterPrepAssets()` から `_assetPrefetchSummonPool()` 呼び出しを削除し、`collectChapterAssets()` の既定動作も召喚プールを含めない（明示オプション `opts.includeSummonPool` のときだけ全プールを追加、`noSummon` が優先）
+- 魔導書の事前抽選＋1体だけ先読み：`rollGrimoireCandidate(pool)`（`openGrimoire()` と同じ確率ロジック：未所持20%優先・残りは全プール均等）と `preparePendingGrimoire()` を新設。抽選結果は `state._pendingGrimoireCharId` に保持（`localStorage` には保存しない）し、その1体の立ち絵（修練クリア済みなら覚醒／進化姿・カットイン）だけを `preloadAssetUrls([...], { priority: true })` で裏先読み
+- 発火：戦闘開始（`loadWave`／`preloadStoryWaveAssets`、エンドレス再開 `restoreEndlessBoard` を含む）と章準備（`openFormation` → `preloadChapterPrepAssets`）。`openGrimoire()` は `state._pendingGrimoireCharId` が今の `getSummonPool()` に有効に存在すれば消費して加入／Lv+1、無い・プール外のIDなら従来どおりその場で抽選。消費後の再抽選はせず次の `loadWave` 等で自然に抽選（15パズル等の連続呼び出しでも崩れない）
+- セーブ・付与・開封率抽選（`SUMMON_OPEN_RATE = 0.25`）のタイミングと挙動は不変
+
 ## 1.005.619428（2026-12-27、Pickleが修正）
 - スマート画像プリロード新設：`preloadAssetUrls(urls, opts)`（`assets/` だけを正規化抽出・`window._preloadedAssetUrls`（Set）で重複排除・同時4本の並列 `fetch(url,{credentials:'same-origin'})`・`priority` で先頭キュー・失敗は静かに無視）
 - 章／ステージ単位の抽出 `collectChapterAssets(chIdx, waveIdx, opts)`：章イントロ／背景／床、敵の presetArt（icon/full/aw/evo＋CUTIN_ART）、地形（`namelamp_hp3/2/1/off`・`defend_*`・`s3flag`・岩・扉・聖剣・属性壁6種×hp3段階）、`guests`・`events`/`afterEvents` 話者・`storyJoin`・章クリア加入（`CHAPTER_JOIN_IDS`）、宝箱／魔導書（閉・開）・`AWAKEN_FX_ART`・`COIN_ART`、編成／出撃予定味方（`partyIds`・`allies`）、召喚プール57体の立ち絵

@@ -5464,7 +5464,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.005.619428';
+        const GAME_VERSION = '1.006.584217';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5473,7 +5473,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1005; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1006; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -12965,6 +12965,8 @@ const SE_AUDIO = {
             updateHeaderUI();
             renderAll();
             startBGM(state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM());
+            // 1.006 (Pickleが修正): エンドレス再開時も、次に開く魔導書の1体だけを事前抽選して先読み
+            try { preparePendingGrimoire(); } catch (e) {}
             if (midBattle) {
                 // 保存時点は PLAYER_IDLE。バフ残ターンの二重減算を避けるため setPlayerReady は通さず、操作可能状態だけ復元する
                 state.draggingUnit = null;
@@ -13480,9 +13482,11 @@ const SE_AUDIO = {
                  ・お助けゲスト（ch.guests[wi]）、events／afterEvents の話者、storyJoin、章クリア加入（CHAPTER_JOIN_IDS）
                  ・戦闘後の宝箱・魔導書・報酬演出（SUMMON_BOOK/CHEST の閉・開、AWAKEN_FX_ART、COIN_ART）
                  ・現在の編成／出撃予定味方（state.partyIds・state.allies）
-                 ・召喚（魔導書）で出る可能性のあるキャラ（getSummonPool）
+                 ・召喚プール（getSummonPool の全57体）は含めない（1.006 Pickleが修正）。明示的に
+                   opts.includeSummonPool: true を渡したときだけ全プールを追加する（noSummon が優先）。
            入力：chIdx＝章インデックス（0始まり）／waveIdx＝WAVEインデックス（省略・null なら章の全WAVE）。
-                 opts＝{ noSummon, noParty, noEvents, noJoins, noReward } の任意フラグ（既定はすべて含む）。
+                 opts＝{ includeSummonPool, noSummon, noParty, noEvents, noJoins, noReward } の任意フラグ
+                 （includeSummonPool 以外は既定で込み。召喚プールは既定で含めない）。
            約束：返り値は 'assets/' で始まる相対 URL の重複なし配列のみ。未知の定義・未定義キーは黙ってスキップし例外を投げない。
                  乱数を消費しない・state を書き換えない。
            呼び出し元：preloadStoryWaveAssets／preloadChapterPrepAssets／collectChapterPeekAssets。 */
@@ -13559,8 +13563,8 @@ const SE_AUDIO = {
                 }
                 // 6) 現在の編成／出撃予定味方
                 if (!o.noParty) _collectPartyAssetUrls(out, seen);
-                // 7) 召喚（魔導書）で出る可能性のあるキャラ
-                if (!o.noSummon) _collectSummonPoolAssetUrls(out, seen);
+                // 7) 召喚（魔導書）の全プール（1.006 Pickleが修正: 既定では含めない。includeSummonPool を明示したときだけ）
+                if (o.includeSummonPool && !o.noSummon) _collectSummonPoolAssetUrls(out, seen);
             } catch (e) {}
             return out;
         }
@@ -13572,6 +13576,8 @@ const SE_AUDIO = {
                 return collectChapterAssets(chIdx, 0, { noEvents: true, noJoins: true, noReward: true, noParty: true, noSummon: true });
             } catch (e) { return []; }
         }
+        // 1.006 (Pickleが修正): 召喚プール57体の一括先読みは廃止。この関数はもう呼ばない
+        // （全プールを明示的に先読みしたいときだけ使えるよう残置。通常は下の preparePendingGrimoire が1体だけ先読みする）。
         function _assetPrefetchSummonPool() {
             try {
                 const out = []; const seen = new Set();
@@ -13579,8 +13585,51 @@ const SE_AUDIO = {
                 if (out.length) preloadAssetUrls(out);
             } catch (e) {}
         }
-        /* 【契約】preloadStoryWaveAssets(chIdx, wi)（1.005 Pickleが修正）
-           役割：戦闘開始（loadWave）時に、いまのWAVEを最優先・次のWAVE・召喚候補を裏で先読みする。
+        /* 【契約】rollGrimoireCandidate(pool)（1.006 Pickleが修正）
+           役割：魔導書（召喚）で1人選ぶ抽選だけを行う（openGrimoire と同じ確率ロジック）。
+                 未所持が1人でもいれば 20% で未所持プールから均等、それ以外は全プールから均等。
+           入力：pool＝getSummonPool() の配列（省略時は getSummonPool()）。
+           約束：state は読むだけ（state.ownedIds）。乱数の消費は従来の openGrimoire と同一（最大2回）。
+           呼び出し元：preparePendingGrimoire（事前抽選）／openGrimoire（事前抽選が無い・無効なときのフォールバック）。 */
+        function rollGrimoireCandidate(pool) {
+            const list = Array.isArray(pool) ? pool : ((typeof getSummonPool === 'function') ? getSummonPool() : []);
+            if (!list || !list.length) return null;
+            const owned = (typeof state !== 'undefined' && state && Array.isArray(state.ownedIds)) ? state.ownedIds : [];
+            const unownedPool = list.filter(c => c && !owned.includes(c.id));
+            if (unownedPool.length && Math.random() < 0.2) return unownedPool[Math.floor(Math.random() * unownedPool.length)];
+            return list[Math.floor(Math.random() * list.length)] || null;
+        }
+        /* 【契約】preparePendingGrimoire()（1.006 Pickleが修正）
+           役割：次に魔導書が開いたときに出す1体を事前抽選して state._pendingGrimoireCharId に保持し、
+                 その1体の立ち絵（修練クリア済みなら覚醒／進化姿・カットイン）だけを裏先読みする。
+           入力：なし。
+           約束：すでに有効な事前抽選（state._pendingGrimoireCharId が今の getSummonPool に存在）があれば
+                 引き直さず、その1体の先読みだけを保証する。プールが空なら null にする。
+                 state._pendingGrimoireCharId は保存対象外（savePartyToStorage は明示フィールドのみ保存）。
+                 先読みは priority: true でキュー先頭へ。失敗しても例外を投げない。
+           呼び出し元：preloadStoryWaveAssets／preloadChapterPrepAssets／loadWave／restoreEndlessBoard。 */
+        function preparePendingGrimoire() {
+            try {
+                const pool = (typeof getSummonPool === 'function') ? getSummonPool() : [];
+                if (!pool || !pool.length) { if (typeof state !== 'undefined' && state) state._pendingGrimoireCharId = null; return null; }
+                let picked = null;
+                const pendingId = (typeof state !== 'undefined' && state && state._pendingGrimoireCharId) ? state._pendingGrimoireCharId : null;
+                if (pendingId) picked = pool.find(c => c && c.id === pendingId) || null;
+                if (!picked) {
+                    picked = rollGrimoireCandidate(pool);
+                    if (!picked) return null;
+                    state._pendingGrimoireCharId = picked.id;
+                }
+                const out = []; const seen = new Set();
+                _assetCollectSummonChar(picked, out, seen);
+                if (out.length) preloadAssetUrls(out, { priority: true });
+                return picked;
+            } catch (e) { return null; }
+        }
+        /* 【契約】preloadStoryWaveAssets(chIdx, wi)（1.005 Pickleが修正／1.006 Pickleが修正）
+           役割：戦闘開始（loadWave）時に、いまのWAVEを最優先・次のWAVEを裏で先読みし、
+                 次に開く魔導書の1体分だけを preparePendingGrimoire() で事前抽選して先読みする。
+                 召喚プール57体の一括先読み（_assetPrefetchSummonPool）は 1.006 で廃止。
            呼び出し元：loadWave（ストーリーのみ）／openFormation（次ステージへの編成変更時）。 */
         function preloadStoryWaveAssets(chIdx, wi) {
             try {
@@ -13591,12 +13640,14 @@ const SE_AUDIO = {
                 preloadAssetUrls(collectChapterAssets(chIdx, wi, { noSummon: true }), { priority: true });
                 // 次のWAVE（先読み）
                 if (wi + 1 < ch.waves.length) preloadAssetUrls(collectChapterAssets(chIdx, wi + 1, { noSummon: true }));
-                // 召喚（魔導書）で出る可能性のあるキャラは最後に並べる
-                _assetPrefetchSummonPool();
+                // 1.006 (Pickleが修正): 召喚プール全員ではなく、次に開く魔導書で出る1体だけを事前抽選して先読み
+                preparePendingGrimoire();
             } catch (e) {}
         }
-        /* 【契約】preloadChapterPrepAssets(ch)（1.005 Pickleが修正）
-           役割：章選択・出撃準備画面を開いたときに、選択中の章のイントロ・全WAVEの背景/床・W1の敵/地形/ゲスト/話者/編成味方＋召喚候補を裏で先読みする。
+        /* 【契約】preloadChapterPrepAssets(ch)（1.005 Pickleが修正／1.006 Pickleが修正）
+           役割：章選択・出撃準備画面を開いたときに、選択中の章のイントロ・全WAVEの背景/床・W1の敵/地形/ゲスト/話者/編成味方と、
+                 次に開く魔導書の1体分だけ（preparePendingGrimoire）を裏で先読みする。
+                 召喚プール57体の一括先読み（_assetPrefetchSummonPool）は 1.006 で廃止。
            呼び出し元：openFormation（state.pendingChapter があるとき）。 */
         function preloadChapterPrepAssets(ch) {
             try {
@@ -13615,7 +13666,8 @@ const SE_AUDIO = {
                     }
                 } catch (e) {}
                 preloadAssetUrls(arr);
-                _assetPrefetchSummonPool();
+                // 1.006 (Pickleが修正): 召喚プール全員ではなく、次に開く魔導書で出る1体だけを事前抽選して先読み
+                preparePendingGrimoire();
             } catch (e) {}
         }
 
@@ -14044,8 +14096,10 @@ const SE_AUDIO = {
             startBGM(state.extra ? extraBGMKey() : state.endlessFloor > 0 ? (state.dynamicWave && state.dynamicWave.isBossFloor ? 'boss' : pickEndlessBGM()) : (waveData.bgm || (idx >= storyWaves().length - 1 ? 'boss' : 'stage' + Math.min(idx + 1, 5))));
             // WAVE先読み: このWAVEで使う画像・効果音のキャッシュを裏で開始（完了はコイントスの前に待つ）
             state._wavePrefetch = prefetchWaveAssets();
-            // 1.005 (Pickleが修正): スマート画像プリロード。いまのWAVE（最優先）＋次のWAVE＋戦闘後の宝箱・魔導書・出るキャラを裏で先読み
+            // 1.005 (Pickleが修正): スマート画像プリロード。いまのWAVE（最優先）＋次のWAVE＋戦闘後の宝箱・魔導書を裏で先読み
             if (!state.extra && state.endlessFloor === 0 && !state.tutorial) { try { preloadStoryWaveAssets(state.chapterIndex, idx); } catch (e) {} }
+            // 1.006 (Pickleが修正): 戦闘開始ごとに、次に開く魔導書の1体だけを事前抽選して先読み（エンドレス・EXTRA・チュートリアルも含む）
+            try { preparePendingGrimoire(); } catch (e) {}
             if (isMirrorBattle()) setupMirrorVs();
             runBattleStartSequence(idx);
         }
@@ -22430,18 +22484,24 @@ const SE_AUDIO = {
            約束：抽選は maybeShowSummon の1箇所だけ。黄金の宝物庫の報酬は宝箱のみ（ミミック確定出現＋撃破で宝箱確定は別経路で不変）。ボス階に宝箱は出ない（現行維持）。開封後の抽選（未所持20%優先等）は従来どおり。
            呼び出し元：handleWaveClearInner（ストーリーWAVE・章最終面）／エンドレス勝利処理。 */
         const SUMMON_OPEN_RATE = 0.25;
-        /* 【契約】openGrimoire()
+        /* 【契約】openGrimoire()（1.006 Pickleが修正）
            役割：魔導書を1回開く共通処理（抽選プール getSummonPool から1人選び、未所持なら加入、所持済みならLv+1）。
            入力：なし。
-           約束：抽選は未所持20%優先・残りは全プール均等。開封率の抽選は呼び出し側（maybeShowSummon）が行い、ここでは必ず開く。乱数の消費順序は従来の maybeShowSummon と同一。
+           約束：事前抽選 state._pendingGrimoireCharId が今の getSummonPool に有効に存在すれば、それを消費
+                 （state._pendingGrimoireCharId = null）して加入／Lv+1 する。無い・プール外のIDのときは
+                 従来どおりその場で抽選（rollGrimoireCandidate：未所持20%優先・残りは全プール均等）。
+                 開封率の抽選は呼び出し側（maybeShowSummon）が行い、ここでは必ず開く。
+                 付与・Lv+1・保存・演出の順序は従来どおり。消費後に次の事前抽選はしない（次の loadWave 等で自然に抽選）。
            呼び出し元：maybeShowSummon（WAVEクリア時の25%抽選）／onPuzzleSolved（15パズル再クリア報酬、0.845）。 */
         async function openGrimoire() {
             const pool = getSummonPool();
             if (!pool.length) return;
-            const unownedPool = pool.filter(c => !state.ownedIds.includes(c.id));
-            let picked;
-            if (unownedPool.length && Math.random() < 0.2) picked = unownedPool[Math.floor(Math.random() * unownedPool.length)];
-            else picked = pool[Math.floor(Math.random() * pool.length)];
+            // 1.006 (Pickleが修正): 事前抽選済みの1体を優先消費。無効なID・未抽選ならその場で抽選する
+            const pendingId = state._pendingGrimoireCharId || null;
+            state._pendingGrimoireCharId = null;
+            let picked = pendingId ? (pool.find(c => c && c.id === pendingId) || null) : null;
+            if (!picked) picked = rollGrimoireCandidate(pool);
+            if (!picked) return;
             let result;
             if (!state.ownedIds.includes(picked.id)) {
                 state.ownedIds.push(picked.id);
