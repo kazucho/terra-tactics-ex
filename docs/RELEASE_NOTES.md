@@ -1,5 +1,12 @@
 # PINCER TACTICS Release Notes
 
+## 1.015.468291（2026-12-28、Pickleが修正）
+- **ゲスト不発時のスキルカットイン・スキル名表示を削除**：ストーリーでゲスト参戦するキャラ（ガルバン等、専用プロファイルを持たない汎用放浪者行動）は、スキル判定に外れて「スキル不発…」で戻ったあと、フォールバックの隣接一撃（0.5倍）で `freeCutinGate(a, a.skillName, 0.3)` と `freeHit(a, nearest, 0.5, a.skillName)` を呼んでいたため、不発なのにカットインとスキル名（ガルバンなら「雷槍・三連柱」、進化形名は「雷槍・三連柱・極」）が表示されていた。`freeUnitsAct()` の汎用放浪者フォールバックから `freeCutinGate` 呼び出しを削除し、`freeHit(a, nearest, 0.5, '')` へ変更（通常攻撃として扱い、カットイン・技名フロートなし）。木村さんの言葉：「通常攻撃って、いちいち文字出さないで」
+- **`freeHit()` のフロート表示整形（1.015 (Pickleが修正)）**：ラベルが空（`!label`）のとき先頭に余計な半角スペースが入らないよう、`const _flText = `${label ? `${label} ` : ''}-${lhF.reacted ? lhF.dealt : dmg}${crit ? ' CRIT!' : ''}`;` を組み立てて `showFloatingText` へ渡す形に変更。ラベルが非空の既存呼び出し（例「天覇ダイブ」）は従来と完全に同一の `ラベル -数字` 出力、ラベルが空なら `-数字`（会心時は `-数字 CRIT!`）で先頭スペースなし
+- 専用プロファイル（f1〜f25）の行動、`brothersOathSpot`、`extraRewardDrop`、セーブ保護関数は無変更。契約コメント（`freeUnitsAct`・`freeHit`）に `1.015 (Pickleが修正)` を追記
+- バージョン：`index.html` の `GAME_VERSION = '1.015.468291'`・`BUILD_NO = 1015`、`sw.js` の `CACHE = 'terra-tactics-ex-1.015.468291'`・`BUILD_NO = 1015`
+- 検証：`<body>` 内 `<div>` 399/399（v1014 と同数）／`closeSettings()`「閉じる」健在／`GAME_VERSION`・`BUILD_NO`・`CACHE` 一致／新規 `data:image/` なし（1件・`formation-start-btn` のみ）／括弧残り0／QuickJS 全インラインスクリプトの `new Function` パース成功／QuickJS 実関数テストでゲスト不発フォールバック（`freeCutinGate` 非呼び出し・`label === ''`・フロート `-数字`／`-数字 CRIT!` 先頭スペースなし）、`label` 非空（`'天覇ダイブ'`）の従来出力一致、v1014 の不発経路で `freeCutinGate` とスキル名表示が起きていたことの再現を確認／追加した文言・新リリースノートの禁忌語検査 0件／※この版は公開済みです／※環境に Node.js がないため `node --check` は未実施（QuickJS 構文検査と動作テストで代替）
+
 ## 1.014.582914（2026-12-27、Pickleが修正）
 - **VS勝利のドロップ100%化と勝利後モーダル表示の修正**（`0.841.175821` から残っていた既存バグ）：VS勝利時 `handleExtraClear()` → `extraRewardDrop(ex.waves[state.waveIndex])` で、`buildExtraRun()` の `vsRandom` 分岐が作る WAVE に `reward` が無いため `rw.firstReward` で `TypeError` が起き、ドロップも勝利後モーダルも出なかった。`vsRandom` 分岐の各 WAVE に `reward: { firstReward: null, dropRate: 1.0 }` を追加し、VS勝利で `ex.pool`（その試合に出現した相手）から100%ドロップ（未所持優先、全員所持済みならレベル+1）→ `savePartyToStorage()` → `playSummonSequence()` → 勝利結果モーダル（`overlay-modal` の `hidden` 解除、`nextVsBattle()`／`endVsStreak()`）まで通るようにした
 - **`extraRewardDrop(wave)` のガード**：冒頭を `const rw = (wave && wave.reward) || {};` に変更し、`reward` 未定義の WAVE が来ても例外を出さず既定値で動くようにした

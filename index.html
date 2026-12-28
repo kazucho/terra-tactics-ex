@@ -5497,7 +5497,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.014.582914';
+        const GAME_VERSION = '1.015.468291';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5506,7 +5506,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1014; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1015; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -16762,6 +16762,7 @@ const SE_AUDIO = {
         }
 
         // 【契約】放浪者の一撃。参加者スキルと同じ着弾手順を踏む：死霊の刻印は着弾前、着弾は landHit 経由（VSでは防御側反応の対象。2026-12-10ユーザー決定）、命中時特性は着弾後で回避時は付かない。cause='trap'（魔法陣の起爆）は攻撃者不在の罠として反応・刻印・特性の対象外。
+        // 1.015 (Pickleが修正)：label が空のときフロートは先頭スペースなしの `-数字`。label が非空なら従来どおり `ラベル -数字`。
         async function freeHit(ally, enemy, mult, label, elemOverride, cause) {
             if (!ally || ally.hp <= 0 || !enemy || enemy.hp <= 0) return false;
             if (cause !== 'trap') applyDeathMark(ally, enemy);
@@ -16781,7 +16782,9 @@ const SE_AUDIO = {
             if (cause !== 'trap' && !lhF.evaded && ally.hp > 0) applyOnHitTraits(ally, enemy, crit, 'roamer'); // 反応で倒れた放浪者の命中時特性は発動しない
             queueHitReaction(enemy, ['slash', 'blunt', 'shot'].includes(ek) ? ek : 'magic', color);
             if (wasAlive && enemy.hp <= 0) addCombo(1);
-            if (!lhF.evaded) showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.1, `${label} -${lhF.reacted ? lhF.dealt : dmg}${crit ? ' CRIT!' : ''}`, '#fcd34d', '15px');
+            // 1.015 (Pickleが修正): ラベル空（通常攻撃フォールバック）のときは先頭の余計な半角スペースを付けない。ラベルありは従来と同一の `ラベル -数字`
+            const _flText = `${label ? `${label} ` : ''}-${lhF.reacted ? lhF.dealt : dmg}${crit ? ' CRIT!' : ''}`;
+            if (!lhF.evaded) showFloatingText(enemy.x + (enemy.size || 1) / 2, enemy.y + 0.1, _flText, '#fcd34d', '15px');
             showAffinityTag(enemy.x + (enemy.size || 1) / 2, enemy.y - 0.25, el, effElementOf(enemy));
             renderUnits();
             renderPartyBar();
@@ -16846,6 +16849,7 @@ const SE_AUDIO = {
         // 【契約】freeUnitsAct()
         // 役割：放浪者（free）の自律行動の共通経路。挟撃解決の後に呼ばれ、放浪者ごとに移動・攻撃を行う。
         // 約束：行動プロファイルの解決は charBaseId(a)（srcId／_cloneOf 優先）で行い、味方ゲスト（id='f11_guest' 等、v773でAI放浪者化）も本体の放浪者プロファイルで行動する。専用プロファイルの無い放浪者は汎用行動（最寄りの敵へ3歩接近。roamerKeepDist 指定パターンは freeMoveToSkillRange で間合いを保つ位置へ移動→自スキルを executeParticipantSkill の roamer ゲートで実行→不発時は隣接一撃）で行動し、ゲスト専用の移動ロジックは持たない。召喚・懐柔系スキル（summon／persuade／soul_offer／obedience／summonClone）は roamer ゲートで発動しない。挟撃・チェーンの参加可否は detectPincers の放浪者規則（端点・チェーン不可、区間・線を切る）に従う。
+        // 1.015 (Pickleが修正)：スキル不発時の隣接一撃（0.5倍）は通常攻撃として扱い、スキルカットインとスキル名フロートを出さない（freeHit の label を空で渡す）。
         // 呼び出し元：挟撃解決後の自律ユニット行動フェイズ。
         async function freeUnitsAct() {
             const frees = state.allies.filter(a => a.free && a.hp > 0 && !a._seatGateHidden); // 1.010 (Pickleが修正): 席門フェイズで隠している放浪者・ゲストは行動しない
@@ -17285,8 +17289,8 @@ const SE_AUDIO = {
                             fired = await executeParticipantSkill(a, { enemyIds: new Set(state.enemies.filter(e => e.hp > 0).map(e => e.id)), pincerAllyIds: new Set([a.id]) }, 1, [], async () => {}, 1, { roamer: true });
                         } catch (e) { console.warn('roamer generic skill error', e); fired = true; /* 部分実行済みの可能性があるため二重発動を禁止 */ }
                         if (!fired && a.hp > 0 && nearest.hp > 0 && followerDist(a, nearest) <= 1) {
-                            await freeCutinGate(a, a.skillName, 0.3);
-                            await freeHit(a, nearest, 0.5, a.skillName);
+                            // 1.015 (Pickleが修正): スキル不発のフォールバック一撃は通常攻撃。スキルカットイン・スキル名フロートを出さない（ラベル空で freeHit）
+                            await freeHit(a, nearest, 0.5, '');
                         }
                     }
                 }
