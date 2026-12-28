@@ -5497,7 +5497,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.015.468291';
+        const GAME_VERSION = '1.016.824193';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5506,7 +5506,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1015; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1016; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10766,6 +10766,7 @@ const SE_AUDIO = {
            呼び出し元：setPlayerReady。 */
         async function storyTurnGimmickCheck() {
             if (state.extra || state.endlessFloor > 0 || state.tutorial) return;
+            // 1.016 (Pickleが修正): 以降の属性壁（Ch11炉壁・Ch19氷壁・Ch22雷壁/炎壁）判定は、代入されない旧モード変数ではなく共通判定 isStoryStageStart() でストーリー専用を確認する
             await tickAllyBurnStatuses(); // 1.004 (Pickleが修正): 属性壁の火傷（味方）を自軍ターン開始時に反映
             await storyIntrusionCheck();
             await storyBarrierCheck();
@@ -10795,7 +10796,7 @@ const SE_AUDIO = {
             await s2GimmickTurnStartCheck(); // 0.894: シーズン2ギミック（目的表示・灯の回復・席門判定）
             // 1.004 (Pickleが修正): Ch11（旧工房跡）の炉壁せり上がりギミック（11-1〜3: 3T / 11-4〜5: 2T / 11-6: 1T）
             //   共通関数 attributeWallPlace で、ユニットのいるマスにも壁を出し、吹き飛ばし＋火傷（fire）を付与する。
-            if (state.chapterIndex === 10 && !state.isEndless && state.turn >= 2 && state.allies && state.allies.length && state.enemies && state.enemies.length) {
+            if (state.chapterIndex === 10 && isStoryStageStart() && state.turn >= 2 && state.allies && state.allies.length && state.enemies && state.enemies.length) {
                 const _wIdx = state.waveIndex || 0;
                 const _interval = _wIdx <= 2 ? 3 : (_wIdx <= 4 ? 2 : 1);
                 // 1.007 (Pickleが修正): 11-5（_wIdx === 4、ドラン戦）だけは2ターン目から偶数ターン（2・4・6…）に早期発火する
@@ -10845,7 +10846,7 @@ const SE_AUDIO = {
                 }
             }
             // 1.004 (Pickleが修正): Ch11（旧工房跡）で次に炉壁が上がる前のタイミングにテッサ（f34）がアイコン付きバナーで予告（メタ用語「ターン」不使用）
-            if (state.chapterIndex === 10 && !state.isEndless && state.allies && state.allies.length && state.enemies && state.enemies.length) {
+            if (state.chapterIndex === 10 && isStoryStageStart() && state.allies && state.allies.length && state.enemies && state.enemies.length) {
                 const _wIdxP = state.waveIndex || 0;
                 const _intervalP = _wIdxP <= 2 ? 3 : (_wIdxP <= 4 ? 2 : 1);
                 const _nextT = (state.turn || 1) + 1;
@@ -10868,7 +10869,7 @@ const SE_AUDIO = {
                 }
             }
             // 1.004 (Pickleが修正): Ch19（港町ポルト）スパイクの氷壁（ice）。W1〜2は3T周期で1マス、W3〜5は2T周期で1〜2マス（スパイク生存中はスパイクの周囲）
-            if (state.chapterIndex === 18 && !state.isEndless && state.allies && state.allies.length && state.enemies && state.enemies.length) {
+            if (state.chapterIndex === 18 && isStoryStageStart() && state.allies && state.allies.length && state.enemies && state.enemies.length) {
                 const _w19 = state.waveIndex || 0;
                 const _int19 = _w19 <= 1 ? 3 : 2;
                 if (state._iceWallTurn !== state.turn && state.turn >= 2 && ((state.turn - 1) % _int19 === 0)) {
@@ -10895,7 +10896,7 @@ const SE_AUDIO = {
                 }
             }
             // 1.004 (Pickleが修正): Ch22（七領主会盟）属性壁。アイリーン関連のW1・W5・W6は雷壁（thunder）、レイチェル関連のW2は炎壁（fire）。W3（スパイク・デロンズ）とW4（ジェイブ）は対象外。
-            if (state.chapterIndex === 21 && !state.isEndless && state.allies && state.allies.length && state.enemies && state.enemies.length) {
+            if (state.chapterIndex === 21 && isStoryStageStart() && state.allies && state.allies.length && state.enemies && state.enemies.length) {
                 const _w22 = state.waveIndex || 0;
                 const _el22 = (_w22 === 0 || _w22 === 4 || _w22 === 5) ? 'thunder' : (_w22 === 1 ? 'fire' : null);
                 if (_el22) {
@@ -13363,10 +13364,16 @@ const SE_AUDIO = {
                     : 'text-[11px] text-rose-300 leading-relaxed min-h-[1em]';
             }
         }
+        /* 【契約】saveStoryStartAuto()（1.016 Pickleが修正）
+           役割：ストーリーのステージ開始時点のスナップショットを STORY_SUSPEND_KEY へ自動保存する。
+           入力：state.endlessFloor／state.extra／state.tutorial／state.chapterIndex／state.waveIndex／state.ceremony を参照。
+           約束：isStoryStageStart() と同じ実モード判定（endlessFloor > 0・extra・tutorial）のいずれかなら書かない。chapterIndex/waveIndex が負、儀式中も書かない。エンドレス・EXTRA・チュートリアルではストーリー中断セーブを一切書かない。乱数を消費しない。
+           呼び出し元：loadWave／runBattleStartSequence（ストーリー開始時）。 */
         function saveStoryStartAuto() {
             // 0.990 Pickleが修正: ステージ開始スナップショットを自動保存（手動中断はそのまま上書き）
+            // 1.016 (Pickleが修正): 代入されない旧モード変数ではなく、実モード判定（endlessFloor > 0・extra・tutorial）で判定する
             try {
-                if (state.isEndless || state.gameMode === 'endless' || state.chapterIndex < 0 || state.waveIndex < 0 || state.ceremony || state.tutorial || state.extra) return;
+                if (state.endlessFloor > 0 || state.extra || state.tutorial || state.chapterIndex < 0 || state.waveIndex < 0 || state.ceremony) return;
                 state._storyStartSnapshot = buildStorySnapshot();
                 if (state._storyStartSnapshot) localStorage.setItem(STORY_SUSPEND_KEY, JSON.stringify(slimSnapshot(state._storyStartSnapshot)));
             } catch (e) {}
@@ -13391,7 +13398,13 @@ const SE_AUDIO = {
                 savedAt: Date.now()
             };
         }
+        /* 【契約】suspendStoryToTitle()（1.016 Pickleが修正）
+           役割：ストーリー戦闘中のスナップショットを STORY_SUSPEND_KEY へ保存して、確認モーダルを閉じタイトルへ戻る。
+           約束：ストーリーのステージ進行中（isStoryStageStart() かつ chapterIndex/waveIndex が非負、儀式中でない）のときだけ書く。EXTRA・エンドレス・チュートリアル・儀式中は STORY_SUSPEND_KEY に一切書かず、closeConfirm(); location.reload(); だけを行う。
+           呼び出し元：confirm-modal の「中断セーブしてタイトルに戻る」ボタン。 */
         function suspendStoryToTitle() {
+            // 1.016 (Pickleが修正): EXTRA・エンドレス・チュートリアル・儀式中はストーリー中断セーブに絶対に書かない
+            if (!isStoryStageStart() || state.chapterIndex < 0 || state.waveIndex < 0 || state.ceremony) { closeConfirm(); location.reload(); return; }
             try {
                 const snap = (state._battleStartDone && state.allies && state.allies.length) ? buildStorySnapshot() : (state._storyStartSnapshot || buildStorySnapshot());
                 if (snap) localStorage.setItem(STORY_SUSPEND_KEY, JSON.stringify(slimSnapshot(snap)));
@@ -13410,12 +13423,17 @@ const SE_AUDIO = {
                 btn.classList.add('hidden');
             }
         }
+        /* 【契約】resumeStory()（1.016 Pickleが修正）
+           役割：STORY_SUSPEND_KEY のスナップショットからストーリー戦闘を再開する。
+           約束：再開時に state.extra = null／state.endlessFloor = 0 を明示して実モード状態をストーリーへ戻し、EXTRA・エンドレスの残骸を残さない。
+           呼び出し元：ストーリー再開ボタン／openChapterSelect。 */
         function resumeStory() {
             const snap = readStorySuspend();
             if (!snap) { refreshStoryResumeBtn(); return; }
             try {
-                state.isEndless = false;
-                state.gameMode = 'story';
+                // 1.016 (Pickleが修正): 代入されない旧モード変数ではなく実モード状態を初期化し、EXTRA・エンドレスの残骸を残さない
+                state.extra = null;
+                state.endlessFloor = 0;
                 state.chapterIndex = snap.chapterIndex;
                 state.waveIndex = snap.waveIndex;
                 state.turn = snap.turn || 1;
@@ -13428,7 +13446,8 @@ const SE_AUDIO = {
                 state._seatGateStep = snap._seatGateStep || 0;
                 state._s2GateOpen = !!snap._s2GateOpen;
                 state._battleStartDone = true;
-            if (!state.isEndless && state.gameMode !== 'endless' && state.chapterIndex >= 0 && state.waveIndex >= 0 && !state.ceremony && typeof buildStorySnapshot === 'function') { try { state._storyStartSnapshot = buildStorySnapshot(); } catch (e) {} }
+            // 1.016 (Pickleが修正): _storyStartSnapshot 生成の条件も共通判定 isStoryStageStart() へ統一
+            if (isStoryStageStart() && state.chapterIndex >= 0 && state.waveIndex >= 0 && !state.ceremony && typeof buildStorySnapshot === 'function') { try { state._storyStartSnapshot = buildStorySnapshot(); } catch (e) {} }
                 state.phase = 'PLAYER_IDLE';
                 if (typeof setBoardSize === 'function' && snap.cols && snap.rows) setBoardSize(snap.cols, snap.rows);
                 state.battleStarted = true;
@@ -14621,7 +14640,8 @@ const SE_AUDIO = {
             if (state._randomSpawn || (state.endlessFloor === 0 && !state.extra && !state.tutorial)) { state._randomSpawn = false; randomizeAllySpawns(); }
             if (waveData.allySpots) applyAllySpots(waveData); // v812: 分断盤面の味方配置（ランダム配置の上書き）
             spawnWaveClone(state.allies); // ラントの分身はWAVE開始時からプレイアブル＋1として付く
-            if (!state.isEndless && state.gameMode !== 'endless' && state.chapterIndex >= 0 && state.waveIndex >= 0 && !state.ceremony && typeof buildStorySnapshot === 'function') { try { state._storyStartSnapshot = buildStorySnapshot(); } catch (e) {} }
+            // 1.016 (Pickleが修正): _storyStartSnapshot 生成の条件も共通判定 isStoryStageStart() へ統一
+            if (isStoryStageStart() && state.chapterIndex >= 0 && state.waveIndex >= 0 && !state.ceremony && typeof buildStorySnapshot === 'function') { try { state._storyStartSnapshot = buildStorySnapshot(); } catch (e) {} }
 
             buildTraitIndex();
             // v437: 酒バフはセットアップでは適用しない（コイントス前に出てしまうため）。
@@ -26635,18 +26655,27 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
 
         
         
+        /* 【契約】confirmRetry()（1.016 Pickleが修正）
+           役割：リトライ確認モーダルを開く。ストーリー戦闘中だけ「中断セーブしてタイトルに戻る」ボタンを表示する。
+           約束：ボタン表示判定は実モード判定 isStoryStageStart() を使い、EXTRA・エンドレス・チュートリアルでは隠す。
+           呼び出し元：ヘッダーの「タイトルに戻る」ボタン。 */
         function confirmRetry() {
             const sb = document.getElementById('confirm-story-suspend-btn');
             if (sb) {
-                const isStoryBattle = (!state.isEndless && state.gameMode !== 'endless' && state.chapterIndex >= 0 && state.waveIndex >= 0 && state.allies && state.allies.length > 0 && state.enemies && state.enemies.length > 0 && !state.ceremony && !state.isCollab && !state.isTrial && !state.isDiscipline && !state.isFree);
+                // 1.016 (Pickleが修正): 旧モード変数の参照をやめ、共通判定 isStoryStageStart() へ統一
+                const isStoryBattle = (isStoryStageStart() && state.chapterIndex >= 0 && state.waveIndex >= 0 && state.allies && state.allies.length > 0 && state.enemies && state.enemies.length > 0 && !state.ceremony && !state.isCollab && !state.isTrial && !state.isDiscipline && !state.isFree);
                 sb.classList.toggle('hidden', !isStoryBattle);
             }
             document.getElementById('confirm-modal').classList.remove('hidden');
         }
         function closeConfirm() { document.getElementById('confirm-modal').classList.add('hidden'); }
+        /* 【契約】backToTitle()（1.016 Pickleが修正）
+           役割：確認モーダルを閉じてタイトルへ戻る。モードに応じて対応する中断セーブだけを消す。
+           約束：エンドレス中（state.endlessFloor > 0）は clearEndlessSuspend() のみ、通常ストーリー中（isStoryStageStart()）は clearStorySuspend() のみを呼ぶ。EXTRA・チュートリアルではどちらの中断セーブも消さない（他モードの中断を誤消去しない）。
+           呼び出し元：confirm-modal の「タイトルに戻る」、エンディング画面の「タイトルへ戻る」等。 */
         function backToTitle() {
-            if (!state.isEndless && state.gameMode !== 'endless') { if (typeof clearStorySuspend === 'function') clearStorySuspend(); }
-            else { if (typeof clearEndlessSuspend === 'function') clearEndlessSuspend(); }
+            if (state.endlessFloor > 0) { if (typeof clearEndlessSuspend === 'function') clearEndlessSuspend(); }
+            else if (isStoryStageStart()) { if (typeof clearStorySuspend === 'function') clearStorySuspend(); }
             closeConfirm();
             location.reload();
         }
