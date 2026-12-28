@@ -1,5 +1,13 @@
 # PINCER TACTICS Release Notes
 
+## 1.017.539184（2026-12-28、Pickleが修正）
+- **`k18`（原作名：アイゼン）の通常表示名を「ドラン」→「ボルガン」へ変更**：Ch11 の敵「ドラン」（`en_doran`・鉄狼傭兵団隊長）との名前かぶりを解消。`DEFAULT_PARTY` の `k18` name と `DEV_PAIRS` の名称ペアを `['ボルガン', 'アイゼン']` にした。Ch11 の敵「ドラン」は無変更
+- **`k14`（ブルーノ）のプロフィール・師弟説明文を同期**：`CHAR_PROFILES.k14`・`DEV_PAIRS`・`data/str_jp.json` の「伝説の戦士ドランに弟子入り…」→「伝説の戦士ボルガン…」、「ドランの弟子…」→「ボルガンの弟子…」、「師弟：ドランと同時編成…」→「師弟：ボルガンと同時編成…」に変更（devモード＝原作名は従来どおり「アイゼン」）。`DEV_PAIRS` の英語残骸 `Doran's disciple` 2件も `Borugan's disciple` へ
+- **既存セーブの引き継ぎ**：`OFFICIAL_RENAMES.k18` を `['ドラン', 'ボルガン']` にし、`mergeDefaultCharacters()` で旧公式名「アイゼン」で保存されたセーブも「ボルガン」へ移行するよう1行追加
+- **`data/str_jp.json` 更新**：k18 関連5キー（`s1436`・`s1551`・`s2901`・`s2902`・`s2907`）の「ドラン」→「ボルガン」。Ch11 敵ドランの15キー（`s7212`〜`s7282`）は無変更。キー数 8,084・非文字列0件
+- バージョン：`index.html` の `GAME_VERSION = '1.017.539184'`・`BUILD_NO = 1017`、`sw.js` の `CACHE = 'terra-tactics-ex-1.017.539184'`・`BUILD_NO = 1017`
+- 検証：`<body>` 内 `<div>` 399/399（v1016 と同数）／`closeSettings()`「閉じる」健在／`GAME_VERSION`・`BUILD_NO`・`CACHE` 一致／新規 `data:image/` なし（1件・`formation-start-btn` のみ）／括弧残り0／QuickJS 全インラインスクリプトの `new Function` パース成功／QuickJS 実関数テストで k18 通常名「ボルガン」・dev名「アイゼン」、k14 プロフィール・師弟説明文の切替、Ch11 敵 `en_doran` は「ドラン」のまま・炉壁ギミック判定不変、旧セーブ（ドラン／アイゼン）のボルガン移行を確認／`RELEASE_NOTES.md` 既存履歴バイト一致／禁忌語検査 0件／※この版は公開済みです／※環境に Node.js がないため `node --check` は未実施（QuickJS 構文検査と動作テストで代替）
+
 ## 1.016.824193（2026-12-28、Pickleが修正）
 - **モード判定を実判定へ統一し、エンドレス・EXTRA とストーリー中断セーブの混線を修正**：`STORY_SUSPEND_KEY` の保存・消去と属性壁判定が、どこでも代入されていない `state.isEndless`／`state.gameMode` を見ていたため、エンドレス中にストーリー中断セーブが書かれ「CHAPTER 1 STAGE 1 / 7」として再開される混線が起きていた。`saveStoryStartAuto()` の除外条件を `state.endlessFloor > 0 || state.extra || state.tutorial || state.chapterIndex < 0 || state.waveIndex < 0 || state.ceremony` に変更し、`suspendStoryToTitle()` の先頭に `!isStoryStageStart() || state.chapterIndex < 0 || state.waveIndex < 0 || state.ceremony` のガードを追加（EXTRA・エンドレス・チュートリアル・儀式中は `STORY_SUSPEND_KEY` に書かない）
 - **`confirmRetry()`／`backToTitle()`／`_storyStartSnapshot` 生成2箇所（`resumeStory()`・`loadWave()`）／属性壁判定4箇所（Ch11・Ch19・Ch22）を共通判定 `isStoryStageStart()` に統一**：`confirmRetry()` は EXTRA・エンドレス・チュートリアルで「中断セーブしてタイトルに戻る」ボタンを隠す。`backToTitle()` は `state.endlessFloor > 0` なら `clearEndlessSuspend()` のみ、通常ストーリー（`isStoryStageStart()`）なら `clearStorySuspend()` のみを呼び、EXTRA・チュートリアルではどちらも消さない
