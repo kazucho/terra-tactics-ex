@@ -27,6 +27,16 @@
   .note { color: #94a3b8; font-size: 12px; margin-top: 4px; }
   ul { margin: 6px 0; padding-left: 1.3em; }
   li { margin: 3px 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 6px; }
+  .controls input[type="search"] { flex: 1 1 260px; min-width: 0; background: #151b28; color: #e2e8f0; border: 1px solid #2b3446; border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+  .controls input[type="search"]::placeholder { color: #64748b; }
+  .controls input[type="search"]:focus { outline: none; border-color: #7dd3fc; }
+  .controls select { background: #151b28; color: #e2e8f0; border: 1px solid #2b3446; border-radius: 6px; padding: 7px 8px; font-size: 13px; }
+  .controls .chk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #94a3b8; white-space: nowrap; cursor: pointer; }
+  .controls .count { font-size: 12px; color: #94a3b8; margin-left: auto; white-space: nowrap; }
+  table.chartbl { min-width: 660px; }
+  .subnote { display: inline-block; color: #94a3b8; font-size: 11.5px; line-height: 1.4; }
+  .tag-retired { display: inline-block; font-size: 10.5px; color: #fca5a5; border: 1px solid #7f1d1d; background: #2a1215; border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
   footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid #263041; color: #64748b; font-size: 12px; }
 </style>
 </head>
@@ -69,6 +79,7 @@
   <p><code>[+N|-N|N] [dis]</code> — 数字と <code>dis</code> だけを入力すると、名前は変えずにそのキャラのレベル／修練だけを変更。</p>
   <p>例: <code>+6</code> / <code>30</code> / <code>+6 dis</code></p>
   <p class="note">キャラ名を書くと改名になるので注意（この欄はキャラ名コマンドを受け付けない）。</p>
+  <p class="note">全キャラの通常名・原作名・ID は <a href="#all-chars">4. 全キャラ名コマンド一覧</a> を参照。</p>
 
   <h2>3. 隠しキャラ／個別コード（CODE_GRANTS 全51件）</h2>
   <p class="note">Settings の「コード入力」に入力。未所持なら取得、所持済みなら所持済みメッセージ。英字コード（<code>tanaka</code>、<code>johnny</code> など）は大文字小文字不問。同じキャラに複数のコードがある場合あり。</p>
@@ -106,7 +117,7 @@
         <tr><td><code>ザイン</code></td><td><code>k15</code></td><td>クレメンス</td><td>ザイン</td></tr>
         <tr><td><code>ヒンメル</code></td><td><code>k16</code></td><td>アーデル</td><td>ヒンメル</td></tr>
         <tr><td><code>ハイター</code></td><td><code>k17</code></td><td>ゴットハルト</td><td>ハイター</td></tr>
-        <tr><td><code>アイゼン</code></td><td><code>k18</code></td><td>ドラン</td><td>アイゼン</td></tr>
+        <tr><td><code>アイゼン</code></td><td><code>k18</code></td><td>ボルガン</td><td>アイゼン</td></tr>
         <tr><td><code>アウラ</code></td><td><code>k19</code></td><td>リリス</td><td>アウラ</td></tr>
         <tr><td><code>ユーベル</code></td><td><code>k20</code></td><td>ルクレツィア</td><td>ユーベル</td></tr>
         <tr><td><code>デンケン</code></td><td><code>k21</code></td><td>コンラート</td><td>デンケン</td></tr>
@@ -131,9 +142,214 @@
     </table>
   </div>
 
+  <h2 id="all-chars">4. 全キャラ名コマンド一覧（126体）</h2>
+  <p>Settings の「コード入力」に <code>キャラ名</code>（通常名・原作名どちらでも）または <code>キャラID</code> を入力すると、そのキャラを取得（未所持なら追加、所持済みならメッセージ表示）。後ろに半角スペース区切りで <code>+N</code> / <code>-N</code> / <code>N</code> / <code>dis</code> を付けると、レベル・修練も同時に指定できます（例: <code>モルガナ +6 dis</code> / <code>k12 30</code>）。</p>
+  <h3>便利コマンド早見</h3>
+  <ul>
+    <li><code>ALL</code>：全キャラクターを取得（引数なし）</li>
+    <li><code>ALL +N</code> / <code>ALL -N</code> / <code>ALL N</code> / <code>ALL dis</code>：所持中のキャラだけに適用（例: <code>ALL +5</code> / <code>ALL 30</code> / <code>ALL +5 dis</code>）</li>
+    <li><code>chN</code>（例: <code>ch13</code> / <code>ch99</code>）：Chapter 1〜N をクリア済みにして、そこまでの加入キャラを追加</li>
+    <li><code>dev</code>：原作名表示 ↔ 通常名表示の切り替え</li>
+    <li>数字のみ（例: <code>30</code>）：先頭キャラ（カイト）のレベルを指定値に（1〜75）</li>
+  </ul>
+  <p class="note">そのほかのコマンドは上の「1. 基本・救済・モードコマンド」「2. キャラ名コマンド」を参照。</p>
+
+  <h3>キャラ一覧（DEFAULT_PARTY 実データ・v1.021.847392 時点）</h3>
+  <div class="controls">
+    <input id="char-search" type="search" placeholder="名前・原作名・ID・ジョブ・属性で絞り込み（例: フリーレン / k12 / 氷 / 魔導士）" aria-label="キャラを絞り込み">
+    <select id="char-element" aria-label="属性で絞り込み">
+      <option value="">すべての属性</option>
+      <option value="炎">炎</option>
+      <option value="雷">雷</option>
+      <option value="風">風</option>
+      <option value="地">地</option>
+      <option value="氷">氷</option>
+      <option value="光">光</option>
+      <option value="闇">闇</option>
+      <option value="無">無</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="char-show-retired" checked> 引退キャラ（n13）も表示</label>
+    <span id="char-count" class="count">126 / 126 体</span>
+  </div>
+  <div class="tbl">
+    <table id="char-table" class="chartbl">
+      <thead><tr><th>キャラID</th><th>表示名（通常）</th><th>原作名（dev ON）</th><th>属性</th><th>ジョブ</th><th>武器</th></tr></thead>
+      <tbody>
+        <tr data-element="炎" data-retired="0" data-search="s1 カイト 炎 戦士 剣 駆け出しの剣士"><td><code>s1</code></td><td>カイト</td><td>—</td><td>炎</td><td>戦士</td><td>剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="s2 スズ 風 斥候 短剣 駆け出しの斥候"><td><code>s2</code></td><td>スズ</td><td>—</td><td>風</td><td>斥候</td><td>短剣</td></tr>
+        <tr data-element="光" data-retired="0" data-search="s3 ミリア 光 僧侶 杖 駆け出しの僧侶"><td><code>s3</code></td><td>ミリア</td><td>—</td><td>光</td><td>僧侶</td><td>杖</td></tr>
+        <tr data-element="地" data-retired="0" data-search="s4 レン 地 レンジャー 弓 駆け出しの弓使い"><td><code>s4</code></td><td>レン</td><td>—</td><td>地</td><td>レンジャー</td><td>弓</td></tr>
+        <tr data-element="地" data-retired="0" data-search="p1 バルガス 地 重騎士 剣 鉄壁の重騎士"><td><code>p1</code></td><td>バルガス</td><td>—</td><td>地</td><td>重騎士</td><td>剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="p2 リィン 風 斥候 短剣 疾風の斥候"><td><code>p2</code></td><td>リィン</td><td>—</td><td>風</td><td>斥候</td><td>短剣</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="p3 イグニス 炎 炎魔導士 杖 紅蓮の大魔導士"><td><code>p3</code></td><td>イグニス</td><td>—</td><td>炎</td><td>炎魔導士</td><td>杖</td></tr>
+        <tr data-element="雷" data-retired="0" data-search="p4 ライデン 雷 雷魔導士 杖 紫電の雷魔導士"><td><code>p4</code></td><td>ライデン</td><td>—</td><td>雷</td><td>雷魔導士</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="p5 セシル 光 僧侶 杖 慈愛の聖女"><td><code>p5</code></td><td>セシル</td><td>—</td><td>光</td><td>僧侶</td><td>杖</td></tr>
+        <tr data-element="地" data-retired="0" data-search="p6 ガレン 地 戦士 剣 荒野の戦士"><td><code>p6</code></td><td>ガレン</td><td>—</td><td>地</td><td>戦士</td><td>剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="p7 シノブ 風 忍者 短剣 影の忍者"><td><code>p7</code></td><td>シノブ</td><td>—</td><td>風</td><td>忍者</td><td>短剣</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="p8 ムサシ 炎 侍 剣 浪人の侍"><td><code>p8</code></td><td>ムサシ</td><td>—</td><td>炎</td><td>侍</td><td>剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="p17 コジロウ 風 侍 剣 燕返しの剣士"><td><code>p17</code></td><td>コジロウ</td><td>—</td><td>風</td><td>侍</td><td>剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="p18 セリナ 風 風鎌騎士 鎌 緑鎌の風騎士"><td><code>p18</code></td><td>セリナ</td><td>—</td><td>風</td><td>風鎌騎士</td><td>鎌</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="p19 アオイ 氷 蒼流騎士 剣 蒼流の剣姫"><td><code>p19</code></td><td>アオイ</td><td>—</td><td>氷</td><td>蒼流騎士</td><td>剣</td></tr>
+        <tr data-element="光" data-retired="0" data-search="p20 レイラ 光 アーチャー 弓 黄金のリボン弓士"><td><code>p20</code></td><td>レイラ</td><td>—</td><td>光</td><td>アーチャー</td><td>弓</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="p21 ホノカ 炎 紅槍闘士 槍 紅槍の闘姫"><td><code>p21</code></td><td>ホノカ</td><td>—</td><td>炎</td><td>紅槍闘士</td><td>槍</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="p9 フロスト 氷 氷魔導士 杖 極北の氷魔導士"><td><code>p9</code></td><td>フロスト</td><td>—</td><td>氷</td><td>氷魔導士</td><td>杖</td></tr>
+        <tr data-element="風" data-retired="0" data-search="p10 シルフィエット 風 風魔導士 杖 嵐を呼ぶ風魔導士"><td><code>p10</code></td><td>シルフィエット</td><td>—</td><td>風</td><td>風魔導士</td><td>杖</td></tr>
+        <tr data-element="地" data-retired="0" data-search="p15 ペトラ 地 土魔道士 杖 粘土ゴーレムの土魔道士"><td><code>p15</code></td><td>ペトラ</td><td>—</td><td>地</td><td>土魔道士</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="p16 リオ 闇 ギャンブラー オラクルカード 運命のディーラー"><td><code>p16</code></td><td>リオ</td><td>—</td><td>闇</td><td>ギャンブラー</td><td>オラクルカード</td></tr>
+        <tr data-element="地" data-retired="0" data-search="p11 ロビン 地 レンジャー 弓 森のレンジャー"><td><code>p11</code></td><td>ロビン</td><td>—</td><td>地</td><td>レンジャー</td><td>弓</td></tr>
+        <tr data-element="光" data-retired="0" data-search="p12 リュート 光 吟遊詩人 杖 旅の吟遊詩人"><td><code>p12</code></td><td>リュート</td><td>—</td><td>光</td><td>吟遊詩人</td><td>杖</td></tr>
+        <tr data-element="地" data-retired="0" data-search="p13 ロラン 地 騎兵 槍 疾駆の騎兵"><td><code>p13</code></td><td>ロラン</td><td>—</td><td>地</td><td>騎兵</td><td>槍</td></tr>
+        <tr data-element="地" data-retired="0" data-search="p14 幼バルガス 地 見習い騎士 剣 未来の重騎士"><td><code>p14</code></td><td>幼バルガス</td><td>—</td><td>地</td><td>見習い騎士</td><td>剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="n1 ライラ 風 踊り子 扇 舞踏の踊り子"><td><code>n1</code></td><td>ライラ</td><td>—</td><td>風</td><td>踊り子</td><td>扇</td></tr>
+        <tr data-element="雷" data-retired="0" data-search="n2 ペルシヴァル 雷 ランサー 槍 蒼紫の竜騎士"><td><code>n2</code></td><td>ペルシヴァル</td><td>—</td><td>雷</td><td>ランサー</td><td>槍</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n3 カイン 闇 暗黒騎士 剣 漆黒の暗黒騎士"><td><code>n3</code></td><td>カイン</td><td>—</td><td>闇</td><td>暗黒騎士</td><td>剣</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n4 モルガナ 闇 黒魔道士 杖 禁忌の黒魔道士"><td><code>n4</code></td><td>モルガナ</td><td>—</td><td>闇</td><td>黒魔道士</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n23 幼モルガナ 闇 見習い魔道士 杖 秘密の令嬢"><td><code>n23</code></td><td>幼モルガナ</td><td>—</td><td>闇</td><td>見習い魔道士</td><td>杖</td></tr>
+        <tr data-element="風" data-retired="0" data-search="n5 ユーリ 風 アーチャー 弓 狙撃のアーチャー"><td><code>n5</code></td><td>ユーリ</td><td>—</td><td>風</td><td>アーチャー</td><td>弓</td></tr>
+        <tr data-element="光" data-retired="0" data-search="n6 ティア 光 時魔道士 杖 時を紡ぐ魔道士"><td><code>n6</code></td><td>ティア</td><td>—</td><td>光</td><td>時魔道士</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="n30 幼ティア 光 見習い時魔道士 杖 小さな時紡ぎ"><td><code>n30</code></td><td>幼ティア</td><td>—</td><td>光</td><td>見習い時魔道士</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n31 レオナール 闇 赤魔道士 剣 積呪の赤魔道士"><td><code>n31</code></td><td>レオナール</td><td>—</td><td>闇</td><td>赤魔道士</td><td>剣</td></tr>
+        <tr data-element="光" data-retired="0" data-search="n7 サクラ 光 空手家 拳 道場の看板娘"><td><code>n7</code></td><td>サクラ</td><td>—</td><td>光</td><td>空手家</td><td>拳</td></tr>
+        <tr data-element="地" data-retired="0" data-search="n32 ケヤキ 地 空手家 拳 鬼の師範"><td><code>n32</code></td><td>ケヤキ</td><td>—</td><td>地</td><td>空手家</td><td>拳</td></tr>
+        <tr data-element="光" data-retired="0" data-search="n8 セラ 光 聖騎士 剣 暁の聖騎士"><td><code>n8</code></td><td>セラ</td><td>—</td><td>光</td><td>聖騎士</td><td>剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="n9 エルン 風 竜騎士 槍 帰還の竜騎士 v1.021 で復活（旧名リュカ）"><td><code>n9</code></td><td>エルン<br><span class="subnote">v1.021 で復活（旧名リュカ）</span></td><td>—</td><td>風</td><td>竜騎士</td><td>槍</td></tr>
+        <tr data-element="光" data-retired="0" data-search="n10 ミコト 光 召喚士 杖 精霊を呼ぶ巫女"><td><code>n10</code></td><td>ミコト</td><td>—</td><td>光</td><td>召喚士</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="n29 幼ミコト 光 見習い巫女 杖 鈴の巫女見習い"><td><code>n29</code></td><td>幼ミコト</td><td>—</td><td>光</td><td>見習い巫女</td><td>杖</td></tr>
+        <tr data-element="地" data-retired="0" data-search="n11 ボルグ 地 ドワーフ工兵 槌 戦場の工兵長"><td><code>n11</code></td><td>ボルグ</td><td>—</td><td>地</td><td>ドワーフ工兵</td><td>槌</td></tr>
+        <tr data-element="地" data-retired="0" data-search="n12 ミズハ 地 風水師 杖 地脈を読む風水師"><td><code>n12</code></td><td>ミズハ</td><td>—</td><td>地</td><td>風水師</td><td>杖</td></tr>
+        <tr data-element="雷" data-retired="1" data-search="n13 ゲンマ 雷 からくり師 拳 罠仕掛けのからくり師"><td><code>n13</code></td><td>ゲンマ <span class="tag-retired">引退</span></td><td>—</td><td>雷</td><td>からくり師</td><td>拳</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n14 ノクス 闇 空間魔道士 杖 次元を渡る空間魔道士"><td><code>n14</code></td><td>ノクス</td><td>—</td><td>闇</td><td>空間魔道士</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n15 リリム 闇 ネクロマンサー 杖 死を紡ぐネクロマンサー"><td><code>n15</code></td><td>リリム</td><td>—</td><td>闇</td><td>ネクロマンサー</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n28 幼リリム 闇 見習い死霊術師 杖 小さな死霊術師"><td><code>n28</code></td><td>幼リリム</td><td>—</td><td>闇</td><td>見習い死霊術師</td><td>杖</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="n16 プリム 炎 錬金術師 杖 爆発大好き錬金術師"><td><code>n16</code></td><td>プリム</td><td>—</td><td>炎</td><td>錬金術師</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="n17 ミレーユ 光 話術士 杖 銀舌の調停者"><td><code>n17</code></td><td>ミレーユ</td><td>—</td><td>光</td><td>話術士</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="k11 リーゼロッテ シャントット 闇 極魔道士 杖 黒衣の小悪魔"><td><code>k11</code></td><td>リーゼロッテ</td><td>シャントット</td><td>闇</td><td>極魔道士</td><td>杖</td></tr>
+        <tr data-element="無" data-retired="0" data-search="k12 エルフリーデ フリーレン 無 エルフの大魔道士 杖 千年の大魔道士"><td><code>k12</code></td><td>エルフリーデ</td><td>フリーレン</td><td>無</td><td>エルフの大魔道士</td><td>杖</td></tr>
+        <tr data-element="無" data-retired="0" data-search="k13 ヴィオラ フェルン 無 一級魔法使い 杖 一級魔法使い"><td><code>k13</code></td><td>ヴィオラ</td><td>フェルン</td><td>無</td><td>一級魔法使い</td><td>杖</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="k14 ブルーノ シュタルク 炎 戦士 斧 ビビりな戦士"><td><code>k14</code></td><td>ブルーノ</td><td>シュタルク</td><td>炎</td><td>戦士</td><td>斧</td></tr>
+        <tr data-element="光" data-retired="0" data-search="k15 クレメンス ザイン 光 僧侶 杖 破戒僧"><td><code>k15</code></td><td>クレメンス</td><td>ザイン</td><td>光</td><td>僧侶</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="k16 アーデル ヒンメル 光 勇者 剣 勇者"><td><code>k16</code></td><td>アーデル</td><td>ヒンメル</td><td>光</td><td>勇者</td><td>剣</td></tr>
+        <tr data-element="光" data-retired="0" data-search="k17 ゴットハルト ハイター 光 大司教 杖 酒飲み大司教"><td><code>k17</code></td><td>ゴットハルト</td><td>ハイター</td><td>光</td><td>大司教</td><td>杖</td></tr>
+        <tr data-element="地" data-retired="0" data-search="k18 ボルガン アイゼン 地 ドワーフ戦士 斧 不屈のドワーフ戦士"><td><code>k18</code></td><td>ボルガン</td><td>アイゼン</td><td>地</td><td>ドワーフ戦士</td><td>斧</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="k19 リリス アウラ 闇 大魔族 杖 首刈りの大魔族"><td><code>k19</code></td><td>リリス</td><td>アウラ</td><td>闇</td><td>大魔族</td><td>杖</td></tr>
+        <tr data-element="無" data-retired="0" data-search="k20 ルクレツィア ユーベル 無 斬撃魔法使い 杖 戦闘狂の一級魔法使い"><td><code>k20</code></td><td>ルクレツィア</td><td>ユーベル</td><td>無</td><td>斬撃魔法使い</td><td>杖</td></tr>
+        <tr data-element="風" data-retired="0" data-search="k21 コンラート デンケン 風 宮廷魔法使い 杖 帝国の宮廷魔法使い"><td><code>k21</code></td><td>コンラート</td><td>デンケン</td><td>風</td><td>宮廷魔法使い</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="k22 アマーリエ メトーデ 光 精神魔法使い 杖 微笑みの精神魔法使い"><td><code>k22</code></td><td>アマーリエ</td><td>メトーデ</td><td>光</td><td>精神魔法使い</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="k23 エルンスト ゲナウ 闇 羽根魔法使い 杖 黒金の一級魔法使い"><td><code>k23</code></td><td>エルンスト</td><td>ゲナウ</td><td>闇</td><td>羽根魔法使い</td><td>杖</td></tr>
+        <tr data-element="地" data-retired="0" data-search="k24 マルガレーテ ゼンゼ 地 髪魔法使い 杖 平和主義の試験官"><td><code>k24</code></td><td>マルガレーテ</td><td>ゼンゼ</td><td>地</td><td>髪魔法使い</td><td>杖</td></tr>
+        <tr data-element="無" data-retired="0" data-search="k25 カスパール ラント 無 分身魔法使い 杖 分身の一級魔法使い"><td><code>k25</code></td><td>カスパール</td><td>ラント</td><td>無</td><td>分身魔法使い</td><td>杖</td></tr>
+        <tr data-element="風" data-retired="0" data-search="n18 オヤビン 風 シーフ 短剣 二刀の戦闘シーフ"><td><code>n18</code></td><td>オヤビン</td><td>—</td><td>風</td><td>シーフ</td><td>短剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="n19 リー・ファン 風 武闘家 拳 截拳の武闘家"><td><code>n19</code></td><td>リー・ファン</td><td>—</td><td>風</td><td>武闘家</td><td>拳</td></tr>
+        <tr data-element="光" data-retired="0" data-search="n20 ジークフリート 光 ドラゴンスレイヤー 槍 竜殺しの英雄"><td><code>n20</code></td><td>ジークフリート</td><td>—</td><td>光</td><td>ドラゴンスレイヤー</td><td>槍</td></tr>
+        <tr data-element="地" data-retired="0" data-search="n21 ルアナ 地 薬師 杖 巡りの薬師"><td><code>n21</code></td><td>ルアナ</td><td>—</td><td>地</td><td>薬師</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n22 ノア 闇 重力術師 杖 重力の魔女"><td><code>n22</code></td><td>ノア</td><td>—</td><td>闇</td><td>重力術師</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n24 ヴェル 闇 魂案内人 人魂 魂の執事"><td><code>n24</code></td><td>ヴェル</td><td>—</td><td>闇</td><td>魂案内人</td><td>人魂</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="n25 ニクス／サラ 氷 双子魔道士 杖 双子の魔道士"><td><code>n25</code></td><td>ニクス／サラ</td><td>—</td><td>氷</td><td>双子魔道士</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n26 ノワール 闇 人形師 針 呪いの人形師"><td><code>n26</code></td><td>ノワール</td><td>—</td><td>闇</td><td>人形師</td><td>針</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="n27 ダンテ／ルーチェ 闇 恋人魔道士 剣 駆け落ちの恋人"><td><code>n27</code></td><td>ダンテ／ルーチェ</td><td>—</td><td>闇</td><td>恋人魔道士</td><td>剣</td></tr>
+        <tr data-element="光" data-retired="0" data-search="k1 ロドリック ルディ 光 鉄壁騎士 剣 鉄壁の騎士"><td><code>k1</code></td><td>ロドリック</td><td>ルディ</td><td>光</td><td>鉄壁騎士</td><td>剣</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="k2 セヴェリン クリス 闇 死剣士 剣 死を運ぶ剣士"><td><code>k2</code></td><td>セヴェリン</td><td>クリス</td><td>闇</td><td>死剣士</td><td>剣</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="k3 ダリオン デロンズ 闇 死鎌騎士 鎌 魂刈りの暗黒騎士"><td><code>k3</code></td><td>ダリオン</td><td>デロンズ</td><td>闇</td><td>死鎌騎士</td><td>鎌</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="k4 スヴェン スパイク 氷 凍結戦士 斧 凍結の戦士"><td><code>k4</code></td><td>スヴェン</td><td>スパイク</td><td>氷</td><td>凍結戦士</td><td>斧</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="k5 ドレイク ジェイブ 炎 竜槍騎士 槍 竜を連れた槍騎士"><td><code>k5</code></td><td>ドレイク</td><td>ジェイブ</td><td>炎</td><td>竜槍騎士</td><td>槍</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="k6 セラフィナ レイチェル 炎 不死鳥騎士 剣 不死鳥の騎士"><td><code>k6</code></td><td>セラフィナ</td><td>レイチェル</td><td>炎</td><td>不死鳥騎士</td><td>剣</td></tr>
+        <tr data-element="雷" data-retired="0" data-search="k7 アストリッド アイリーン 雷 アマゾネス 槍 雷霆のアマゾネス"><td><code>k7</code></td><td>アストリッド</td><td>アイリーン</td><td>雷</td><td>アマゾネス</td><td>槍</td></tr>
+        <tr data-element="光" data-retired="0" data-search="k8 ジョニー 光 サラリーマン ノートPC 眼鏡の中年サラリーマン"><td><code>k8</code></td><td>ジョニー</td><td>—</td><td>光</td><td>サラリーマン</td><td>ノートPC</td></tr>
+        <tr data-element="光" data-retired="0" data-search="k9 レイ 光 開発者 杖 隠れ開発者"><td><code>k9</code></td><td>レイ</td><td>—</td><td>光</td><td>開発者</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="k10 ロゼッタ 光 白魔道士 杖 野ばらの白魔道士"><td><code>k10</code></td><td>ロゼッタ</td><td>—</td><td>光</td><td>白魔道士</td><td>杖</td></tr>
+        <tr data-element="風" data-retired="0" data-search="f1 リエル 風 幻獣少女 杖 幻獣と歩む少女"><td><code>f1</code></td><td>リエル</td><td>—</td><td>風</td><td>幻獣少女</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="f2 フェンリル 光 聖獣 拳 古の盟約の聖獣"><td><code>f2</code></td><td>フェンリル</td><td>—</td><td>光</td><td>聖獣</td><td>拳</td></tr>
+        <tr data-element="地" data-retired="0" data-search="f3 ガルフ 地 狂戦士 斧 笑う狂戦士"><td><code>f3</code></td><td>ガルフ</td><td>—</td><td>地</td><td>狂戦士</td><td>斧</td></tr>
+        <tr data-element="光" data-retired="0" data-search="f4 タナカ 光 観光客 弓 異世界の観光客"><td><code>f4</code></td><td>タナカ</td><td>—</td><td>光</td><td>観光客</td><td>弓</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="f5 ユウギリ 闇 花魁 扇 夢幻の花魁"><td><code>f5</code></td><td>ユウギリ</td><td>—</td><td>闇</td><td>花魁</td><td>扇</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="f6 ミミル 闇 ものまね師 杖 千の仮面のものまね師"><td><code>f6</code></td><td>ミミル</td><td>—</td><td>闇</td><td>ものまね師</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="f7 クロ 闇 黒猫 短剣 気まぐれな黒猫"><td><code>f7</code></td><td>クロ</td><td>—</td><td>闇</td><td>黒猫</td><td>短剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="f8 ホーク 風 賞金稼ぎ 弓 必中の賞金稼ぎ"><td><code>f8</code></td><td>ホーク</td><td>—</td><td>風</td><td>賞金稼ぎ</td><td>弓</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f9 水着バルガス 氷 水着騎士 剣 真夏の重騎士"><td><code>f9</code></td><td>水着バルガス</td><td>—</td><td>氷</td><td>水着騎士</td><td>剣</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f10 水着プリム 氷 花火師 杖 真夏の花火師"><td><code>f10</code></td><td>水着プリム</td><td>—</td><td>氷</td><td>花火師</td><td>杖</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f12 水着リリム 氷 水着死霊術師 杖 浜辺の死霊術師"><td><code>f12</code></td><td>水着リリム</td><td>—</td><td>氷</td><td>水着死霊術師</td><td>杖</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f13 水着ミコト 氷 水着巫女 杖 浜辺の巫女"><td><code>f13</code></td><td>水着ミコト</td><td>—</td><td>氷</td><td>水着巫女</td><td>杖</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f14 水着ティア 氷 水着時魔道士 杖 浜辺の時魔道士"><td><code>f14</code></td><td>水着ティア</td><td>—</td><td>氷</td><td>水着時魔道士</td><td>杖</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f15 水着モルガナ 氷 水着魔道士 杖 浜辺の令嬢魔道士"><td><code>f15</code></td><td>水着モルガナ</td><td>—</td><td>氷</td><td>水着魔道士</td><td>杖</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f16 水着シノブ 氷 水着忍者 短剣 浜辺のくノ一"><td><code>f16</code></td><td>水着シノブ</td><td>—</td><td>氷</td><td>水着忍者</td><td>短剣</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f17 水着セラ 氷 水着聖女 杖 渚の聖女"><td><code>f17</code></td><td>水着セラ</td><td>—</td><td>氷</td><td>水着聖女</td><td>杖</td></tr>
+        <tr data-element="光" data-retired="0" data-search="f18 水着セシル 光 いたずら聖女 杖 浜辺のいたずら聖女"><td><code>f18</code></td><td>水着セシル</td><td>—</td><td>光</td><td>いたずら聖女</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="f19 水着ノワール 闇 水着人形師 針 浜辺の呪い人形師"><td><code>f19</code></td><td>水着ノワール</td><td>—</td><td>闇</td><td>水着人形師</td><td>針</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="f11 ヴァルハルト 炎 緋の竜騎士 槍 緋の竜騎士"><td><code>f11</code></td><td>ヴァルハルト</td><td>—</td><td>炎</td><td>緋の竜騎士</td><td>槍</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="x1 フィン メリオダス 闇 魔剣士 剣 憤怒の隊長"><td><code>x1</code></td><td>フィン</td><td>メリオダス</td><td>闇</td><td>魔剣士</td><td>剣</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="x2 ヴェイン バン 氷 不死の盗賊 短剣 強欲の不死者"><td><code>x2</code></td><td>ヴェイン</td><td>バン</td><td>氷</td><td>不死の盗賊</td><td>短剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="x3 ハール キング 風 妖精王 槍 怠惰の妖精王"><td><code>x3</code></td><td>ハール</td><td>キング</td><td>風</td><td>妖精王</td><td>槍</td></tr>
+        <tr data-element="地" data-retired="0" data-search="x4 ドルカ ディアンヌ 地 巨人族 槌 嫉妬の巨人娘"><td><code>x4</code></td><td>ドルカ</td><td>ディアンヌ</td><td>地</td><td>巨人族</td><td>槌</td></tr>
+        <tr data-element="光" data-retired="0" data-search="x5 ゴーシュ ゴウセル 光 魔人形 弓 色欲の人形"><td><code>x5</code></td><td>ゴーシュ</td><td>ゴウセル</td><td>光</td><td>魔人形</td><td>弓</td></tr>
+        <tr data-element="無" data-retired="0" data-search="x6 エルマ マーリン 無 大魔道士 杖 暴食の大魔道士"><td><code>x6</code></td><td>エルマ</td><td>マーリン</td><td>無</td><td>大魔道士</td><td>杖</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="x7 エスカル エスカノール 炎 太陽騎士 斧 傲慢の太陽騎士"><td><code>x7</code></td><td>エスカル</td><td>エスカノール</td><td>炎</td><td>太陽騎士</td><td>斧</td></tr>
+        <tr data-element="光" data-retired="0" data-search="x8 リオーネ エリザベス 光 姫巫女 杖 癒しの姫巫女"><td><code>x8</code></td><td>リオーネ</td><td>エリザベス</td><td>光</td><td>姫巫女</td><td>杖</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="f20 レイア レイナ 闇 シーフ 短剣 コインのオートスコアラー"><td><code>f20</code></td><td>レイア</td><td>レイナ</td><td>闇</td><td>シーフ</td><td>短剣</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="f21 ファラ ファル 闇 戦士 剣 双剣のオートスコアラー"><td><code>f21</code></td><td>ファラ</td><td>ファル</td><td>闇</td><td>戦士</td><td>剣</td></tr>
+        <tr data-element="地" data-retired="0" data-search="f22 ミカ ミカエ 地 空手家 拳 爪のオートスコアラー"><td><code>f22</code></td><td>ミカ</td><td>ミカエ</td><td>地</td><td>空手家</td><td>拳</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f23 ガリィ ガリ 氷 氷魔導士 杖 水のオートスコアラー"><td><code>f23</code></td><td>ガリィ</td><td>ガリ</td><td>氷</td><td>氷魔導士</td><td>杖</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="f24 カリオストロ カリオ 炎 炎魔導士 杖 炎の錬金術師"><td><code>f24</code></td><td>カリオストロ</td><td>カリオ</td><td>炎</td><td>炎魔導士</td><td>杖</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f25 プレラーティ プレラ 氷 氷魔導士 槌 ハンマーの錬金術師"><td><code>f25</code></td><td>プレラーティ</td><td>プレラ</td><td>氷</td><td>氷魔導士</td><td>槌</td></tr>
+        <tr data-element="雷" data-retired="0" data-search="f26 ガルバン 雷 竜騎士団長 槍 竜騎士団長"><td><code>f26</code></td><td>ガルバン</td><td>—</td><td>雷</td><td>竜騎士団長</td><td>槍</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f27 ナギ 氷 竜墓の巫女 槍 竜墓の巫女"><td><code>f27</code></td><td>ナギ</td><td>—</td><td>氷</td><td>竜墓の巫女</td><td>槍</td></tr>
+        <tr data-element="光" data-retired="0" data-search="f28 セレス 光 復興騎士 剣 復興騎士"><td><code>f28</code></td><td>セレス</td><td>—</td><td>光</td><td>復興騎士</td><td>剣</td></tr>
+        <tr data-element="風" data-retired="0" data-search="f29 レイヴン 風 楔の守り手 剣 楔の守り手"><td><code>f29</code></td><td>レイヴン</td><td>—</td><td>風</td><td>楔の守り手</td><td>剣</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f30 ランスロット 氷 湖の騎士 剣 湖の騎士"><td><code>f30</code></td><td>ランスロット</td><td>—</td><td>氷</td><td>湖の騎士</td><td>剣</td></tr>
+        <tr data-element="炎" data-retired="0" data-search="f31 ガウェイン 炎 太陽の騎士 剣 太陽の騎士"><td><code>f31</code></td><td>ガウェイン</td><td>—</td><td>炎</td><td>太陽の騎士</td><td>剣</td></tr>
+        <tr data-element="氷" data-retired="0" data-search="f32 ミオ 氷 竜墓の射手 弓 竜墓の射手"><td><code>f32</code></td><td>ミオ</td><td>—</td><td>氷</td><td>竜墓の射手</td><td>弓</td></tr>
+        <tr data-element="光" data-retired="0" data-search="f33 セドリック 光 記録守 剣 記録守"><td><code>f33</code></td><td>セドリック</td><td>—</td><td>光</td><td>記録守</td><td>剣</td></tr>
+        <tr data-element="雷" data-retired="0" data-search="f34 テッサ 雷 鐘楼守 弓 鐘楼の見張り"><td><code>f34</code></td><td>テッサ</td><td>—</td><td>雷</td><td>鐘楼守</td><td>弓</td></tr>
+        <tr data-element="雷" data-retired="0" data-search="f35 ヒルダ 雷 鉄狼隊長 剣 鉄狼の元隊長"><td><code>f35</code></td><td>ヒルダ</td><td>—</td><td>雷</td><td>鉄狼隊長</td><td>剣</td></tr>
+        <tr data-element="闇" data-retired="0" data-search="f36 名なしの射手 闇 名なしの射手 弓 帰り道の射手 物語での名乗り：アルノ アルノ"><td><code>f36</code></td><td>名なしの射手<br><span class="subnote">物語での名乗り：アルノ</span></td><td>—</td><td>闇</td><td>名なしの射手</td><td>弓</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p id="char-empty" class="note" style="display:none">該当するキャラがいません。</p>
+  <p class="note">「—」は別名なし（通常名と同じ）。キャラ名は通常名・原作名のどちらの表記でもコマンドとして使えます。キャラIDを直接入力してもOKです。原作名は Settings の <code>dev</code> で切り替わる表示名（dev ON＝原作名／dev OFF＝通常名）。</p>
+  <p class="note">※ ゲンマ（<code>n13</code>）は <code>RETIRED_IDS</code> により引退済みです。取得コマンドで所持状態にはなりますが、編成・図鑑・ストーリー召喚プールからは除外されます。n9 エルンは v1.021 で <code>RETIRED_IDS</code> から解除され正式復活しました（旧名リュカでは取得できません）。</p>
+  <p class="note">※ f36 は物語（Ch23〜）で「アルノ」と名乗りますが、キャラ名データは「名なしの射手」のままです。コマンドは <code>名なしの射手</code> または <code>f36</code> を入力してください（<code>アルノ</code> では反応しません）。</p>
+
   <footer>
-    このページは dev モードのときだけトップページに表示されるコマンドリファレンスです。内容は v1.012.743829 の実装（applyCode / CODE_GRANTS / updateCharField）を元にまとめています。
+    このページは dev モードのときだけトップページに表示されるコマンドリファレンスです。内容は v1.021.847392 の実装（applyCode / CODE_GRANTS / charByAnyName / updateCharField）と DEFAULT_PARTY・DEV_PAIRS・RETIRED_IDS の実データを元にまとめています。
   </footer>
 </main>
+<script>
+(function () {
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#char-table tbody tr'));
+  var search = document.getElementById('char-search');
+  var elem = document.getElementById('char-element');
+  var retired = document.getElementById('char-show-retired');
+  var count = document.getElementById('char-count');
+  var empty = document.getElementById('char-empty');
+  if (!rows.length || !search || !elem || !retired || !count) return;
+  function applyFilter() {
+    var q = (search.value || '').trim().toLowerCase();
+    var terms = q ? q.split(/\s+/) : [];
+    var el = elem.value;
+    var showRetired = retired.checked;
+    var visible = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      var ok = true;
+      if (el && tr.getAttribute('data-element') !== el) ok = false;
+      if (!showRetired && tr.getAttribute('data-retired') === '1') ok = false;
+      if (ok && terms.length) {
+        var hay = (tr.getAttribute('data-search') || '').toLowerCase();
+        for (var t = 0; t < terms.length; t++) {
+          if (hay.indexOf(terms[t]) === -1) { ok = false; break; }
+        }
+      }
+      tr.style.display = ok ? '' : 'none';
+      if (ok) visible++;
+    }
+    count.textContent = visible + ' / ' + rows.length + ' 体';
+    if (empty) empty.style.display = visible === 0 ? '' : 'none';
+  }
+  search.addEventListener('input', applyFilter);
+  elem.addEventListener('change', applyFilter);
+  retired.addEventListener('change', applyFilter);
+  applyFilter();
+})();
+</script>
 </body>
 </html>
