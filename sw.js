@@ -1,5 +1,5 @@
-const CACHE = 'terra-tactics-ex-1.018.492731';
-const BUILD_NO = 1018;
+const CACHE = 'terra-tactics-ex-1.019.615284';
+const BUILD_NO = 1019;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
@@ -40,13 +40,47 @@ self.addEventListener('fetch', (event) => {
     })());
     return;
   }
+  // 1.019 (Pickleが修正): /data/ は絶対に index.html へフォールバックしない（更新瞬間の JSON.parse 失敗＝生キー表示の恒久対策）
+  //   ・.json はクエリ完全一致のキャッシュだけを使い、res.ok かつ Content-Type が JSON のときだけキャッシュする
+  //   ・取得失敗時は Response.error()（HTML を JSON として返さない）
+  if (url.pathname.includes('/data/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      if (url.pathname.endsWith('.json')) {
+        const hit = await cache.match(event.request);
+        if (hit) {
+          const ct = ((hit.headers && hit.headers.get('content-type')) || '').toLowerCase();
+          if (hit.ok && ct.indexOf('json') >= 0) return hit;
+          try { await cache.delete(event.request); } catch (e) {}
+        }
+        try {
+          const res = await fetch(event.request);
+          const ct = ((res.headers && res.headers.get('content-type')) || '').toLowerCase();
+          if (res && res.ok && ct.indexOf('json') >= 0) cache.put(event.request, res.clone());
+          return res;
+        } catch (e) {
+          return Response.error();
+        }
+      }
+      try {
+        const hit = await cache.match(event.request, { ignoreSearch: true });
+        if (hit) return hit;
+        const res = await fetch(event.request);
+        if (res && res.ok) cache.put(event.request, res.clone());
+        return res;
+      } catch (e) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
   event.respondWith((async () => {
     const hit = await caches.match(event.request, { ignoreSearch: true });
     if (hit) return hit;
     try {
       const res = await fetch(event.request);
       const cache = await caches.open(CACHE);
-      cache.put(event.request, res.clone());
+      if (res && res.ok) cache.put(event.request, res.clone());
       return res;
     } catch (e) {
       const idx = await caches.match('./index.html', { ignoreSearch: true });
