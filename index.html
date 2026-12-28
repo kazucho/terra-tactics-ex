@@ -5426,10 +5426,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.021.847392（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.022.391746（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.021.847392';
+        const _I18N_VERSION = '1.022.391746';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5557,7 +5557,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.021.847392';
+        const GAME_VERSION = '1.022.391746';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5566,7 +5566,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1021; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1022; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -26517,8 +26517,18 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                     else if (t.type === 'crestmark') el.innerHTML = `<span style="display:flex;align-items:center;justify-content:center;width:88%;height:88%;border:2px dashed #fbbf24;border-radius:9999px;background:rgba(251,191,36,0.18);color:#fde68a;font-weight:900;font-size:15px;text-shadow:0 1px 3px #000">${tt('紋')}</span>`;
                     else if (t.type === 's3flag') el.innerHTML = `<span style="display:flex;align-items:center;justify-content:center;width:88%;height:88%;border:2px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,0.25);color:#fde68a;font-weight:900;font-size:15px;text-shadow:0 1px 3px #000">${tt(t.label || '旗')}</span>`;
                     else if (t.type === 'guardianmark') el.innerHTML = `<span style="display:flex;align-items:center;justify-content:center;width:88%;height:88%;border:2px dashed #93c5fd;border-radius:9999px;background:rgba(59,130,246,0.18);color:#bfdbfe;font-weight:900;font-size:15px;text-shadow:0 1px 3px #000">${tt('守')}</span>`;
-                    else if (t.type === 'highland') el.innerHTML = `<span style="display:flex;align-items:flex-end;justify-content:flex-start;width:100%;height:100%;font-size:9px;font-weight:900;color:rgba(226,232,240,0.55);text-shadow:0 1px 2px #000;padding:1px 2px;">崖上</span>`;
-                    else if (t.type === 'highland_stairs') el.innerHTML = `<span style="display:flex;align-items:center;justify-content:center;width:88%;height:88%;border:1px dashed #94a3b8;border-radius:6px;background:rgba(30,41,59,0.35);color:#cbd5e1;font-weight:900;font-size:12px;text-shadow:0 1px 2px #000;">階段</span>`;
+                    else if (t.type === 'highland') {
+                        // 1.022 (Pickleが修正): 崖上トーン＋崖下との境界に段差の壁（崖フチ＋濃い影）を描画
+                        const _edgeBot = !isHighlandAt(t.x, t.y + 1) && !isHighlandStairsAt(t.x, t.y + 1);
+                        const _edgeLeft = t.x > 0 && !isHighlandAt(t.x - 1, t.y);
+                        const _edgeRight = t.x < COLS - 1 && !isHighlandAt(t.x + 1, t.y);
+                        const _stairBelow = isHighlandStairsAt(t.x, t.y + 1);
+                        const _edgeStyle = (_edgeBot ? 'border-bottom:4px solid #3f3224;box-shadow:inset 0 -9px 0 rgba(92,72,52,0.88),0 4px 7px rgba(0,0,0,0.68);' : (_stairBelow ? 'border-bottom:2px solid rgba(226,232,240,0.55);' : ''))
+                            + (_edgeLeft ? 'border-left:2px solid rgba(248,250,252,0.38);' : '')
+                            + (_edgeRight ? 'border-right:2px solid rgba(248,250,252,0.38);' : '');
+                        el.innerHTML = `<span style="position:relative;display:flex;align-items:flex-end;justify-content:flex-start;width:100%;height:100%;box-sizing:border-box;background:linear-gradient(180deg,rgba(241,245,249,0.18) 0%,rgba(203,213,225,0.10) 78%,rgba(120,98,74,0.28) 100%);${_edgeStyle}font-size:8px;font-weight:900;color:rgba(241,245,249,0.52);text-shadow:0 1px 2px #000;padding:1px 3px;">${_edgeBot ? '崖' : '崖上'}</span>`;
+                    }
+                    else if (t.type === 'highland_stairs') el.innerHTML = `<span style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:92%;height:96%;box-sizing:border-box;border:2px solid #94a3b8;border-radius:4px;background:repeating-linear-gradient(180deg,#cbd5e1 0px,#cbd5e1 4px,#64748b 4px,#64748b 7px,#334155 7px,#334155 9px);box-shadow:inset 0 2px 0 rgba(255,255,255,0.45),0 2px 5px rgba(0,0,0,0.65);color:#fef08a;font-weight:900;font-size:10px;line-height:1;text-shadow:0 1px 3px #000,0 0 4px #000;"><span>▲</span><span>階段</span></span>`;
                     else el.innerHTML = '';
                 }
                 terrainLayer.appendChild(el);
