@@ -5448,10 +5448,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.029.628473（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.030.481926（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.029.628473';
+        const _I18N_VERSION = '1.030.481926';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5579,7 +5579,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.029.628473';
+        const GAME_VERSION = '1.030.481926';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5588,7 +5588,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1029; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1030; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -7124,7 +7124,7 @@ const SE_AUDIO = {
                 floors: ['grass', 'dungeon', 'ruins', 'dungeon', 'ruins', 'marble'],
                 events: {0: [['L', 's3', 's2651'], ['L', 's1', 's2652'], ['L', 's2', 's6336'], ['L', 's4', 's6337'], ['L', 's3', 's6338'], ['L', 's1', 's2653']], 1: [['L', 's1', 's4854'], ['L', 's4', 's6427'], ['L', 's1', 's4856']], 2: [['L', 's3', 's4857'], ['L', 's4', 's6391'], ['L', 's3', 's6392'], ['L', 's1', 's4858']], 3: [['L', 's2', 's4860'], ['L', 's1', 's4862']], 4: [['E', 'en_valhart', 's2655'], ['L', 's1', 's2656'], ['E', 'en_valhart', 's2657'], ['L', 's3', 's2658'], ['L', 's2', 's2659'], ['L', 's1', 's4864']], 5: [['E', 'en_twin_a', 's5040'], ['E', 'en_twin_b', 's5041'], ['L', 's1', 's6393'], ['E', 'en_twin_a', 's5190'], ['L', 's1', 's6395'], ['LN', 'f11', 's6396'], ['L', 's1', 's6339'], ['LN', 'f11', 's6340'], ['L', 's1', 's6341'], ['LN', 'f11', 's6342'], ['L', 's2', 's5068'], ['L', 's1', 's4866']], 6: [['E', 'en_bahamut', 's2660'], ['L', 's4', 's2661'], ['L', 's3', 's6343'], ['L', 's3', 's10408'], ['L', 's4', 's6438'], ['L', 's3', 's4868'], ['LN', 'f11', 's6439'], ['L', 's2', 's2662'], ['L', 's1', 's2663'], ['LN', 'f11', 's2664'], ['L', 's4', 's5069']]},
                 afterEvents: {
-                    6: [['LN', 'f11', 's6332'], ['L', 's3', 's6333']]
+                    6: [['L', 's2', 's10194'], ['L', 's1', 's10193'], ['L', 's3', 's10192'], ['L', 's4', 's10191'], ['LN', 'f11', 's6332'], ['L', 's3', 's6333'], ['L', 's2', 's10190'], ['L', 's4', 's10189'], ['LN', 'f11', 's10188'], ['L', 's1', 's10187'], ['LN', 'f11', 's10186'], ['L', 's1', 's10185']]
                 },
                 afterSceneBg: {"6": "stage"}
             },
@@ -7144,7 +7144,7 @@ const SE_AUDIO = {
                     5: [['LN', 'f11', 's4883'], ['L', 's3', 's4884'], ['L', 's1', 's4885']]
                 },
                 afterEvents: {
-                    5: [['LN', 'f11', 's6440'], ['LN', 'f26', 's6441']]
+                    5: [['LN', 'f11', 's6440'], ['L', 's1', 's10184'], ['LN', 'f26', 's6441'], ['LN', 'f11', 's10183'], ['LN', 'f26', 's10182'], ['L', 's3', 's10181'], ['LN', 'f26', 's10180'], ['L', 's2', 's10179'], ['L', 's4', 's10178'], ['LN', 'f26', 's10177'], ['L', 's1', 's10176']]
                 },
                 afterSceneBg: {"5": "stage"},
                 waves: [
@@ -7240,7 +7240,7 @@ const SE_AUDIO = {
                     6: [['E', 'en_tombguardian', 's4678'], ['L', 'f27', 's4679'], ['E', 'en_tombguardian', 's4680'], ['L', 's1', 's4681'], ['L', 's1', 's4682'], ['L', 's3', 's5102'], ['L', 's1', 's5104']]
                 },
                 afterEvents: {
-                    6: [['N', '竜墓の守護者', 's6442'], ['L', 's1', 's6443']]
+                    6: [['N', '竜墓の守護者', 's6442'], ['L', 's1', 's6443'], ['L', 'f27', 's10175'], ['L', 's4', 's10174'], ['L', 's3', 's10173'], ['L', 's2', 's10172'], ['LN', 'f11', 's10171'], ['L', 's1', 's10170'], ['L', 'f27', 's10169'], ['L', 's1', 's10168'], ['LN', 'f26', 's10167'], ['L', 's1', 's10166']]
                 },
                 afterSceneBg: {"6": "stage"},
                 waves: [
@@ -7791,7 +7791,7 @@ const SE_AUDIO = {
                 2: [['L', 'f33', 's7045'], ['L', 'n4', 's7046'], ['L', 's1', 's7047']],
                 3: [['L', 'f33', 's7064']],
                 4: [['L', 'f33', 's7075'], ['L', 'n4', 's7076'], ['L', 's1', 's7077']],
-                5: [['L', 'f33', 's7085'], ['L', 'n4', 's7086'], ['L', 'f33', 's7087'], ['L', 's1', 's7088']]
+                5: [['L', 'f33', 's7085'], ['L', 's1', 's10165'], ['L', 'n4', 's7086'], ['L', 'f33', 's7087'], ['L', 'f33', 's10164'], ['L', 's1', 's7088'], ['L', 'f33', 's7090'], ['L', 'f33', 's7092'], ['L', 'n4', 's10163'], ['L', 's1', 's7093']]
             },
             afterSceneBg: {"0": "wave_ch28_w1", "1": "wave_ch28_w6", "2": "wave_ch28_w2", "3": "intro_ch17", "4": "wave_ch32_w3", "5": "wave_ch28_w5"},
             waves: [
@@ -7842,7 +7842,7 @@ const SE_AUDIO = {
                 5: ['f34', 'f33']
             },
             events: {0: [['L', 'n4', 's7100'], ['L', 's4', 's7101'], ['L', 's2', 's10396'], ['L', 'n4', 's7102'], ['L', 's1', 's7103']], 1: [['L', 'f34', 's7120'], ['L', 's1', 's7121'], ['L', 'f34', 's7122'], ['L', 's2', 's7124'], ['L', 'f34', 's7125']], 2: [['L', 'f34', 's7140'], ['L', 's3', 's10395'], ['L', 's4', 's7143'], ['L', 's1', 's7141']], 3: [['L', 'f34', 's7150'], ['L', 'f34', 's7154'], ['L', 'f33', 's7151'], ['L', 's1', 's7152']], 4: [['L', 's4', 's7160'], ['L', 's3', 's7162'], ['L', 's1', 's7161']], 5: [['L', 's4', 's7170'], ['L', 's3', 's7172'], ['L', 's1', 's7171']]},
-            afterEvents: {0: [['L', 's4', 's7115'], ['L', 'n4', 's7116'], ['L', 'f33', 's7118']], 1: [['L', 'f34', 's7128'], ['L', 'f34', 's7130']], 2: [['L', 's2', 's10394'], ['L', 'f34', 's7145'], ['L', 'f33', 's7147']], 3: [['L', 'f34', 's7155']], 4: [['L', 's2', 's10393'], ['L', 'f34', 's7164'], ['L', 's1', 's7165']], 5: [['L', 'f34', 's7174'], ['L', 'f34', 's7180'], ['L', 's1', 's7175'], ['L', 'f34', 's7176']]},
+            afterEvents: {0: [['L', 's4', 's7115'], ['L', 'n4', 's7116'], ['L', 'f33', 's7118']], 1: [['L', 'f34', 's7128'], ['L', 'f34', 's7130']], 2: [['L', 's2', 's10394'], ['L', 'f34', 's7145'], ['L', 'f33', 's7147']], 3: [['L', 'f34', 's7155']], 4: [['L', 's2', 's10393'], ['L', 'f34', 's7164'], ['L', 's1', 's7165']], 5: [['L', 'f34', 's7174'], ['L', 's1', 's7175'], ['L', 'f34', 's7180'], ['L', 'f33', 's10162'], ['L', 'f34', 's10161'], ['L', 's2', 's10160'], ['L', 'n4', 's7177'], ['L', 's4', 's10159'], ['L', 'f34', 's7176'], ['L', 's1', 's7183'], ['L', 's2', 's10158']]},
             afterSceneBg: {"0": "wave_ch25_w3", "1": "wave_ch17_w5", "2": "wave_ch17_w4", "3": "wave_ch20_w3", "4": "wave_ch28_w2", "5": "wave_ch25_w5"},
             waves: [
                 {'board': [8, 10], 'title': '名前を忘れる街', 'enemies': [{'id': 'ch10w1e0', 'presetArt': 'en_copyist', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名簿の写し手', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 2100, 'hp': 2100, 'atk': 232, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch10w1e1', 'presetArt': 'en_golem', 'cutinTheme': 'violet', 'skillName': '守りの拳', 'name': '鐘楼の守り像', 'weapon': 'sword', 'icon': '', 'element': 'earth', 'size': 1, 'maxHp': 2200, 'hp': 2200, 'atk': 232, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch10w1e2', 'presetArt': 'en_copyist', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名簿の写し手', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 2300, 'hp': 2300, 'atk': 232, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch10w1e3', 'presetArt': 'en_golem', 'cutinTheme': 'violet', 'skillName': '守りの拳', 'name': '鐘楼の守り像', 'weapon': 'sword', 'icon': '', 'element': 'earth', 'size': 1, 'maxHp': 2100, 'hp': 2100, 'atk': 232, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch10w1e4', 'presetArt': 'en_copyist', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名簿の写し手', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 2200, 'hp': 2200, 'atk': 232, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'adjacent', 'statusResist': 0.1}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
@@ -7918,7 +7918,7 @@ const SE_AUDIO = {
                 5: ['f34', 'f33']
             },
             events: {0: [['L', 'n4', 's7400'], ['L', 's4', 's7401'], ['L', 'f34', 's7403'], ['L', 'f34', 's7410'], ['L', 's2', 's7404'], ['L', 's1', 's7402']], 1: [['L', 's2', 's7420'], ['L', 's4', 's7421'], ['L', 's4', 's7423'], ['L', 's1', 's7422']], 2: [['L', 'n4', 's7430'], ['L', 's4', 's10390'], ['L', 's1', 's7431']], 3: [['L', 'p1', 's7440'], ['L', 's3', 's7441']], 4: [['L', 's2', 's7450'], ['L', 'n4', 's7451'], ['L', 's4', 's7454'], ['L', 's1', 's7452']], 5: [['E', 'en_nameshadow', 's7465'], ['L', 's1', 's7466']]},
-            afterEvents: {0: [['L', 's2', 's10387'], ['L', 'n4', 's7414'], ['L', 'f34', 's7416']], 1: [['L', 'f34', 's7425']], 2: [['L', 'f33', 's7434'], ['L', 'n4', 's7435'], ['L', 'n4', 's7436'], ['L', 's1', 's7437']], 3: [['L', 'f33', 's7445'], ['L', 'n4', 's7446']], 4: [['L', 's2', 's10389'], ['L', 's1', 's7457'], ['L', 'n4', 's7458']], 5: [['L', 's3', 's10388'], ['L', 'f33', 's7470'], ['L', 's2', 's7472'], ['L', 's1', 's7471']]},
+            afterEvents: {0: [['L', 's2', 's10387'], ['L', 'n4', 's7414'], ['L', 'f34', 's7416']], 1: [['L', 'f34', 's7425']], 2: [['L', 'f33', 's7434'], ['L', 'n4', 's7435'], ['L', 'n4', 's7436'], ['L', 's1', 's7437']], 3: [['L', 'f33', 's7445'], ['L', 'n4', 's7446']], 4: [['L', 's2', 's10389'], ['L', 's1', 's7457'], ['L', 'n4', 's7458']], 5: [['L', 's3', 's10388'], ['L', 'f33', 's10157'], ['L', 'f33', 's7470'], ['L', 'f34', 's10156'], ['L', 's4', 's10155'], ['L', 's2', 's7472'], ['L', 's1', 's7471'], ['L', 's3', 's10154'], ['L', 'f33', 's10153'], ['L', 's2', 's10152']]},
             afterSceneBg: {"0": "wave_ch29_w1", "1": "wave_ch29_w2", "2": "wave_ch29_w4", "3": "wave_ch28_w1", "4": "wave_ch29_w5", "5": "wave_ch29_w3"},
             waves: [
                 {'board': [8, 10], 'title': '禁書庫の扉', 'enemies': [{'id': 'ch13w1e0', 'presetArt': 'en_copyist', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名簿の写し手', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 2760, 'hp': 2760, 'atk': 250, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch13w1e1', 'presetArt': 'en_golem', 'cutinTheme': 'violet', 'skillName': '守りの拳', 'name': '書庫の守り像', 'weapon': 'sword', 'icon': '', 'element': 'earth', 'size': 1, 'maxHp': 2860, 'hp': 2860, 'atk': 250, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch13w1e2', 'presetArt': 'en_copyist', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名簿の写し手', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 2960, 'hp': 2960, 'atk': 250, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch13w1e3', 'presetArt': 'en_golem', 'cutinTheme': 'violet', 'skillName': '守りの拳', 'name': '書庫の守り像', 'weapon': 'sword', 'icon': '', 'element': 'earth', 'size': 1, 'maxHp': 2760, 'hp': 2760, 'atk': 250, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch13w1e4', 'presetArt': 'en_copyist', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名簿の写し手', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 2860, 'hp': 2860, 'atk': 250, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'range2', 'statusResist': 0.1}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
@@ -7944,7 +7944,7 @@ const SE_AUDIO = {
                 5: ['f11', 'f26']
             },
             events: {0: [['L', 's1', 's7500'], ['L', 's4', 's7503'], ['L', 'f26', 's7501'], ['L', 's2', 's7511'], ['L', 's3', 's7513'], ['L', 's1', 's7502']], 1: [['L', 'f33', 's7520'], ['L', 's4', 's7522'], ['L', 's1', 's7521']], 2: [['L', 'n4', 's7530'], ['L', 'n4', 's10386'], ['L', 's4', 's7533'], ['L', 'f26', 's7531'], ['L', 'f26', 's7532']], 3: [['L', 'f11', 's7550'], ['L', 's1', 's7551']], 4: [['L', 's1', 's7560']], 5: [['L', 'f11', 's7570'], ['L', 's1', 's7571']]},
-            afterEvents: {0: [['L', 'f11', 's10384'], ['L', 'f26', 's7514']], 1: [['L', 'f33', 's7524']], 2: [['L', 's4', 's10385'], ['L', 'f11', 's7540']], 3: [['L', 'f11', 's7554']], 4: [['L', 'f11', 's7563'], ['L', 's1', 's7564']], 5: [['L', 'f26', 's7574'], ['L', 'n4', 's7575'], ['L', 's1', 's7576']]},
+            afterEvents: {0: [['L', 'f11', 's10384'], ['L', 'f26', 's7514']], 1: [['L', 'f33', 's7524']], 2: [['L', 's4', 's10385'], ['L', 'f11', 's7540']], 3: [['L', 'f11', 's7554']], 4: [['L', 'f11', 's7563'], ['L', 's1', 's7564']], 5: [['L', 's1', 's10151'], ['L', 'f11', 's10150'], ['L', 'f26', 's10149'], ['L', 's1', 's10148'], ['L', 'f26', 's7574'], ['L', 'f26', 's10147'], ['L', 'f11', 's10146'], ['L', 'n4', 's7575'], ['L', 'f11', 's7581'], ['L', 's1', 's7576'], ['L', 's1', 's10145']]},
             afterSceneBg: {"0": "wave_ch25_w6", "1": "wave_ch20_w5", "2": "wave_ch24_w2", "3": "wave_ch24_w4", "4": "wave_ch24_w3", "5": "intro_ch22"},
             waves: [
                 {'board': [8, 10], 'title': '崩れた城門', 'enemies': [{'id': 'ch14w1e0', 'presetArt': 'en_remnantknight', 'cutinTheme': 'violet', 'skillName': '残響の剣', 'name': '旧円卓の残響', 'weapon': 'sword', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 2980, 'hp': 2980, 'atk': 256, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch14w1e1', 'presetArt': 'en_dragonsoul', 'cutinTheme': 'violet', 'skillName': '残滓の爪', 'name': '残滓', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 3080, 'hp': 3080, 'atk': 256, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch14w1e2', 'presetArt': 'en_remnantknight', 'cutinTheme': 'violet', 'skillName': '残響の剣', 'name': '旧円卓の残響', 'weapon': 'sword', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 3180, 'hp': 3180, 'atk': 256, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'adjacent', 'statusResist': 0.1}, {'id': 'ch14w1e3', 'presetArt': 'en_dragonsoul', 'cutinTheme': 'violet', 'skillName': '残滓の爪', 'name': '残滓', 'weapon': 'dagger', 'icon': '', 'element': 'wind', 'size': 1, 'maxHp': 2980, 'hp': 2980, 'atk': 256, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch14w1e4', 'presetArt': 'en_remnantknight', 'cutinTheme': 'violet', 'skillName': '残響の剣', 'name': '旧円卓の残響', 'weapon': 'sword', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 3080, 'hp': 3080, 'atk': 256, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'adjacent', 'statusResist': 0.1}], 'terrain': [{'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}]},
@@ -7970,7 +7970,7 @@ const SE_AUDIO = {
                 5: ['f34', 'f36', 'f11']
             },
             events: {0: [['L', 'f34', 's7600'], ['L', 's4', 's7601'], ['L', 'f35', 's7607'], ['L', 's3', 's7608'], ['L', 's2', 's7609'], ['L', 's1', 's7602']], 1: [['L', 'n4', 's7618'], ['L', 's4', 's7622'], ['L', 's1', 's7619']], 2: [['L', 'f36', 's7630'], ['L', 's3', 's10382'], ['L', 's4', 's7635'], ['L', 'f35', 's7637'], ['L', 's1', 's7631']], 3: [['L', 'f34', 's7643'], ['L', 'f34', 's7646'], ['L', 'f36', 's7645'], ['L', 's4', 's7647'], ['L', 's1', 's7644']], 4: [['E', 'en_guardianremnant', 's7653'], ['L', 'n4', 's7654'], ['L', 's4', 's7658'], ['L', 's1', 's7655']], 5: [['L', 'f34', 's7666'], ['L', 'f36', 's7667'], ['L', 's4', 's7670'], ['L', 'f11', 's7671'], ['L', 's1', 's7668']]},
-            afterEvents: {0: [['L', 's4', 's7615']], 1: [['L', 's2', 's10383'], ['L', 'f36', 's7623'], ['L', 'f34', 's7628']], 2: [['L', 's2', 's7638'], ['L', 'f36', 's7639']], 3: [['L', 'f35', 's10381'], ['L', 'f36', 's7649'], ['L', 'f35', 's7651']], 4: [['L', 'f36', 's7660'], ['L', 's1', 's7661']], 5: [['E', 'en_guardianremnant', 's7672'], ['L', 's3', 's7675'], ['L', 's2', 's7677'], ['L', 's1', 's7673']]},
+            afterEvents: {0: [['L', 's4', 's7615']], 1: [['L', 's2', 's10383'], ['L', 'f36', 's7623'], ['L', 'f34', 's7628']], 2: [['L', 's2', 's7638'], ['L', 'f36', 's7639']], 3: [['L', 'f35', 's10381'], ['L', 'f36', 's7649'], ['L', 'f35', 's7651']], 4: [['L', 'f36', 's7660'], ['L', 's1', 's7661']], 5: [['E', 'en_guardianremnant', 's10144'], ['E', 'en_guardianremnant', 's7672'], ['L', 's1', 's10143'], ['E', 'en_guardianremnant', 's10142'], ['L', 's3', 's7675'], ['L', 'f36', 's7676'], ['L', 's2', 's7677'], ['L', 'f36', 's10141'], ['L', 's1', 's7673'], ['L', 'n4', 's10140'], ['L', 'f11', 's10139'], ['L', 'f36', 's10138']]},
             afterSceneBg: {"0": "wave_ch27_w1", "1": "wave_ch27_w2", "2": "wave_ch25_w3", "3": "wave_ch32_w1", "4": "wave_ch22_w1", "5": "wave_ch27_w3"},
             waves: [
                 {'board': [8, 10], 'title': '竜墓の底への道', 'enemies': [{'id': 'ch15w1e0', 'presetArt': 'en_nameshadow', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名喰いの影', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 3200, 'hp': 3200, 'atk': 262, 'cdMax': 2, 'cd': 2, 'x': 1, 'y': 2, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch15w1e1', 'presetArt': 'en_mistcopy', 'cutinTheme': 'violet', 'skillName': '霧の爪', 'name': '霧の写し手', 'weapon': 'staff', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 3300, 'hp': 3300, 'atk': 262, 'cdMax': 2, 'cd': 2, 'x': 3, 'y': 1, 'pattern': 'around', 'statusResist': 0.1}, {'id': 'ch15w1e2', 'presetArt': 'en_nameshadow', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名喰いの影', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 3400, 'hp': 3400, 'atk': 262, 'cdMax': 2, 'cd': 2, 'x': 5, 'y': 2, 'pattern': 'range2', 'statusResist': 0.1}, {'id': 'ch15w1e3', 'presetArt': 'en_mistcopy', 'cutinTheme': 'violet', 'skillName': '霧の爪', 'name': '霧の写し手', 'weapon': 'staff', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 3200, 'hp': 3200, 'atk': 262, 'cdMax': 2, 'cd': 2, 'x': 6, 'y': 3, 'pattern': 'around', 'statusResist': 0.1}, {'id': 'ch15w1e4', 'presetArt': 'en_nameshadow', 'cutinTheme': 'violet', 'skillName': '名喰い', 'name': '名喰いの影', 'weapon': 'dagger', 'icon': '', 'element': 'dark', 'size': 1, 'maxHp': 3300, 'hp': 3300, 'atk': 262, 'cdMax': 2, 'cd': 2, 'x': 2, 'y': 4, 'pattern': 'range2', 'statusResist': 0.1}], 'terrain': [{'type': 'namelamp', 'x': 1, 'y': 6, 'hp': 3}, {'type': 'namelamp', 'x': 6, 'y': 6, 'hp': 3}, {'type': 'rock', 'x': 0, 'y': 5}, {'type': 'rock', 'x': 7, 'y': 5}, {'type': 'spring', 'x': 3, 'y': 8}, {'type': 'spring', 'x': 4, 'y': 8}], 's2Gimmick': {'kind': 'lampFinal'}},
