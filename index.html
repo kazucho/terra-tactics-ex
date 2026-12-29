@@ -154,33 +154,6 @@
             animation: dangerPulse 1.3s infinite ease-in-out;
             z-index: 6;
         }
-        /* 1.023: Ch23 鉄壁（盾壁）——盾役が2体以上並ぶ縦列の淡い青の帯。判定・乱数には影響しない表示のみ */
-        .shield-wall-column {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            background: linear-gradient(180deg, rgba(96, 165, 250, 0.05) 0%, rgba(96, 165, 250, 0.2) 70%, rgba(59, 130, 246, 0.28) 100%);
-            border-left: 2px solid rgba(125, 211, 252, 0.7);
-            border-right: 2px solid rgba(125, 211, 252, 0.7);
-            box-sizing: border-box;
-            pointer-events: none;
-            z-index: 1;
-            animation: shieldWallPulse 1.8s infinite ease-in-out;
-        }
-        .shield-wall-column .shield-wall-tag {
-            position: absolute;
-            top: 2px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 8px;
-            line-height: 1;
-            font-weight: 900;
-            letter-spacing: 0.06em;
-            color: #bfdbfe;
-            text-shadow: 0 1px 2px #000, 0 0 4px rgba(30, 64, 175, 0.9);
-            white-space: nowrap;
-        }
-        @keyframes shieldWallPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
         /* チュートリアルの目標マス（緑色＋枠＋配置ゴースト）。ユニット（アイコン）より下に描く */
         .tutorial-frame {
             position: absolute;
@@ -5459,10 +5432,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.026.749152（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.027.853921（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.026.749152';
+        const _I18N_VERSION = '1.027.853921';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5590,7 +5563,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.026.749152';
+        const GAME_VERSION = '1.027.853921';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5599,7 +5572,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1026; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1027; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8195,7 +8168,7 @@ const SE_AUDIO = {
         },
         {
             id: 'ch23', title: "光の王城、最後の試練", introArt: 'intro_ch23',
-            introText: "白亜の光の王城では、盾を重ねる鉄壁の守りが行く手を阻む。シュタルクとザインも駆けつけ、最後の試練に挑む。城の奥で、名なしの射手の名前を映す光が待っている。",
+            introText: "白亜の光の王城では、盾役が動くたび上下に土壁を張り、堅い守りで行く手を阻む。シュタルクとザインも駆けつけ、最後の試練に挑む。城の奥で、名なしの射手の名前を映す光が待っている。",
             endingTitle: "お前が迎えるべき者は、伝承の前にいる",
             endingText: "ルディの鉄壁を越え、七つ目の言葉を受け取った。光の中に名を見つけた射手は、アルノと名乗る。七言が揃い、一行は禁じられた封印門へ向かう。",
             floors: ["marble", "marble", "ruins", "dungeon", "dungeon"],
@@ -10916,19 +10889,42 @@ const SE_AUDIO = {
             });
             return out;
         }
-        // Ch23 鉄壁（盾壁）：同列に盾役（en_stoneknight / en_guardgolem）が2体以上並ぶ列では、正面（下からの攻撃）のダメージが半減する。
-        // 1.023 (Pickleが修正): 発動中の縦列一覧を共通判定 shieldWallColumnXs() に集約し、判定と盤面ハイライト（renderDangerZones）の両方で同じ列を使う。
-        function shieldWallColumnXs() {
-            if (!state || state.chapterIndex !== 22 || state.extra || state.endlessFloor > 0 || state.tutorial) return [];
-            const counts = {};
-            (state.enemies || []).forEach(e => {
-                if (e && e.hp > 0 && (e.presetArt === 'en_stoneknight' || e.presetArt === 'en_guardgolem')) counts[e.x] = (counts[e.x] || 0) + 1;
-            });
-            return Object.keys(counts).filter(k => counts[k] >= 2).map(Number).sort((a, b) => a - b);
+        // 1.027 (Pickleが修正): Ch23 新ギミック「盾役の上下に土壁」。旧・縦列半減＆青枠（1.023〜1.026）は廃止。
+        // 【契約】isCh23ShieldWallBattle() / isCh23ShieldUnit(enemy) / ch23ShieldPlaceWalls(enemy)
+        // 役割：Ch23（通常戦）の盾役（en_stoneknight / en_guardgolem）が敵ターンに移動を終えたとき、その盾の上 (x, y-1) と下 (x, y+size) の空きマスに土壁（type:'wall', element:'earth', hp:3）を張る。
+        // 約束：盤内・既存地形なし・ユニット/随行不在のマスにだけ置く。先にこの盾役が前回張った自分の土壁（_ch23ShieldWallBy === enemy.id）だけを撤去してから張り直す（盤面が埋まらない）。乱数を消費しない。
+        // 呼び出し元：proceedToEnemyTurn の敵フェイズ終了時（moveEnemyAggressively で _ch23WallPending が立った盾役）。
+        function isCh23ShieldWallBattle() {
+            return !!(state && state.chapterIndex === 22 && !state.extra && !(state.endlessFloor > 0) && !state.tutorial);
         }
-        function shieldWallColumnActive(target) {
-            if (!target || state.chapterIndex !== 22) return false;
-            return shieldWallColumnXs().indexOf(target.x) >= 0;
+        function isCh23ShieldUnit(enemy) {
+            if (!enemy || enemy.hp <= 0) return false;
+            return enemy._shieldRole === true || enemy.presetArt === 'en_stoneknight' || enemy.presetArt === 'en_guardgolem';
+        }
+        function ch23ShieldPlaceWalls(enemy) {
+            if (!isCh23ShieldWallBattle() || !isCh23ShieldUnit(enemy)) return 0;
+            if (!Array.isArray(state.terrain)) state.terrain = [];
+            const size = enemy.size || 1;
+            const ownerKey = enemy.id ? String(enemy.id) : '';
+            // 張り替え：前回この盾役が張った自分の土壁だけを撤去する（他の壁・地形には触れない）
+            if (ownerKey) state.terrain = (state.terrain || []).filter(t => !(t && t._ch23ShieldWallBy === ownerKey));
+            const placed = [];
+            for (let dx = 0; dx < size; dx++) {
+                [enemy.y - 1, enemy.y + size].forEach(wy => {
+                    const wx = enemy.x + dx;
+                    if (wx < 0 || wx >= COLS || wy < 0 || wy >= ROWS) return;
+                    if (getTerrainAt(wx, wy)) return; // 岩・泉・石碑・既存の壁など、既存地形には置かない
+                    if (getUnitAt(wx, wy)) return;    // 味方・敵のいるマスには置かない
+                    if (followerAt(wx, wy)) return;   // 随行・人形などのいるマスには置かない
+                    state.terrain.push({ x: wx, y: wy, type: 'wall', element: 'earth', hp: 3, _ch23ShieldWallBy: ownerKey });
+                    placed.push({ x: wx, y: wy });
+                });
+            }
+            if (placed.length) {
+                showFloatingText(enemy.x + size / 2, enemy.y - 0.3, '土壁!', '#d6b47c', '13px', 900);
+                renderTerrain();
+            }
+            return placed.length;
         }
         function attrWallEventAt(rule, turn) {
             if (!rule || turn < 2) return null;
@@ -19384,7 +19380,7 @@ const SE_AUDIO = {
             { const _efc = enemyFullCounterIntercept(target, attacker, amount, cause); if (_efc) return _efc; }
             // 1.025 (Pickleが修正): Ch22 ノクス「転送」の位相ずらし（30%で隣の空きマスへ瞬間移動してダメージ無効・自軍ターン1回まで）
             { const _s3ps = season3PhaseShiftIntercept(target, attacker, amount, cause); if (_s3ps) return _s3ps; }
-            // 1.019 (Pickleが修正): Ch21 崖上（崖上の攻撃側は与ダメージ+15%／近接は崖下へ届かない）／Ch23 鉄壁（同列の盾2体以上で正面からのダメージ半減）
+            // 1.019 (Pickleが修正): Ch21 崖上（崖上の攻撃側は与ダメージ+15%／近接は崖下へ届かない）。※1.027: Ch23旧「鉄壁」の縦列半減処理は撤去（新ギミックは ch23ShieldPlaceWalls の土壁）
             // 1.020 (Pickleが修正): Ch31 W4 崩れを守る古竜（演出戦）は味方の攻撃が1割程度しか通らない
             if (attacker && target && amount > 0 && target._forcedDragon && !state.extra && state.endlessFloor === 0) amount = Math.max(1, Math.round(amount * 0.1));
             if (attacker && target && amount > 0 && hasHighlandTerrain()) {
@@ -19393,12 +19389,6 @@ const SE_AUDIO = {
                     return { dealt: 0, killed: false, evaded: true, absorbed: 0, reacted: false };
                 }
                 if (highlandDamageMult(attacker) !== 1) amount = Math.max(1, Math.round(amount * highlandDamageMult(attacker)));
-            }
-            if (attacker && target && amount > 0 && state.chapterIndex === 22 && !state.extra && state.endlessFloor === 0 && !state.tutorial && (state.enemies || []).includes(target) && (state.allies || []).includes(attacker)) {
-                if (shieldWallColumnActive(target) && attacker.y > target.y) {
-                    amount = Math.max(1, Math.round(amount * 0.5));
-                    showFloatingText(target.x + ((target.size || 1) / 2), target.y - 0.4, '鉄壁', '#93c5fd', '13px', 1200);
-                }
             }
             // 1.025 (Pickleが修正): Ch23 ルディ「絶対守護」の防御UP（buffDefT）は、味方から敵へのダメージを20%軽減する
             if (attacker && target && amount > 0 && (target.buffDefT || 0) > 0 && !isMirrorBattle() && (state.enemies || []).includes(target) && (state.allies || []).includes(attacker)) {
@@ -22745,6 +22735,15 @@ const SE_AUDIO = {
                 }
             }
 
+            // 1.027 (Pickleが修正): Ch23 新ギミック。この敵フェイズで移動を終えた盾役（en_stoneknight / en_guardgolem）が、上下の空きマスに土壁を張る。
+            //   全敵の行動後にまとめて張ることで、張った土壁が同じフェイズの敵の移動・攻撃を邪魔せず、既存の隣接壁攻撃（_adjPreWallsE 対象外）でも壊されない。
+            state.enemies.forEach(e => {
+                if (e && e._ch23WallPending) {
+                    e._ch23WallPending = false;
+                    ch23ShieldPlaceWalls(e);
+                }
+            });
+
             // 1.025 (Pickleが修正): Ch22 ノクス「転送」の集合転送（敵ターン終了時に生存中の敵の仲間をノクスの周囲へ呼び集める）
             await season3GatherTeleport();
             const _s2Result = await s2GimmickEnemyTurnEnd(); // 0.894: 名の灯の攻防・防衛クリア判定
@@ -23027,7 +23026,14 @@ const SE_AUDIO = {
             if (enemy.weapon === 'dagger') return 5;
             return 4;
         }
+        // 1.027 (Pickleが修正): Ch23 新ギミック。盾役が敵ターンに移動を終えたら「移動済み」の印（_ch23WallPending）を立て、
+        //   敵フェイズ終了時に proceedToEnemyTurn が上下へ土壁を張る（ch23ShieldPlaceWalls）。移動できなかった敵（足止め・凍結・魅了）は印を立てない。
         async function moveEnemyAggressively(enemy) {
+            if (enemy._noMove) return;
+            await moveEnemyAggressivelyCore(enemy);
+            if (isCh23ShieldWallBattle() && isCh23ShieldUnit(enemy)) enemy._ch23WallPending = true;
+        }
+        async function moveEnemyAggressivelyCore(enemy) {
             if (enemy._noMove) return;
             const maxSteps = enemyMoveSteps(enemy);
             // 0.964 (Pickleが修正): 名の灯ギミック中は最寄りの生存灯への接近を最優先（挑発・身代わりが無い時のみ）
@@ -27310,19 +27316,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
 
         function renderDangerZones() {
             dangerLayer.innerHTML = '';
-            // 1.023 (Pickleが修正): Ch23 鉄壁（盾壁）が発動している縦列を、淡い青の帯と「鉄壁」ラベルで示す（盾役2体以上の列だけ）
-            try {
-                const _swCols = (typeof shieldWallColumnXs === 'function') ? shieldWallColumnXs() : [];
-                _swCols.forEach(cx => {
-                    const col = document.createElement('div');
-                    col.className = 'shield-wall-column';
-                    col.dataset.shieldCol = String(cx);
-                    col.style.left = `${(cx / COLS) * 100}%`;
-                    col.style.width = `${100 / COLS}%`;
-                    col.innerHTML = `<span class="shield-wall-tag">${tt('鉄壁')}</span>`;
-                    dangerLayer.appendChild(col);
-                });
-            } catch (e) {}
+            // 1.027 (Pickleが修正): Ch23 旧鉄壁の青枠（縦列ハイライト）描画は廃止。
             const seen = new Set();
             state.dangerCells.forEach(c => {
                 const key = `${c.x},${c.y}`;
