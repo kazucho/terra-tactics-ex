@@ -5465,10 +5465,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.032.648192（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.033.394812（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.032.648192';
+        const _I18N_VERSION = '1.033.394812';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5596,7 +5596,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.032.648192';
+        const GAME_VERSION = '1.033.394812';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5605,7 +5605,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1032; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1033; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8110,7 +8110,7 @@ const SE_AUDIO = {
         },
         {
             id: 'ch23', title: "光の王城、最後の試練", introArt: 'intro_ch23',
-            introText: "白亜の光の王城で、ブルーノたちと合流し、ルディの鉄壁の試練に挑む。城の光が、名なしの射手の名前を映し出す。",
+            introText: "白亜の光の王城で、シュタルクたちと合流し、ルディの鉄壁の試練に挑む。城の光が、名なしの射手の名前を映し出す。",
             endingTitle: "お前が迎えるべき者は、伝承の前にいる",
             endingText: "第7の言葉『お前が迎えるべき者は、伝承の前にいる』を受け取り、射手は「アルノ」と名乗った。七言がすべて揃った。",
             floors: ["marble", "marble", "ruins", "dungeon", "dungeon"],
@@ -12833,11 +12833,13 @@ const SE_AUDIO = {
                 if (master && master._stopped) {
                     state._ch8MasterStopped = true;
                     const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
+                    // 1.033 (Pickleが修正): 使者の主（en_messengermaster）は partyConfig に居ない敵なので L() では話者名が空になる。盤上の master（enemy）から名前・アイコンを取る。
+                    const EM = (key) => ({ icon: iconSrcOf(master), name: tt(master.name), text: tk(key) });
                     const bs = master.size || 1;
                     await playStageEventLines([
-                        L('en_messengermaster', 's6227'),
+                        EM('s6227'),
                         L('s1', 's6228'),
-                        L('en_messengermaster', 's6229'),
+                        EM('s6229'),
                         L('f11', 's6230'),
                         { board: { x: master.x + bs / 2, y: master.y + bs / 2 }, text: tk('s6231') }
                     ]);
@@ -13712,7 +13714,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.032.648192')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.033.394812')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
