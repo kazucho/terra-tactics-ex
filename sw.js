@@ -1,5 +1,5 @@
-const CACHE = 'terra-tactics-ex-1.037.419283';
-const BUILD_NO = 1037;
+const CACHE = 'terra-tactics-ex-1.038.222040';
+const BUILD_NO = 1038;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.split('/').pop() === 'sw.js') return; // always network
   if (url.pathname.split('/').pop() === 'homepage.html') return; // official site: never SW-cached, always network
   if (url.pathname.split('/').pop() === 'commands.html') return; // dev commands reference: never SW-cached, always network
-  if (url.pathname.includes('/assets/')) {
+  if (url.pathname.includes('/original_art/')) return; if (url.pathname.includes('/assets/')) {
     event.respondWith((async () => {
       const cache = await caches.open(ASSET_CACHE);
       const hit = await cache.match(event.request);
