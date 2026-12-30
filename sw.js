@@ -1,5 +1,6 @@
-const CACHE = 'terra-tactics-ex-1.047.614283';
-const BUILD_NO = 1047;
+// 1.048 (Pickleが修正): DOT_ART['f37'].icon をクリーム背景の通常絵から本来の通常ドット顔アイコン assets/74b922b184a89bd7.webp へ差し替え
+const CACHE = 'terra-tactics-ex-1.048.200076';
+const BUILD_NO = 1048;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
