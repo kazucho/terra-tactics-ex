@@ -142,7 +142,7 @@
     </table>
   </div>
 
-  <h2 id="all-chars">4. 全キャラ名コマンド一覧（126体）</h2>
+  <h2 id="all-chars">4. 全キャラ名コマンド一覧（127体）</h2>
   <p>Settings の「コード入力」に <code>キャラ名</code>（通常名・原作名どちらでも）または <code>キャラID</code> を入力すると、そのキャラを取得（未所持なら追加、所持済みならメッセージ表示）。後ろに半角スペース区切りで <code>+N</code> / <code>-N</code> / <code>N</code> / <code>dis</code> を付けると、レベル・修練も同時に指定できます（例: <code>モルガナ +6 dis</code> / <code>k12 30</code>）。</p>
   <h3>便利コマンド早見</h3>
   <ul>
@@ -154,7 +154,7 @@
   </ul>
   <p class="note">そのほかのコマンドは上の「1. 基本・救済・モードコマンド」「2. キャラ名コマンド」を参照。</p>
 
-  <h3>キャラ一覧（DEFAULT_PARTY 実データ・v1.021.847392 時点）</h3>
+  <h3>キャラ一覧（DEFAULT_PARTY 実データ・v1.047.614283 時点）</h3>
   <div class="controls">
     <input id="char-search" type="search" placeholder="名前・原作名・ID・ジョブ・属性で絞り込み（例: フリーレン / k12 / 氷 / 魔導士）" aria-label="キャラを絞り込み">
     <select id="char-element" aria-label="属性で絞り込み">
@@ -168,8 +168,8 @@
       <option value="闇">闇</option>
       <option value="無">無</option>
     </select>
-    <label class="chk"><input type="checkbox" id="char-show-retired" checked> 引退キャラ（n13）も表示</label>
-    <span id="char-count" class="count">126 / 126 体</span>
+    <label class="chk"><input type="checkbox" id="char-show-retired" checked> 引退キャラ（n9・n13）も表示</label>
+    <span id="char-count" class="count">127 / 127 体</span>
   </div>
   <div class="tbl">
     <table id="char-table" class="chartbl">
@@ -212,7 +212,7 @@
         <tr data-element="光" data-retired="0" data-search="n7 サクラ 光 空手家 拳 道場の看板娘"><td><code>n7</code></td><td>サクラ</td><td>—</td><td>光</td><td>空手家</td><td>拳</td></tr>
         <tr data-element="地" data-retired="0" data-search="n32 ケヤキ 地 空手家 拳 鬼の師範"><td><code>n32</code></td><td>ケヤキ</td><td>—</td><td>地</td><td>空手家</td><td>拳</td></tr>
         <tr data-element="光" data-retired="0" data-search="n8 セラ 光 聖騎士 剣 暁の聖騎士"><td><code>n8</code></td><td>セラ</td><td>—</td><td>光</td><td>聖騎士</td><td>剣</td></tr>
-        <tr data-element="風" data-retired="0" data-search="n9 エルン 風 竜騎士 槍 帰還の竜騎士 v1.021 で復活（旧名リュカ）"><td><code>n9</code></td><td>エルン<br><span class="subnote">v1.021 で復活（旧名リュカ）</span></td><td>—</td><td>風</td><td>竜騎士</td><td>槍</td></tr>
+        <tr data-element="風" data-retired="1" data-search="n9 リュカ 風 竜騎士 槍 蒼空の竜騎士 引退"><td><code>n9</code></td><td>リュカ <span class="tag-retired">引退</span></td><td>—</td><td>風</td><td>竜騎士</td><td>槍</td></tr>
         <tr data-element="光" data-retired="0" data-search="n10 ミコト 光 召喚士 杖 精霊を呼ぶ巫女"><td><code>n10</code></td><td>ミコト</td><td>—</td><td>光</td><td>召喚士</td><td>杖</td></tr>
         <tr data-element="光" data-retired="0" data-search="n29 幼ミコト 光 見習い巫女 杖 鈴の巫女見習い"><td><code>n29</code></td><td>幼ミコト</td><td>—</td><td>光</td><td>見習い巫女</td><td>杖</td></tr>
         <tr data-element="地" data-retired="0" data-search="n11 ボルグ 地 ドワーフ工兵 槌 戦場の工兵長"><td><code>n11</code></td><td>ボルグ</td><td>—</td><td>地</td><td>ドワーフ工兵</td><td>槌</td></tr>
@@ -301,16 +301,17 @@
         <tr data-element="雷" data-retired="0" data-search="f34 テッサ 雷 鐘楼守 弓 鐘楼の見張り"><td><code>f34</code></td><td>テッサ</td><td>—</td><td>雷</td><td>鐘楼守</td><td>弓</td></tr>
         <tr data-element="雷" data-retired="0" data-search="f35 ヒルダ 雷 鉄狼隊長 剣 鉄狼の元隊長"><td><code>f35</code></td><td>ヒルダ</td><td>—</td><td>雷</td><td>鉄狼隊長</td><td>剣</td></tr>
         <tr data-element="闇" data-retired="0" data-search="f36 名なしの射手 闇 名なしの射手 弓 帰り道の射手 物語での名乗り：アルノ アルノ"><td><code>f36</code></td><td>名なしの射手<br><span class="subnote">物語での名乗り：アルノ</span></td><td>—</td><td>闇</td><td>名なしの射手</td><td>弓</td></tr>
+        <tr data-element="無" data-retired="0" data-search="f37 エルン 無 剣士 剣 点呼の剣士"><td><code>f37</code></td><td>エルン</td><td>—</td><td>無</td><td>剣士</td><td>剣</td></tr>
       </tbody>
     </table>
   </div>
   <p id="char-empty" class="note" style="display:none">該当するキャラがいません。</p>
   <p class="note">「—」は別名なし（通常名と同じ）。キャラ名は通常名・原作名のどちらの表記でもコマンドとして使えます。キャラIDを直接入力してもOKです。原作名は Settings の <code>dev</code> で切り替わる表示名（dev ON＝原作名／dev OFF＝通常名）。</p>
-  <p class="note">※ ゲンマ（<code>n13</code>）は <code>RETIRED_IDS</code> により引退済みです。取得コマンドで所持状態にはなりますが、編成・図鑑・ストーリー召喚プールからは除外されます。n9 エルンは v1.021 で <code>RETIRED_IDS</code> から解除され正式復活しました（旧名リュカでは取得できません）。</p>
+  <p class="note">※ リュカ（<code>n9</code>）とゲンマ（<code>n13</code>）は <code>RETIRED_IDS</code> により引退済みです（v1.047 で n9 を元のリュカに戻して再登録）。コード入力で取得することはできず、図鑑・編成・パーティロード・ストーリー召喚プール・<code>chN</code>・<code>ALL</code> にも出ません。エルンは <code>f37</code>（点呼の剣士）に一本化され、<code>エルン</code> または <code>f37</code> で取得できます。</p>
   <p class="note">※ f36 は物語（Ch23〜）で「アルノ」と名乗りますが、キャラ名データは「名なしの射手」のままです。コマンドは <code>名なしの射手</code> または <code>f36</code> を入力してください（<code>アルノ</code> では反応しません）。</p>
 
   <footer>
-    このページは dev モードのときだけトップページに表示されるコマンドリファレンスです。内容は v1.021.847392 の実装（applyCode / CODE_GRANTS / charByAnyName / updateCharField）と DEFAULT_PARTY・DEV_PAIRS・RETIRED_IDS の実データを元にまとめています。
+    このページは dev モードのときだけトップページに表示されるコマンドリファレンスです。内容は v1.047.614283 の実装（applyCode / CODE_GRANTS / charByAnyName / updateCharField）と DEFAULT_PARTY・DEV_PAIRS・RETIRED_IDS の実データを元にまとめています。
   </footer>
 </main>
 <script>

@@ -1,5 +1,5 @@
-const CACHE = 'terra-tactics-ex-1.046.582914';
-const BUILD_NO = 1046;
+const CACHE = 'terra-tactics-ex-1.047.614283';
+const BUILD_NO = 1047;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
