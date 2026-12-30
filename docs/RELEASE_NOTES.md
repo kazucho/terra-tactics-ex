@@ -1,7 +1,14 @@
+- 1.038 (BUILD 1038): gallery.html 作り直し版（Space版デザイン）差し替え＋sw.js `/original_art/` キャッシュ除外
 - 1.036 (BUILD 1036): エルン（点呼の剣士）入手追加（Chapter 32クリア報酬・既クリア救済、不屈2回）＋原画展 gallery.html 公開
 # PINCER TACTICS Release Notes
 
 - v1.035.284716 (BUILD 1035, 2026-12-30): 進化バルガス (p1) のドット絵 evoFull / evoIcon を差し替え。
+## 1.038.222040（2026-12-30）
+
+- gallery.html を作り直し版（Space版デザイン）へ差し替え（全191点表示）。
+- sw.js で `/original_art/` をキャッシュ除外（常にネットワーク取得）。
+- 版メタデータ: `GAME_VERSION = '1.038.222040'`、`BUILD_NO = 1038`、`_I18N_VERSION = '1.038.222040'`、sw.js `CACHE = 'terra-tactics-ex-1.038.222040'`。
+
 ## 1.037.419283（2026-12-30、Pickleが修正）
 
 - ※この版は公開済みです（木村さんの承認を得て公開しました。2026-12-30 21:55「原画展の原画191点を公開してください」＋4分割zip part1〜4 受領）。
