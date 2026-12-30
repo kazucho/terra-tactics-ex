@@ -5470,10 +5470,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.045.318742（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.046.582913（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.045.318742';
+        const _I18N_VERSION = '1.046.582913';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5603,7 +5603,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.045.318742';
+        const GAME_VERSION = '1.046.582913';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5612,7 +5612,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1045; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1046; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -13766,7 +13766,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.045.318742')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.046.582913')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -21819,9 +21819,11 @@ const SE_AUDIO = {
            （省略時は着地マス中心の十字。ペルシヴァル跳槍カムランのように位置が変わらず
            攻撃範囲が桂馬マスの場合は、攻撃範囲マスを渡す）。
            約束：見た目だけの変更。ダメージ・攻撃範囲・乱数の消費順序と回数を変えない
-           （blunt は FX_ART 画像経路で乱数を使わない）。待ちは飛び立ち＋着地の合計約360ms×fxScale のみで、
+           （blunt は FX_ART 画像経路で乱数を使わない）。
+           1.046 (Pickleが修正)：飛び上がって盤面から完全に消え（visibility='hidden'）、滞空 hangMs=1000×fxScale の間を置いてから
+           着地する（「ズドーン！」）。待ちは飛び立ち outMs(170×fxScale)＋滞空 hangMs(1000×fxScale)＋着地 inMs(190×fxScale) で、
            衝撃波FX（trackBoardFx 登録済み）の完了は待たずに解決へ進み、待ちを二重に積まない。
-           演出OFF（cutinSpeedMode===2）ではアニメーションと待ちを省き、即座に着地位置へ移る。
+           演出OFF（cutinSpeedMode===2）ではアニメーション・滞空・待ちを省き、即座に着地位置へ移る（従来どおり）。
            呼び出し元：freeUnitsAct（f11 ヴァルハルト）／敵ターン跳躍（enemy.leap）／
            executeParticipantSkill（diveLeap パターン：ペルシヴァル跳槍カムラン・天覇ダイブ系、その場跳躍の攻撃モーション）。 */
         async function leapDiveMove(unit, dest, accent, shockCellsOverride) {
@@ -21847,6 +21849,10 @@ const SE_AUDIO = {
                 elOut.classList.add('leap-out');
             }
             await sleep(outMs);
+            // 1.046 (Pickleが修正): 飛び上がり完了で盤面から完全に消し、1秒間（fxScale 比例）の滞空を置いてから着地する
+            if (elOut) elOut.style.visibility = 'hidden';
+            const hangMs = 1000 * fxScale();
+            await sleep(hangMs);
             land();
             const elIn = document.getElementById(unitElId(unit));
             if (elIn) {
