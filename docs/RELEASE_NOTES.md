@@ -1,8 +1,88 @@
+- 1.039 (BUILD 1039): 小説リーダー挿し絵を原画へ差し替え（通常キャラ67点＋幕間並置6点・白背景カード・ネタバレ防止）、1.039公開版（Pickleが修正）
 - 1.038 (BUILD 1038): gallery.html 作り直し版（Space版デザイン）差し替え＋sw.js `/original_art/` キャッシュ除外
 - 1.036 (BUILD 1036): エルン（点呼の剣士）入手追加（Chapter 32クリア報酬・既クリア救済、不屈2回）＋原画展 gallery.html 公開
 # PINCER TACTICS Release Notes
 
 - v1.035.284716 (BUILD 1035, 2026-12-30): 進化バルガス (p1) のドット絵 evoFull / evoIcon を差し替え。
+## 1.039.583924（2026-12-30、Pickleが修正）
+
+- ※この版は公開済みです（木村さんの承認を得て公開しました。2026-12-30 22:28「1.038更新したので、君は1.039になるので確認してお願いね」）。
+- ベース: `main` の公開済み `1.038.222040`（`8de4d12f8762009e00d000321fffc1ddc8146458`）の上に積んだ版（先行の gallery.html Space版・sw.js `/original_art/` 除外・1.038 ノートは保持）。版メタデータ: `GAME_VERSION = '1.039.583924'`、`BUILD_NO = 1039`、`_I18N_VERSION = '1.039.583924'`、sw.js `CACHE = 'terra-tactics-ex-1.039.583924'`。
+- 正本資料: `docs/NOVEL_ILLUSTRATION_ORIGINAL_ART_SORTING.md`（仕分け表119点）・`docs/ORIGINAL_ART_LEDGER.md`（原画台帳191点）・`original_art/`（191点・改名なし）。
+
+## 変更点（小説リーダーの挿し絵を原画へ差し替え）
+
+### 1. 前提と差し替え結果（現行実スロットベース）
+
+- 仕分け表119点は `final_package` §10 の配置案基準のファイル名（`novel_images/ch18_flame_bearer.webp` 等）で、現行 `data/novel_jp.json`（img 155＝file 99・bg 56）の実スロットとは同名31点のみ一致。実スロットへ読み替えて適用した。
+- 現行 file 99点の内訳＝背景・場面 12／敵・ボス（`en_*`）19／通常キャラ立ち絵 68（原画あり67＋エルン1）。**通常キャラ立ち絵はすべて原画へ（67点）**、エルン1・敵版19・背景/場面12は現行維持。幕間の並置6点は新設。
+
+| 区分 | img ブロック | 備考 |
+|---|---:|---|
+| 原画へ差し替え（通常キャラ立ち絵） | 67 | `NOVEL_ART` 64キーの値を `original_art/original_*.webp` へ |
+| 幕間の複数並置（新設） | 6 | `NOVEL_ART` 6キー追加（配列）・原画11枚・キャプション付き |
+| エルン（`ch11_ern.webp`）現行維持 | 1 | 191点に原画なし（通常形態で代用しない） |
+| 敵・ボス（`en_*`）現行維持 | 19 | 双子騎士・鉄狼のドラン・写し手・バハムート等 |
+| 背景（`bg`）現行維持 | 56 | — |
+| 背景・場面ファイル（file）現行維持 | 12 | world_wedge / 章イントロ / 挿し絵png 等 |
+| **合計** | **161** | 1.037 は 155（file 99→105、bg 56）。うち原画表示 73 |
+
+- `NOVEL_ART` 95→101キー（値変更64・配列追加6）。`data/novel_jp.json` は並置6ブロックの追加のみ（既存ブロックの `file` キー不変更）。
+
+### 2. 仕分け表119点の照合結果
+
+- **A 差し替え可 15点 → 14点差し替え・1点該当なし維持**: ch1_kaito→`original_s1_rookie_warrior`／ch1_valhalt→`original_f11_valhart`／ch2_galban→`original_f26_galban`／ch3_nagi→`original_f27_nagi`／ch4_celes→`original_f28_celes`／ch5_raven→`original_f29_raven`／ch6_lancelot→`original_f30_lancelot`／ch6_gawain→`original_f31_gawain`／ch7_mio→`original_f32_mio`／ch7_morgana（＋ch6_morgana）→`original_n4_blackmage`／Ch9 セドリック（実キー `s2_hilda.webp`）→`original_f33_cedric`／Ch10 テッサ（実キー `s2_tessa.webp`、Ch10・Ch20の2ブロック）→`original_f34_tessa`／Ch11 ヒルダ（実キー `ch11_hilda.webp`＋Ch12 `s2_f35.webp`）→`original_f35_hilda`／Ch15 名なしの射手（実キー `s2_archer.webp`、キャプション「名なしの射手」）→`original_f36_namelessarcher`。**No.56 Ch16 `ch16_archer_turns.webp` は現行 Ch16 に該当スロットが無く該当なし・維持**。
+- **B 複数並置 6点 → 全6点新設**（各章「幕間「…」」見出し直後に `img` 追加。camp 背景なし・白背景カード2列）:
+  - 閑話6（Ch6末）「盾と太陽」`interlude6_shield_sun.webp` = `original_p1_knight` ＋ `original_f31_gawain`（バルガスとガウェイン）
+  - 閑話2（Ch7末）「守る矢と跳ぶ槍」`interlude2_arrow_spear.webp` = `original_n2_lancer` ＋ `original_f32_mio`（ペルシヴァルとミオ）
+  - 閑話1（Ch8末）「盾の手入れ」`interlude1_shield_care.webp` = `original_p1_knight`（バルガス）
+  - 閑話3（Ch8末）「名乗り方」`interlude3_twin_names.webp` = `original_f30_lancelot` ＋ `original_f31_gawain`（ランスロットとガウェイン）
+  - 閑話4（Ch11末）「点呼の続き」`interlude4_rollcall.webp` = `original_f35_hilda` ＋ `original_f34_tessa`（ヒルダとテッサ）
+  - 閑話5（Ch13末）「預ける名」`interlude5_entrusted_name.webp` = `original_n4_blackmage` ＋ `original_f33_cedric`（モルガナとセドリック）
+- **C 要本文照合 8点 → 特定7点差し替え・維持1点**（段落番号は `novel_jp.json` の blocks index）:
+  - No.26 Ch8 伝令長 → 本文は「使者の主」（[8:97-100]）。正体は作中でも未開示（[8:130]）で191点に該当原画なし → **現行維持**（`ch8_messengermaster.png`）。
+  - No.63 Ch18 炎の担い手 → レイチェル（[18:5] 魔法ギルドの炎術士・[18:7] 試練の主・[18:93-121] 七領主）→ `original_k6_rachel`。
+  - No.69 Ch20 雷の担い手 → アイリーン（[20:24-25] 玉座のそばのアイリーン）→ `original_k7_eileene`。
+  - No.79 Ch23 鉄壁の騎士 → ルディ（[23:17-18] 名乗り＋挿し絵、五「鉄壁の騎士」[23:157-159]）→ `original_k1_rudy`（開示は同章の名乗り位置）。
+  - No.88 Ch25 酒場の登場者 → メリオダス（[25:35-36]「今は、この酒場の店主だ」）→ `original_x1_sinwrath`。
+  - No.98 Ch28 記録と向き合う登場者 → ゴウセル（[28:34-36] 塔の主）→ `original_x5_sinlust`。
+  - No.101 Ch29 マーリンの対面 → マーリン（[29:73-77]）＋モルガナ（[29:40]）→ `s4_merlin.webp` を `original_x6_singlut` へ（モルガナは ch6/ch7_morgana を `original_n4_blackmage` へ差し替え済み。Ch29 にモルガナの挿し絵スロットはなし）。
+  - No.108 Ch31 名は預かる場面 → 本文は「名は、預かる」を語る憑依されたドラン（[31:167],[31:178]・[31:163]）＋救援のジークフリート（[31:149]）・ルアナ（[31:154-155]）。**憑依ドランは敵版（`en_doran` 系）で原画なし・通常形態（k18）で代用しないため現行維持**。ルアナ `ch31_luana.webp` → `original_n21_pharmacist`。ジークフリートは Ch31 に挿し絵スロットなし。
+- **D 原画なし 90点 → 現行維持**（背景・場面・敵版。敵版を通常形態の原画で代用していない）。
+
+### 3. 描画（白背景・並置・ネタバレ防止）
+
+- `index.html` に `novelArtFigureHtml(b)` を追加（契約コメント付き）し、`openNovelSection` の `img` 描画を置換。`NOVEL_ART[b.file]` が配列なら `.novel-orig-grid`（2列）で横並び、`original_art/` の1枚は `.novel-orig-frame`（白背景カード）、`bg`・`assets/` は従来クラス維持。
+- CSS 追加（小説画面前の専用 `<style>`）: `.novel-orig-frame { display:flex; justify-content:center; align-items:center; }`／`.novel-orig-frame img { display:block; width:auto; max-width:100%; height:auto; max-height:420px; object-fit:contain; background:#fff; padding:8px; border-radius:14px; border:1px solid rgba(255,255,255,0.9); box-shadow:0 4px 18px rgba(0,0,0,0.55); box-sizing:border-box; }`／`.novel-orig-grid { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; justify-items:center; }`／並置内 img max-height 340px／`@media (max-width:420px)` で gap 6px・img max-height 360px・padding 5px・radius 10px（並置内 260px）。
+- ネタバレ防止: 使用原画は**通常原画のみ**（`_evo`/`_swim`/`_skin`/`_aw` 参照0・`DOT_ART` 混入0）。小説リーダーは既存 `novelGateOpen`（`chapterCleared(section.gate)`）で章クリア前は章ごと閲覧不可。名なしの射手は Ch15 でもキャプション「名なしの射手」のまま、モルガナ正式名なし、**キャプション文言は不変更**。原画ファイル名は URL のみで画面表示しない。
+
+### 4. `sw.js`
+
+- 最新 `main`（1.038.222040）の `sw.js` をベースに `CACHE = 'terra-tactics-ex-1.039.583924'`・`BUILD_NO = 1039` の2行のみ更新。`main` 版の `if (url.pathname.includes('/original_art/')) return;`（原画191点・約128MB を SW キャッシュへ溜めない）は維持し二重にしていない。`commands.html` 除外・`/data/` ガード維持。
+
+### 5. 変更ファイル一覧（サイズ・sha256）
+
+| ファイル | 変更前（main 8de4d12f） | 変更後（1.039） | 内容 |
+|---|---:|---:|---|
+| `index.html` | 3,097,567 B | 3,102,068 B（sha256 `e00da62b…05ed`） | 版表記4箇所＋BUILD_NO／NOVEL_ART／`novelArtFigureHtml`／CSS |
+| `sw.js` | 3,644 B | 3,644 B（sha256 `a4bcb46a…9be4`） | CACHE・BUILD_NO の2行のみ |
+| `data/novel_jp.json` | 942,372 B | 942,874 B（sha256 `c0efa9e9…6421`） | 幕間6 img 追加のみ |
+| `docs/RELEASE_NOTES.md` | 311,273 B | 本文に自己ハッシュは含めない | 1.039節を `## 1.038.222040` の直前に追記＋先頭に1.039行（1.038以前は不変更） |
+| `docs/RELEASE_NOTE_1.039.583924.md` | — | 新規 | 本版の詳細ノート |
+
+- 不変更: `data/str_jp.json`・`original_art/`・`gallery.html`・`homepage.html`・`commands.html`・`assets/`。
+
+### 6. 検証（ローカル）
+
+- **QuickJS 構文チェック**: `index.html` インライン `<script>` 2本＋`sw.js` **エラー0**（**`node --check` は未実施**＝Node.js 不在）。
+- `novel_jp.json` パースOK・33セクション・img **161**（file 105・bg 56）・全 img `file` キーが `NOVEL_ART` に存在（欠落0）・`original_art/` 参照 **75箇所**（ユニーク59点）すべて staging に実在（欠落0）・`DOT_ART` 混入 **0**・`_evo`等 0・`NOVEL_ART` 101キー。
+- `<div>` 開閉 **423/423**（main の 420 から +3）。QuickJS 実関数テストで `novelArtFigureHtml` の単独原画／2枚並置／1枚並置／bg／assets の出力と div・figure 開閉一致を確認。`sw.js` は main と1・2行目のみ差分。
+
+### 7. 要確認・申し送り
+
+- 仕分け表119点は §10 配置案基準のため現行実スロットへ読み替えて適用（同名31点のみ一致）。集計は 119点仕分け表ベースと実スロットベースの両方を記載。
+- A 15点目の `ch16_archer_turns` は現行 Ch16 にスロットが無く未実施。Ch31 は憑依ドランが敵版・原画なしのため現行維持（ルアナのみ原画化、ジークフリートはスロットなし）。エルン（`ch11_ern.webp`）は191点に原画なしで現行維持。
+
 ## 1.038.222040（2026-12-30）
 
 - gallery.html を作り直し版（Space版デザイン）へ差し替え（全191点表示）。

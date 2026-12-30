@@ -5470,10 +5470,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.037.419283（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.039.583924（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.037.419283';
+        const _I18N_VERSION = '1.039.583924';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5603,7 +5603,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.037.419283';
+        const GAME_VERSION = '1.039.583924';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5612,7 +5612,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1037; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1039; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -13751,7 +13751,7 @@ const SE_AUDIO = {
            入力：n は章番号（1始まり）。DISCIPLINE_LINE_GATE は キャラID→{台詞index:{until:開示章, alt:差し替えキー}}。
            約束：該当章クリア前はネタバレ無しの文面（bgSafe／alt）を表示し、クリア後に本来の文面へ切り替える。aka/flavor/record は修練クリアかつ reveal 章クリアで表示する。乱数を消費しない。
            呼び出し元：disciplineStoryHtml／disciplineLineSet／disciplineLines。 */
-        const NOVEL_ART = {"world_wedge.webp": "assets/18f0482f612e2b0b.webp", "world_roundtable_hill.webp": "assets/cf7c0593f370572f.webp", "ch1_kaito.webp": "assets/4a3bac6b9352c603.webp", "ch1_valhalt.webp": "assets/5942a367f8e4a653.webp", "ch1_bahamut.webp": "assets/fa67035ba453b05c.webp", "ch2_cave.webp": "assets/8c1a1f70723b06d4.webp", "ch2_galban.webp": "assets/d2adbb5c41ef4f7f.webp", "ch3_intro.webp": "assets/347aac657adc2732.webp", "ch3_twin_white.webp": "assets/5d9303a9d94df0d8.webp", "ch3_nagi.webp": "assets/f15eaa6fbe580e76.webp", "ch3_guardian.webp": "assets/65667a2536d06921.webp", "ch4_intro.webp": "assets/3aad4b1f8e336cea.webp", "ch4_celes.webp": "assets/d643b2277a983ae2.webp", "ch4_heart.webp": "assets/93e757f02547c0f2.webp", "ch5_intro.webp": "assets/0e765080a133e845.webp", "ch5_raven.webp": "assets/e23c156d03eecffb.webp", "ch5_wedgeremnant.webp": "assets/01b5da99b703ed30.webp", "ch6_lancelot.webp": "assets/a6225b2af5b4968e.webp", "ch6_gawain.webp": "assets/fa1941173b3249f6.webp", "ch6_nameshadow.webp": "assets/bffd634045d5072d.webp", "ch6_roundtable_stage.webp": "assets/f9bda413f6f11dff.webp", "ch7_mio.webp": "assets/f66c49344e660d2d.webp", "ch7_morgana.webp": "assets/18a333f7a45db6a9.webp", "ch7_blood_door.webp": "assets/5c9385a6a57e3d2d.webp", "ch7_remnantdragon.webp": "assets/3854b0d6ea636f2f.webp", "ch8_messengermaster.png": "assets/6b6372a766c69b50.png", "ch8_sword_ritual.webp": "assets/43b7d422d28753dd.webp", "ch8_namelessking.png": "assets/55585f8360dc0044.png", "ch8_lake.webp": "assets/2de4e70a39dd2da1.webp", "ch3_twin_black.webp": "assets/f067e3354240e7e8.webp", "s2_hilda.webp": "assets/86c0848c75c8937f.webp", "s2_tessa.webp": "assets/60aea102135a34f7.webp", "s2_f35.webp": "assets/ac115704893bbe8f.webp", "s2_archer.webp": "assets/868e5c59f2bdd05c.webp", "s2_copyist.webp": "assets/89cdf8c2797a1f8b.webp", "s2_furnaceshadow.webp": "assets/619e3f95f95e9377.webp", "s2_ironwolf_heavy.webp": "assets/cba0f7d6f33c02f5.webp", "s2_ironwolf_scout.webp": "assets/a00e867a1aa7e13a.webp", "s2_doran.webp": "assets/5a4a63ca222264c8.webp", "s2_mistcopy.webp": "assets/e24e17c9a1a7d644.webp", "s2_sealresonance.webp": "assets/31fe6052d1b1e007.webp", "s3_frieren.webp": "assets/a25c19e8e0b63220.webp", "s3_fern.webp": "assets/6f081b21dc18443b.webp", "s3_stark.webp": "assets/41520341eabaf3d8.webp", "s4_meliodas.webp": "assets/82105b94eb2cdb7b.webp", "s4_ban.webp": "assets/f0db7fab4bdc398e.webp", "s4_king.webp": "assets/a54a377ce7d6e810.webp", "s4_diane.webp": "assets/516a1fee290a90d8.webp", "s4_gowther.webp": "assets/f2749d1c06a5bb09.webp", "s4_merlin.webp": "assets/4ffd6aadb0495fe2.webp", "s4_escanor.webp": "assets/7e34a0cbc5382b4f.webp", "s4_elizabeth.webp": "assets/7e786ace1be3e62d.webp", "ch1_milia.webp": "assets/27e8e5c7eeadef07.webp", "ch1_suzu.webp": "assets/ca5d8d3f6801ccba.webp", "ch1_ren.webp": "assets/a354e03705e89515.webp", "ch1_twin_white.webp": "assets/5d9303a9d94df0d8.webp", "ch1_twin_black.webp": "assets/f067e3354240e7e8.webp", "ch6_morgana.webp": "assets/18a333f7a45db6a9.webp", "ch6_bargas.webp": "assets/94e50fb059a93346.webp", "ch6_percival.webp": "assets/c3311029d992e31f.webp", "ch11_hilda.webp": "assets/ac115704893bbe8f.webp", "ch11_doran.webp": "assets/5a4a63ca222264c8.webp", "ch11_ern.webp": "assets/78686cdadd049061.webp", "ch17_kris.webp": "assets/1097a0a6722df4be.webp", "ch17_lilim.webp": "assets/3663523f448130c7.webp", "ch17_ver.webp": "assets/914e481405d9a5aa.webp", "ch18_rachel.webp": "assets/e2a9768e886bf027.webp", "ch18_ignis.webp": "assets/4307f8cadb64e38a.webp", "ch19_frieren.webp": "assets/a25c19e8e0b63220.webp", "ch19_fern.webp": "assets/6f081b21dc18443b.webp", "ch19_stark.webp": "assets/41520341eabaf3d8.webp", "ch19_sein.webp": "assets/831c56332babbfda.webp", "ch19_spike.webp": "assets/fec8da84d735e2d0.webp", "ch19_frost.webp": "assets/a5d71e4d3c96791f.webp", "ch19_nixsara.webp": "assets/f260e4ec7ffb173a.webp", "ch20_eileene.webp": "assets/1d1526be7c18c299.webp", "ch20_raiden.webp": "assets/99d57c863cbcb58d.webp", "ch20_leafan.webp": "assets/b36ea941dde5c5a3.webp", "ch21_jave.webp": "assets/c6b3586dc44699bb.webp", "ch21_siegfried.webp": "assets/b6469a5a9c02ff87.webp", "ch21_honoka.webp": "assets/d5aeac7ce3d80799.webp", "ch22_dellons.webp": "assets/557e0dc925a5ce32.webp", "ch22_noa.webp": "assets/918bf22635e3cbab.webp", "ch22_rio.webp": "assets/e800d3d02aa2871d.webp", "ch22_nox.webp": "assets/b5b577a032f332f7.webp", "ch23_rudy.webp": "assets/b234f6f8b019355b.webp", "ch23_mireille.webp": "assets/8f766561a8eaa730.webp", "ch23_cecil.webp": "assets/53521f383bca11b8.webp", "ch23_sera.webp": "assets/4202d9f56a8d07b6.webp", "ch24_sylphiette.webp": "assets/f626fddf8ec37a90.webp", "ch24_petra.webp": "assets/bc78b3aa86925a23.webp", "ch25_himmel.webp": "assets/91291a9b03c0d826.webp", "ch25_bolgan.webp": "assets/4153438d58271e22.webp", "ch25_heiter.webp": "assets/06c9030f0ca6f652.webp", "ch31_luana.webp": "assets/d1d1a8d45b1091f1.webp"};
+        const NOVEL_ART = {"world_wedge.webp": "assets/18f0482f612e2b0b.webp", "world_roundtable_hill.webp": "assets/cf7c0593f370572f.webp", "ch1_kaito.webp": "original_art/original_s1_rookie_warrior.webp", "ch1_valhalt.webp": "original_art/original_f11_valhart.webp", "ch1_bahamut.webp": "assets/fa67035ba453b05c.webp", "ch2_cave.webp": "assets/8c1a1f70723b06d4.webp", "ch2_galban.webp": "original_art/original_f26_galban.webp", "ch3_intro.webp": "assets/347aac657adc2732.webp", "ch3_twin_white.webp": "assets/5d9303a9d94df0d8.webp", "ch3_nagi.webp": "original_art/original_f27_nagi.webp", "ch3_guardian.webp": "assets/65667a2536d06921.webp", "ch4_intro.webp": "assets/3aad4b1f8e336cea.webp", "ch4_celes.webp": "original_art/original_f28_celes.webp", "ch4_heart.webp": "assets/93e757f02547c0f2.webp", "ch5_intro.webp": "assets/0e765080a133e845.webp", "ch5_raven.webp": "original_art/original_f29_raven.webp", "ch5_wedgeremnant.webp": "assets/01b5da99b703ed30.webp", "ch6_lancelot.webp": "original_art/original_f30_lancelot.webp", "ch6_gawain.webp": "original_art/original_f31_gawain.webp", "ch6_nameshadow.webp": "assets/bffd634045d5072d.webp", "ch6_roundtable_stage.webp": "assets/f9bda413f6f11dff.webp", "ch7_mio.webp": "original_art/original_f32_mio.webp", "ch7_morgana.webp": "original_art/original_n4_blackmage.webp", "ch7_blood_door.webp": "assets/5c9385a6a57e3d2d.webp", "ch7_remnantdragon.webp": "assets/3854b0d6ea636f2f.webp", "ch8_messengermaster.png": "assets/6b6372a766c69b50.png", "ch8_sword_ritual.webp": "assets/43b7d422d28753dd.webp", "ch8_namelessking.png": "assets/55585f8360dc0044.png", "ch8_lake.webp": "assets/2de4e70a39dd2da1.webp", "ch3_twin_black.webp": "assets/f067e3354240e7e8.webp", "s2_hilda.webp": "original_art/original_f33_cedric.webp", "s2_tessa.webp": "original_art/original_f34_tessa.webp", "s2_f35.webp": "original_art/original_f35_hilda.webp", "s2_archer.webp": "original_art/original_f36_namelessarcher.webp", "s2_copyist.webp": "assets/89cdf8c2797a1f8b.webp", "s2_furnaceshadow.webp": "assets/619e3f95f95e9377.webp", "s2_ironwolf_heavy.webp": "assets/cba0f7d6f33c02f5.webp", "s2_ironwolf_scout.webp": "assets/a00e867a1aa7e13a.webp", "s2_doran.webp": "assets/5a4a63ca222264c8.webp", "s2_mistcopy.webp": "assets/e24e17c9a1a7d644.webp", "s2_sealresonance.webp": "assets/31fe6052d1b1e007.webp", "s3_frieren.webp": "original_art/original_k12_frieren.webp", "s3_fern.webp": "original_art/original_k13_fern.webp", "s3_stark.webp": "original_art/original_k14_stark.webp", "s4_meliodas.webp": "original_art/original_x1_sinwrath.webp", "s4_ban.webp": "original_art/original_x2_singreed.webp", "s4_king.webp": "original_art/original_x3_sinsloth.webp", "s4_diane.webp": "original_art/original_x4_sinenvy.webp", "s4_gowther.webp": "original_art/original_x5_sinlust.webp", "s4_merlin.webp": "original_art/original_x6_singlut.webp", "s4_escanor.webp": "original_art/original_x7_sinpride.webp", "s4_elizabeth.webp": "original_art/original_x8_elizabeth.webp", "ch1_milia.webp": "original_art/original_s3_rookie_healer.webp", "ch1_suzu.webp": "original_art/original_s2_rookie_scout.webp", "ch1_ren.webp": "original_art/original_s4_rookie_archer.webp", "ch1_twin_white.webp": "assets/5d9303a9d94df0d8.webp", "ch1_twin_black.webp": "assets/f067e3354240e7e8.webp", "ch6_morgana.webp": "original_art/original_n4_blackmage.webp", "ch6_bargas.webp": "original_art/original_p1_knight.webp", "ch6_percival.webp": "original_art/original_n2_lancer.webp", "ch11_hilda.webp": "original_art/original_f35_hilda.webp", "ch11_doran.webp": "assets/5a4a63ca222264c8.webp", "ch11_ern.webp": "assets/78686cdadd049061.webp", "ch17_kris.webp": "original_art/original_k2_kris.webp", "ch17_lilim.webp": "original_art/original_n15_necromancer.webp", "ch17_ver.webp": "original_art/original_n24_soulguide.webp", "ch18_rachel.webp": "original_art/original_k6_rachel.webp", "ch18_ignis.webp": "original_art/original_p3_mage_fire.webp", "ch19_frieren.webp": "original_art/original_k12_frieren.webp", "ch19_fern.webp": "original_art/original_k13_fern.webp", "ch19_stark.webp": "original_art/original_k14_stark.webp", "ch19_sein.webp": "original_art/original_k15_sein.webp", "ch19_spike.webp": "original_art/original_k4_spike.webp", "ch19_frost.webp": "original_art/original_p9_mage_ice.webp", "ch19_nixsara.webp": "original_art/original_n25_twinmage.webp", "ch20_eileene.webp": "original_art/original_k7_eileene.webp", "ch20_raiden.webp": "original_art/original_p4_mage_thunder.webp", "ch20_leafan.webp": "original_art/original_n19_brawler.webp", "ch21_jave.webp": "original_art/original_k5_jave.webp", "ch21_siegfried.webp": "original_art/original_n20_dragonslayer.webp", "ch21_honoka.webp": "original_art/original_p21_honoka.webp", "ch22_dellons.webp": "original_art/original_k3_dellons.webp", "ch22_noa.webp": "original_art/original_n22_gravitymage.webp", "ch22_rio.webp": "original_art/original_p16_gambler.webp", "ch22_nox.webp": "original_art/original_n14_warper.webp", "ch23_rudy.webp": "original_art/original_k1_rudy.webp", "ch23_mireille.webp": "original_art/original_n17_orator.webp", "ch23_cecil.webp": "original_art/original_p5_healer.webp", "ch23_sera.webp": "original_art/original_n8_paladin.webp", "ch24_sylphiette.webp": "original_art/original_p10_mage_wind.webp", "ch24_petra.webp": "original_art/original_p15_mage_earth.webp", "ch25_himmel.webp": "original_art/original_k16_himmel.webp", "ch25_bolgan.webp": "original_art/original_k18_eisen.webp", "ch25_heiter.webp": "original_art/original_k17_heiter.webp", "ch31_luana.webp": "original_art/original_n21_pharmacist.webp", "interlude6_shield_sun.webp": ["original_art/original_p1_knight.webp", "original_art/original_f31_gawain.webp"], "interlude2_arrow_spear.webp": ["original_art/original_n2_lancer.webp", "original_art/original_f32_mio.webp"], "interlude1_shield_care.webp": ["original_art/original_p1_knight.webp"], "interlude3_twin_names.webp": ["original_art/original_f30_lancelot.webp", "original_art/original_f31_gawain.webp"], "interlude4_rollcall.webp": ["original_art/original_f35_hilda.webp", "original_art/original_f34_tessa.webp"], "interlude5_entrusted_name.webp": ["original_art/original_n4_blackmage.webp", "original_art/original_f33_cedric.webp"]};
         // 1.018 Pickleが修正: 約779KBの小説本文（NOVEL_SECTIONS）を data/novel_jp.json へ外出しし、小説画面を開いたときだけ遅延取得する。
         // sw.js のプレキャッシュ（ASSETS）には入れない（初回ロード軽量化のため）。取得・失敗・再試行は ensureNovelLoaded に集約する。
         let NOVEL_SECTIONS = null;
@@ -13765,7 +13765,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.037.419283')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.039.583924')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -13828,6 +13828,29 @@ const SE_AUDIO = {
                 </button>`;
             }).join('');
         }
+        /* 【契約】novelArtFigureHtml(b)（1.039 Pickleが修正）
+           役割：小説リーダーの挿し絵1ブロックを HTML にする。NOVEL_ART[b.file] が配列なら原画の並置（横並びグリッド）、original_art/ の原画は白背景カード（.novel-orig-frame）で表示する。
+           入力：b＝novel_jp.json の img ブロック（{t:'img', bg?|file?, cap}）。bg は STAGE_BG_ART のキー、file は NOVEL_ART のキー（文字列または文字列配列）。
+           約束：原画は白背景のまま角丸カードで表示し、暗い背景で溶けない・枠が浮かない。並置は .novel-orig-grid（スマホ幅は2列・gap縮小）。bg・assets/ の既存挿し絵は従来の見た目（w-full max-h-80 … bg-slate-950/40）を維持する。乱数を消費しない。
+           呼び出し元：openNovelSection。 */
+        function novelArtFigureHtml(b) {
+            const cap = `<figcaption class="text-center text-[11px] text-slate-400 mt-1.5">${novelText(b.cap)}</figcaption>`;
+            const legacy = (src) => `<img src="${src}" alt="" class="w-full max-h-80 object-contain mx-auto rounded-xl border border-slate-600/60 bg-slate-950/40">`;
+            if (b.bg && STAGE_BG_ART[b.bg]) return `<figure class="my-5">${legacy(STAGE_BG_ART[b.bg])}${cap}</figure>`;
+            const art = b.file ? NOVEL_ART[b.file] : null;
+            const list = Array.isArray(art) ? art : (art ? [art] : []);
+            if (!list.length) return `<figure class="my-5">${legacy('')}${cap}</figure>`;
+            const isOrig = (src) => typeof src === 'string' && src.indexOf('original_art/') === 0;
+            if (list.length === 1) {
+                const src = list[0];
+                if (!isOrig(src)) return `<figure class="my-5">${legacy(src)}${cap}</figure>`;
+                return `<figure class="my-5"><div class="novel-orig-frame"><img src="${src}" alt="" loading="lazy"></div>${cap}</figure>`;
+            }
+            const cells = list.map(src => isOrig(src)
+                ? `<div class="novel-orig-frame"><img src="${src}" alt="" loading="lazy"></div>`
+                : legacy(src)).join('');
+            return `<figure class="my-5"><div class="novel-orig-grid">${cells}</div>${cap}</figure>`;
+        }
         async function openNovelSection(idx) { // 1.018 Pickleが修正: 未ロードなら ensureNovelLoaded() を待ってから本文を描画
             if (!Array.isArray(NOVEL_SECTIONS)) {
                 try { await ensureNovelLoaded(); } catch (e) {
@@ -13844,7 +13867,7 @@ const SE_AUDIO = {
             const read = document.getElementById('novel-read');
             list.classList.add('hidden'); read.classList.remove('hidden');
             const body = s.blocks.map(b => b.t === 'img'
-                ? `<figure class="my-5"><img src="${(b.bg && STAGE_BG_ART[b.bg]) || (b.file && NOVEL_ART[b.file]) || ''}" alt="" class="w-full max-h-80 object-contain mx-auto rounded-xl border border-slate-600/60 bg-slate-950/40"><figcaption class="text-center text-[11px] text-slate-400 mt-1.5">${novelText(b.cap)}</figcaption></figure>`
+                ? novelArtFigureHtml(b)
                 : `<p class="my-3 leading-7 text-[15px] text-slate-100 whitespace-pre-line">${novelText(b.text)}</p>`).join('');
             const prev = idx > 0 ? `<button onclick="openNovelSection(${idx - 1})" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">${tk('s6330')}</button>` : '<span></span>';
             const next = (idx < NOVEL_SECTIONS.length - 1 && novelGateOpen(NOVEL_SECTIONS[idx + 1])) ? `<button onclick="openNovelSection(${idx + 1})" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">${tk('s6331')}</button>` : '<span></span>';
@@ -28755,6 +28778,19 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
     </div>
 
 
+    <!-- 1.039 (Pickleが修正): 小説挿し絵の原画表示（白背景カード・並置グリッド）。原画は白背景のまま角丸カード（img の背景 #fff＋余白）で表示し、暗い小説画面で溶けたり枠が浮いたりしないようにする。 -->
+    <style>
+        .novel-orig-frame { display: flex; justify-content: center; align-items: center; }
+        .novel-orig-frame img { display: block; width: auto; max-width: 100%; height: auto; max-height: 420px; object-fit: contain; background: #fff; padding: 8px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 4px 18px rgba(0,0,0,0.55); box-sizing: border-box; }
+        .novel-orig-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; justify-items: center; }
+        .novel-orig-grid .novel-orig-frame { width: 100%; }
+        .novel-orig-grid .novel-orig-frame img { max-height: 340px; }
+        @media (max-width: 420px) {
+            .novel-orig-grid { gap: 6px; }
+            .novel-orig-frame img { max-height: 360px; padding: 5px; border-radius: 10px; }
+            .novel-orig-grid .novel-orig-frame img { max-height: 260px; }
+        }
+    </style>
     <!-- 物語（小説） -->
     <div id="novel-screen" class="fixed inset-0 bg-black/92 backdrop-blur-md z-[85] hidden flex items-center justify-center p-2 sm:p-4" style="background: rgba(0,0,0,0.92);">
         <div class="bg-[#161923] border-2 border-amber-500/60 rounded-2xl max-w-3xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
