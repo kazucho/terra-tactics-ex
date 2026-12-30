@@ -1,9 +1,39 @@
+- 1.040 (BUILD 1040): 敵図鑑（getEnemyCodex）から味方キャラ3体（リオ=gambler／ゴーシュ=sinlust／エルマ=singlut）を除外（Pickleが修正）
 - 1.039 (BUILD 1039): 小説リーダー挿し絵を原画へ差し替え（通常キャラ67点＋幕間並置6点・白背景カード・ネタバレ防止）、1.039公開版（Pickleが修正）
 - 1.038 (BUILD 1038): gallery.html 作り直し版（Space版デザイン）差し替え＋sw.js `/original_art/` キャッシュ除外
 - 1.036 (BUILD 1036): エルン（点呼の剣士）入手追加（Chapter 32クリア報酬・既クリア救済、不屈2回）＋原画展 gallery.html 公開
 # PINCER TACTICS Release Notes
 
 - v1.035.284716 (BUILD 1035, 2026-12-30): 進化バルガス (p1) のドット絵 evoFull / evoIcon を差し替え。
+## 1.040.618429（2026-12-30、Pickleが修正）
+
+- ※この版は公開済みです（木村さんの承認を得て公開。2026-12-30 23:09「`1.040` でこの3つもまとめて除外しておきましょうか？」→「はい」）。
+- ベース: `main` の公開済み `1.039.583924`（`ec86d41a11378043f10e3629ef1ed473ec048a44`）の上に積んだ版。先行コミットなし。
+- 版メタデータ: `GAME_VERSION = '1.040.618429'`、`BUILD_NO = 1040`、`_I18N_VERSION = '1.040.618429'`、`data/novel_jp.json?v=1.040.618429`、sw.js `CACHE = 'terra-tactics-ex-1.040.618429'`・`BUILD_NO = 1040`。
+
+## 変更点（敵図鑑から味方キャラ3体を除外）
+
+- `getEnemyCodex()` の除外セット `_allyArtExclude` に `'gambler'`（p16 リオ）・`'sinlust'`（x5 ゴーシュ／ゴウセル（記憶））・`'singlut'`（x6 エルマ／マーリン（記憶））を追加した。
+  - 背景: `_allyArtExclude` は `getSummonPool()` のキャラを足して味方を除外していたが、`p16` は `getSummonPool()` 側で直接除外、`x5`・`x6` は `LEGEND_IDS` のため `getSummonPool()` から外れており、この3体だけ敵図鑑に表示され得た（Ch22 W4/W5 のリオ、Ch28 W5 のゴウセル（記憶）、Ch29 W5 のマーリン（記憶））。木村さんの実機では Ch22 到達済みのリオのみ見えていた。
+- コードコメントに「1.040 (Pickleが修正)」を明記。
+- `sw.js` は `CACHE`・`BUILD_NO` の2行のみ更新（`/original_art/`・`commands.html`・`homepage.html` 除外、`/data/` ガードはすべて維持）。
+
+## 検証（push 前）
+
+- QuickJS 構文チェック: `index.html` インライン `<script>` 2本＋`sw.js` エラー0（環境に Node.js 不在のため `node --check` は未実施・QuickJS で検証済み）。
+- QuickJS 実関数テスト `getEnemyCodex()`（実データ：`DEFAULT_PARTY`・`WAVES`・`CHAPTERS`・`ENDLESS_*`・`getSummonPool()`）: `gambler` / `sinlust` / `singlut` いずれも **0件**。修正前 `main` は 102件（3件含む）→ 修正後 99件（3件減）。
+- `DEFAULT_PARTY`（127人・presetArt 126種）の全 presetArt のうち敵図鑑に残るもの **0件**。敵図鑑キーが `DEFAULT_PARTY` の id と同名のものも 0件。
+- `<div>` 開閉バランス 423/423（`main` と不変）。`closeSettings`（閉じるボタン）無傷。
+- `ENDLESS_BOSSES`（9体）・`EXTRA_ENDLESS_ENEMIES`（16体）・`ENDLESS_BOSS_GROUPS`（5体）・`ENDLESS_BOSS_VARIANTS`（12キー）に味方 presetArt の混入なし。ただしこれら4つの取り込みループには `_allyArtExclude` 判定が無い（現時点で該当データがないため漏れなし。範囲拡大はせず報告のみ）。
+- 差分: `index.html` は `main` と6箇所（版表記のコメント・`_I18N_VERSION`・`GAME_VERSION`・`BUILD_NO`・`novel_jp.json` URL・`_allyArtExclude`＋コメント1行追加）。`sw.js` は1・2行目のみ。
+
+## 変更ファイル（4ファイル）
+
+- `index.html`
+- `sw.js`
+- `docs/RELEASE_NOTES.md`
+- `docs/RELEASE_NOTE_1.040.618429.md`（新規）
+
 ## 1.039.583924（2026-12-30、Pickleが修正）
 
 - ※この版は公開済みです（木村さんの承認を得て公開しました。2026-12-30 22:28「1.038更新したので、君は1.039になるので確認してお願いね」）。
