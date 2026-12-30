@@ -1,3 +1,4 @@
+- 1.036 (BUILD 1036): エルン（点呼の剣士）入手追加（Chapter 32クリア報酬・既クリア救済、不屈2回）＋原画展 gallery.html 公開
 # PINCER TACTICS Release Notes
 
 - v1.035.284716 (BUILD 1035, 2026-12-30): 進化バルガス (p1) のドット絵 evoFull / evoIcon を差し替え。
