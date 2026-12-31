@@ -5506,10 +5506,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.067.221109（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.068.222730（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.067.221109';
+        const _I18N_VERSION = '1.068.222730';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5639,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.067.221109';
+        const GAME_VERSION = '1.068.222730';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5648,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1067; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1068; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10495,17 +10495,60 @@ const SE_AUDIO = {
             showFloatingText(gridX, gridY, text, color, fontSize, ms);
             return ms;
         }
+        /* 【契約】devBaseName(s) / baseSkinOrigOf(id) / baseCharNameOf(id) / baseCharTitleOf(id) / baseIconOf(id)（1.068 Pickleが修正：ストーリー会話はスキンを無視）
+           役割：ストーリー会話（本編 events／afterEvents／defeatEvents・閑話・修練の台詞）で使う、スキン適用前の素のキャラの名前・称号・アイコンを返す共通口。
+           入力：id＝キャラID（partyConfig の id）。戻り値：baseCharNameOf／baseCharTitleOf＝文字列、baseIconOf＝アイコン画像URI（無ければ空文字）。
+           約束：state.charSkins によるスキン（名前・称号・アイコン）は一切使わない。素の値は各スキンパックの orig（無ければ partyConfig／DEFAULT_PARTY）から取り、
+                 名前モード（state.devNames）を反映する（dev ON＝原作名、dev OFF＝通常名。DEV_PAIRS の完全一致のみ。通常名→原作名の向きだけをここで行い、
+                 原作名→通常名は既存の storyNameModeText が本文と同様に扱う）。f36 は charDisplayName と同じく Ch23 クリア後「アルノ」。
+                 EXTRAコラボ会話（state.extra.extra2Pack あり）は guestDisplayOf が先にステージのスキンを返すため、ここには来ない。
+                 state・c・DEFAULT_PARTY を書き換えない。乱数を消費しない。
+           呼び出し元：guestDisplayOf（本編・閑話・修練）／LN・E・EV フォールバック／disciplineLineSet・discStoryLineObjs ほか修練の会話。 */
+        function devBaseName(s) { if (!s || typeof s !== 'string' || typeof DEV_PAIRS === 'undefined' || !state || !state.devNames) return s; const hit = DEV_PAIRS.find(p => p[0] === s); return hit ? hit[1] : s; }
+        function baseSkinOrigOf(id) {
+            if (typeof SKIN_PACKS === 'undefined' || !SKIN_PACKS) return null;
+            for (const pk of Object.keys(SKIN_PACKS)) {
+                const e = SKIN_PACKS[pk] && SKIN_PACKS[pk].chars && SKIN_PACKS[pk].chars[id];
+                if (e && e.orig) return e.orig;
+            }
+            return null;
+        }
+        function baseCharNameOf(id) {
+            const o = baseSkinOrigOf(id);
+            if (o && o.name) {
+                const nm = devBaseName(o.name);
+                if (id === 'f36' && nm === '名なしの射手' && typeof chapterCleared === 'function' && chapterCleared(23)) return 'アルノ';
+                return nm;
+            }
+            const c = (state && state.partyConfig) ? state.partyConfig.find(p => p.id === id) : null;
+            return c ? charDisplayName(c) : '';
+        }
+        function baseCharTitleOf(id) {
+            const o = baseSkinOrigOf(id);
+            if (o && o.title) return devBaseName(o.title);
+            const c = (state && state.partyConfig) ? state.partyConfig.find(p => p.id === id) : null;
+            return c ? (c.title || '') : '';
+        }
+        function baseIconOf(id) {
+            const c = (state && state.partyConfig) ? state.partyConfig.find(p => p.id === id) : null;
+            if (!c) return '';
+            const a = (typeof PRESET_ART !== 'undefined' && PRESET_ART[c.presetArt]) || {};
+            const _ev = (typeof isEvolved === 'function') && isEvolved(c);
+            const _aw = !!(c.id && a.awFull && (c._forceAw || disciplineClearedOf(charBaseId(c))));
+            return c.customIconData || (_ev && a.evoIcon) || (_aw && a.awIcon) || a.icon || '';
+        }
         /* 【契約】guestDisplayOf(id)
            役割：EXTRA2イベントゲスト（エルフナイン・アクア・ウィズ等）の表示名＋アイコンを解決する共通口。EXTRA2ステージではステージのパックのスキンを常に使い、プレイヤーのパックON/OFFに依存しない。
            入力：id＝ゲストのキャラID。戻り値：{ name, icon }（JP名・アイコンURI）。
-           約束：パックに無いキャラ／EXTRA2外では従来どおり partyConfig の表示（トグル反映）へ戻す。乱数を消費しない。
-           呼び出し元：extra2GuestSupport／extra2YunyunJoin／showWizShop／chooseWizItem。 */
+           約束：パックに無いキャラ／EXTRA2外は従来どおり partyConfig の表示へ戻す。1.068 (Pickleが修正)：EXTRAコラボ（extra2Pack）以外＝本編・閑話・修練の会話では
+                 state.charSkins のスキンを無視し、baseCharNameOf／baseIconOf の素のキャラ名・アイコンを返す（名前モード state.devNames は反映）。
+                 EXTRAコラボ（extra2Pack あり）はそのステージのパックのスキン名・アイコンのまま。乱数を消費しない。
+           呼び出し元：extra2GuestSupport／extra2YunyunJoin／showWizShop／chooseWizItem／本編・閑話・修練の話者バナー。 */
         function guestDisplayOf(id) {
             const sp = state.extra && state.extra.extra2Pack;
             const se = (sp && SKIN_PACKS[sp]) ? SKIN_PACKS[sp].chars[id] : null;
             if (se) return { name: skinValsOf(se).name, icon: (se.art && se.art.icon) || '' };
-            const c = state.partyConfig.find(p => p.id === id);
-            return { name: c ? charDisplayName(c) : '', icon: c ? iconSrcOf(c) : '' };
+            return { name: baseCharNameOf(id), icon: baseIconOf(id) };
         }
         /* 【契約】trigunGuestUnit(charId, ex)
            役割：トライガンの味方ゲスト（ヴァッシュ／メリル／ミリィ／ウルフウッド）を構築する唯一の経路。summonCloneUnit の作法（一意ID＋srcId解決）を踏襲し、ゲストはAI放浪者（free=true）として構築する（v773：参戦キャラは操作不可で、放浪者の共通自律行動 freeUnitsAct で動く）。
@@ -10798,7 +10841,7 @@ const SE_AUDIO = {
             if (!kaito) return false;
             const stage = state._doorStage || 0;
             const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
+            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
             const B = (x, y, key) => ({ board: { x: x + 0.5, y: y - 0.6 }, text: tk(key), color: '#fde68a', size: '16px', minMs: 2600 });
             if (stage === 0) {
                 const front = (state.terrain || []).find(t => t.type === 'doorfront');
@@ -11701,8 +11744,8 @@ const SE_AUDIO = {
         }
         function s4SpecLines(spec) {
             const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
-            const E = (art, key) => { const e = (state.enemies || []).find(x => x.presetArt === art); if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) }; const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null; return c ? { icon: iconSrcOf(c), name: tt(charDisplayName(c)), text: tk(key) } : null; };
+            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
+            const E = (art, key) => { const e = (state.enemies || []).find(x => x.presetArt === art); if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) }; const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null; return c ? { icon: baseIconOf(c.id), name: tt(baseCharNameOf(c.id)), text: tk(key) } : null; };
             const N = (name, key) => ({ icon: '', name: tt(name), text: tk(key) });
             return (spec || []).map(([kind, ref, key, disp]) => {
                 const ln = kind === 'E' ? E(ref, key) : kind === 'LN' ? LN(ref, key) : kind === 'N' ? N(ref, key) : L(ref, key);
@@ -12412,7 +12455,7 @@ const SE_AUDIO = {
             if (!chief || chief.hp > chief.maxHp / 2) return;
             state._ch4ChiefConverted = true;
             const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
+            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
             const E = (art, key) => { const e = state.enemies.find(x => x.presetArt === art); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
             await playStageEventLines([E('en_chief', 's4754'), LN('f11', 's4755'), E('en_chief', 's4756'), L('s1', 's4757'), E('en_chief', 's4758'), E('en_chief', 's5128'), L('s1', 's5129'), E('en_chief', 's5130')].filter(Boolean));
             const ci = state.enemies.indexOf(chief);
@@ -12878,7 +12921,7 @@ const SE_AUDIO = {
                 if (twins.some(t => t._stopped) && !state._ch6Named) {
                     state._ch6Named = true;
                     const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-                    const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
+                    const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
                     const E = (art, key) => { const e = state.enemies.find(x => x.presetArt === art); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
                     await playStageEventLines([E('en_twin_a', 's5235'), E('en_twin_a', 's6386')].filter(Boolean));
                     twins.forEach(t => { t.name = t.presetArt === 'en_twin_a' ? 'ランスロット' : 'ガウェイン'; });
@@ -12934,7 +12977,7 @@ const SE_AUDIO = {
                         state._twinWithdrawn = true;
                         const wkeys = { 2: ['s5023', 's5024', 's5025'], 3: ['s5030', 's5031', 's5032'], 4: ['s5037', 's5038', 's5039'] }[state.chapterIndex] || [];
                         const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-                        const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; }; // v811: 撤退後のヴァルハルト行用
+                        const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; }; // v811: 撤退後のヴァルハルト行用
                         const E = (art, key) => { const e = state.enemies.find(x => x.presetArt === art); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
                         const lines = state.chapterIndex === 2
                             ? [E('en_twin_b', wkeys[0]), E('en_twin_a', 's5048'), E('en_twin_b', 's5049'), E('en_twin_a', wkeys[1]), L('s1', wkeys[2])]
@@ -13002,7 +13045,7 @@ const SE_AUDIO = {
                 state._ch4Ended = true;
                 const hx = heart.x + ((heart.size || 1) - 1) / 2, hy = heart.y;
                 const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-                const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
+                const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
                 await playStageEventLines([L('s1', 's4761'), L('s3', 's5137'), { board: { x: hx, y: hy - 0.6 }, text: tk('s5138'), color: '#fde68a', size: '16px', minMs: 2600 }, LN('f11', 's5139'), L('s1', 's5140'), { board: { x: hx, y: hy - 0.6 }, text: tk('s4762'), color: '#e2e8f0', size: '16px', minMs: 2600 }]);
                 heart.presetArt = 'en_bahamut'; heart.name = 'バハムート'; heart.tint = 'brightness(1.2) saturate(1.25)';
                 renderUnits();
@@ -13021,7 +13064,7 @@ const SE_AUDIO = {
                 state._ch5Ended = true;
                 const bx = boss.x + ((boss.size || 1) - 1) / 2, by = boss.y;
                 const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-                const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
+                const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
                 await playStageEventLines([L('s1', 's4969'), { board: { x: bx, y: by - 0.6 }, text: tk('s4970'), color: '#e2e8f0', size: '16px', minMs: 2600 }, L('f29', 's5174'), L('s3', 's4971'), L('f29', 's4972'), L('s1', 's4973'), L('f29', 's5175'), L('s1', 's5176'), L('f29', 's5177'), L('s1', 's5178'), L('s1', 's5179'), L('f29', 's5181'), LN('f27', 's5182'), LN('f11', 's4974'), LN('f11', 's5207'), L('s1', 's6433')]); // v811: 章末、ヴァルハルトの約束
                 state.enemies = state.enemies.filter(e => e._folView);
                 renderUnits(); renderPartyBar();
@@ -13194,7 +13237,7 @@ const SE_AUDIO = {
             state._ch2Persuaded = true;
             const bx = boss.x + ((boss.size || 1) - 1) / 2, by = boss.y;
             const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
+            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
             const E = (art, key) => { const e = state.enemies.find(x => x.presetArt === art); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
             const _ch2Actor = [LN('f11', 's4665'), LN('f11', 's4666'), LN('f11', 's4667')]; // v782: 説得の語り手は常にヴァルハルト本人（編成本人またはゲスト本人）
             await playStageEventLines([E('en_galban_aw', 's3317'), _ch2Actor[0], E('en_galban_aw', 's3319'), _ch2Actor[1], L('s3', 's3321'), E('en_galban_aw', 's3322'), { board: { x: bx, y: by - 0.6 }, text: tk('s3267'), color: '#e2e8f0', size: '16px', minMs: 3000 }].filter(Boolean));
@@ -13312,9 +13355,9 @@ const SE_AUDIO = {
         async function storyEventSupport() {
             if (state.extra || state.endlessFloor > 0 || state.tutorial) return;
             const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
+            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
             // 1.019 (Pickleが修正): 盤上に居ない領主（同 WAVE の会話にだけ出る例: Ch17 W4 クリス）は、同じ presetArt のキャラ（DEFAULT_PARTY）で表示する
-            const E = (art, key) => { const e = state.enemies.find(x => x.presetArt === art); if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) }; const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null; return c ? { icon: iconSrcOf(c), name: tt(charDisplayName(c)), text: tk(key) } : null; };
+            const E = (art, key) => { const e = state.enemies.find(x => x.presetArt === art); if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) }; const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null; return c ? { icon: baseIconOf(c.id), name: tt(baseCharNameOf(c.id)), text: tk(key) } : null; };
             // v799: Chapter 3 WAVE6。WAVE4の約束とWAVE5の蟲母鎮圧を受け、ナギ参戦／案内の理由を明示する。
             if (state.chapterIndex === 2 && state.waveIndex === 5) {
                 const guestNagi = state.allies.some(a => a._allyGuest && charBaseId(a) === 'f27');
@@ -13358,7 +13401,7 @@ const SE_AUDIO = {
                 const e = state.enemies.find(x => x.presetArt === art);
                 if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) };
                 const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null;
-                return c ? { icon: iconSrcOf(c), name: tt(charDisplayName(c)) + '（声）', text: tk(key) } : null;
+                return c ? { icon: baseIconOf(c.id), name: tt(baseCharNameOf(c.id)) + '（声）', text: tk(key) } : null;
             };
             const _lineOf = (row) => {
                 const [kind, ref, key, disp] = row;
@@ -13519,9 +13562,9 @@ const SE_AUDIO = {
             const spec = ((CHAPTERS[state.chapterIndex] || CHAPTERS[0]).afterEvents || {})[state.waveIndex];
             if (!spec) return;
             const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
-            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; return { icon: (pa && pa.icon) || guestDisplayOf(id).icon, name: tt(c ? charDisplayName(c) : ''), text: tk(key) }; };
+            const LN = (id, key) => { const c = state.partyConfig.find(p => p.id === id); const pa = c ? PRESET_ART[c.presetArt] : null; const g = guestDisplayOf(id); return { icon: (pa && pa.icon) || g.icon, name: tt(g.name), text: tk(key) }; };
             // 1.019 (Pickleが修正): 盤上に居ない領主は同じ presetArt のキャラ（DEFAULT_PARTY）で表示する
-            const E = (art, key) => { const e = state.enemies.find(x => x.presetArt === art); if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) }; const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null; if (c) return { icon: iconSrcOf(c), name: tt(charDisplayName(c)), text: tk(key) }; const def = ((storyWaves()[state.waveIndex] || {}).enemies || []).find(x => x.presetArt === art); if (def) { const pa = PRESET_ART[art]; return { icon: (pa && pa.icon) || '', name: tt(def.name), text: tk(key) }; } return null; }; // 1.032 (Pickleが修正): 撃破・退場済みのボス（Ch12 W5 バハムート残滓など）も afterEvents で名前どおり表示できるよう現WAVE定義へフォールバック
+            const E = (art, key) => { const e = state.enemies.find(x => x.presetArt === art); if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) }; const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null; if (c) return { icon: baseIconOf(c.id), name: tt(baseCharNameOf(c.id)), text: tk(key) }; const def = ((storyWaves()[state.waveIndex] || {}).enemies || []).find(x => x.presetArt === art); if (def) { const pa = PRESET_ART[art]; return { icon: (pa && pa.icon) || '', name: tt(def.name), text: tk(key) }; } return null; }; // 1.032 (Pickleが修正): 撃破・退場済みのボス（Ch12 W5 バハムート残滓など）も afterEvents で名前どおり表示できるよう現WAVE定義へフォールバック
             const V = (ref, key) => { const g = guestDisplayOf(ref); return { icon: g.icon, name: tt('扉の向こうの声'), text: tk(key) }; };
             const N = (name, key) => ({ icon: '', name: tt(name), text: tk(key) });
             // 1.019 (Pickleが修正): EV＝盤外の敵（領主の声）。行の4要素目は表示名の上書き（例: アルノ）
@@ -13529,7 +13572,7 @@ const SE_AUDIO = {
                 const e = state.enemies.find(x => x.presetArt === art);
                 if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) };
                 const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null;
-                return c ? { icon: iconSrcOf(c), name: tt(charDisplayName(c)) + '（声）', text: tk(key) } : null;
+                return c ? { icon: baseIconOf(c.id), name: tt(baseCharNameOf(c.id)) + '（声）', text: tk(key) } : null;
             };
             const _lineOf = (row) => {
                 const [kind, ref, key, disp] = row;
@@ -14024,7 +14067,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.067.221109')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.068.222730')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -14191,7 +14234,7 @@ const SE_AUDIO = {
                 const g = guestDisplayOf(id);
                 const c = state.partyConfig.find(p => p.id === id);
                 const pa = c ? (PRESET_ART[c.presetArt] || {}) : {};
-                if (kind === 'S') return disciplineShadowLine((pa.awIcon || pa.icon) || g.icon || '', tt(c ? dispName(c) : id), text);
+                if (kind === 'S') return disciplineShadowLine((pa.awIcon || pa.icon) || g.icon || '', tt(baseCharNameOf(id) || id), text); // 1.068 (Pickleが修正): 修練ミニストーリーもスキンを無視
                 return { icon: g.icon || '', name: tt(g.name), text };
             });
         }
@@ -14207,7 +14250,7 @@ const SE_AUDIO = {
                 return `<button ${un ? `onclick="startDisciplineEpisode('${charId}', ${ep})"` : 'disabled'} class="w-full py-3 rounded-lg font-bold text-left px-4 border ${un ? 'bg-fuchsia-600/30 hover:bg-fuchsia-600/50 text-fuchsia-100 border-fuchsia-500/60' : 'bg-slate-800 text-slate-500 border-slate-700 opacity-50'}">第${ep}話「${e2.t}」${done ? '　<span class="text-[10px] text-amber-200">クリア済み</span>' : (un ? '' : '　<span class="text-[10px]">前の話をクリアで解放</span>')}</button>`;
             }).join('');
             const modal = document.getElementById('overlay-modal');
-            document.getElementById('modal-title').textContent = tt(dispName(c)) + ' の修練';
+            document.getElementById('modal-title').textContent = tt(baseCharNameOf(charId)) + ' の修練'; // 1.068 (Pickleが修正): 修練は素のキャラ名
             document.getElementById('modal-desc').textContent = '会話のあと、影との修練に挑みます。';
             document.getElementById('modal-choices').innerHTML = btns + `
                 <button onclick="startDisciplineEpisode('${charId}', 0)" class="w-full py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-200 font-bold border border-fuchsia-500/50">通常修練</button>
@@ -14329,15 +14372,17 @@ const SE_AUDIO = {
         function disciplineLineSet(charId, shadowIdx, speakerIdx) {
             const c = state.partyConfig.find(x => x.id === charId);
             if (!c) return [];
-            const name = tt(dispName(c));
-            const title = tt(c.title || '');
-            const a = artEntryOf(c);
-            const tIcon = (a && (a.awIcon || a.icon)) || iconSrcOf(c) || '';
+            // 1.068 (Pickleが修正): 修練の会話はスキンを無視し、素のキャラの名前・称号・アイコンで表示する（dev ON/OFF は baseCharNameOf が反映）
+            const name = tt(baseCharNameOf(charId));
+            const title = tt(baseCharTitleOf(charId));
+            const pa = PRESET_ART[c.presetArt] || {};
+            const tIcon = (pa.awIcon || pa.icon) || baseIconOf(charId) || '';
             const tKeys = DISCIPLINE_DIALOGUE[charId] || DISCIPLINE_DIALOGUE._fallback;
             const sp = disciplineSpeakerOf();
             const spCfg = sp ? (state.partyConfig.find(x => x.id === (sp.srcId || sp.id)) || sp) : c;
-            const sName = tt(dispName(spCfg));
-            const sIcon = iconSrcOf(spCfg) || '';
+            const spId = spCfg ? charBaseId(spCfg) : charId;
+            const sName = tt(baseCharNameOf(spId));
+            const sIcon = baseIconOf(spId) || '';
             const sKeys = DISCIPLINE_DIALOGUE[spCfg.id] || DISCIPLINE_DIALOGUE._fallback;
             const lines = [];
             if (shadowIdx !== null && shadowIdx !== undefined) lines.push(disciplineShadowLine(tIcon, name, tkf(gatedLineKey(charId, shadowIdx, tKeys[shadowIdx]), name, title)));
@@ -14348,10 +14393,10 @@ const SE_AUDIO = {
             if (!victory) {
                 const c = state.partyConfig.find(x => x.id === charId);
                 if (!c) return [];
-                const name = tt(dispName(c));
-                const title = tt(c.title || '');
-                const a = artEntryOf(c);
-                const tIcon = (a && (a.awIcon || a.icon)) || iconSrcOf(c) || '';
+                const name = tt(baseCharNameOf(charId));
+                const title = tt(baseCharTitleOf(charId));
+                const pa = PRESET_ART[c.presetArt] || {};
+                const tIcon = (pa.awIcon || pa.icon) || baseIconOf(charId) || '';
                 const tKeys = DISCIPLINE_DIALOGUE[charId] || DISCIPLINE_DIALOGUE._fallback;
                 const mid = disciplineLineSet(charId, null, 1);
                 return [disciplineShadowLine(tIcon, name, tkf(gatedLineKey(charId, 0, tKeys[0]), name, title))].concat(mid, [disciplineShadowLine(tIcon, name, tkf(gatedLineKey(charId, 2, tKeys[2]), name, title))]);
@@ -14362,7 +14407,7 @@ const SE_AUDIO = {
         function disciplineDefeatLines(charId) {
             const lines = disciplineLineSet(charId, 9, 10);
             const c = state.partyConfig.find(x => x.id === charId);
-            if (c) { const a = artEntryOf(c); lines.push(disciplineShadowLine((a && (a.awIcon || a.icon)) || iconSrcOf(c) || '', tt(dispName(c)), tk('s5937'))); } // v817: 敗北時は影が次回へ持ち越す
+            if (c) { const pa = PRESET_ART[c.presetArt] || {}; lines.push(disciplineShadowLine((pa.awIcon || pa.icon) || baseIconOf(charId) || '', tt(baseCharNameOf(charId)), tk('s5937'))); } // v817: 敗北時は影が次回へ持ち越す（1.068: スキンを無視し素のキャラ名・アイコン）
             return lines;
         }
         async function disciplineMidCheck() {
@@ -14420,7 +14465,7 @@ const SE_AUDIO = {
             startBGM('victory');
             const modal = document.getElementById('overlay-modal');
             document.getElementById('modal-title').textContent = tk('s2945');
-            document.getElementById('modal-desc').textContent = firstClear ? tkf('s2946', tt(dispName(c)), before, after) : tkf('s2947', tt(dispName(c)), before, after);
+            document.getElementById('modal-desc').textContent = firstClear ? tkf('s2946', tt(baseCharNameOf(id)), before, after) : tkf('s2947', tt(baseCharNameOf(id)), before, after); // 1.068 (Pickleが修正): 修練結果も素のキャラ名
             document.getElementById('modal-choices').innerHTML = `
                 <button onclick="retryDiscipline()" class="w-full py-3 bg-gradient-to-r from-fuchsia-500 to-purple-400 text-white font-black rounded-lg shadow-lg">${tk('s2949')} &rarr;</button>
                 <button onclick="disciplineBackToList()" class="w-full py-3 mt-2 bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-bold rounded-lg border border-fuchsia-500/50">${tk('s2948')}</button>
@@ -18102,9 +18147,14 @@ const SE_AUDIO = {
                 artHtml = cutinSrc ? `<img src="${cutinSrc}" alt="${ally.name}">` : getBuiltInFullBodySVG(ally.presetArt || 'knight');
             }
             if (ally._shadowFoe || ally._disciplineShadow) artHtml = artHtml.replace(/<(img|svg)\b/, `<$1 style="filter:${SHADOW_FOE_FILTER}"`);
+            // 1.068 (Pickleが修正): カットインの肩書き・名前もスキン適用中はスキンの称号・名前（進撃スキン＝駆逐する者 ・ エレン）を使い、素体／進化素体のジョブ名や古い名前を出さない
+            const _cnSkin = stageSkinEntryOf(ally) || skinEntryOf(ally);
+            const _cnVals = _cnSkin ? skinValsOf(_cnSkin) : null;
+            const _cnHead = ally._subLabel || (_cnVals && _cnVals.title) || jobInfo.name;
+            const _cnName = ally._disciplineShadow ? dispName(ally) : (_cnVals ? _cnVals.name : charDisplayName(ally));
             await showCutinCore({
                 themeKey: ally.cutinTheme, durSec, fullscreen: isAwCutin,
-                subHtml: `${ally._subLabel || jobInfo.name} ・ ${ally._disciplineShadow ? dispName(ally) : charDisplayName(ally)} ${wInfo.icon}`,
+                subHtml: `${_cnHead} ・ ${_cnName} ${wInfo.icon}`,
                 titleText: `${_trTitle}`,
                 titleColor: (ELEMENTS[effElementOf(ally)] || {}).color || '#ffffff',
                 artHtml, tailMs: 140
@@ -20383,7 +20433,7 @@ const SE_AUDIO = {
            入力：c＝キャラ／ユニット、pat＝スキルパターン。約束：スキン未適用時は pat.desc のまま（セラ本体の説明は不変）。
            呼び出し元：図鑑詳細・編成詳細・戦闘中ユニット詳細のスキル説明表示。 */
         function skillDescText(c, pat) {
-            const sk = (c && typeof skinEntryOf === 'function') ? skinEntryOf(c) : null;
+            const sk = (c && typeof skinEntryOf === 'function') ? (stageSkinEntryOf(c) || skinEntryOf(c)) : null;
             return (sk && sk.skillDesc) ? sk.skillDesc : (pat ? pat.desc : '');
         }
         /* 【契約】skillPatNameText(c, pat)（1.057 Pickleが修正：技説明行の元pattern名をスキン側で隠す）
@@ -20391,7 +20441,7 @@ const SE_AUDIO = {
            入力：c＝キャラ／ユニット、pat＝スキルパターン。約束：skillPatName を持つスキン（進撃スキン＝立体機動装置）適用中だけ元の pattern名（例：十字2マス・聖剣エクスカリバー）を出さない。他スキン・通常時は pat.name のまま。乱数を消費しない。
            呼び出し元：図鑑詳細・編成詳細・戦闘中ユニット詳細のスキル説明表示。 */
         function skillPatNameText(c, pat) {
-            const sk = (c && typeof skinEntryOf === 'function') ? skinEntryOf(c) : null;
+            const sk = (c && typeof skinEntryOf === 'function') ? (stageSkinEntryOf(c) || skinEntryOf(c)) : null;
             const sv = sk ? skinValsOf(sk) : null;
             if (sv && sv.skillPatName) return sv.skillPatName;
             return pat ? pat.name : '';
@@ -27361,17 +27411,26 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
            呼び出し元：覚醒表示・覚醒技の全経路。 */
         function disciplineClearedOf(id) { return !!(typeof state !== 'undefined' && state && state.disciplineCleared && state.disciplineCleared[id]); }
         function isAwakened(c) { return !!(c && c.id && !c._foe && !c._allyGuest && artEntryOf(c).awFull && (c._forceAw || disciplineClearedOf(charBaseId(c)))); }
-        // 【契約】dispSkillName(c)（v820 覚醒技名の表示）
-        // 役割：スキル名の表示用共通口。覚醒中で未進化のキャラは覚醒技名（awSkillName）を返す（ミオ「心臓の矢」）。
-        // 入力：c＝キャラ定義／ユニット。約束：進化済みは effChar が差し替えた進化技名をそのまま返す。awSkillName は c 本体→partyConfig 本体の順で引く。c.skillName 自体は書き換えない。乱数を消費しない。
+        // 【契約】dispSkillName(c)（v820 覚醒技名の表示／1.068 Pickleが修正：スキン優先＋進化技名の直接解決）
+        // 役割：スキル名の表示用共通口。スキン適用中（stageSkinEntryOf／skinEntryOf が有効）は進化・覚醒・通常のどれでも必ずスキン側の技名を返す
+        //       （スキンに awSkillName があれば優先、無ければスキンの skillName。進撃スキン＝「立体機動装置」）。
+        // 入力：c＝キャラ定義／ユニット。約束：スキン未適用は従来どおり 進化技名（EVOLUTIONS の skillName）→ 覚醒技名（awSkillName）→ 通常技名（c.skillName）。
+        //       戦闘ユニットの複製は作成時の skillName が古くなる（スキン切替・EXTRAゲストの _stageSkinPack・中断再開）ため、c.skillName を信用せず毎回スキンを引き直す。
+        //       awSkillName（スキン未適用）は c 本体→partyConfig 本体の順で引く。c.skillName 自体は書き換えない。乱数を消費しない。
         // 呼び出し元：playFullScreenCutinImpl（カットイン題）／図鑑・編成詳細／戦闘ユニット詳細。
         function dispSkillName(c) {
             if (!c) return '';
-            if (isEvolved(c)) return c.skillName;
+            const _sk = (typeof stageSkinEntryOf === 'function' ? stageSkinEntryOf(c) : null) || (typeof skinEntryOf === 'function' ? skinEntryOf(c) : null);
+            if (_sk) {
+                const _sv = (typeof skinValsOf === 'function' ? skinValsOf(_sk) : _sk) || {};
+                if (_sv.awSkillName) return _sv.awSkillName;
+                if (_sv.skillName) return _sv.skillName;
+            }
+            if (isEvolved(c)) {
+                const _e = (typeof EVOLUTIONS !== 'undefined') ? EVOLUTIONS[charBaseId(c)] : null;
+                return (_e && _e.skillName) || c.skillName;
+            }
             if (isAwakened(c)) {
-                const _sk = stageSkinEntryOf(c) || skinEntryOf(c);
-                const _sv = _sk ? skinValsOf(_sk) : null;
-                if (_sv && _sv.awSkillName) return _sv.awSkillName; // 1.057 (Pickleが修正): スキン側が awSkillName を持つ場合（進撃スキン）は覚醒中もスキン技名を表示
                 const base = (typeof state !== 'undefined' && state && state.partyConfig) ? state.partyConfig.find(p => p.id === charBaseId(c)) : null;
                 const aw = c.awSkillName || (base && base.awSkillName);
                 if (aw) return aw;

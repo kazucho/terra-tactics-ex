@@ -1,6 +1,6 @@
-// 1.067 (Pickleが修正): 進撃「アルミン」（s3）の覚醒立ち絵・覚醒アイコンを暫定で通常立ち絵・通常アイコンへ差し替え
-const CACHE = 'terra-tactics-ex-1.067.221109';
-const BUILD_NO = 1067;
+// 1.068 (Pickleが修正): カットイン技名のスキン追従（進化済みスキンの技名・称号・名前）＋ストーリー会話（本編・閑話・修練）はスキンを無視して素のキャラ表示
+const CACHE = 'terra-tactics-ex-1.068.222730';
+const BUILD_NO = 1068;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
