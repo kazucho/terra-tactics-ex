@@ -1,6 +1,6 @@
-// 1.058 (Pickleが修正): 敵図鑑から味方系6アート（ヴァルハルト／若きヴァルハルト／ガルバン／楔に呑まれたガルバン／バルガン／ミオ）を除外＋Ch17以降の墓所の弓手を en_tombguardian へ分離＋クリア済み章の敵を図鑑へ自動発見補完＋原画展 gallery.html に敵キャラを追加
-const CACHE = 'terra-tactics-ex-1.058.741952';
-const BUILD_NO = 1058;
+// 1.059 (Pickleが修正): モブ巨人3体（細身の巨人 en_titan_lanky／太腹の巨人 en_titan_bulky／四つん這いの巨人 en_titan_crawler）の立ち絵・アイコン計6枚を原画から再透過した WebP へ差し替え（白フリンジ・脚の間の白い塗り残し・孤立ゴミを除去、アイコンは新立ち絵から頭〜肩を再クロップ）
+const CACHE = 'terra-tactics-ex-1.059.305218';
+const BUILD_NO = 1059;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
