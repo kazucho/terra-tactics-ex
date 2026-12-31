@@ -1,6 +1,6 @@
-// 1.053 (Pickleが修正): 進撃コラボ EXTRA「壁の向こう側」追加（味方スキン9人・巨人5体・4 STAGE・うなじ特性・原画展14点）
-const CACHE = 'terra-tactics-ex-1.053.614902';
-const BUILD_NO = 1053;
+// 1.054 (Pickleが修正): 進撃コラボの未透過アイコン21枚（味方スキン9人×通常/覚醒18枚＋モブ巨人3体）を完全透過 WebP（140×140 RGBA）に差し替え
+const CACHE = 'terra-tactics-ex-1.054.482916';
+const BUILD_NO = 1054;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

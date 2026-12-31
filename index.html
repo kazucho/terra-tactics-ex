@@ -2110,9 +2110,9 @@
             icon: 'assets/d23072eab7fd302c.webp'
         },
         // 1.053 (Pickleが修正): 進撃コラボ 巨人5体（icon=盤面表示／full=敵図鑑・原画。新規アップロードなし・素材100点は 14d99853 に存在）
-        en_titan_lanky: { full: 'original_art/original_mob_titan1_lanky_shingeki.webp', icon: 'assets/64cd0f1aa1ce7c54.webp' },
-        en_titan_bulky: { full: 'original_art/original_mob_titan2_bulky_shingeki.webp', icon: 'assets/52eb4ce513dca025.webp' },
-        en_titan_crawler: { full: 'original_art/original_mob_titan3_crawler_shingeki.webp', icon: 'assets/1437615c3005340e.webp' },
+        en_titan_lanky: { full: 'original_art/original_mob_titan1_lanky_shingeki.webp', icon: 'assets/fb7abb7c73fee9ec.webp' },
+        en_titan_bulky: { full: 'original_art/original_mob_titan2_bulky_shingeki.webp', icon: 'assets/a4c2821ada0dcbc1.webp' },
+        en_titan_crawler: { full: 'original_art/original_mob_titan3_crawler_shingeki.webp', icon: 'assets/2fdf111ee10b8403.webp' },
         en_titan_armored: { full: 'original_art/original_armored_shingeki.webp', icon: 'assets/9d26ddd5045c54eb.webp' },
         en_titan_colossal: { full: 'original_art/original_colossal_shingeki.webp', icon: 'assets/3c65a81a897d429d.webp' },
         en_gargoyle: {
@@ -5481,10 +5481,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.053.614902（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.054.482916（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.053.614902';
+        const _I18N_VERSION = '1.054.482916';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5614,7 +5614,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.053.614902';
+        const GAME_VERSION = '1.054.482916';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5623,7 +5623,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1053; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1054; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -13882,7 +13882,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.053.614902')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.054.482916')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -26524,15 +26524,15 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
         // 1.053 (Pickleが修正): 進撃の巨人コラボ スキンパック（9人）。orig は DEFAULT_PARTY の name/title/skillName と厳密一致。
         //   技名に「！」は付けない。ren は release 名（音寄せの仮案・ユーザー確認待ち）。art は素材一覧のハッシュをそのまま参照。
         const SHINGEKI_SKIN = {
-            s1: { orig: { name: "カイト", title: "駆け出しの剣士", skillName: "フレイムスラッシュ" }, name: "エレン", title: "駆逐する者", skillName: "立体機動・回転斬り", profile: "壁の内側で育った少年。巨人を駆逐することを誓い、立体機動装置を操って前人未到の斬撃を放つ。仲間を思う心は誰より熱く、前に出る。", ren: { name: "エレア", title: "壁を越える者", skillName: "旋風・回転斬り", profile: "壁の内側で育った少年。壁の外の化け物を討つことを誓い、機動装置を操って前人未到の斬撃を放つ。仲間を思う心は誰より熱く、前に出る。" }, art: { full: 'assets/fadafd455080890f.webp', awFull: 'assets/78b2350c8022a4f7.webp', icon: 'assets/10c7f18ebb7a938a.webp', awIcon: 'assets/36ccb801ad37dedd.webp', cutin: 'assets/84655e9a73caae17.webp' } },
-            p1: { orig: { name: "バルガス", title: "鉄壁の重騎士", skillName: "グランド・クロス" }, name: "ミカサ", title: "二千人分の力", skillName: "護りの斬撃", profile: "エレンのそばに立つ兵士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。", ren: { name: "ミサキ", profile: "エレアのそばに立つ戦士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。" }, art: { full: 'assets/11bf430d2dc5d743.webp', awFull: 'assets/d9858ba309580708.webp', icon: 'assets/c7adfcac7da1d378.webp', awIcon: 'assets/8e767827c4be0899.webp', cutin: 'assets/c22b6f1d338502b3.webp' } },
-            f35: { orig: { name: "ヒルダ", title: "鉄狼の元隊長", skillName: "ウルフスベイン" }, name: "エルヴィン", title: "調査兵団団長", skillName: "心臓を捧げよ", profile: "調査兵団を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、兵士たちを導く。", ren: { name: "エヴィン", title: "調査隊の団長", skillName: "決死の号令", profile: "調査隊を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、戦士たちを導く。" }, art: { full: 'assets/eb162211099c7806.webp', awFull: 'assets/6f6185519063066f.webp', icon: 'assets/901457445e5169b6.webp', awIcon: 'assets/8f2b9b1bbd0a8e1c.webp', cutin: 'assets/a3c8c8c7691a9e43.webp' } },
-            s2: { orig: { name: "スズ", title: "駆け出しの斥候", skillName: "疾風の刃" }, name: "リヴァイ", title: "人類最強の兵士", skillName: "高速回転斬り", profile: "人類最強と謳われる兵士。逆手に握った二刀で巨人の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。", ren: { name: "リヴァ", title: "最強の兵士", profile: "最強と謳われる兵士。逆手に握った二刀で化け物の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。" }, art: { full: 'assets/b74ea352eec784cb.webp', awFull: 'assets/3a5e90fda24616eb.webp', icon: 'assets/3c2c133b3a2b1f98.webp', awIcon: 'assets/6b6b899b99f2d59d.webp', cutin: 'assets/b37d1aaac3b340ac.webp' } },
-            s3: { orig: { name: "ミリア", title: "駆け出しの僧侶", skillName: "癒しの光" }, name: "アルミン", title: "海を見る少年", skillName: "作戦立案", profile: "頭脳で戦う兵士。巨人の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。", ren: { name: "アルミ", profile: "頭脳で戦う兵士。化け物の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。" }, art: { full: 'assets/75620775177bbd29.webp', awFull: 'assets/23649956b443d8d3.webp', icon: 'assets/f6d30e2b78c7b4a5.webp', awIcon: 'assets/1545a212301f7ce5.webp', cutin: 'assets/bd9beb4def4edf2f.webp' } },
-            f37: { orig: { name: "エルン", title: "鉄狼の剣士", skillName: "アイアンウルフ・クロス" }, name: "ジャン", title: "信頼できる男", skillName: "分隊連携", profile: "現実を見据える兵士。無謀を嫌い、皆が生きて帰る道を選ぶ。皮肉屋だが面倒見がよく、仲間からは信頼されている。", origProfile: '', ren: { name: "ジェン" }, art: { full: 'assets/6db1b12ba681dce6.webp', awFull: 'assets/179c431927384c0a.webp', icon: 'assets/dd5f851e1909c7a6.webp', awIcon: 'assets/193c7e7a309c38a1.webp', cutin: 'assets/5b59dee60debf890.webp' } },
-            s4: { orig: { name: "レン", title: "駆け出しの弓使い", skillName: "アースアロー" }, name: "サシャ", title: "狩人の娘", skillName: "狙撃", profile: "食いしん坊な狩人の娘。的を外さない狙撃の腕と、野生の勘で仲間を助ける。腹が減ると元気がなくなる。", ren: { name: "サシェ" }, art: { full: 'assets/f731a343dca98228.webp', awFull: 'assets/d71b176283f27987.webp', icon: 'assets/af364210479f1783.webp', awIcon: 'assets/8d407fbbb545cfdf.webp', cutin: 'assets/6216499c57b5e53b.webp' } },
-            f34: { orig: { name: "テッサ", title: "鐘楼の見張り", skillName: "トワイライトベル" }, name: "ハンジ", title: "巨人研究の第一人者", skillName: "雷槍", profile: "巨人研究に情熱を燃やす分隊士。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず巨人へ挑む。", ren: { name: "ハジメ", title: "化け物研究の第一人者", profile: "化け物研究に情熱を燃やす分隊長。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず挑む。" }, art: { full: 'assets/816fa5ef051652e1.webp', awFull: 'assets/a012ef626948989a.webp', icon: 'assets/8a1f060b1f67b463.webp', awIcon: 'assets/92a11e57f42755b8.webp', cutin: 'assets/e24b38efcc4079e6.webp' } },
-            f33: { orig: { name: "セドリック", title: "記録守", skillName: "エングレイヴ" }, name: "ライナー", title: "盾の戦士", skillName: "鎧の突進", profile: "仲間の盾になると決めた兵士。強靭な体で前に立ち、仲間の背中を守り続ける。責任を背負い込みすぎるほど真面目な男。", ren: { name: "ライノ", skillName: "鋼鎧の突進" }, art: { full: 'assets/d237de91119783ee.webp', awFull: 'assets/1d83113972c00d3a.webp', icon: 'assets/88291736b89f8dcc.webp', awIcon: 'assets/0a9ff9511e4cad1a.webp', cutin: 'assets/6eaa8147454d7bf7.webp' } },
+            s1: { orig: { name: "カイト", title: "駆け出しの剣士", skillName: "フレイムスラッシュ" }, name: "エレン", title: "駆逐する者", skillName: "立体機動・回転斬り", profile: "壁の内側で育った少年。巨人を駆逐することを誓い、立体機動装置を操って前人未到の斬撃を放つ。仲間を思う心は誰より熱く、前に出る。", ren: { name: "エレア", title: "壁を越える者", skillName: "旋風・回転斬り", profile: "壁の内側で育った少年。壁の外の化け物を討つことを誓い、機動装置を操って前人未到の斬撃を放つ。仲間を思う心は誰より熱く、前に出る。" }, art: { full: 'assets/fadafd455080890f.webp', awFull: 'assets/78b2350c8022a4f7.webp', icon: 'assets/3dd2e9372e2f6d1e.webp', awIcon: 'assets/912d3658ff1ecdf1.webp', cutin: 'assets/84655e9a73caae17.webp' } },
+            p1: { orig: { name: "バルガス", title: "鉄壁の重騎士", skillName: "グランド・クロス" }, name: "ミカサ", title: "二千人分の力", skillName: "護りの斬撃", profile: "エレンのそばに立つ兵士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。", ren: { name: "ミサキ", profile: "エレアのそばに立つ戦士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。" }, art: { full: 'assets/11bf430d2dc5d743.webp', awFull: 'assets/d9858ba309580708.webp', icon: 'assets/0414de5c9fdd6f65.webp', awIcon: 'assets/755295515a24e5e6.webp', cutin: 'assets/c22b6f1d338502b3.webp' } },
+            f35: { orig: { name: "ヒルダ", title: "鉄狼の元隊長", skillName: "ウルフスベイン" }, name: "エルヴィン", title: "調査兵団団長", skillName: "心臓を捧げよ", profile: "調査兵団を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、兵士たちを導く。", ren: { name: "エヴィン", title: "調査隊の団長", skillName: "決死の号令", profile: "調査隊を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、戦士たちを導く。" }, art: { full: 'assets/eb162211099c7806.webp', awFull: 'assets/6f6185519063066f.webp', icon: 'assets/9f54889062aa399b.webp', awIcon: 'assets/13b56ce130241651.webp', cutin: 'assets/a3c8c8c7691a9e43.webp' } },
+            s2: { orig: { name: "スズ", title: "駆け出しの斥候", skillName: "疾風の刃" }, name: "リヴァイ", title: "人類最強の兵士", skillName: "高速回転斬り", profile: "人類最強と謳われる兵士。逆手に握った二刀で巨人の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。", ren: { name: "リヴァ", title: "最強の兵士", profile: "最強と謳われる兵士。逆手に握った二刀で化け物の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。" }, art: { full: 'assets/b74ea352eec784cb.webp', awFull: 'assets/3a5e90fda24616eb.webp', icon: 'assets/84696b7e55fcbb2f.webp', awIcon: 'assets/d48826e319454a42.webp', cutin: 'assets/b37d1aaac3b340ac.webp' } },
+            s3: { orig: { name: "ミリア", title: "駆け出しの僧侶", skillName: "癒しの光" }, name: "アルミン", title: "海を見る少年", skillName: "作戦立案", profile: "頭脳で戦う兵士。巨人の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。", ren: { name: "アルミ", profile: "頭脳で戦う兵士。化け物の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。" }, art: { full: 'assets/75620775177bbd29.webp', awFull: 'assets/23649956b443d8d3.webp', icon: 'assets/442650a44e48fb7e.webp', awIcon: 'assets/63ff48476880b63b.webp', cutin: 'assets/bd9beb4def4edf2f.webp' } },
+            f37: { orig: { name: "エルン", title: "鉄狼の剣士", skillName: "アイアンウルフ・クロス" }, name: "ジャン", title: "信頼できる男", skillName: "分隊連携", profile: "現実を見据える兵士。無謀を嫌い、皆が生きて帰る道を選ぶ。皮肉屋だが面倒見がよく、仲間からは信頼されている。", origProfile: '', ren: { name: "ジェン" }, art: { full: 'assets/6db1b12ba681dce6.webp', awFull: 'assets/179c431927384c0a.webp', icon: 'assets/fc10b0e4ca555d48.webp', awIcon: 'assets/eff38a5c04334283.webp', cutin: 'assets/5b59dee60debf890.webp' } },
+            s4: { orig: { name: "レン", title: "駆け出しの弓使い", skillName: "アースアロー" }, name: "サシャ", title: "狩人の娘", skillName: "狙撃", profile: "食いしん坊な狩人の娘。的を外さない狙撃の腕と、野生の勘で仲間を助ける。腹が減ると元気がなくなる。", ren: { name: "サシェ" }, art: { full: 'assets/f731a343dca98228.webp', awFull: 'assets/d71b176283f27987.webp', icon: 'assets/96c998ed4a50d4fc.webp', awIcon: 'assets/2fa18fc33970cb4c.webp', cutin: 'assets/6216499c57b5e53b.webp' } },
+            f34: { orig: { name: "テッサ", title: "鐘楼の見張り", skillName: "トワイライトベル" }, name: "ハンジ", title: "巨人研究の第一人者", skillName: "雷槍", profile: "巨人研究に情熱を燃やす分隊士。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず巨人へ挑む。", ren: { name: "ハジメ", title: "化け物研究の第一人者", profile: "化け物研究に情熱を燃やす分隊長。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず挑む。" }, art: { full: 'assets/816fa5ef051652e1.webp', awFull: 'assets/a012ef626948989a.webp', icon: 'assets/c01433e0aae98e0e.webp', awIcon: 'assets/16468c596dd42ef4.webp', cutin: 'assets/e24b38efcc4079e6.webp' } },
+            f33: { orig: { name: "セドリック", title: "記録守", skillName: "エングレイヴ" }, name: "ライナー", title: "盾の戦士", skillName: "鎧の突進", profile: "仲間の盾になると決めた兵士。強靭な体で前に立ち、仲間の背中を守り続ける。責任を背負い込みすぎるほど真面目な男。", ren: { name: "ライノ", skillName: "鋼鎧の突進" }, art: { full: 'assets/d237de91119783ee.webp', awFull: 'assets/1d83113972c00d3a.webp', icon: 'assets/c4868a9ef5c3069d.webp', awIcon: 'assets/a2aa484e30603e48.webp', cutin: 'assets/6eaa8147454d7bf7.webp' } },
         };
         const SKIN_PACKS = {
             sympho: { keyword: 'シンフォギア', renKeyword: '聖歌戦記', chars: SYMPHO_SKIN, modalOn: ['s2141', 's2142'], modalOff: ['s2143', 's2144'] },
