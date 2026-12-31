@@ -1,6 +1,6 @@
-// 1.056 (Pickleが修正): 進撃専用スプラッシュ差し替え・四つん這い巨人の通常敵化（wanderer廃止）・進化済みキャラのスキン称号/技名維持（effChar）・Muse透過アイコン21枚へ差し替え・鎧の巨人2×2化・敵5体カットイン透過WebP
-const CACHE = 'terra-tactics-ex-1.056.517284';
-const BUILD_NO = 1056;
+// 1.057 (Pickleが修正): 進撃EXTRAに多層防衛土壁＆巨人の壁破壊突破・歯応え強化（HP×1.6/ATK×1.3/初期cd短縮）・進撃スキン9人の技名を立体機動装置へ統一＋技説明の元技名抑止・ゲスト各STAGE2体化・STAGE2〜4専用スプラッシュ3枚
+const CACHE = 'terra-tactics-ex-1.057.638421';
+const BUILD_NO = 1057;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
