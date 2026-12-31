@@ -5506,10 +5506,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.063.204617（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.064.204912（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.063.204617';
+        const _I18N_VERSION = '1.064.204912';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5639,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.063.204617';
+        const GAME_VERSION = '1.064.204912';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5648,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1063; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1064; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10290,12 +10290,12 @@ const SE_AUDIO = {
             if (!body) return;
             const scrollWrap = (inner) => `<div class="flex flex-col gap-2 overflow-y-auto pr-1" style="max-height:calc(100dvh - 260px); -webkit-overflow-scrolling:touch;">${inner}</div>`;
             if (!season) {
+                // 1.064 (Pickleが修正): ストーリーメニューの「閑話」ボタン行を削除（1.055 でノベル目次へ移したときの消し忘れ。ノベル目次の閑話は不変）
                 const seasons = [[1, 0, 8], [2, 8, 16], [3, 16, 24], [4, 24, 32]];
                 body.innerHTML = scrollWrap(seasons.map(([sn, from, to]) => {
                     const acc = EXTRA_ACCS[(sn - 1) % EXTRA_ACCS.length];
                     return `<button onclick="renderChapterList(${sn})" class="title-btn fancy-border chapter-row w-full px-6 py-4 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">${tt(sn === 4 ? 'SEASON 4' : sn === 3 ? 'SEASON 3' : sn === 2 ? 'SEASON 2' : 'SEASON 1')}<span class="block text-[11px] font-sans tracking-normal mt-1">Chapter ${from + 1} - ${to}</span></button>`;
                 }).join('')) + `
-                <button onclick="openInterludeList()" class="title-btn fancy-border chapter-row w-full px-6 py-3 font-cinzel font-bold text-base tracking-[0.15em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#fbbf24; color:#fde68a;">閑話<span class="block text-[10px] font-sans tracking-normal mt-1 opacity-80">キャンプの夜（章クリア後）</span></button>
                 <button onclick="closeChapterSelect()" class="title-btn fancy-border chapter-row w-full mt-2 px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>`;
                 return;
             }
@@ -14011,7 +14011,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.063.204617')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.064.204912')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
