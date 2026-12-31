@@ -1,6 +1,6 @@
-// 1.064 (Pickleが修正): ストーリーメニュー（SEASON 1〜4 選択）の「閑話」ボタン行を削除（1.055 でノベル目次へ移したときの消し忘れ）
-const CACHE = 'terra-tactics-ex-1.064.204912';
-const BUILD_NO = 1064;
+// 1.065 (Pickleが修正): k18（アイゼン／ボルガン）話し手ラベル固定21件を解除＋セリフ本文のボルガン16キーをアイゼンへ統一＋dev OFF会話本文の名前モード切替＋小説ボルガン54回修正＋原画展のコラボ名29件を原作名へ統一
+const CACHE = 'terra-tactics-ex-1.065.210242';
+const BUILD_NO = 1065;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
