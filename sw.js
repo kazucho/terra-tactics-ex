@@ -1,6 +1,6 @@
-// 1.061 (Pickleが修正): Ch17「墓所の弓手」5体（ch17w1e3／ch17w2e2／ch17w2e3／ch17w3e4／ch17w4e4）の presetArt を en_tombguardian → en_darkelf に差し替え（見た目のみ・能力値/名前/セリフ不変）
-const CACHE = 'terra-tactics-ex-1.061.184956';
-const BUILD_NO = 1061;
+// 1.062 (Pickleが修正): Ch17 W4「死を運ぶ者」リリム（ch17w4e6）＆ヴェル（ch17w4e7）の相互蘇生（片方だけ生存し相方が倒れていれば敵ターン開始時に生存側が最優先で蘇生・回数無制限・HP 35% 復帰・cd: 2・WAVE 4 限定）
+const CACHE = 'terra-tactics-ex-1.062.204127';
+const BUILD_NO = 1062;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

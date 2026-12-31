@@ -5506,10 +5506,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.061.184956（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.062.204127（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.061.184956';
+        const _I18N_VERSION = '1.062.204127';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5639,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.061.184956';
+        const GAME_VERSION = '1.062.204127';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5648,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1061; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1062; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -14010,7 +14010,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.061.184956')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.062.204127')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -23089,6 +23089,106 @@ const SE_AUDIO = {
             if (anyMoved) { renderUnits(); await sleep(320); }
         }
 
+        /* 【契約】isCh17W4BalanceBattle() / season3BalanceReviveDef(id) / season3BalanceCellFree(x,y) / season3BalanceFreeCell(ox,oy) / season3BalanceReviveCutin(enemy) / season3BalanceReviveCheck()（1.062 Pickleが修正）
+           役割：Ch17（chapterIndex 16）WAVE 4「死を運ぶ者」のリリム（ch17w4e6）とヴェル（ch17w4e7）の相互蘇生。
+                 敵ターン開始時（proceedToEnemyTurn の敵行動ループ直前）に、片方だけ生存し相方が倒れている（hp<=0 または state.enemies に不在）なら、
+                 生存側が相方を最優先で蘇生する（回数無制限。通常攻撃・死霊召喚・魂の導きより優先。相方が生存中は従来どおり 死霊召喚／魂の導き）。
+           入力：state.enemies（倒れた敵も hp<=0 のまま残る）・state.chapterIndex／state.waveIndex／state.turn・CHAPTERS[16].waves[3]（配列から消えた相方を復元する時の初期定義）。
+           約束：isCh17W4BalanceBattle() の時だけ働き、他章・他WAVE・EXTRA・エンドレス・VS・チュートリアルには一切影響しない。
+                 両方生存・両方死亡では発動しない（勝敗判定に干渉しない）。
+                 復帰は hp=Math.max(1, Math.round(maxHp*0.35))・cd=2（cdMax は元値維持）・状態異常/弱体は全解除のクリーン復帰。
+                 復帰先は元のマス (x,y) が空いていればそこ、埋まっていれば盤面全体の最寄り空きマス（岩・壁・随行・他ユニットと重複しない）。
+                 蘇生した生存側はその敵フェイズの行動を蘇生に使う（cd を cdMax に戻し、同じフェイズに続けて攻撃しない）。乱数は消費しない。
+           呼び出し元：proceedToEnemyTurn（circles 解決後・activeEnemies ループの直前）。 */
+        function isCh17W4BalanceBattle() {
+            return !state.extra && (state.endlessFloor || 0) === 0 && !state.tutorial && !isMirrorBattle() && state.chapterIndex === 16 && state.waveIndex === 3;
+        }
+        function season3BalanceReviveDef(id) {
+            try {
+                const w = CHAPTERS[16].waves[3];
+                const d = (w.enemies || []).find(e => e.id === id);
+                return d ? JSON.parse(JSON.stringify(d)) : null;
+            } catch (e) { return null; }
+        }
+        function season3BalanceCellFree(x, y) {
+            if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
+            if (isBlockingTerrain(getTerrainAt(x, y))) return false;
+            if (getUnitAt(x, y)) return false;
+            if (typeof followerAt === 'function' && followerAt(x, y)) return false;
+            return true;
+        }
+        // 元のマス (ox,oy) が空いていればそこ、埋まっていれば盤面全体から最寄りの空きマス（同距離は上→左優先の一意順）。
+        function season3BalanceFreeCell(ox, oy) {
+            if (season3BalanceCellFree(ox, oy)) return { x: ox, y: oy };
+            let best = null, bestD = Infinity;
+            for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+                if (!season3BalanceCellFree(x, y)) continue;
+                const d = Math.abs(x - ox) + Math.abs(y - oy);
+                if (d < bestD) { bestD = d; best = { x: x, y: y }; }
+            }
+            return best;
+        }
+        async function season3BalanceReviveCutin(enemy) {
+            try {
+                if (!enemy || !enemy.presetArt || !artEntryOf(enemy).icon) return;
+                await playFullScreenCutin({
+                    name: enemy.name,
+                    skillName: '均衡の蘇生',
+                    cutinTheme: enemy.cutinTheme || 'crimson',
+                    presetArt: enemy.presetArt,
+                    weapon: enemy.weapon,
+                    srcId: enemy.srcId || '',
+                    _stageSkinPack: enemy._stageSkinPack || '',
+                    _foe: true,
+                    _shadowFoe: isShadowFoeUnit(enemy),
+                    _subLabel: 'ENEMY',
+                    customFullArtData: ''
+                }, '均衡の蘇生');
+            } catch (e) {}
+        }
+        async function season3BalanceReviveCheck() {
+            if (!isCh17W4BalanceBattle()) return null;
+            const pool = state.enemies || [];
+            const a = pool.find(e => e && e.id === 'ch17w4e6');
+            const b = pool.find(e => e && e.id === 'ch17w4e7');
+            const aAlive = !!(a && a.hp > 0);
+            const bAlive = !!(b && b.hp > 0);
+            if (aAlive === bAlive) return null; // 両方生存（通常どおり）／両方死亡（勝敗判定に任せる）は発動しない
+            const survivor = aAlive ? a : b;
+            const fallenId = aAlive ? 'ch17w4e7' : 'ch17w4e6';
+            let fallen = aAlive ? b : a;
+            if (!fallen) {
+                fallen = season3BalanceReviveDef(fallenId); // state.enemies に不在なら初期定義から復元して再push
+                if (!fallen) return null;
+                fallen.hp = 0; // 復帰先の空き判定で自分自身を占有扱いにしない（getUnitAt は hp>0 だけを返す）
+                pool.push(fallen);
+            }
+            const ox = Number.isFinite(fallen.x) ? fallen.x : 0;
+            const oy = Number.isFinite(fallen.y) ? fallen.y : 0;
+            const spot = season3BalanceFreeCell(ox, oy);
+            if (!spot) return null; // 空きマスが無ければ何もしない
+            fallen.x = spot.x; fallen.y = spot.y;
+            fallen.maxHp = Math.max(1, Math.round(fallen.maxHp || 1));
+            fallen.hp = Math.max(1, Math.round(fallen.maxHp * 0.35));
+            fallen.cd = 2;
+            if (fallen.cdMax == null) fallen.cdMax = 2;
+            // 状態異常・弱体をすべて解除してクリーン復帰
+            ['stunT', 'charmedStopT', 'rootT', 'atkDownT', 'defDownT', 'blindT', 'slipT', 'curseStacks', 'cursePow', 'doomT', 'buffDefT', '_leeCounterT', '_enemyFullCounterT'].forEach(k => { fallen[k] = 0; });
+            delete fallen.stunKind; delete fallen.slipKind; delete fallen.slipPct;
+            fallen._mudRoot = false; fallen._stopped = false;
+            fallen._fxStop = null; fallen._fxRoot = false; fallen._fxBlind = false;
+            // 蘇生した側はこの敵フェイズの行動を蘇生に使う（次の攻撃は cdMax 後）
+            survivor.cd = survivor.cdMax || 2;
+            renderUnits();
+            try { playSE('cutin'); } catch (e) {}
+            await season3BalanceReviveCutin(survivor);
+            playSkillEffect([{ x: fallen.x, y: fallen.y }], 'dark', '#a78bfa');
+            showFloatingText(fallen.x + 0.5, fallen.y - 0.3, '均衡の蘇生！', '#c4b5fd', '18px', 2400);
+            renderUnits();
+            await sleepFx(420); await waitBoardFx();
+            return fallen;
+        }
+
         async function proceedToEnemyTurn() {
             if (s2SeatGatePhase()) return; // 1.010 (Pickleが修正): 席門フェイズ中は敵フェイズへ進めない
             // チュートリアル中は敵ターンを実行せず、解決後のステップ判定だけを行う
@@ -23173,6 +23273,8 @@ const SE_AUDIO = {
                 processEnemySplits(); await nonKillStopCheck(); if (foesAliveCount() === 0) { await handleWaveClear(); return; }
             }
 
+            // 1.062 (Pickleが修正): Ch17 W4「死を運ぶ者」リリム（ch17w4e6）＆ヴェル（ch17w4e7）の相互蘇生。敵行動ループ直前（circles 解決後）に、片方だけ生存し相方が倒れていれば生存側が最優先で蘇生する
+            await season3BalanceReviveCheck();
             state._sisterAlive = state.enemies.filter(e => e.sisterGroup && e.hp > 0).length;
             const activeEnemies = state.enemies.filter(e => e.hp > 0);
             for (const enemy of activeEnemies) {
