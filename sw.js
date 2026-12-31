@@ -1,6 +1,6 @@
-// 1.066 (Pickleが修正): 進化済みスキンのドット・カットイン修正＋ナツのスキンを n19→p3 イグニスへ移設＋n8 セラ／ダクネスの挑発を標準性能へ統一
-const CACHE = 'terra-tactics-ex-1.066.213206';
-const BUILD_NO = 1066;
+// 1.067 (Pickleが修正): 進撃「アルミン」（s3）の覚醒立ち絵・覚醒アイコンを暫定で通常立ち絵・通常アイコンへ差し替え
+const CACHE = 'terra-tactics-ex-1.067.221109';
+const BUILD_NO = 1067;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

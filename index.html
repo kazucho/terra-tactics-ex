@@ -5506,10 +5506,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.066.213206（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.067.221109（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.066.213206';
+        const _I18N_VERSION = '1.067.221109';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5639,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.066.213206';
+        const GAME_VERSION = '1.067.221109';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5648,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1066; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1067; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -14024,7 +14024,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.066.213206')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.067.221109')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -26843,7 +26843,8 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             p1: { orig: { name: "バルガス", title: "鉄壁の重騎士", skillName: "グランド・クロス" }, name: "ミカサ", title: "二千人分の力", skillName: "立体機動装置", awSkillName: "立体機動装置", skillPatName: "立体機動装置", profile: "エレンのそばに立つ兵士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。", ren: { name: "ミサキ", profile: "エレアのそばに立つ戦士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。" }, art: { full: 'assets/11bf430d2dc5d743.webp', awFull: 'assets/d9858ba309580708.webp', icon: 'assets/bec179d227fce4c0.webp', awIcon: 'assets/d2fdf1165600ff9a.webp', cutin: 'assets/c22b6f1d338502b3.webp' } },
             f35: { orig: { name: "ヒルダ", title: "鉄狼の元隊長", skillName: "ウルフスベイン" }, name: "エルヴィン", title: "調査兵団団長", skillName: "立体機動装置", awSkillName: "立体機動装置", skillPatName: "立体機動装置", profile: "調査兵団を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、兵士たちを導く。", ren: { name: "エヴィン", title: "調査隊の団長", skillName: "立体機動装置", profile: "調査隊を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、戦士たちを導く。" }, art: { full: 'assets/eb162211099c7806.webp', awFull: 'assets/6f6185519063066f.webp', icon: 'assets/cab9069169fd58af.webp', awIcon: 'assets/e6538d3fdc7d06e2.webp', cutin: 'assets/a3c8c8c7691a9e43.webp' } },
             s2: { orig: { name: "スズ", title: "駆け出しの斥候", skillName: "疾風の刃" }, name: "リヴァイ", title: "人類最強の兵士", skillName: "立体機動装置", awSkillName: "立体機動装置", skillPatName: "立体機動装置", profile: "人類最強と謳われる兵士。逆手に握った二刀で巨人の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。", ren: { name: "リヴァ", title: "最強の兵士", profile: "最強と謳われる兵士。逆手に握った二刀で化け物の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。" }, art: { full: 'assets/b74ea352eec784cb.webp', awFull: 'assets/3a5e90fda24616eb.webp', icon: 'assets/fa0830a4985e45c0.webp', awIcon: 'assets/7f645aa2c389c97f.webp', cutin: 'assets/b37d1aaac3b340ac.webp' } },
-            s3: { orig: { name: "ミリア", title: "駆け出しの僧侶", skillName: "癒しの光" }, name: "アルミン", title: "海を見る少年", skillName: "立体機動装置", awSkillName: "立体機動装置", skillPatName: "立体機動装置", profile: "頭脳で戦う兵士。巨人の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。", ren: { name: "アルミ", profile: "頭脳で戦う兵士。化け物の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。" }, art: { full: 'assets/75620775177bbd29.webp', awFull: 'assets/23649956b443d8d3.webp', icon: 'assets/a5821bfbd35cfeb6.webp', awIcon: 'assets/2ad4fa6dccf5cd8c.webp', cutin: 'assets/bd9beb4def4edf2f.webp' } },
+            // 1.067 (Pickleが修正): 進撃「アルミン」（s3）の覚醒立ち絵 awFull・覚醒アイコン awIcon は、新規イラストができるまでの暫定として通常立ち絵 full・通常アイコン icon と同じ既存アセットを指す。旧 aw 画像ファイルは削除せず温存、ドット絵 DOT_SKIN_ART.shingeki.s3 と他の進撃キャラは不変。
+            s3: { orig: { name: "ミリア", title: "駆け出しの僧侶", skillName: "癒しの光" }, name: "アルミン", title: "海を見る少年", skillName: "立体機動装置", awSkillName: "立体機動装置", skillPatName: "立体機動装置", profile: "頭脳で戦う兵士。巨人の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。", ren: { name: "アルミ", profile: "頭脳で戦う兵士。化け物の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。" }, art: { full: 'assets/75620775177bbd29.webp', awFull: 'assets/75620775177bbd29.webp', icon: 'assets/a5821bfbd35cfeb6.webp', awIcon: 'assets/a5821bfbd35cfeb6.webp', cutin: 'assets/bd9beb4def4edf2f.webp' } },
             f37: { orig: { name: "エルン", title: "鉄狼の剣士", skillName: "アイアンウルフ・クロス" }, name: "ジャン", title: "信頼できる男", skillName: "立体機動装置", awSkillName: "立体機動装置", skillPatName: "立体機動装置", profile: "現実を見据える兵士。無謀を嫌い、皆が生きて帰る道を選ぶ。皮肉屋だが面倒見がよく、仲間からは信頼されている。", origProfile: '', ren: { name: "ジェン" }, art: { full: 'assets/6db1b12ba681dce6.webp', awFull: 'assets/179c431927384c0a.webp', icon: 'assets/233e823e61e2cfcc.webp', awIcon: 'assets/af476b7f2e9c7015.webp', cutin: 'assets/5b59dee60debf890.webp' } },
             s4: { orig: { name: "レン", title: "駆け出しの弓使い", skillName: "アースアロー" }, name: "サシャ", title: "狩人の娘", skillName: "立体機動装置", awSkillName: "立体機動装置", skillPatName: "立体機動装置", profile: "食いしん坊な狩人の娘。的を外さない狙撃の腕と、野生の勘で仲間を助ける。腹が減ると元気がなくなる。", ren: { name: "サシェ" }, art: { full: 'assets/f731a343dca98228.webp', awFull: 'assets/d71b176283f27987.webp', icon: 'assets/931e2933323452e9.webp', awIcon: 'assets/665dfc82744b0d04.webp', cutin: 'assets/6216499c57b5e53b.webp' } },
             f34: { orig: { name: "テッサ", title: "鐘楼の見張り", skillName: "トワイライトベル" }, name: "ハンジ", title: "巨人研究の第一人者", skillName: "立体機動装置", awSkillName: "立体機動装置", skillPatName: "立体機動装置", profile: "巨人研究に情熱を燃やす分隊士。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず巨人へ挑む。", ren: { name: "ハジメ", title: "化け物研究の第一人者", profile: "化け物研究に情熱を燃やす分隊長。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず挑む。" }, art: { full: 'assets/816fa5ef051652e1.webp', awFull: 'assets/a012ef626948989a.webp', icon: 'assets/839e899f8b124d6f.webp', awIcon: 'assets/91019995e1732ca9.webp', cutin: 'assets/e24b38efcc4079e6.webp' } },
