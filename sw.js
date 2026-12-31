@@ -1,6 +1,6 @@
-// 1.050 (Pickleが修正): 修練背景（f37 エルン）の旧竜騎士テキストを剣士エルンに統一＋gallery.html を SW キャッシュ優先から常時ネットワークへ（古い191件版のキャッシュ表示対策）
-const CACHE = 'terra-tactics-ex-1.050.657096';
-const BUILD_NO = 1050;
+// 1.051 (Pickleが修正): キャラ個別スキン切り替え（パック取得時は自動適用せず通常のまま・仲間図鑑のスキル範囲右横でキャラごとに選択）
+const CACHE = 'terra-tactics-ex-1.051.938231';
+const BUILD_NO = 1051;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
