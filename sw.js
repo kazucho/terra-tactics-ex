@@ -1,6 +1,6 @@
-// 1.051 (Pickleが修正): キャラ個別スキン切り替え（パック取得時は自動適用せず通常のまま・仲間図鑑のスキル範囲右横でキャラごとに選択）
-const CACHE = 'terra-tactics-ex-1.051.938231';
-const BUILD_NO = 1051;
+// 1.052 (Pickleが修正): バニルを召喚獣ラムウの差し替えから n24 ヴェルのスキンへ移設・ラクサスを f4 タナカから p4 ライデンのスキンへ移設（ミリムと共存）
+const CACHE = 'terra-tactics-ex-1.052.845173';
+const BUILD_NO = 1052;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
