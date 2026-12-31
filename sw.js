@@ -31,7 +31,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.split('/').pop() === 'sw.js') return; // always network
   if (url.pathname.split('/').pop() === 'homepage.html') return; // official site: never SW-cached, always network
   if (url.pathname.split('/').pop() === 'commands.html') return; // dev commands reference: never SW-cached, always network
-  if (url.pathname.split('/').pop() === 'gallery.html') return; // 1.050 (Pickleが修正): original art gallery: never SW-cached, always network (stale cache prevention)
+  if (url.pathname.split('/').pop() === 'gallery.html') return; // 1.050 (Pickleが修正): gallery: never SW-cached, always network
   if (url.pathname.includes('/original_art/')) return; if (url.pathname.includes('/assets/')) {
     event.respondWith((async () => {
       const cache = await caches.open(ASSET_CACHE);

@@ -1,4 +1,4 @@
-- 1.050 (BUILD 1050): 修練背景（f37 エルン）の旧竜騎士テキスト（s5600〜s5603）を剣士エルンに統一（鉄狼の帰還剣 等）＋sw.js で gallery.html を常時ネットワーク化し古いキャッシュ表示を解消（Pickleが修正）
+- 1.050 (BUILD 1050): 修練背景（f37 エルン）の旧竜騎士テキスト（s5600〜s5603）を剣士エルンに統一＋gallery.html が Service Worker のキャッシュに吸い込まれ ?v= でも古い191件が表示されていたため、sw.js にネットワーク優先除外（1行）を追加（Pickleが修正）
 - 1.049 (BUILD 1049): エルン（f37）の肩書き・通常技名・覚醒技名・ジョブ説明・図鑑背景文を改修（鉄狼の剣士／アイアンウルフ・クロス／ハウリング・ブレイド）＋commands.html の旧肩書き同期（Pickleが修正）
 - 1.048 (BUILD 1048): エルン（f37）の通常ドット顔アイコン DOT_ART['f37'].icon をクリーム背景の通常絵から本来の通常ドット顔アイコン assets/74b922b184a89bd7.webp へ差し替え（Pickleが修正）
 - 1.047 (BUILD 1047): リュカ（n9）・ゲンマ（n13）を完全引退（RETIRED_IDS = ['n9', 'n13']）＋n9 を元のリュカ定義へ戻す＋エルンを f37 に一本化（話者・修練・図鑑背景）、コード入力/魔導書/ALL から n9/n13 を除外、PRESET_ART.elnswordsman を通常絵＋透過アイコンへ修正、原画展から2点除外（Pickleが修正）
@@ -28,9 +28,9 @@
 - `s5603`（記録セリフ）: `'……はい。点呼の返事は、欠かしません'` → **`'……もう誰も、名簿から欠けさせはしない'`**（文末「。」なしルール厳守）
 - `s5600〜s5603` は `index.html` の `DISCIPLINE_STORY.f37`（`bg`/`aka`/`flavor`/`record`）からのみ参照（出現各1回・`n9`/`f37` 以外の参照なし・他キーとの衝突なし）。
 
-### 2. `sw.js`: `gallery.html` を SW キャッシュ優先から常時ネットワークへ
-- 原因: `sw.js` の fetch ハンドラは `homepage.html`・`commands.html`・`/original_art/`・`/data/` を除外していたが、`gallery.html` は汎用のキャッシュファースト（`caches.match(event.request, {ignoreSearch:true})`）に落ちており、スマホに古い 191 件版の `gallery.html` がキャッシュされてリンク切れに見えていた。
-- 対応（最小修正）: `commands.html` の除外行の直後に `if (url.pathname.split('/').pop() === 'gallery.html') return;` を追加し、SW を介さず常にネットワークから取得するようにした。`homepage.html` のリンク（`gallery.html`、`?v=` なし）は無変更。
+### 2. `sw.js`: `gallery.html` を SW キャッシュ優先から常時ネットワークへ（1行追加）
+- 原因: ライブ `sw.js` の31〜32行目には `homepage.html` と `commands.html` の除外があるものの `gallery.html` が抜けていたため、`gallery.html` が Service Worker のキャッシュに吸い込まれ（末尾の `caches.match(event.request, { ignoreSearch: true })` にヒット）、`gallery.html?v=` を付けても古い191件版（リュカ/ゲンマ入り）が表示され続けていた。
+- 対応（最小修正・1行）: `commands.html` の直後に `if (url.pathname.split('/').pop() === 'gallery.html') return; // 1.050 (Pickleが修正): gallery: never SW-cached, always network` を追加し、ネットワーク優先除外（SW を介さず常にネットワークから取得）とした。`homepage.html` のリンク（`gallery.html`、`?v=` なし）は無変更。
 - ライブの `gallery.html` は既に 189 件で、`n9`（リュカ）・`n13`（ゲンマ）は 0 件、`original_art/manifest.json`（189 件）との欠落 0 件（無変更・確認のみ）。
 
 ### 3. バージョン同期

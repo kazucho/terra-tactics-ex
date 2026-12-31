@@ -12,9 +12,9 @@
 - `s5603`（記録セリフ）: `'……はい。点呼の返事は、欠かしません'` → **`'……もう誰も、名簿から欠けさせはしない'`**（文末「。」なしルール厳守）
 - `s5600〜s5603` は `index.html` の `DISCIPLINE_STORY.f37`（`bg`/`aka`/`flavor`/`record`）からのみ参照（出現各1回・`n9`/`f37` 以外の参照なし・他キーとの衝突なし）。
 
-### 2. `sw.js`: `gallery.html` を SW キャッシュ優先から常時ネットワークへ
-- 原因: `sw.js` の fetch ハンドラは `homepage.html`・`commands.html`・`/original_art/`・`/data/` を除外していたが、`gallery.html` は汎用のキャッシュファースト（`caches.match(event.request, {ignoreSearch:true})`）に落ちており、スマホに古い 191 件版の `gallery.html` がキャッシュされてリンク切れに見えていた。
-- 対応（最小修正）: `commands.html` の除外行の直後に `if (url.pathname.split('/').pop() === 'gallery.html') return;` を追加し、SW を介さず常にネットワークから取得するようにした。`homepage.html` のリンク（`gallery.html`、`?v=` なし）は無変更。
+### 2. `sw.js`: `gallery.html` を SW キャッシュ優先から常時ネットワークへ（1行追加）
+- 原因: ライブ `sw.js` の31〜32行目には `homepage.html` と `commands.html` の除外があるものの `gallery.html` が抜けていたため、`gallery.html` が Service Worker のキャッシュに吸い込まれ（末尾の `caches.match(event.request, { ignoreSearch: true })` にヒット）、`gallery.html?v=` を付けても古い191件版（リュカ/ゲンマ入り）が表示され続けていた。
+- 対応（最小修正・1行）: `commands.html` の直後に `if (url.pathname.split('/').pop() === 'gallery.html') return; // 1.050 (Pickleが修正): gallery: never SW-cached, always network` を追加し、ネットワーク優先除外（SW を介さず常にネットワークから取得）とした。`homepage.html` のリンク（`gallery.html`、`?v=` なし）は無変更。
 - ライブの `gallery.html` は既に 189 件で、`n9`（リュカ）・`n13`（ゲンマ）は 0 件、`original_art/manifest.json`（189 件）との欠落 0 件（無変更・確認のみ）。
 
 ### 3. バージョン同期
