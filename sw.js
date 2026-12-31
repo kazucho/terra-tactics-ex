@@ -1,6 +1,6 @@
-// 1.057 (Pickleが修正): 進撃EXTRAに多層防衛土壁＆巨人の壁破壊突破・歯応え強化（HP×1.6/ATK×1.3/初期cd短縮）・進撃スキン9人の技名を立体機動装置へ統一＋技説明の元技名抑止・ゲスト各STAGE2体化・STAGE2〜4専用スプラッシュ3枚
-const CACHE = 'terra-tactics-ex-1.057.638421';
-const BUILD_NO = 1057;
+// 1.058 (Pickleが修正): 敵図鑑から味方系6アート（ヴァルハルト／若きヴァルハルト／ガルバン／楔に呑まれたガルバン／バルガン／ミオ）を除外＋Ch17以降の墓所の弓手を en_tombguardian へ分離＋クリア済み章の敵を図鑑へ自動発見補完＋原画展 gallery.html に敵キャラを追加
+const CACHE = 'terra-tactics-ex-1.058.741952';
+const BUILD_NO = 1058;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
