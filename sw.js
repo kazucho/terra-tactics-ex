@@ -1,6 +1,6 @@
-// 1.054 (Pickleが修正): 進撃コラボの未透過アイコン21枚（味方スキン9人×通常/覚醒18枚＋モブ巨人3体）を完全透過 WebP（140×140 RGBA）に差し替え
-const CACHE = 'terra-tactics-ex-1.054.482916';
-const BUILD_NO = 1054;
+// 1.055 (Pickleが修正): 閑話をLINEトーク風チャットUIへ刷新（固定ヘッダー＋カウンター・吹き出し・自動スクロール・立ち絵撤去）＋「閑話コーナー」をEXTRAから撤去しノベル目次の該当Chapter直下へ「閑話「タイトル」」でインライン表示
+const CACHE = 'terra-tactics-ex-1.055.615204';
+const BUILD_NO = 1055;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

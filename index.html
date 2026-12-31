@@ -60,6 +60,25 @@
         .title-btn::after { right: 15px; }
         .disc-row::before, .disc-row::after { display: none; }
         .chapter-row::before, .chapter-row::after { display: none; }
+        /* 1.055 (Pickleが修正): 閑話 LINEトーク風チャットUI（固定ヘッダー／スクロールログ／固定フッター・立ち絵なし） */
+        .il-log { display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 6px; }
+        .il-row { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
+        .il-row.right { flex-direction: row-reverse; }
+        .il-ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid rgba(254,243,199,0.55); box-shadow: 0 2px 6px rgba(0,0,0,0.55); background: #0b1220; }
+        .il-ava-blank { visibility: hidden; }
+        .il-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: calc(100% - 48px); }
+        .il-row.right .il-col { align-items: flex-end; }
+        .il-name { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #fcd34d; text-shadow: 0 1px 4px rgba(0,0,0,0.95); padding: 0 4px; }
+        .il-bubble { font-size: 15px; line-height: 1.55; font-weight: 700; color: #f8fafc; padding: 8px 12px; border-radius: 14px; text-shadow: 0 1px 3px rgba(0,0,0,0.75); word-break: break-word; overflow-wrap: anywhere; }
+        .il-row.left .il-bubble { background: rgba(24,40,72,0.86); border: 1px solid rgba(147,197,253,0.22); border-bottom-left-radius: 5px; }
+        .il-row.right .il-bubble { background: rgba(122,74,20,0.86); border: 1px solid rgba(253,230,138,0.36); border-bottom-right-radius: 5px; }
+        .il-narr { align-self: center; text-align: center; font-size: 12px; line-height: 1.6; color: rgba(226,232,240,0.84); background: rgba(5,10,24,0.5); border: 1px solid rgba(148,163,184,0.14); border-radius: 10px; padding: 6px 12px; max-width: 94%; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+        @keyframes ilIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .il-in { animation: ilIn 0.18s ease-out both; }
+        .il-btn { border-radius: 12px; border: 1px solid rgba(212,175,55,0.5); background: rgba(7,10,20,0.72); color: #fde68a; font-weight: 800; letter-spacing: 0.12em; text-shadow: 0 1px 4px rgba(0,0,0,0.9); box-shadow: 0 2px 10px rgba(0,0,0,0.5); transition: filter 0.15s, transform 0.1s; }
+        .il-btn:hover { filter: brightness(1.15); }
+        .il-btn:active { transform: scale(0.97); }
+        .il-btn-ghost { border-color: rgba(148,163,184,0.4); color: #cbd5e1; background: rgba(7,10,20,0.5); }
         .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.35) transparent; }
         .thin-scroll::-webkit-scrollbar { width: 5px; }
         .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 3px; }
@@ -1083,18 +1102,19 @@
     </div>
 
     <!-- ==========================================
-         1.032 (Pickleが修正): 閑話（キャンプ会話）リーダー。章選択の上に重ねて表示する
+         1.055 (Pickleが修正): 閑話（キャンプの夜）LINEトーク風リーダー。ノベル目次（該当Chapterの直下）／章選択の「閑話」から開く。
+         固定ヘッダー（閑話「タイトル」＋カウンター）／スクロールするチャットログ／固定フッター。大きな立ち絵は出さない。
          ========================================== -->
-    <div id="interlude-screen" class="fixed inset-0 z-[92] hidden items-center justify-center overflow-hidden" style="background:#05040e;">
+    <div id="interlude-screen" class="fixed inset-0 z-[92] hidden justify-center overflow-hidden" style="background:#05040e;">
         <img src="assets/b0192b7307c3389b.webp" alt="" class="absolute inset-0 w-full h-full object-cover opacity-70">
-        <div class="absolute inset-0" style="background: radial-gradient(ellipse at 50% 64%, rgba(255,176,78,0.18), rgba(5,4,14,0) 60%), linear-gradient(to bottom, rgba(5,4,14,0.42), rgba(5,4,14,0.2) 36%, rgba(5,4,14,0.82));"></div>
-        <div class="relative w-[22rem] max-w-[92vw] max-h-[94vh] overflow-y-auto px-4 py-3">
-            <div class="extra-logo">
-                <div class="extra-logo-line"><span class="extra-dia"></span></div>
-                <div class="extra-logo-text" id="interlude-header">閑話</div>
-                <div class="extra-logo-line"><span class="extra-dia"></span></div>
+        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 50% 70%, rgba(255,176,78,0.16), rgba(5,4,14,0) 58%), linear-gradient(to bottom, rgba(5,4,14,0.52), rgba(5,4,14,0.26) 34%, rgba(5,4,14,0.82));"></div>
+        <div id="interlude-shell" class="relative flex flex-col w-[24rem] max-w-[94vw] mx-auto" style="height:100vh; height:100dvh;">
+            <div class="shrink-0 flex items-center gap-2 px-2" style="padding-top:max(12px, env(safe-area-inset-top)); padding-bottom:8px;">
+                <div id="interlude-header" class="flex-1 min-w-0 truncate" style="font-family:'Cinzel',serif; font-weight:900; font-size:15px; letter-spacing:0.1em; color:#fde68a; text-shadow:0 1px 6px rgba(0,0,0,0.95);">閑話</div>
+                <div id="interlude-counter" class="shrink-0" style="font-size:11px; font-weight:800; letter-spacing:0.06em; color:rgba(253,230,138,0.85); text-shadow:0 1px 4px rgba(0,0,0,0.9);"></div>
             </div>
-            <div id="interlude-body"></div>
+            <div id="interlude-body" class="flex-1 min-h-0 overflow-y-auto thin-scroll px-1" style="-webkit-overflow-scrolling:touch;" onclick="interludeLogTap(event)"></div>
+            <div id="interlude-footer" class="shrink-0 px-1" style="padding-top:6px; padding-bottom:max(14px, env(safe-area-inset-bottom));"></div>
         </div>
     </div>
 
@@ -5481,10 +5501,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.054.482916（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.055.615204（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.054.482916';
+        const _I18N_VERSION = '1.055.615204';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5614,7 +5634,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.054.482916';
+        const GAME_VERSION = '1.055.615204';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5623,7 +5643,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1054; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1055; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10037,8 +10057,9 @@ const SE_AUDIO = {
            約束：未解放の閑話は開けない（ロック表示）。開いた時点で state.interludeSeen[it.id] = true にして savePartyToStorage() で保存する。セーブ容量は6真偽値のみ。乱数を消費しない。ゲーム進行状態（clearedChapters 等）は変えない。
            呼び出し元：renderChapterList（season選択）の「閑話」ボタン／各ボタン。 */
         let _interludeReading = null;
+        let _interludeFromNovel = false; // 1.055 (Pickleが修正): ノベル目次から直接開いたか（「一覧へ」でノベル目次へ戻す）
         /* 【契約】interludeUnlocked(it) / interludeTitleOf(it) / interludeArtFullOf(id) / interludeLinesOf(it) / openInterludeList() / renderInterludeList() / openInterlude(id) / renderInterludeStep() / interludeNext() / interludeBackToList() / closeInterludeScreen()
-           役割：章クリア後に解放される閑話（既存6本＋新規20本＝26本）を一覧表示し、キャンプ背景（既存 assets/b0192b7307c3389b.webp）と通常立ち絵（PRESET_ART[presetArt].full。覚醒・進化・ドット絵は使わない）で1行ずつ再生する。EXTRAの「閑話コーナー」と章選択の「閑話」ボタンの両方が同じこの共通判定・同じ INTERLUDES・同じ既読 state.interludeSeen を参照する（二重管理しない）。
+           役割：章クリア後に解放される閑話（既存6本＋新規20本＝26本）を一覧表示し、キャンプ背景（既存 assets/b0192b7307c3389b.webp）の上でLINEトーク風チャットUI（丸アイコン38px＋名前＋吹き出し・地の文は中央の帯・大きな立ち絵は出さない・ヘッダーは閑話「タイトル」＋カウンター）として1行ずつ追加再生する。1.055 (Pickleが修正): 入口はノベル目次の該当Chapter直下のインライン行（openInterludeFromNovel）と章選択の「閑話」ボタン。EXTRAの閑話入口は撤去した。どちらも同じこの共通判定・同じ INTERLUDES・同じ既読 state.interludeSeen を参照する（二重管理しない）。
            入力：INTERLUDES（index 由来の定義。1本1レコード）。解放判定は共通ヘルパー interludeUnlocked＝chapterCleared(it.unlock) のみ（所持・編成・レベルは条件にしない）。
            約束：未解放の閑話は一覧に出さない（タイトル・主役名・解放章のヒントも表示しない。ユーザー決定 2026-12-30「？？？」は要らない・増えればいい）。解放済みで未読は NEW を付ける。開いた時点で state.interludeSeen[it.id] = true にして savePartyToStorage() で保存する。既読は26真偽値のみ（軽量）。乱数を消費しない。ゲーム進行状態（clearedChapters 等）は変えない。台詞は既存キーと日本語直書きの両方（loreText）。 */
         function interludeUnlocked(it) { return !!(it && it.unlock && typeof chapterCleared === 'function' && chapterCleared(it.unlock)); }
@@ -10054,21 +10075,45 @@ const SE_AUDIO = {
                 const g = guestDisplayOf(id);
                 const c = state.partyConfig.find(p => p.id === id);
                 const pa = c ? (PRESET_ART[c.presetArt] || {}) : {};
-                return { icon: (pa && pa.icon) || g.icon || '', name: tt(g.name), text: loreText(v), full: interludeArtFullOf(id) };
+                return { kind: 'l', spk: id, icon: (pa && pa.icon) || g.icon || '', name: tt(g.name), text: loreText(v), full: interludeArtFullOf(id) };
             };
-            const N = (name, v) => ({ icon: '', name: tt(name), text: loreText(v), full: '' });
+            const N = (name, v) => ({ kind: 'n', spk: '', icon: '', name: tt(name), text: loreText(v), full: '' });
             return (it.lines || []).map(row => row[0] === 'N' ? N(row[1], row[2]) : L(row[1], row[2])).filter(Boolean);
+        }
+        // 1.055 (Pickleが修正): LINEトーク風チャットUIの補助（題名整形・エスケープ・ヘッダー／カウンター）。
+        //   題名は「閑話　盾と太陽」→「盾と太陽」。表示は一貫して「閑話「盾と太陽」」の形（キャラの組み合わせ sub は画面に出さない）。
+        function interludeShortTitle(it) {
+            const t = interludeTitleOf(it) || '';
+            const s = String(t).replace(/^\s*閑話[\s:：]*/, '').trim();
+            return s || t;
+        }
+        function interludeDisplayTitle(it) { return '閑話「' + interludeShortTitle(it) + '」'; }
+        function _interludeEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function _interludeSetHead(title, counter) {
+            const h = document.getElementById('interlude-header'); if (h) h.textContent = title;
+            const c = document.getElementById('interlude-counter'); if (c) c.textContent = counter || '';
+        }
+        function _interludeSetCounter(i, n) {
+            const c = document.getElementById('interlude-counter'); if (c) c.textContent = (i && n) ? (i + ' / ' + n) : '';
         }
         function _interludeHide() {
             const o = document.getElementById('interlude-screen');
             if (o) { o.classList.add('hidden'); o.classList.remove('flex'); }
             _interludeReading = null;
+            _interludeFromNovel = false;
         }
         function closeInterludeScreen() { _interludeHide(); }
+        // 1.055 (Pickleが修正): ノベル目次から直接開く入口（旧EXTRAの入口から移設）。「一覧へ」はノベル目次へ戻る。
+        function openInterludeFromNovel(id) {
+            _interludeFromNovel = true;
+            openInterlude(id);
+            if (!_interludeReading) _interludeFromNovel = false;
+        }
         function openInterludeList() {
             initAudio();
             _interludeReading = null;
-            const h = document.getElementById('interlude-header'); if (h) h.textContent = '閑話';
+            _interludeFromNovel = false;
+            _interludeSetHead('閑話', '');
             renderInterludeList();
             const o = document.getElementById('interlude-screen');
             if (o) { o.classList.remove('hidden'); o.classList.add('flex'); }
@@ -10078,55 +10123,123 @@ const SE_AUDIO = {
             const list = INTERLUDES.filter(it => interludeUnlocked(it));
             const rows = list.map(it => {
                 const seen = !!(state.interludeSeen && state.interludeSeen[it.id]);
-                return `<button onclick="openInterlude('${it.id}')" class="title-btn fancy-border chapter-row w-full px-5 py-3 font-bold text-base tracking-[0.12em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#fbbf24; color:#fde68a;">${interludeTitleOf(it)}${seen ? '' : '<span class="ml-2 align-middle text-[10px] font-sans font-black text-amber-950 bg-amber-300 rounded px-1.5 py-0.5 tracking-normal">NEW</span>'}<span class="block text-[10px] font-sans tracking-normal mt-1 opacity-80">${it.sub}</span></button>`;
+                return `<button onclick="openInterlude('${it.id}')" class="title-btn fancy-border chapter-row w-full px-5 py-3 font-bold text-base tracking-[0.1em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#fbbf24; color:#fde68a;">${interludeDisplayTitle(it)}${seen ? '' : '<span class="ml-2 align-middle text-[10px] font-sans font-black text-amber-950 bg-amber-300 rounded px-1.5 py-0.5 tracking-normal">NEW</span>'}</button>`;
             }).join('');
             const empty = list.length ? '' : '<div class="text-center text-[12px] text-slate-300 py-4 leading-relaxed">まだ解放された閑話はありません。<br>ストーリーを進めると、ここに増えていきます。</div>';
-            body.innerHTML = `<div class="flex flex-col gap-2">${rows}${empty}</div>
-                <button onclick="closeInterludeScreen()" class="title-btn fancy-border w-full mt-3 px-6 py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">とじる</button>`;
+            body.innerHTML = `<div class="flex flex-col gap-2 pt-1">${rows}${empty}</div>`;
+            body.scrollTop = 0;
+            const f = document.getElementById('interlude-footer');
+            if (f) f.innerHTML = `<button onclick="closeInterludeScreen()" class="il-btn w-full py-2.5 text-base">とじる</button>`;
         }
         function openInterlude(id) {
             const it = INTERLUDES.find(x => x.id === id);
             if (!it || !interludeUnlocked(it)) return;
             const lines = interludeLinesOf(it);
             if (!lines.length) return;
-            _interludeReading = { it, lines, idx: 0 };
+            const firstSpk = (lines.find(x => x.kind === 'l') || {}).spk || '';
+            _interludeReading = { it, lines, idx: 0, firstSpk };
             if (!state.interludeSeen || typeof state.interludeSeen !== 'object' || Array.isArray(state.interludeSeen)) state.interludeSeen = {};
             if (!state.interludeSeen[it.id]) { state.interludeSeen[it.id] = true; try { savePartyToStorage(); } catch (e) {} }
-            const h = document.getElementById('interlude-header'); if (h) h.textContent = interludeTitleOf(it);
+            _interludeSetHead(interludeDisplayTitle(it), '');
+            const body = document.getElementById('interlude-body');
+            if (body) { body.innerHTML = '<div id="interlude-log" class="il-log"></div>'; body.scrollTop = 0; }
             renderInterludeStep();
+            const o = document.getElementById('interlude-screen');
+            if (o) { o.classList.remove('hidden'); o.classList.add('flex'); }
+        }
+        // 1行をログへ追加する（1.055）。左＝最初に喋ったキャラ、右＝それ以外のキャラ。地の文は中央の控えめな帯。
+        function _interludeAppendLine(i, instant) {
+            const rd = _interludeReading; if (!rd) return;
+            const log = document.getElementById('interlude-log'); if (!log) return;
+            const ln = rd.lines[i]; if (!ln) return;
+            const node = document.createElement('div');
+            if (ln.kind === 'n') {
+                node.className = 'il-narr' + (instant ? '' : ' il-in');
+                node.textContent = ln.text || '';
+            } else {
+                const right = !!(rd.firstSpk && ln.spk !== rd.firstSpk);
+                node.className = 'il-row ' + (right ? 'right' : 'left') + (instant ? '' : ' il-in');
+                const ava = ln.icon ? `<img class="il-ava" src="${_interludeEsc(ln.icon)}" alt="">` : '<span class="il-ava il-ava-blank"></span>';
+                node.innerHTML = ava + `<span class="il-col"><span class="il-name">${_interludeEsc(ln.name || '')}</span><span class="il-bubble">${_interludeEsc(ln.text || '')}</span></span>`;
+            }
+            log.appendChild(node);
+        }
+        function renderInterludeFooter() {
+            const f = document.getElementById('interlude-footer'); if (!f || !_interludeReading) return;
+            const rd = _interludeReading;
+            const isLast = rd.idx >= rd.lines.length - 1;
+            f.innerHTML = (isLast ? '' : '<div class="text-center text-[10px] mb-1" style="color:rgba(253,230,138,0.7);letter-spacing:0.08em;">タップで次のセリフ</div>')
+                + '<div class="flex items-center gap-2">'
+                + (isLast
+                    ? '<button onclick="interludeReplay()" class="il-btn il-btn-ghost flex-1 py-2.5 text-sm">もう一度読む</button>'
+                    : '<button onclick="interludeShowAll()" class="il-btn il-btn-ghost flex-1 py-2.5 text-sm">全部表示</button>')
+                + '<button onclick="interludeBackToList()" class="il-btn flex-1 py-2.5 text-sm">一覧へ</button></div>';
         }
         function renderInterludeStep() {
             const body = document.getElementById('interlude-body'); if (!body || !_interludeReading) return;
             const rd = _interludeReading;
-            const ln = rd.lines[rd.idx];
-            const isLast = rd.idx >= rd.lines.length - 1;
-            const card = `<div onclick="interludeNext()" style="border-radius:16px;background:rgba(5,10,24,0.88);border:1px solid rgba(253,230,138,0.75);box-shadow:0 8px 32px rgba(0,0,0,0.65);cursor:pointer;overflow:hidden;">
-                ${ln.full ? `<div style="display:flex;justify-content:center;align-items:flex-end;background:radial-gradient(ellipse at 50% 100%, rgba(255,176,78,0.16), rgba(5,10,24,0) 70%);"><img src="${ln.full}" alt="" style="height:190px;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.7));"></div>` : ''}
-                <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;">
-                    ${ln.icon ? `<img src="${ln.icon}" alt="" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:1px solid rgba(254,243,199,0.9);flex:none;">` : ''}
-                    <span style="min-width:0;"><span style="display:block;color:#fde68a;font-weight:900;font-size:12px;letter-spacing:0.08em;">${ln.name || ''}</span><span style="display:block;color:#f8fafc;font-weight:800;font-size:17px;line-height:1.5;text-shadow:0 1px 4px rgba(0,0,0,0.9);">${ln.text}</span></span>
-                </div>
-            </div>`;
-            body.innerHTML = `<div class="flex flex-col gap-3">
-                <div class="text-center text-[11px] text-amber-200/80">${rd.idx + 1} / ${rd.lines.length}　タップで進む</div>
-                ${card}
-                <div class="flex gap-2 justify-center">
-                    <button onclick="interludeBackToList()" class="title-btn fancy-border px-5 py-2 text-sm font-bold tracking-[0.15em]" style="--acc:#94a3b8; color:#e2e8f0;">一覧へ</button>
-                    ${isLast ? '<button onclick="closeInterludeScreen()" class="title-btn fancy-border px-5 py-2 text-sm font-bold tracking-[0.15em]" style="--acc:#fbbf24; color:#fde68a;">とじる</button>' : ''}
-                </div>
-            </div>`;
+            _interludeAppendLine(rd.idx, false);
+            _interludeSetCounter(rd.idx + 1, rd.lines.length);
+            renderInterludeFooter();
+            const goBottom = () => { try { if (body.scrollTo) body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' }); else body.scrollTop = body.scrollHeight; } catch (e) { body.scrollTop = body.scrollHeight; } };
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(goBottom); else goBottom();
         }
+        // 1.055 (Pickleが修正): 最終行では画面を閉じない（フッターの「もう一度読む」「一覧へ」で操作）。既読保存は openInterlude のまま。
         function interludeNext() {
             if (!_interludeReading) return;
-            if (_interludeReading.idx >= _interludeReading.lines.length - 1) { closeInterludeScreen(); return; }
-            _interludeReading.idx++;
+            const rd = _interludeReading;
+            if (rd.idx >= rd.lines.length - 1) return;
+            rd.idx++;
             renderInterludeStep();
         }
+        // タップで進む。上へスクロールして読み返している最中（下から40px超）は誤爆で進めない。
+        function interludeLogTap(ev) {
+            if (!_interludeReading) return;
+            if (ev && ev.target && ev.target.closest && ev.target.closest('button')) return;
+            const body = document.getElementById('interlude-body'); if (!body) return;
+            if (body.scrollHeight - body.scrollTop - body.clientHeight > 40) return;
+            interludeNext();
+        }
+        function interludeShowAll() {
+            if (!_interludeReading) return;
+            const rd = _interludeReading;
+            if (rd.idx >= rd.lines.length - 1) return;
+            while (rd.idx < rd.lines.length - 1) { rd.idx++; _interludeAppendLine(rd.idx, true); }
+            _interludeSetCounter(rd.idx + 1, rd.lines.length);
+            renderInterludeFooter();
+            const body = document.getElementById('interlude-body');
+            if (body) body.scrollTop = body.scrollHeight;
+        }
+        function interludeReplay() {
+            if (!_interludeReading) return;
+            _interludeReading.idx = 0;
+            const body = document.getElementById('interlude-body');
+            if (body) { body.innerHTML = '<div id="interlude-log" class="il-log"></div>'; body.scrollTop = 0; }
+            renderInterludeStep();
+            if (body) body.scrollTop = 0;
+        }
+        // 「一覧へ」：ノベル目次から開いたときはノベル目次（画面を閉じて目次を描き直しNEWを更新）へ、章選択から開いたときは閑話一覧へ戻る。
         function interludeBackToList() {
+            if (_interludeFromNovel) {
+                closeInterludeScreen();
+                try { if (typeof renderNovelList === 'function' && typeof NOVEL_SECTIONS !== 'undefined' && Array.isArray(NOVEL_SECTIONS)) renderNovelList(); } catch (e) {}
+                return;
+            }
             _interludeReading = null;
-            const h = document.getElementById('interlude-header'); if (h) h.textContent = '閑話';
+            _interludeSetHead('閑話', '');
             renderInterludeList();
         }
+        // 1.055 (Pickleが修正): 閑話リーダーのキーボード操作（Enter／Space＝次の1行、Escape＝一覧へ）。画面が開いていて再生中だけ動く。
+        try {
+            document.addEventListener('keydown', function (ev) {
+                const o = document.getElementById('interlude-screen');
+                if (!o || o.classList.contains('hidden') || !_interludeReading) return;
+                const ae = document.activeElement;
+                if (ae && ae.tagName === 'BUTTON') return;
+                if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') { ev.preventDefault(); interludeNext(); }
+                else if (ev.key === 'Escape') interludeBackToList();
+            });
+        } catch (e) {}
         /* 【契約】openChapterSelect() / renderChapterList(season) / enterStoryChapter(ch)
            役割：ストーリーのChapter選択画面。まずシーズン選択（シーズン1=Chapter 1〜8／シーズン2=Chapter 9〜16／シーズン3=Chapter 17〜24／シーズン4=Chapter 25〜32）を出し、選んだシーズンのChapter一覧を表示する（0.889：16章一列でスクロールできなかったため階層化）。解放済みChapterは編成画面へ進み、未解放は鍵表示で押せない。クリア済み表示（CLEAR）は出さない（v792：ユーザー決定で削除）。
            約束：解放判定は chapterUnlocked（前Chapterクリア記録）のみ。選択は pendingChapter に保持し、戦闘開始時に chapterIndex へ確定する。ボタンの表示は「Chapter N」のみで章タイトル（ch.title）は出さない（v762：装飾オーブに章タイトルが隠れるためユーザー決定で削除。ch.title 自体は Chapter 2 セットイントロのセット名として従来どおり使う）。ボタンには chapter-row を付け .title-btn の装飾オーブ（::before/::after）を出さず、残る文字（Chapter番号・解放条件・back）に装飾が重ならない。一覧はスクロール可能なコンテナに入れ、back はスクロールの外に常時表示する（Chapter一覧のbackはシーズン選択へ、シーズン選択のbackは画面を閉じる）。
@@ -10206,8 +10319,7 @@ const SE_AUDIO = {
                 const acc = cat.extra2Pack ? collabAccs[(collabIdx++) % collabAccs.length] : EXTRA_ACCS[ci % EXTRA_ACCS.length];
                 return `<button onclick="enterExtraFormation(${ci})" class="title-btn fancy-border w-full px-6 py-2.5 font-cinzel font-bold text-base tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:${acc[0]}; color:${acc[1]};">${tt(cat.name)}</button>`;
             }).join('');
-            const interludeCard = `<button id="extra-interlude-btn" onclick="openInterludeList()" class="title-btn fancy-border w-full px-6 py-2.5 font-cinzel font-bold text-base tracking-[0.15em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#fbbf24; color:#fde68a;">閑話コーナー<span class="block text-[10px] font-sans tracking-normal mt-1 opacity-80">キャンプの夜（章クリア後）</span></button>`;
-            body.innerHTML = `<div class="flex flex-col gap-2 overflow-y-auto" style="max-height:calc(100dvh - 240px); -webkit-overflow-scrolling:touch;">${vsCard}${interludeCard}${cards}</div>
+            body.innerHTML = `<div class="flex flex-col gap-2 overflow-y-auto" style="max-height:calc(100dvh - 240px); -webkit-overflow-scrolling:touch;">${vsCard}${cards}</div>
                 <button onclick="closeExtraSelect()" class="title-btn fancy-border w-full mt-2 py-2.5 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>`;
             const o = document.getElementById('extra-select');
             if (o) i18nApply(o);
@@ -13882,7 +13994,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.054.482916')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.055.615204')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -13928,6 +14040,15 @@ const SE_AUDIO = {
             }
             return s;
         }
+        // 1.055 (Pickleが修正): ノベル目次の該当 Chapter の直下に、解放済みの閑話を「閑話「タイトル」」でインライン表示する。
+        //   キャラの組み合わせ（sub）は出さない。未解放は非表示（interludeUnlocked のみ）。NEW は既読 state.interludeSeen で控えめに出す。
+        function novelInterludeRowsHtml(gate) {
+            if (!gate || typeof INTERLUDES === 'undefined' || typeof interludeUnlocked !== 'function') return '';
+            return INTERLUDES.filter(it => it && it.unlock === gate && interludeUnlocked(it)).map(it => {
+                const seen = !!(state.interludeSeen && state.interludeSeen[it.id]);
+                return `<button onclick="openInterludeFromNovel('${it.id}')" class="w-full text-left pl-6 pr-4 py-2 rounded-lg border bg-slate-900/70 hover:bg-slate-800 border-amber-400/40 transition flex items-center justify-between gap-2"><span class="block font-bold text-sm text-amber-100">${interludeDisplayTitle(it)}</span>${seen ? '' : '<span class="shrink-0 text-[10px] font-black text-amber-950 bg-amber-300 rounded px-1.5 py-0.5 tracking-normal">NEW</span>'}</button>`;
+            }).join('');
+        }
         async function renderNovelList() { // 1.018 Pickleが修正: 未ロードなら ensureNovelLoaded() を待ってから一覧を描画
             const list = document.getElementById('novel-list');
             const read = document.getElementById('novel-read');
@@ -13942,7 +14063,7 @@ const SE_AUDIO = {
                 return `<button ${open ? `onclick="openNovelSection(${i})"` : 'disabled'} class="w-full text-left px-4 py-3 rounded-xl border ${open ? 'bg-slate-800/80 hover:bg-slate-700 border-amber-500/50' : 'bg-slate-900/60 border-slate-700 opacity-60'} transition">
                     <span class="block font-black ${open ? 'text-amber-200' : 'text-slate-400'}">${novelText(s.title)}</span>
                     ${open ? '' : `<span class="block text-[11px] text-slate-500 mt-0.5">${tk('s6327')}：${tkf('s6328', s.gate)}</span>`}
-                </button>`;
+                </button>` + novelInterludeRowsHtml(s.gate);
             }).join('');
         }
         /* 【契約】novelArtFigureHtml(b)（1.039 Pickleが修正）
