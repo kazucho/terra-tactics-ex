@@ -1,6 +1,6 @@
-// 1.052 (Pickleが修正): バニルを召喚獣ラムウの差し替えから n24 ヴェルのスキンへ移設・ラクサスを f4 タナカから p4 ライデンのスキンへ移設（ミリムと共存）
-const CACHE = 'terra-tactics-ex-1.052.845173';
-const BUILD_NO = 1052;
+// 1.053 (Pickleが修正): 進撃コラボ EXTRA「壁の向こう側」追加（味方スキン9人・巨人5体・4 STAGE・うなじ特性・原画展14点）
+const CACHE = 'terra-tactics-ex-1.053.614902';
+const BUILD_NO = 1053;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
