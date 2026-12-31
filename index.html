@@ -2129,12 +2129,12 @@
             full: 'assets/3fc47806c7a9e0e2.webp',
             icon: 'assets/d23072eab7fd302c.webp'
         },
-        // 1.053 (Pickleが修正): 進撃コラボ 巨人5体（icon=盤面表示／full=敵図鑑・原画。新規アップロードなし・素材100点は 14d99853 に存在）
-        en_titan_lanky: { full: 'original_art/original_mob_titan1_lanky_shingeki.webp', icon: 'assets/fb7abb7c73fee9ec.webp' },
-        en_titan_bulky: { full: 'original_art/original_mob_titan2_bulky_shingeki.webp', icon: 'assets/a4c2821ada0dcbc1.webp' },
-        en_titan_crawler: { full: 'original_art/original_mob_titan3_crawler_shingeki.webp', icon: 'assets/2fdf111ee10b8403.webp' },
-        en_titan_armored: { full: 'original_art/original_armored_shingeki.webp', icon: 'assets/9d26ddd5045c54eb.webp' },
-        en_titan_colossal: { full: 'original_art/original_colossal_shingeki.webp', icon: 'assets/3c65a81a897d429d.webp' },
+        // 1.056 (Pickleが修正): 進撃コラボ 巨人5体（icon=盤面表示／full=カットイン・立ち絵用の背景透過WebP。原画は original_art/ に原画展用として温存）
+        en_titan_lanky: { full: 'assets/90518f9da5af1eea.webp', icon: 'assets/6c1d7b5ce8864af0.webp' },
+        en_titan_bulky: { full: 'assets/12436239ec820339.webp', icon: 'assets/fa3fe8e117e9a2d0.webp' },
+        en_titan_crawler: { full: 'assets/9428e43ef1699dca.webp', icon: 'assets/73263e645829839f.webp' },
+        en_titan_armored: { full: 'assets/61def2fd4ed134b5.webp', icon: 'assets/9d26ddd5045c54eb.webp' },
+        en_titan_colossal: { full: 'assets/3f84abf4da4520fe.webp', icon: 'assets/3c65a81a897d429d.webp' },
         en_gargoyle: {
             full: 'assets/76c09f5618c7ad21.webp',
             icon: 'assets/1415656b27addbab.webp'
@@ -4062,8 +4062,8 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             intro_extra2_tensura: 'assets/b0b22a3a015c1b27.webp',
             intro_extra2_trigun: 'assets/caefe469c1320793.webp',
             intro_extra2_madomagi: 'assets/e534b36c07bfd321.webp',
-            // 1.053 (Pickleが修正): 進撃コラボは新規背景を作らず既存コラボのイントロ背景を流用（extraIntroArtFor の共通判定に乗せる）
-            intro_extra2_shingeki: 'assets/c387df46e31f0493.webp',
+            // 1.056 (Pickleが修正): 進撃コラボ専用スプラッシュ（城壁と調査兵団・夕暮れ・蒸気の水彩イラスト）へ差し替え
+            intro_extra2_shingeki: 'assets/c90f0d4b78a8ae7f.webp',
             wave_ch2_w1: 'assets/03da3712f6409d11.webp',
             wave_ch2_w2: 'assets/8c1a1f70723b06d4.webp',
             wave_ch2_w3: 'assets/3393c191379434e0.webp',
@@ -5501,10 +5501,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.055.615204（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.056.517284（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.055.615204';
+        const _I18N_VERSION = '1.056.517284';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5634,7 +5634,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.055.615204';
+        const GAME_VERSION = '1.056.517284';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5643,7 +5643,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1055; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1056; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -6869,11 +6869,11 @@ const SE_AUDIO = {
             familiar_b: xMob('en_succubus', 'crimson', '悪夢の囁き', '使魔', 'staff', 'dark', 350, 75, 'row', 2),
             noise_big: xMob('en_noise', 'crimson', '大型ノイズの襲撃', '大型ノイズ', 'sword', 'dark', 750, 105, 'around', 2, { splitInto: 'en_noise', splitName: 'ノイズ' }),
             // 1.053 (Pickleが修正): 進撃コラボ 敵5体。nape:true＝巨人共通特性「うなじ」（napeMitigationMult で軽減）。HP/ATKは設計書§3の初期目安。
-            //   超大型巨人は size:2（2×2占有）・effect:'knockback'（蒸気噴出の吹き飛ばし）。四つん這いはステージ側で wanderer:true（既存の放浪者自律移動を再利用）。
+            //   1.056 (Pickleが修正): 超大型巨人・鎧の巨人は size:2（2×2占有）。四つん這いは通常の高速討伐対象（wanderer を廃止し、倒すべき敵に数える）。
             mob_titan1_lanky: xMob('en_titan_lanky', 'crimson', '巨人の一撃', '細身の巨人', 'fist', 'earth', 1200, 160, 'cross', 2, { nape: true }),
             mob_titan2_bulky: xMob('en_titan_bulky', 'crimson', '巨体の薙ぎ払い', '太腹の巨人', 'fist', 'earth', 1800, 150, 'adjacent', 3, { nape: true }),
             mob_titan3_crawler: xMob('en_titan_crawler', 'crimson', '這い寄る一撃', '四つん這いの巨人', 'fist', 'earth', 1200, 180, 'cross', 1, { nape: true }),
-            boss_armored: xMob('en_titan_armored', 'golden', '鎧の突進', '鎧の巨人', 'fist', 'earth', 4500, 210, 'around', 2, { nape: true }),
+            boss_armored: xMob('en_titan_armored', 'golden', '鎧の突進', '鎧の巨人', 'fist', 'earth', 4500, 210, 'around', 2, { nape: true, size: 2 }),
             boss_colossal: xMob('en_titan_colossal', 'crimson', '蒸気噴出', '超大型巨人', 'fist', 'earth', 7000, 230, 'boss_nova', 3, { nape: true, effect: 'knockback', size: 2 })
         };
         // 1.053 (Pickleが修正): 敵図鑑へ登録する進撃コラボの巨人（X_MOBS のキー）。遭遇後に図鑑へ出る。
@@ -7180,25 +7180,25 @@ const SE_AUDIO = {
             ] },
             // 1.053 (Pickleが修正): 進撃の巨人コラボ EXTRA「壁の向こう側」全4 STAGE（waves）・全STAGE常時開放・クリアでスキンパック shingeki 解放（限定ドロップなし）。
             //   巨人5体は X_MOBS の shingeki 定義（うなじ＝napeMitigationMult）。ゲストは shingekiGuestSpawn（waveIndex ごとに固定ロースター・自軍重複は既存規則で回避）。
-            //   イントロ背景は既存流用（intro_extra2_shingeki）。WAVE2〜4のスプラッシュは既存の共通プールへ自動フォールバック。
+            //   イントロ背景は進撃専用スプラッシュ（intro_extra2_shingeki＝1.056で専用絵へ差し替え）。WAVE2〜4のスプラッシュは既存の共通プールへ自動フォールバック。
             { name: '壁の向こう側', extra2Pack: 'shingeki', endingText: '壁の上に朝が来る。最後の点呼に、全員が返事をした。減った数じゃない、戻った数だけ、明日へ進む。', stages: [
                 { title: '壁の向こう側', bg: 'intro_extra2_shingeki', tile: 'ruins', gimmick: 'shingeki', atkM: 1.0, dropRate: 0.25, pool: [], waves: [
                     { title: '破られた壁', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { mob: 'mob_titan1_lanky', x: 1, y: 1 }, { mob: 'mob_titan2_bulky', x: 4, y: 1 }, { mob: 'mob_titan3_crawler', x: 6, y: 2, wanderer: true },
-                        { mob: 'mob_titan1_lanky', x: 2, y: 2 }, { mob: 'mob_titan2_bulky', x: 3, y: 2 }, { mob: 'mob_titan3_crawler', x: 5, y: 3, wanderer: true }
+                        { mob: 'mob_titan1_lanky', x: 1, y: 1 }, { mob: 'mob_titan2_bulky', x: 4, y: 1 }, { mob: 'mob_titan3_crawler', x: 6, y: 2 },
+                        { mob: 'mob_titan1_lanky', x: 2, y: 2 }, { mob: 'mob_titan2_bulky', x: 3, y: 2 }, { mob: 'mob_titan3_crawler', x: 5, y: 3 }
                     ] },
                     { title: '巨人の群れ', board: [8, 10], terrain: [{ x: 0, y: 5, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { mob: 'mob_titan3_crawler', x: 1, y: 1, wanderer: true }, { mob: 'mob_titan3_crawler', x: 4, y: 1, wanderer: true }, { mob: 'mob_titan3_crawler', x: 6, y: 2, wanderer: true },
+                        { mob: 'mob_titan3_crawler', x: 1, y: 1 }, { mob: 'mob_titan3_crawler', x: 4, y: 1 }, { mob: 'mob_titan3_crawler', x: 6, y: 2 },
                         { mob: 'mob_titan1_lanky', x: 2, y: 2 }, { mob: 'mob_titan2_bulky', x: 0, y: 2 }, { mob: 'mob_titan1_lanky', x: 5, y: 2 },
-                        { mob: 'mob_titan2_bulky', x: 3, y: 3 }, { mob: 'mob_titan3_crawler', x: 1, y: 4, wanderer: true }, { mob: 'mob_titan3_crawler', x: 5, y: 4, wanderer: true }
+                        { mob: 'mob_titan2_bulky', x: 3, y: 3 }, { mob: 'mob_titan3_crawler', x: 1, y: 4 }, { mob: 'mob_titan3_crawler', x: 5, y: 4 }
                     ] },
                     { title: '鎧の巨人', board: [8, 10], terrain: [{ x: 4, y: 4, type: 'rock' }, { x: 1, y: 6, type: 'rock' }, { x: 6, y: 7, type: 'spring' }], foes: [
-                        { mob: 'boss_armored', x: 3, y: 1, boss: true }, { mob: 'mob_titan1_lanky', x: 1, y: 2 }, { mob: 'mob_titan2_bulky', x: 5, y: 1 },
-                        { mob: 'mob_titan1_lanky', x: 6, y: 2 }, { mob: 'mob_titan3_crawler', x: 1, y: 3, wanderer: true }
+                        { mob: 'boss_armored', x: 3, y: 1, boss: true, size: 2 }, { mob: 'mob_titan1_lanky', x: 1, y: 2 }, { mob: 'mob_titan2_bulky', x: 5, y: 1 },
+                        { mob: 'mob_titan1_lanky', x: 6, y: 2 }, { mob: 'mob_titan3_crawler', x: 1, y: 3 }
                     ] },
                     { title: '壁の上の決戦', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 7, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
                         { mob: 'boss_colossal', x: 3, y: 0, boss: true, size: 2 },
-                        { mob: 'mob_titan1_lanky', x: 1, y: 2 }, { mob: 'mob_titan2_bulky', x: 6, y: 2 }, { mob: 'mob_titan3_crawler', x: 0, y: 1, wanderer: true }
+                        { mob: 'mob_titan1_lanky', x: 1, y: 2 }, { mob: 'mob_titan2_bulky', x: 6, y: 2 }, { mob: 'mob_titan3_crawler', x: 0, y: 1 }
                     ] }
                 ] }
             ] }
@@ -13994,7 +13994,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.055.615204')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.056.517284')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -25594,7 +25594,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
                     document.getElementById('summon-art').innerHTML = charArtHtml(char, 'max-h-[44vh] w-auto object-contain');
                 }
                 document.getElementById('summon-name').textContent = tt(dispName(char));
-                const dispChar = evoCross ? { ...char, job: EVOLUTIONS[char.id].job, title: EVOLUTIONS[char.id].title } : effChar(char);
+                const dispChar = evoCross ? { ...char, job: EVOLUTIONS[char.id].job, title: evoTitleSkillOf(char, EVOLUTIONS[char.id]).title } : effChar(char);
                 document.getElementById('summon-job').textContent = summonTitleTextOf(dispChar);
                 const tagEl = document.getElementById('summon-tag');
                 const subEl = document.getElementById('summon-sub');
@@ -26092,7 +26092,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             // 1.053 (Pickleが修正): 進撃コラボ 巨人5体の敵図鑑プロフィール
             en_titan_lanky: '細身の巨人。動きは素直で、数で押してくる。うなじは3人以上の連携か追込・スニークアタック、スキルで突ける。',
             en_titan_bulky: '太腹の巨人。HPが高く、動きは鈍い。壁役として前線に立ちはだかる。',
-            en_titan_crawler: '四つん這いで走り回る巨人。足が速く、放っておくと盤面を荒らす放浪型。倒さなくても勝利には関わらない。',
+            en_titan_crawler: '四つん這いで走り回る巨人。足が速く、真っ先に飛び込んでくる。うなじを挟んで討て。',
             en_titan_armored: '全身を硬い鎧で覆った巨人。通常の2人挟撃はうなじに届きにくい。HPが半分を切ると鎧がはがれ、軽減が弱まる代わりに攻撃が激しくなる。',
             en_titan_colossal: '壁を越える巨躯の超大型巨人。蒸気の噴出で周囲を押し返し、傷つくほど増援の巨人を呼び寄せる。うなじは連携で突け。'
         };
@@ -26645,15 +26645,15 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
         // 1.053 (Pickleが修正): 進撃の巨人コラボ スキンパック（9人）。orig は DEFAULT_PARTY の name/title/skillName と厳密一致。
         //   技名に「！」は付けない。ren は release 名（音寄せの仮案・ユーザー確認待ち）。art は素材一覧のハッシュをそのまま参照。
         const SHINGEKI_SKIN = {
-            s1: { orig: { name: "カイト", title: "駆け出しの剣士", skillName: "フレイムスラッシュ" }, name: "エレン", title: "駆逐する者", skillName: "立体機動・回転斬り", profile: "壁の内側で育った少年。巨人を駆逐することを誓い、立体機動装置を操って前人未到の斬撃を放つ。仲間を思う心は誰より熱く、前に出る。", ren: { name: "エレア", title: "壁を越える者", skillName: "旋風・回転斬り", profile: "壁の内側で育った少年。壁の外の化け物を討つことを誓い、機動装置を操って前人未到の斬撃を放つ。仲間を思う心は誰より熱く、前に出る。" }, art: { full: 'assets/fadafd455080890f.webp', awFull: 'assets/78b2350c8022a4f7.webp', icon: 'assets/3dd2e9372e2f6d1e.webp', awIcon: 'assets/912d3658ff1ecdf1.webp', cutin: 'assets/84655e9a73caae17.webp' } },
-            p1: { orig: { name: "バルガス", title: "鉄壁の重騎士", skillName: "グランド・クロス" }, name: "ミカサ", title: "二千人分の力", skillName: "護りの斬撃", profile: "エレンのそばに立つ兵士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。", ren: { name: "ミサキ", profile: "エレアのそばに立つ戦士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。" }, art: { full: 'assets/11bf430d2dc5d743.webp', awFull: 'assets/d9858ba309580708.webp', icon: 'assets/0414de5c9fdd6f65.webp', awIcon: 'assets/755295515a24e5e6.webp', cutin: 'assets/c22b6f1d338502b3.webp' } },
-            f35: { orig: { name: "ヒルダ", title: "鉄狼の元隊長", skillName: "ウルフスベイン" }, name: "エルヴィン", title: "調査兵団団長", skillName: "心臓を捧げよ", profile: "調査兵団を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、兵士たちを導く。", ren: { name: "エヴィン", title: "調査隊の団長", skillName: "決死の号令", profile: "調査隊を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、戦士たちを導く。" }, art: { full: 'assets/eb162211099c7806.webp', awFull: 'assets/6f6185519063066f.webp', icon: 'assets/9f54889062aa399b.webp', awIcon: 'assets/13b56ce130241651.webp', cutin: 'assets/a3c8c8c7691a9e43.webp' } },
-            s2: { orig: { name: "スズ", title: "駆け出しの斥候", skillName: "疾風の刃" }, name: "リヴァイ", title: "人類最強の兵士", skillName: "高速回転斬り", profile: "人類最強と謳われる兵士。逆手に握った二刀で巨人の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。", ren: { name: "リヴァ", title: "最強の兵士", profile: "最強と謳われる兵士。逆手に握った二刀で化け物の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。" }, art: { full: 'assets/b74ea352eec784cb.webp', awFull: 'assets/3a5e90fda24616eb.webp', icon: 'assets/84696b7e55fcbb2f.webp', awIcon: 'assets/d48826e319454a42.webp', cutin: 'assets/b37d1aaac3b340ac.webp' } },
-            s3: { orig: { name: "ミリア", title: "駆け出しの僧侶", skillName: "癒しの光" }, name: "アルミン", title: "海を見る少年", skillName: "作戦立案", profile: "頭脳で戦う兵士。巨人の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。", ren: { name: "アルミ", profile: "頭脳で戦う兵士。化け物の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。" }, art: { full: 'assets/75620775177bbd29.webp', awFull: 'assets/23649956b443d8d3.webp', icon: 'assets/442650a44e48fb7e.webp', awIcon: 'assets/63ff48476880b63b.webp', cutin: 'assets/bd9beb4def4edf2f.webp' } },
-            f37: { orig: { name: "エルン", title: "鉄狼の剣士", skillName: "アイアンウルフ・クロス" }, name: "ジャン", title: "信頼できる男", skillName: "分隊連携", profile: "現実を見据える兵士。無謀を嫌い、皆が生きて帰る道を選ぶ。皮肉屋だが面倒見がよく、仲間からは信頼されている。", origProfile: '', ren: { name: "ジェン" }, art: { full: 'assets/6db1b12ba681dce6.webp', awFull: 'assets/179c431927384c0a.webp', icon: 'assets/fc10b0e4ca555d48.webp', awIcon: 'assets/eff38a5c04334283.webp', cutin: 'assets/5b59dee60debf890.webp' } },
-            s4: { orig: { name: "レン", title: "駆け出しの弓使い", skillName: "アースアロー" }, name: "サシャ", title: "狩人の娘", skillName: "狙撃", profile: "食いしん坊な狩人の娘。的を外さない狙撃の腕と、野生の勘で仲間を助ける。腹が減ると元気がなくなる。", ren: { name: "サシェ" }, art: { full: 'assets/f731a343dca98228.webp', awFull: 'assets/d71b176283f27987.webp', icon: 'assets/96c998ed4a50d4fc.webp', awIcon: 'assets/2fa18fc33970cb4c.webp', cutin: 'assets/6216499c57b5e53b.webp' } },
-            f34: { orig: { name: "テッサ", title: "鐘楼の見張り", skillName: "トワイライトベル" }, name: "ハンジ", title: "巨人研究の第一人者", skillName: "雷槍", profile: "巨人研究に情熱を燃やす分隊士。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず巨人へ挑む。", ren: { name: "ハジメ", title: "化け物研究の第一人者", profile: "化け物研究に情熱を燃やす分隊長。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず挑む。" }, art: { full: 'assets/816fa5ef051652e1.webp', awFull: 'assets/a012ef626948989a.webp', icon: 'assets/c01433e0aae98e0e.webp', awIcon: 'assets/16468c596dd42ef4.webp', cutin: 'assets/e24b38efcc4079e6.webp' } },
-            f33: { orig: { name: "セドリック", title: "記録守", skillName: "エングレイヴ" }, name: "ライナー", title: "盾の戦士", skillName: "鎧の突進", profile: "仲間の盾になると決めた兵士。強靭な体で前に立ち、仲間の背中を守り続ける。責任を背負い込みすぎるほど真面目な男。", ren: { name: "ライノ", skillName: "鋼鎧の突進" }, art: { full: 'assets/d237de91119783ee.webp', awFull: 'assets/1d83113972c00d3a.webp', icon: 'assets/c4868a9ef5c3069d.webp', awIcon: 'assets/a2aa484e30603e48.webp', cutin: 'assets/6eaa8147454d7bf7.webp' } },
+            s1: { orig: { name: "カイト", title: "駆け出しの剣士", skillName: "フレイムスラッシュ" }, name: "エレン", title: "駆逐する者", skillName: "立体機動・回転斬り", profile: "壁の内側で育った少年。巨人を駆逐することを誓い、立体機動装置を操って前人未到の斬撃を放つ。仲間を思う心は誰より熱く、前に出る。", ren: { name: "エレア", title: "壁を越える者", skillName: "旋風・回転斬り", profile: "壁の内側で育った少年。壁の外の化け物を討つことを誓い、機動装置を操って前人未到の斬撃を放つ。仲間を思う心は誰より熱く、前に出る。" }, art: { full: 'assets/fadafd455080890f.webp', awFull: 'assets/78b2350c8022a4f7.webp', icon: 'assets/f0daf34affd7c3f3.webp', awIcon: 'assets/f6dcaa425e01e9df.webp', cutin: 'assets/84655e9a73caae17.webp' } },
+            p1: { orig: { name: "バルガス", title: "鉄壁の重騎士", skillName: "グランド・クロス" }, name: "ミカサ", title: "二千人分の力", skillName: "護りの斬撃", profile: "エレンのそばに立つ兵士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。", ren: { name: "ミサキ", profile: "エレアのそばに立つ戦士。誰よりも卓越した身体能力を持ち、大切な人を守るためだけに刃を振るう。言葉は短いが、その背中は誰より頼もしい。" }, art: { full: 'assets/11bf430d2dc5d743.webp', awFull: 'assets/d9858ba309580708.webp', icon: 'assets/bec179d227fce4c0.webp', awIcon: 'assets/d2fdf1165600ff9a.webp', cutin: 'assets/c22b6f1d338502b3.webp' } },
+            f35: { orig: { name: "ヒルダ", title: "鉄狼の元隊長", skillName: "ウルフスベイン" }, name: "エルヴィン", title: "調査兵団団長", skillName: "心臓を捧げよ", profile: "調査兵団を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、兵士たちを導く。", ren: { name: "エヴィン", title: "調査隊の団長", skillName: "決死の号令", profile: "調査隊を率いる団長。人類の未来を賭け、危険を承知で壁の外へ踏み出す。静かな覚悟と揺るぎない号令で、戦士たちを導く。" }, art: { full: 'assets/eb162211099c7806.webp', awFull: 'assets/6f6185519063066f.webp', icon: 'assets/cab9069169fd58af.webp', awIcon: 'assets/e6538d3fdc7d06e2.webp', cutin: 'assets/a3c8c8c7691a9e43.webp' } },
+            s2: { orig: { name: "スズ", title: "駆け出しの斥候", skillName: "疾風の刃" }, name: "リヴァイ", title: "人類最強の兵士", skillName: "高速回転斬り", profile: "人類最強と謳われる兵士。逆手に握った二刀で巨人の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。", ren: { name: "リヴァ", title: "最強の兵士", profile: "最強と謳われる兵士。逆手に握った二刀で化け物の急所を一閃し、短く辛辣な言葉で仲間を叱咤する。掃除にはうるさい。" }, art: { full: 'assets/b74ea352eec784cb.webp', awFull: 'assets/3a5e90fda24616eb.webp', icon: 'assets/fa0830a4985e45c0.webp', awIcon: 'assets/7f645aa2c389c97f.webp', cutin: 'assets/b37d1aaac3b340ac.webp' } },
+            s3: { orig: { name: "ミリア", title: "駆け出しの僧侶", skillName: "癒しの光" }, name: "アルミン", title: "海を見る少年", skillName: "作戦立案", profile: "頭脳で戦う兵士。巨人の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。", ren: { name: "アルミ", profile: "頭脳で戦う兵士。化け物の習性を観察し、作戦を組み立て、仲間が生き残る道を探す。誰よりも弱さを知り、ゆえに誰よりも強い。" }, art: { full: 'assets/75620775177bbd29.webp', awFull: 'assets/23649956b443d8d3.webp', icon: 'assets/a5821bfbd35cfeb6.webp', awIcon: 'assets/2ad4fa6dccf5cd8c.webp', cutin: 'assets/bd9beb4def4edf2f.webp' } },
+            f37: { orig: { name: "エルン", title: "鉄狼の剣士", skillName: "アイアンウルフ・クロス" }, name: "ジャン", title: "信頼できる男", skillName: "分隊連携", profile: "現実を見据える兵士。無謀を嫌い、皆が生きて帰る道を選ぶ。皮肉屋だが面倒見がよく、仲間からは信頼されている。", origProfile: '', ren: { name: "ジェン" }, art: { full: 'assets/6db1b12ba681dce6.webp', awFull: 'assets/179c431927384c0a.webp', icon: 'assets/233e823e61e2cfcc.webp', awIcon: 'assets/af476b7f2e9c7015.webp', cutin: 'assets/5b59dee60debf890.webp' } },
+            s4: { orig: { name: "レン", title: "駆け出しの弓使い", skillName: "アースアロー" }, name: "サシャ", title: "狩人の娘", skillName: "狙撃", profile: "食いしん坊な狩人の娘。的を外さない狙撃の腕と、野生の勘で仲間を助ける。腹が減ると元気がなくなる。", ren: { name: "サシェ" }, art: { full: 'assets/f731a343dca98228.webp', awFull: 'assets/d71b176283f27987.webp', icon: 'assets/931e2933323452e9.webp', awIcon: 'assets/665dfc82744b0d04.webp', cutin: 'assets/6216499c57b5e53b.webp' } },
+            f34: { orig: { name: "テッサ", title: "鐘楼の見張り", skillName: "トワイライトベル" }, name: "ハンジ", title: "巨人研究の第一人者", skillName: "雷槍", profile: "巨人研究に情熱を燃やす分隊士。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず巨人へ挑む。", ren: { name: "ハジメ", title: "化け物研究の第一人者", profile: "化け物研究に情熱を燃やす分隊長。好奇心は誰よりも強く、危険な現場でも目を輝かせる。雷槍を手に、臆せず挑む。" }, art: { full: 'assets/816fa5ef051652e1.webp', awFull: 'assets/a012ef626948989a.webp', icon: 'assets/839e899f8b124d6f.webp', awIcon: 'assets/91019995e1732ca9.webp', cutin: 'assets/e24b38efcc4079e6.webp' } },
+            f33: { orig: { name: "セドリック", title: "記録守", skillName: "エングレイヴ" }, name: "ライナー", title: "盾の戦士", skillName: "鎧の突進", profile: "仲間の盾になると決めた兵士。強靭な体で前に立ち、仲間の背中を守り続ける。責任を背負い込みすぎるほど真面目な男。", ren: { name: "ライノ", skillName: "鋼鎧の突進" }, art: { full: 'assets/d237de91119783ee.webp', awFull: 'assets/1d83113972c00d3a.webp', icon: 'assets/2e9b16044cb86a33.webp', awIcon: 'assets/aa7cad450d243be5.webp', cutin: 'assets/6eaa8147454d7bf7.webp' } },
         };
         const SKIN_PACKS = {
             sympho: { keyword: 'シンフォギア', renKeyword: '聖歌戦記', chars: SYMPHO_SKIN, modalOn: ['s2141', 's2142'], modalOff: ['s2143', 's2144'] },
@@ -27209,7 +27209,14 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
            約束：EVOLUTIONS に進化先があり、disciplineClearedOf(charBaseId(c)) かつ getLevel が EVOLVE_LEVEL 以上の時だけ真。state.evolved は記録として残すが判定には使わない。進化技・進化姿・進化カットイン・進化ドット・図鑑／編成表示は全て isEvolved を通す。_foe／_allyGuest は進化扱いにしない。乱数を消費しない。
            呼び出し元：進化表示・進化技の全経路。 */
         function isEvolved(c) { return !!(c && c.id && !c._foe && !c._allyGuest && evolutionUnlockedOf(charBaseId(c))); }
-        function effChar(c) { if (!c || c._isClone || !isEvolved(c)) return c; const e = EVOLUTIONS[charBaseId(c)]; return { ...c, job: e.job, title: e.title, maxHp: e.maxHp, atk: e.atk, skillName: e.skillName, skillPattern: e.skillPattern }; }
+        /* 【契約】evoTitleSkillOf(c, e)（1.056 Pickleが修正：スキン適用中の進化キャラの称号・技名）
+           役割：進化後ステータスとスキン表示を両立させる時の称号・技名の解決。
+           入力：c＝キャラ定義／ユニット、e＝EVOLUTIONS の進化先エントリ。
+           約束：スキンが適用されているキャラ（stageSkinEntryOf／skinEntryOf、名前モードは skinValsOf 経由）はスキン側の title／skillName を返し、
+                 進化後の値で上書きしない。スキンが無ければ e.title／e.skillName。乱数を消費しない。
+           呼び出し元：effChar／進化演出の称号表示。 */
+        function evoTitleSkillOf(c, e) { const sk = stageSkinEntryOf(c) || skinEntryOf(c); const sv = sk ? skinValsOf(sk) : null; return { title: (sv && sv.title) || e.title, skillName: (sv && sv.skillName) || e.skillName }; }
+        function effChar(c) { if (!c || c._isClone || !isEvolved(c)) return c; const e = EVOLUTIONS[charBaseId(c)]; const t = evoTitleSkillOf(c, e); return { ...c, job: e.job, title: t.title, maxHp: e.maxHp, atk: e.atk, skillName: t.skillName, skillPattern: e.skillPattern }; }
         function evoCutinSrcOf(c) { return (c && EVO_CUTIN_ART[c.id]) || ''; }
         if (!state.evolved) state.evolved = {};
         Object.keys(EVOLUTIONS).forEach(id => { if (evolutionUnlockedOf(id)) state.evolved[id] = true; else delete state.evolved[id]; });

@@ -1,6 +1,6 @@
-// 1.055 (Pickleが修正): 閑話をLINEトーク風チャットUIへ刷新（固定ヘッダー＋カウンター・吹き出し・自動スクロール・立ち絵撤去）＋「閑話コーナー」をEXTRAから撤去しノベル目次の該当Chapter直下へ「閑話「タイトル」」でインライン表示
-const CACHE = 'terra-tactics-ex-1.055.615204';
-const BUILD_NO = 1055;
+// 1.056 (Pickleが修正): 進撃専用スプラッシュ差し替え・四つん這い巨人の通常敵化（wanderer廃止）・進化済みキャラのスキン称号/技名維持（effChar）・Muse透過アイコン21枚へ差し替え・鎧の巨人2×2化・敵5体カットイン透過WebP
+const CACHE = 'terra-tactics-ex-1.056.517284';
+const BUILD_NO = 1056;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
