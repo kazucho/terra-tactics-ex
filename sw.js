@@ -1,6 +1,6 @@
-// 1.062 (Pickleが修正): Ch17 W4「死を運ぶ者」リリム（ch17w4e6）＆ヴェル（ch17w4e7）の相互蘇生（片方だけ生存し相方が倒れていれば敵ターン開始時に生存側が最優先で蘇生・回数無制限・HP 35% 復帰・cd: 2・WAVE 4 限定）
-const CACHE = 'terra-tactics-ex-1.062.204127';
-const BUILD_NO = 1062;
+// 1.063 (Pickleが修正): Ch17 W4「墓所の奥・均衡の試練」の初期敵を8体→4体に整理（残す: ch17w4e0 墓所の守護者／ch17w4e4 墓所の弓手／ch17w4e6 リリム／ch17w4e7 ヴェル。削除: ch17w4e1・ch17w4e2・ch17w4e3・ch17w4e5）
+const CACHE = 'terra-tactics-ex-1.063.204617';
+const BUILD_NO = 1063;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
