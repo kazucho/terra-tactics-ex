@@ -1,6 +1,6 @@
-// 1.059 (Pickleが修正): モブ巨人3体（細身の巨人 en_titan_lanky／太腹の巨人 en_titan_bulky／四つん這いの巨人 en_titan_crawler）の立ち絵・アイコン計6枚を原画から再透過した WebP へ差し替え（白フリンジ・脚の間の白い塗り残し・孤立ゴミを除去、アイコンは新立ち絵から頭〜肩を再クロップ）
-const CACHE = 'terra-tactics-ex-1.059.305218';
-const BUILD_NO = 1059;
+// 1.060 (Pickleが修正): モブ巨人3体（細身の巨人 en_titan_lanky／太腹の巨人 en_titan_bulky／四つん這いの巨人 en_titan_crawler）の立ち絵を Muse版透過立ち絵3点へ差し替え、その頭〜肩から生成した 140x140 RGBA WebP の新アイコン3点へ差し替え（カットイン3枚は不使用）＋原画展 gallery.html の「炎のシスター→魔導三姉妹・長女フレア」「氷のシスター→魔導三姉妹・次女フロスト」名統一
+const CACHE = 'terra-tactics-ex-1.060.184025';
+const BUILD_NO = 1060;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
