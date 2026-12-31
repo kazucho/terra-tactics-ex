@@ -1,6 +1,6 @@
-// 1.049 (Pickleが修正): エルン（f37）の肩書き・技名・ジョブ説明・図鑑背景文を「点呼」モチーフから鉄狼の剣士へ改編（鉄狼の剣士／アイアンウルフ・クロス／ハウリング・ブレイド）
-const CACHE = 'terra-tactics-ex-1.049.626978';
-const BUILD_NO = 1049;
+// 1.050 (Pickleが修正): 修練背景（f37 エルン）の旧竜騎士テキストを剣士エルンに統一＋gallery.html を SW キャッシュ優先から常時ネットワークへ（古い191件版のキャッシュ表示対策）
+const CACHE = 'terra-tactics-ex-1.050.657096';
+const BUILD_NO = 1050;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
@@ -31,6 +31,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.split('/').pop() === 'sw.js') return; // always network
   if (url.pathname.split('/').pop() === 'homepage.html') return; // official site: never SW-cached, always network
   if (url.pathname.split('/').pop() === 'commands.html') return; // dev commands reference: never SW-cached, always network
+  if (url.pathname.split('/').pop() === 'gallery.html') return; // 1.050 (Pickleが修正): original art gallery: never SW-cached, always network (stale cache prevention)
   if (url.pathname.includes('/original_art/')) return; if (url.pathname.includes('/assets/')) {
     event.respondWith((async () => {
       const cache = await caches.open(ASSET_CACHE);
