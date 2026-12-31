@@ -1391,7 +1391,7 @@
             dragontombmaiden: { name: '竜墓の巫女', moveTime: 5.0, directMult: 1.1, skillPowerMult: 1.2, badge: '竜墓の巫女', desc: '海の向こうの竜墓を守る戦巫女。凪の槍波で横3列を薙ぎ、竜墓の祈りで状態異常を受けにくい。' },
             dawnknight: { name: '復興騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '復興騎士', desc: '復興を担う光の騎士。暁の突きで一直線に貫き、朝の加護で傷を癒しながら戦い続ける。' },
             wedgescout: { name: '楔の守り手', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '楔の守り手', desc: '楔を守る一族の末裔。壁・岩越しのSAと味方1体越しのTAを繰り出す斥候の剣技と、壁や障壁を砕く楔抜きで戦う。' },
-            lakeknight: { name: '湖の騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '湖の騎士', desc: '湖の騎士。湖光の斬撃で敵を濡らして弱らせ、味方の状態異常を解く。折れぬ剣で致命傷を一度だけ耐える。' }, elnswordsman: { name: '剣士', moveTime: 4.5, directMult: 1.15, skillPowerMult: 1.1, badge: '剣士(4.5s)', desc: '鉄狼傭兵団の普通の剣士。点呼の返事を欠かさず、倒れるはずの一撃にも二度まで踏みとどまる' },
+            lakeknight: { name: '湖の騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.2, badge: '湖の騎士', desc: '湖の騎士。湖光の斬撃で敵を濡らして弱らせ、味方の状態異常を解く。折れぬ剣で致命傷を一度だけ耐える。' }, elnswordsman: { name: '剣士', moveTime: 4.5, directMult: 1.15, skillPowerMult: 1.1, badge: '剣士(4.5s)', desc: '鉄狼傭兵団の剣士。仲間の名を胸に刻み、致命傷を二度まで耐えて立ち上がる。' },
             sunknight: { name: '太陽の騎士', moveTime: 5.0, directMult: 1.2, skillPowerMult: 1.25, badge: '太陽の騎士', desc: '太陽の騎士。序盤に力を増し、傷つくほど燃え上がる。陽焔の断で敵を焼き払う。' },
             grailknight: { name: '聖杯騎士', moveTime: 5.0, directMult: 1.15, skillPowerMult: 1.25, badge: '聖杯騎士', desc: 'ペルシヴァルの進化形。雷槍の聖杯騎士。血涙の聖槍で縦3列を貫き、中心の列は障壁と強化を剥がす。聖杯の雫が溜まると味方全体を癒す。' },
             royalknight: { name: '王国騎士団長', moveTime: 3.5, directMult: 1.2, skillPowerMult: 1.2, badge: '王国騎士団長', desc: 'カイトの進化形。王国の騎士団を束ねる白銀の団長。重騎士の堅牢さに守護とシールドバッシュ、鞘の加護（毎ターン最大HP8%回復）を備え、王剣の一閃は広範囲を薙ぎ払う。' },
@@ -4589,7 +4589,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             { id: 'f34', name: 'テッサ', title: '鐘楼の見張り', job: 'bellkeeper', element: 'thunder', weapon: 'bow', maxHp: 500, atk: 120, skillName: 'トワイライトベル', awSkillName: 'オーバータイム', skillPattern: 'tessa_arrow', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'tessa', free: false },
             { id: 'f35', name: 'ヒルダ', title: '鉄狼の元隊長', job: 'ironwolf', element: 'thunder', weapon: 'sword', maxHp: 580, atk: 124, skillName: 'ウルフスベイン', awSkillName: 'ファングオーダー', skillPattern: 'azure_slash', cutinTheme: 'lightning', iconEmoji: '', presetArt: 'hilda', free: false },
             { id: 'f36', name: '名なしの射手', title: '帰り道の射手', job: 'namelessarcher', element: 'dark', weapon: 'bow', maxHp: 510, atk: 121, skillName: 'ガイドショット', awSkillName: 'リターンホーム', skillPattern: 'black_feathers', cutinTheme: 'holy', iconEmoji: '', presetArt: 'namelessarcher', free: false },
-  { id: 'f37', name: 'エルン', title: '点呼の剣士', job: 'elnswordsman', element: 'none', weapon: 'sword', maxHp: 620, atk: 118, skillName: '点呼の剣閃', awSkillName: '欠かさぬ返事', skillPattern: 'cross_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'elnswordsman', free: false },
+  { id: 'f37', name: 'エルン', title: '鉄狼の剣士', job: 'elnswordsman', element: 'none', weapon: 'sword', maxHp: 620, atk: 118, skillName: 'アイアンウルフ・クロス', awSkillName: 'ハウリング・ブレイド', skillPattern: 'cross_slash', cutinTheme: 'golden', iconEmoji: '', presetArt: 'elnswordsman', free: false },
         ];
 
         const STARTER_IDS = ['s1', 's2', 's3', 's4'];
@@ -5472,10 +5472,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.048.200076（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.049.626978（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.048.200076';
+        const _I18N_VERSION = '1.049.626978';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5605,7 +5605,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.048.200076';
+        const GAME_VERSION = '1.049.626978';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5614,7 +5614,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1048; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1049; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -13768,7 +13768,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.048.200076')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.049.626978')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -13969,7 +13969,7 @@ const SE_AUDIO = {
                 { chapter: 16, text: '封印の向こう側に取り残され、名前を失っていた射手。呼ばれても振り向けなかった日々を経て、仲間に名前を呼ばれる温かさを知った。帰り道の目印は、帰りたい人すべてのために残される。' },
                 { chapter: 23, text: '名前を取り戻した射手。その名はアルノ。封印の向こう側で失われた自分の名前を光の王城で見つけ、名なしの射手としてではなく、アルノとして仲間と歩む。帰り道の目印は、帰りたい人すべてのために残される。' }
             ],
- f37: [{ chapter: 32, text: '鉄狼傭兵団の若い剣士。点呼の返事を欠かさない真面目な青年で、名簿の墨が薄れても、仲間の名前を一人残らず覚えていた。普通の剣と普通の腕前だが、倒れるはずの一撃を受けても、返事をするように立ち続ける。' }],
+ f37: [{ chapter: 32, text: '鉄狼傭兵団の若き剣士。名簿の墨が薄れても仲間の名を誰一人忘れず、ただ「生きて戻る」ために剣を振るう。倒れるはずの一撃を受けても、必ずもう一度立ち上がる。' }],
             f11: [
                 { chapter: 7, text: '預かりものの槍ロンゴミニアドは、ケイの席の槍として今も彼の手にある。カイトの兄であることを、彼は自分の選択として伏せ続けてきた。' },
                 { chapter: 8, text: '預かりものの槍ロンゴミニアドは、ケイの席の槍として今も彼の手にある。カイトに兄と呼ばれ、槍の矛先を正面へ向け直した。' }
