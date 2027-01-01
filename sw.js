@@ -1,6 +1,6 @@
-// 1.076 (Pickleが修正): 通常EXTRA専用スプラッシュ8枚（縦長756×1344: stagebg_summer2/knights3/hero2/hero3/desert/assoc2/assoc3/vsring）を STAGE_BG_ART に追加し、waveSplashArtFor の idx===0 制限を解除して通常EXTRA全WAVEで waves[idx].bg を優先表示（コラボ extra2Pack は従来どおり）。進撃 STAGE3 鎧の巨人スプラッシュ（wave_extra2_shingeki_w3）を本物の鎧の巨人へ差し替え
-const CACHE = 'terra-tactics-ex-1.076.299808';
-const BUILD_NO = 1076;
+// 1.077 (Pickleが修正): スプラッシュ＆会話背景の縦長/横長 自動切替（共通ヘルパー applyResponsiveBgFit。縦長・正方形は従来どおり全画面 object-cover、横長は同じ画像のぼかし暗背景 .bg-blur-backdrop の上に中央 object-contain で見切れゼロ。対象 #wave-splash / #extra-intro / #set-intro / #story-bg-layer）＋stagebg_summer1 を縦長 756×1344 RGB WebP（assets/3ffdab60bd1afbfd）へ差し替え（旧 assets/3692d81eec58bfe6 は温存）
+const CACHE = 'terra-tactics-ex-1.077.088267';
+const BUILD_NO = 1077;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
