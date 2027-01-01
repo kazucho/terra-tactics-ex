@@ -1,6 +1,6 @@
-// 1.078 (Pickleが修正): 焚き火背景（assets/b0192b7307c3389b.webp 960×540 横長）を、酒場 tavern.webp と同筆致のシック古典絵画調・夜の藍ビネット暗め縦長 756×1344（assets/4226fee2b351f6b3.webp）へ差し替え（#interlude-screen の img と resolveAfterSceneBg camp の src。旧ファイルは温存）。sw.js は CACHE と BUILD_NO の版メタデータのみ更新（キャッシュ戦略・ASSETS は不変）。検証: QuickJS 構文＋実関数テスト OK・node --check は Node.js 未導入のため未実施。
-const CACHE = 'terra-tactics-ex-1.078.645844';
-const BUILD_NO = 1078;
+// 1.079 (Pickleが修正): 1.077 で追加した横長画像の contain＋ぼかし暗背景を廃止し、#wave-splash・#extra-intro・#set-intro・#story-bg-layer の4箇所すべてを従来の全画面 object-fit:cover（ズーム）へ戻した（applyResponsiveBgFit は cover 固定のみ・ぼかし背景要素の生成とCSSを撤去）。1.076 の縦長8枚＋鎧W3・1.077 の stagebg_summer1 縦長・1.078 の焚き火縦長暗め版・VS BATTLE の waves[].bg 補完・waveSplashArtFor の idx===0 制限解除は維持。sw.js は CACHE と BUILD_NO の版メタデータのみ更新（キャッシュ戦略・ASSETS は不変）。検証: QuickJS 構文＋実関数テスト OK・node --check は Node.js 未導入のため未実施。
+const CACHE = 'terra-tactics-ex-1.079.071896';
+const BUILD_NO = 1079;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

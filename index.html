@@ -755,8 +755,7 @@
         #story-bg-layer.is-out { opacity: 0; transition: opacity 0.4s ease; }
         #story-bg-layer.bg-camp #story-bg-glow { opacity: 1; background: radial-gradient(ellipse 32% 30% at 50% 64%, rgba(255, 176, 78, 0.55) 0%, rgba(255, 132, 48, 0.24) 44%, rgba(255, 120, 40, 0) 72%); animation: storyBgFlicker 2.8s ease-in-out infinite alternate; }
         #story-bg-layer.bg-tavern #story-bg-glow { opacity: 0.6; background: radial-gradient(ellipse 44% 36% at 50% 50%, rgba(255, 184, 98, 0.34) 0%, rgba(255, 150, 60, 0) 70%); animation: storyBgFlicker 3.6s ease-in-out infinite alternate; }
-        /* 1.077 (Pickleが修正): 横長スプラッシュ／会話背景のぼかし暗背景レイヤー（.bg-blur-backdrop は applyResponsiveBgFit が親コンテナの img 直前に1枚だけ確保。縦長・正方形では display:none で非表示＝従来どおり object-cover のみ） */
-        .bg-blur-backdrop { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; filter: blur(18px) brightness(0.45); transform: scale(1.08); pointer-events: none; z-index: 0; }
+        /* 1.079 (Pickleが修正): 1.077 で追加した横長用のぼかし暗背景レイヤーの CSS は廃止（全画面 object-fit:cover 固定へ復帰） */
         @keyframes storyBgFlicker { 0% { transform: scale(0.98) translateX(-0.4%); filter: brightness(0.84); } 28% { transform: scale(1.035) translateX(0.5%); filter: brightness(1.08); } 55% { transform: scale(1.01) translateX(-0.3%); filter: brightness(0.9); } 80% { transform: scale(1.05) translateX(0.4%); filter: brightness(1.12); } 100% { transform: scale(0.99) translateX(0); filter: brightness(0.86); } }
     </style>
 </head>
@@ -5517,10 +5516,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.078.645844（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.079.071896（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.078.645844';
+        const _I18N_VERSION = '1.079.071896';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5650,7 +5649,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.078.645844';
+        const GAME_VERSION = '1.079.071896';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5659,7 +5658,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1078; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1079; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -6455,82 +6454,16 @@ const SE_AUDIO = {
             }
             return bgKey ? (STAGE_BG_ART[bgKey] || null) : null;
         }
-        // 【契約】applyResponsiveBgFit(imgEl, src)（1.077 Pickleが修正）
-        // 役割：スプラッシュ＆会話背景の「縦長／横長 自動切替」共通ヘルパー。縦長・正方形（naturalHeight >= naturalWidth）は従来どおり全画面 object-fit:cover、
-        //       横長（naturalWidth > naturalHeight）は同じ画像のぼかし暗背景（.bg-blur-backdrop）の上に中央 object-fit:contain で全体表示し、左右（上下）の見切れをなくす。
-        // 入力：imgEl＝背景の <img> 要素／src＝これから表示する画像URL（空・null・undefined は閉じる・クリア）。
-        // 約束：親コンテナに .bg-blur-backdrop を1枚だけ確保し、imgEl の直前（DOM先頭側）へ z-index:0 で挿入する。imgEl・グラデーション・文字・暗転レイヤーは DOM 順のまま前面なので重なりは変えない。
-        //       imgEl の class・opacity・style.display・親の onclick／dismiss・タイマーは一切触れない。読み込み判定は addEventListener('load'/'error') で行い、呼び出し側の onload／onerror もそのまま動く。
-        //       縦長・正方形→imgEl.style.objectFit='cover'＋ぼかし非表示／横長→objectFit='contain'＋同じ src のぼかし背景を表示。src が空・onerror・クリア時は前の画像のぼかしを消して objectFit='cover' に戻す。乱数を消費しない・state を変更しない。
+        // 【契約】applyResponsiveBgFit(imgEl, src)（1.079 Pickleが修正）
+        // 役割：スプラッシュ＆会話背景の表示フィット共通ヘルパー。1.077 で追加した「横長は contain＋同画像のぼかし暗背景」演出はユーザー実機確認（「ぼかしと横長ダサいわ、これなら前のズームでいい」）を受け 1.079 で廃止し、
+        //       縦長・横長・正方形のすべてで従来の全画面 object-fit:cover（中央クロップのズーム表示）に固定する。
+        // 入力：imgEl＝背景の <img> 要素／src＝これから表示する画像URL（空・null・undefined はクリア）。src は判定に使わない（互換引数）。
+        // 約束：imgEl.style.objectFit='cover' を設定するだけ。ぼかし背景要素は生成しない・DOM を増減しない・load/error リスナーも付けない。
+        //       imgEl の class・opacity・style.display・親の onclick／dismiss・タイマーは一切触れない。乱数を消費しない・state を変更しない。
         // 呼び出し元：showWaveSplash／showStoryStageIntro／showExtraStageIntro／showSetIntro／showStorySceneBg／hideStoryIntro／storySceneBgReset。
-        function _responsiveBgBackdrop(imgEl) {
-            if (!imgEl || !imgEl.parentNode) return null;
-            const parent = imgEl.parentNode;
-            let bd = null;
-            try {
-                for (let i = 0; i < parent.children.length; i++) {
-                    const ch = parent.children[i];
-                    if (ch !== imgEl && ch.classList && ch.classList.contains('bg-blur-backdrop')) { bd = ch; break; }
-                }
-            } catch (e) {}
-            if (bd) return bd;
-            if (typeof document === 'undefined' || !document.createElement) return null;
-            bd = document.createElement('div');
-            bd.className = 'bg-blur-backdrop';
-            if (bd.setAttribute) bd.setAttribute('aria-hidden', 'true');
-            const st = bd.style;
-            st.position = 'absolute';
-            st.inset = '0';
-            st.backgroundSize = 'cover';
-            st.backgroundPosition = 'center';
-            st.backgroundRepeat = 'no-repeat';
-            st.filter = 'blur(18px) brightness(0.45)';
-            st.transform = 'scale(1.08)';
-            st.pointerEvents = 'none';
-            st.zIndex = '0';
-            st.display = 'none';
-            parent.insertBefore(bd, imgEl); // 1.077 (Pickleが修正): img より背面（必ず imgEl の直前＝DOM先頭側）に置く
-            return bd;
-        }
-        function _responsiveBgClear(imgEl) {
-            if (!imgEl) return;
-            try { imgEl.style.objectFit = 'cover'; } catch (e) {}
-            const bd = _responsiveBgBackdrop(imgEl);
-            if (bd) { bd.style.display = 'none'; bd.style.backgroundImage = ''; }
-        }
-        function _responsiveBgApply(imgEl) {
-            if (!imgEl) return;
-            const bd = _responsiveBgBackdrop(imgEl);
-            const src = imgEl.getAttribute ? (imgEl.getAttribute('src') || '') : '';
-            const nw = imgEl.naturalWidth || 0;
-            const nh = imgEl.naturalHeight || 0;
-            if (src && nw > 0 && nh > 0 && nw > nh) {
-                // 横長：全体が見えるよう contain＋同じ画像のぼかし暗背景で余白を埋める（1.077 Pickleが修正）
-                imgEl.style.objectFit = 'contain';
-                if (bd) { bd.style.backgroundImage = 'url("' + src + '")'; bd.style.display = ''; }
-            } else {
-                // 縦長・正方形（または未読込）：従来と完全に同じ全画面 object-cover（1.077 Pickleが修正）
-                imgEl.style.objectFit = 'cover';
-                if (bd) { bd.style.display = 'none'; bd.style.backgroundImage = ''; }
-            }
-        }
-        function _responsiveBgBind(imgEl) {
-            if (!imgEl || imgEl._rbgBound) return;
-            imgEl._rbgBound = true;
-            if (imgEl.addEventListener) {
-                imgEl.addEventListener('load', () => { _responsiveBgApply(imgEl); });
-                imgEl.addEventListener('error', () => { _responsiveBgClear(imgEl); });
-            }
-        }
         function applyResponsiveBgFit(imgEl, src) {
             if (!imgEl) return;
-            _responsiveBgBind(imgEl);
-            _responsiveBgClear(imgEl); // 差し替え・クリア時は前の画像のぼかし背景を残さない
-            if (!src) return;
-            // キャッシュ済み等で load が再発火しない場合に備え、既に同じ src が読めていれば即判定する
-            try {
-                if (imgEl.complete && imgEl.naturalWidth > 0 && imgEl.getAttribute('src') === src) _responsiveBgApply(imgEl);
-            } catch (e) {}
+            try { imgEl.style.objectFit = 'cover'; } catch (e) {}
         }
         // 【契約】startSplashOnly()
         // 役割：開始画面が「WAVEスプラッシュ1画面のみ（イントロ無し）」かどうかを返す共通判定。
@@ -6547,7 +6480,7 @@ const SE_AUDIO = {
         // 役割：ストーリーのステージ開始イントロを #set-intro 画面で表示する。ステージタイトルと、ステージ1では章の説明文を表示し、タップ（dismissSetIntro）で解決するPromiseを返す。自動では消えない。
         // 入力：idx＝ステージ番号（0始まり）。state.chapterIndex／state._setIntroPending／CHAPTERS／storyWaves を参照。
         // 約束：背景は waveSplashArtFor の共通判定を使う。タップ待ちのため自動消去タイマーは張らない。盤面描画と先読みは呼び出し側（loadWave）で並行して進む。乱数を消費しない。
-        // 1.077 (Pickleが修正): 背景は applyResponsiveBgFit で縦長/横長を自動切替（横長は同じ画像のぼかし暗背景＋中央 object-contain）。
+        // 1.079 (Pickleが修正): 背景は applyResponsiveBgFit で全画面 object-fit:cover 固定（1.077 の横長 contain＋ぼかし背景は廃止）。
         // 呼び出し元：loadWave のストーリー分岐。
         function showStoryStageIntro(idx) {
             const o = document.getElementById('set-intro');
@@ -6557,7 +6490,7 @@ const SE_AUDIO = {
                 img.onerror = () => { img.style.display = 'none'; };
                 const ch = (typeof CHAPTERS !== 'undefined' && CHAPTERS[state.chapterIndex]) || null;
                 const bg = waveSplashArtFor(idx) || (ch && ch.introArt && typeof STAGE_BG_ART !== 'undefined' && STAGE_BG_ART[ch.introArt]) || (typeof STAGE_ART !== 'undefined' ? STAGE_ART[0] : null);
-                if (bg) { img.style.display = ''; applyResponsiveBgFit(img, bg); img.src = bg; } else { img.style.display = 'none'; img.removeAttribute('src'); applyResponsiveBgFit(img, null); } // 1.077 (Pickleが修正): 縦長/横長の自動切替（横長はぼかし暗背景＋中央contain）
+                if (bg) { img.style.display = ''; applyResponsiveBgFit(img, bg); img.src = bg; } else { img.style.display = 'none'; img.removeAttribute('src'); applyResponsiveBgFit(img, null); } // 1.079 (Pickleが修正): 全画面 cover 固定（ぼかし背景なし）
             }
             const catEl = document.getElementById('set-intro-cat');
             if (catEl) catEl.textContent = `CHAPTER ${state.chapterIndex + 1} ― STAGE ${idx + 1}`;
@@ -6579,7 +6512,7 @@ const SE_AUDIO = {
         // 役割：EXTRAステージ開始イントロ（extra-intro画面。WAVEスプラッシュとは別画面）を表示する。背景はステージ専用背景 STAGE_BG_ART（コラボは extraIntroArtFor 経由で縦長イントロ背景 intro_extra2_<pack> を優先、DISCIPLINEは床絵 FLOOR_ART）で、カテゴリ名＋ステージタイトルを出す（説明文は出さない）。
         // 入力：引数なし。state.extra（catIdx/stageIdx/catName/title/bg/extra2Pack）を参照する。
         // 約束：全分岐で説明文は出さない（タイトルと背景のみ）。既存EXTRAの表示・自動クローズ（2800ms）は従来どおり。背景が無い場合は画像だけ隠す。乱数を消費しない。修練・VSでは呼び出し側（runBattleStartSequence）が startSplashOnly() で表示自体を止めるため、この関数は呼ばれない（v830）。
-        // 1.077 (Pickleが修正): 背景は applyResponsiveBgFit で縦長/横長を自動切替（横長は同じ画像のぼかし暗背景＋中央 object-contain）。
+        // 1.079 (Pickleが修正): 背景は applyResponsiveBgFit で全画面 object-fit:cover 固定（1.077 の横長 contain＋ぼかし背景は廃止）。
         // 呼び出し元：runBattleStartSequence の EXTRA イントロ待ち（state._extraIntroPending、startSplashOnly() が偽の時）。
         function showExtraStageIntro() {
             const ex = state.extra;
@@ -6590,7 +6523,7 @@ const SE_AUDIO = {
             if (img) {
                 img.onerror = () => { img.style.display = 'none'; };
                 const bg = ex.discipline ? (FLOOR_ART[ex.tile] || null) : extraIntroArtFor(ex.extra2Pack, ex.bg);
-                if (bg) { img.style.display = ''; applyResponsiveBgFit(img, bg); img.src = bg; } // 1.077 (Pickleが修正): 縦長/横長の自動切替（横長はぼかし暗背景＋中央contain）
+                if (bg) { img.style.display = ''; applyResponsiveBgFit(img, bg); img.src = bg; } // 1.079 (Pickleが修正): 全画面 cover 固定（ぼかし背景なし）
                 else { img.style.display = 'none'; img.removeAttribute('src'); applyResponsiveBgFit(img, null); }
             }
             const catEl = document.getElementById('extra-intro-cat');
@@ -6616,7 +6549,7 @@ const SE_AUDIO = {
         // 役割：セット開始イントロを表示する。introText を持つセット（既存EXTRA・ストーリー）のみ。
         // 約束：コラボ（extra2Pack）はセット開始イントロを出さない。ステージ開始イントロ（showExtraStageIntro）と
         //       同じ背景・タイトルになるため、二重表示を避けてステージ開始イントロ1回だけにする。
-        // 1.077 (Pickleが修正): 背景は applyResponsiveBgFit で縦長/横長を自動切替（横長は同じ画像のぼかし暗背景＋中央 object-contain）。
+        // 1.079 (Pickleが修正): 背景は applyResponsiveBgFit で全画面 object-fit:cover 固定（1.077 の横長 contain＋ぼかし背景は廃止）。
         // 呼び出し元：runBattleStartSequence のセットイントロ待ち（state._setIntroPending）。
         let setIntroTimer = null;
         function showSetIntro(set) {
@@ -6633,7 +6566,7 @@ const SE_AUDIO = {
                 } else {
                     bg = (set.introArt && typeof STAGE_BG_ART !== 'undefined' && STAGE_BG_ART[set.introArt]) ? STAGE_BG_ART[set.introArt] : STAGE_ART[0];
                 }
-                if (bg) { img.style.display = ''; applyResponsiveBgFit(img, bg); img.src = bg; } // 1.077 (Pickleが修正): 縦長/横長の自動切替（横長はぼかし暗背景＋中央contain）
+                if (bg) { img.style.display = ''; applyResponsiveBgFit(img, bg); img.src = bg; } // 1.079 (Pickleが修正): 全画面 cover 固定（ぼかし背景なし）
                 else { img.style.display = 'none'; img.removeAttribute('src'); applyResponsiveBgFit(img, null); }
             }
             const catEl = document.getElementById('set-intro-cat');
@@ -6664,7 +6597,7 @@ const SE_AUDIO = {
             if (o) { o.classList.add('hidden'); o.classList.remove('flex'); }
             // 0.872 (fixed by Pickle): 閉じた後に前ステージの画像・文字が一瞬見えないようクリアする
             const img = document.getElementById('set-intro-img');
-            if (img) { img.removeAttribute('src'); img.style.display = 'none'; applyResponsiveBgFit(img, null); } // 1.077 (Pickleが修正): 前の画像のぼかし背景もクリア
+            if (img) { img.removeAttribute('src'); img.style.display = 'none'; applyResponsiveBgFit(img, null); } // 1.079 (Pickleが修正): cover 固定を再適用（1.077 のぼかし背景は廃止）
             const catEl = document.getElementById('set-intro-cat');
             if (catEl) catEl.textContent = '';
             const nameEl = document.getElementById('set-intro-name');
@@ -6715,7 +6648,7 @@ const SE_AUDIO = {
         // 役割：WAVE開始スプラッシュ（wave-splash画面。ステージ開始イントロとは別画面）を表示する。通常は STAGE_ART 共通プール＋WAVE名で、EXTRA分岐では extra2WaveSplashArt 経由で EXTRA2 のWAVE専用絵（wave_extra2_<pack>_w<n>、880×495）を優先し、未用意WAVEは STAGE_ART 共通プールへ代替する。表示は全分岐で同一の #wave-splash-img（全画面 object-cover：画面いっぱいに広げ、中央寄せでクロップする。v690で中央バナー表示から全画面へ戻した）を使う。素材は全分岐880×495（EXTRA2=WAVE専用絵、既存EXTRA・ストーリー=STAGE_ART共通プール）。
         // 入力：idx＝WAVE番号（0始まり）。state.extra／state.endlessFloor／state.dynamicWave／WAVES を参照する。
         // 約束：画像選択（waveSplashArtFor）・ラベル・タイトル・自動クローズ（3400ms）は従来どおり。表示枠は全分岐同一の #wave-splash-img 全画面 object-cover（v690で中央バナーから戻した現行仕様）。STAGE_ART[idx] が無い場合は何もしない。乱数を消費しない。
-        // 1.077 (Pickleが修正): 背景は applyResponsiveBgFit で縦長/横長を自動切替（縦長・正方形は従来どおり全画面 object-cover、横長は同じ画像のぼかし暗背景＋中央 object-contain）。
+        // 1.079 (Pickleが修正): 背景は applyResponsiveBgFit で全画面 object-fit:cover 固定（1.077 の横長 contain＋ぼかし背景は廃止）。
         // 呼び出し元：loadWave のスプラッシュ表示／runBattleStartSequence のストーリー再表示。
         function showWaveSplash(idx) {
             const img = document.getElementById('wave-splash-img');
@@ -6727,7 +6660,7 @@ const SE_AUDIO = {
             if (!state._splashShownAt) state._splashShownAt = splashNowMs;
             state._splashLastShownAt = splashNowMs;
             if (state.endlessFloor > 0 && state.dynamicWave) {
-                applyResponsiveBgFit(img, splashArt); img.src = splashArt; // 1.077 (Pickleが修正): 縦長/横長の自動切替
+                applyResponsiveBgFit(img, splashArt); img.src = splashArt; // 1.079 (Pickleが修正): 全画面 cover 固定
                 document.getElementById('wave-splash-label').textContent = state.dynamicWave.isBossFloor ? `ENDLESS B${state.endlessFloor}F ― BOSS AREA` : `ENDLESS B${state.endlessFloor}F`;
                 document.getElementById('wave-splash-title').textContent = tt(state.dynamicWave.title);
                 box.classList.remove('hidden');
@@ -6737,7 +6670,7 @@ const SE_AUDIO = {
                 return;
             }
             if (state.extra) {
-                applyResponsiveBgFit(img, splashArt); img.src = splashArt; // 1.077 (Pickleが修正): 縦長/横長の自動切替
+                applyResponsiveBgFit(img, splashArt); img.src = splashArt; // 1.079 (Pickleが修正): 全画面 cover 固定
                 document.getElementById('wave-splash-label').textContent = state.extra.discipline
                     ? `DISCIPLINE ― ${tt(state.extra.title)}`
                     : `EXTRA BATTLE ― ${tt(state.extra.catName)} STAGE ${idx + 1}/${state.extra.waves.length}`;
@@ -6748,7 +6681,7 @@ const SE_AUDIO = {
                 splashTimer = setTimeout(dismissWaveSplash, 3400);
                 return;
             }
-            applyResponsiveBgFit(img, splashArt); img.src = splashArt; // 1.077 (Pickleが修正): 縦長/横長の自動切替
+            applyResponsiveBgFit(img, splashArt); img.src = splashArt; // 1.079 (Pickleが修正): 全画面 cover 固定
             document.getElementById('wave-splash-label').textContent = `CHAPTER ${state.chapterIndex + 1} ― STAGE ${idx + 1}`;
             document.getElementById('wave-splash-title').textContent = tt(storyWaves()[idx].title);
             box.classList.remove('hidden');
@@ -13585,14 +13518,14 @@ const SE_AUDIO = {
                 L.style.opacity = '';
                 L.style.left = '0px'; L.style.top = '0px'; L.style.width = '100vw'; L.style.height = '100vh';
                 const img = document.getElementById('story-bg-img');
-                if (img) { img.removeAttribute('src'); applyResponsiveBgFit(img, null); } // 1.077 (Pickleが修正): 前の画像のぼかし背景もクリア
+                if (img) { img.removeAttribute('src'); applyResponsiveBgFit(img, null); } // 1.079 (Pickleが修正): cover 固定を再適用（1.077 のぼかし背景は廃止）
             } catch (e) {}
         }
         /* 【契約】showStorySceneBg(bg)
            役割：戦闘後会話の前に入る「暗転→シーン背景」演出。全画面（ビューポート）を覆う #story-bg-layer に背景画像を出す。
            入力：bg＝resolveAfterSceneBg の戻り値 {src, kind, key}。
            約束：0.4s で暗転 → 画像を読み込んで表示 → 黒を晴らす。会話バナー（popup-layer z30）は背景（z25）より前面のまま。
-                 1.077 (Pickleが修正): 背景画像は applyResponsiveBgFit で縦長/横長を自動切替（横長は同じ画像のぼかし暗背景＋中央 object-contain）。
+                 1.079 (Pickleが修正): 背景画像は applyResponsiveBgFit で全画面 object-fit:cover 固定（1.077 の横長ぼかし背景は廃止）。
                  背景レイヤーは pointer-events:none で操作を妨げない。環境光（updateBoardAmbience）は消す。中断時は _storySceneBgSeq で待機を打ち切る。
                  乱数を消費しない・state を変更しない。呼び出し元：storyAfterEventSupport。 */
         async function showStorySceneBg(bg) {
@@ -13622,7 +13555,7 @@ const SE_AUDIO = {
             if (bg.kind === 'camp') L.classList.add('bg-camp');
             else if (bg.kind === 'tavern') L.classList.add('bg-tavern');
             img.removeAttribute('src');
-            applyResponsiveBgFit(img, null); // 1.077 (Pickleが修正): 差し替え時に前の画像のぼかし背景もクリア
+            applyResponsiveBgFit(img, null); // 1.079 (Pickleが修正): cover 固定を再適用（1.077 のぼかし背景は廃止）
             await sleep(0);
             L.classList.add('is-black'); // 暗転（0.4s）
             await sleep(420);
@@ -13632,7 +13565,7 @@ const SE_AUDIO = {
                 const fin = () => { if (done) return; done = true; res(); };
                 img.onload = fin; img.onerror = fin;
                 setTimeout(fin, 900);
-                applyResponsiveBgFit(img, bg.src); // 1.077 (Pickleが修正): 縦長/横長の自動切替（横長はぼかし暗背景＋中央contain）／1.078 (Pickleが修正): 焚き火 camp は縦長 756×1344 へ差し替え済み（縦長→cover）
+                applyResponsiveBgFit(img, bg.src); // 1.079 (Pickleが修正): 全画面 cover 固定（1.077 の横長ぼかし背景は廃止）／1.078 (Pickleが修正): 焚き火 camp は縦長 756×1344 へ差し替え済み
                 img.src = bg.src;
             });
             if (seq !== _storySceneBgSeq) return false;
@@ -14265,7 +14198,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.078.645844')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.079.071896')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
