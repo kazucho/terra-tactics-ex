@@ -1,6 +1,6 @@
-// 1.082 (Pickleが修正): 進撃の巨人コラボ全53行（s10741〜s10793）の原作口調・一人称・決め台詞を磨き上げ（変更38行）。エレン＝俺／「駆逐してやる」「戦え」「自由」を各1回、ミカサ＝私の寡黙な守り、アルミン＝僕の分析と芯、リヴァイ＝チッ・オイ・掃除・「悔いが残らない方を自分で選べ」、エルヴィン＝俺の号令（「心臓を捧げよ」は s10775 の1回だけ）、ハンジ＝私＋「素晴らしい！」、サシャ＝私＋素朴な敬語と芋、ジャン・ライナーも俺の原作口調へ。未使用キー（1.053原典の残り15行含む）も全53行を精査。文末「。」0件・メタ語0件・「……」0件。公開済み（2027-01-01）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
-const CACHE = 'terra-tactics-ex-1.082.352931';
-const BUILD_NO = 1082;
+// 1.083 (Pickleが修正): 壁の向こう側以外の他11EXTRA（七旗の試練場・千年の旅路・大陸魔法試験・サマーバケーション・七つの大罪・ノイズ襲来・アクセルの日常・大魔闘演武・魔国連邦防衛戦・賞金首の街・魔女の結界）を進撃級へ引き上げ。全WAVE合計HP 約15,000（14,981〜15,014）・平均ATK 約200（EXTRA_FOE_FX抜き実測 198.8〜203.4）。EXTRA_CATS の stage atkM と各敵 m / foe.atkM、大魔闘演武は GMG_FOE_PROFILE.m を調整（X_MOBS 基礎値・壁の向こう側・VS BATTLE・通常章・エンドレス・gimmick・pool・地形・会話・ドロップ・初期cd=1 は不変）。公開済み（2027-01-01）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
+const CACHE = 'terra-tactics-ex-1.083.216127';
+const BUILD_NO = 1083;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

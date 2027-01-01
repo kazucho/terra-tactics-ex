@@ -5516,10 +5516,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.082.352931（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.083.216127（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.082.352931';
+        const _I18N_VERSION = '1.083.216127';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5649,7 +5649,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.082.352931';
+        const GAME_VERSION = '1.083.216127';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5658,7 +5658,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1082; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1083; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -6916,187 +6916,192 @@ const SE_AUDIO = {
         const SHINGEKI_CODEX_MOB_IDS = ['mob_titan1_lanky', 'mob_titan2_bulky', 'mob_titan3_crawler', 'boss_armored', 'boss_colossal'];
         const EXTRA_CATS = [
             // 1.080 (Pickleが修正): 全STAGEに gimmick 'shichiki' を付け、WAVE冒頭の掛け合い（shichikiWaveLines）を extra2GuestSupport から流す（敵スペック・地形・pool は不変）
+            // 1.083 (Pickleが修正): 七旗の試練場を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。4 STAGE・5 WAVE。stage atkM を新設し、敵 m を WAVE 合計 約15,000 へ。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: '七旗の試練場', introText: '七つの旗が集う試練場。伝説の騎士たちが、挑戦者を待っている。', endingText: '七旗の騎士たちは認めた。挑戦者の力を。――試練は、終わった。', stages: [
-                { title: '七つの旗の下に', bg: 'stagebg_knights1', tile: 'dungeon', gimmick: 'shichiki', pool: ['k4', 'k7'], waves: [
+                { title: '七つの旗の下に', bg: 'stagebg_knights1', tile: 'dungeon', gimmick: 'shichiki', atkM: 1.39, pool: ['k4', 'k7'], waves: [
                     { title: '氷結と雷霆', board: [8, 10], wallFormation: true, terrain: [{ x: 3, y: 7, type: 'spring' }], foes: [
-                        { c: 'k4', m: 4, p: 'around', cd: 2, x: 2, y: 1, shadow: true },
-                        { c: 'k7', m: 4, p: 'col', cd: 2, x: 5, y: 1, shadow: true }
+                        { c: 'k4', m: 14.42, p: 'around', cd: 2, x: 2, y: 1, shadow: true },
+                        { c: 'k7', m: 14.42, p: 'col', cd: 2, x: 5, y: 1, shadow: true }
                     ] }
                 ] },
-                { title: '騎士たちの試練場', bg: 'stagebg_knights2', tile: 'dungeon', gimmick: 'shichiki', pool: ['k5', 'k2', 'k3'], waves: [
+                { title: '騎士たちの試練場', bg: 'stagebg_knights2', tile: 'dungeon', gimmick: 'shichiki', atkM: 1.412, pool: ['k5', 'k2', 'k3'], waves: [
                     { title: '死と竜槍', board: [8, 10], wallFormation: true, terrain: [{ x: 5, y: 7, type: 'spring' }], foes: [
-                        { c: 'k5', m: 4.5, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
-                        { c: 'k2', m: 4.5, p: 'cross', cd: 2, x: 3, y: 2, shadow: true },
-                        { c: 'k3', m: 4.5, p: 'around', cd: 2, x: 6, y: 1, shadow: true }
+                        { c: 'k5', m: 9.68, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'k2', m: 9.68, p: 'cross', cd: 2, x: 3, y: 2, shadow: true },
+                        { c: 'k3', m: 9.68, p: 'around', cd: 2, x: 6, y: 1, shadow: true }
                     ] }
                 ] },
-                { title: '鉄壁と死剣', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'shichiki', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
+                { title: '鉄壁と死剣', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'shichiki', atkM: 1.442, pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
                     { title: '総力戦 ― 前哨', board: [8, 10], wallFormation: true, terrain: [{ x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'k4', m: 5, p: 'around', cd: 2, x: 1, y: 1, shadow: true },
-                        { c: 'k7', m: 5, p: 'col', cd: 2, x: 3, y: 1, shadow: true },
-                        { c: 'k5', m: 5, p: 'cross', cd: 2, x: 4, y: 2, shadow: true },
-                        { c: 'k6', m: 5, p: 'cross', cd: 2, x: 6, y: 1, shadow: true }
+                        { c: 'k4', m: 7.18, p: 'around', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'k7', m: 7.18, p: 'col', cd: 2, x: 3, y: 1, shadow: true },
+                        { c: 'k5', m: 7.18, p: 'cross', cd: 2, x: 4, y: 2, shadow: true },
+                        { c: 'k6', m: 7.18, p: 'cross', cd: 2, x: 6, y: 1, shadow: true }
                     ] },
                     { title: '総力戦 ― 本隊', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 2, y: 7, type: 'spring' }], foes: [
-                        { c: 'k2', m: 5, p: 'cross', cd: 2, x: 1, y: 2, shadow: true },
-                        { c: 'k1', m: 5, p: 'cross', cd: 3, x: 4, y: 1, boss: true, shadow: true },
-                        { c: 'k3', m: 5, p: 'around', cd: 2, x: 6, y: 2, shadow: true }
+                        { c: 'k2', m: 8.24, p: 'cross', cd: 2, x: 1, y: 2, shadow: true },
+                        { c: 'k1', m: 8.24, p: 'cross', cd: 3, x: 4, y: 1, boss: true, shadow: true },
+                        { c: 'k3', m: 8.24, p: 'around', cd: 2, x: 6, y: 2, shadow: true }
                     ] }
                 ] },
-                { title: '七騎士総力戦', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'shichiki', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
+                { title: '七騎士総力戦', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'shichiki', atkM: 1.443, pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
                     { title: '決戦', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 6, y: 4, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'k2', m: 6, p: 'cross', cd: 2, x: 1, y: 1 },
-                        { c: 'k1', m: 6, p: 'cross', cd: 3, x: 4, y: 1, boss: true },
-                        { c: 'k3', m: 6, p: 'around', cd: 2, x: 6, y: 1 },
-                        { c: 'k6', m: 6, p: 'cross', cd: 2, x: 0, y: 2 },
-                        { c: 'k4', m: 6, p: 'around', cd: 2, x: 2, y: 2 },
-                        { c: 'k5', m: 6, p: 'cross', cd: 2, x: 5, y: 2 },
-                        { c: 'k7', m: 6, p: 'col', cd: 2, x: 7, y: 2 }
+                        { c: 'k2', m: 3.84, p: 'cross', cd: 2, x: 1, y: 1 },
+                        { c: 'k1', m: 3.84, p: 'cross', cd: 3, x: 4, y: 1, boss: true },
+                        { c: 'k3', m: 3.84, p: 'around', cd: 2, x: 6, y: 1 },
+                        { c: 'k6', m: 3.84, p: 'cross', cd: 2, x: 0, y: 2 },
+                        { c: 'k4', m: 3.84, p: 'around', cd: 2, x: 2, y: 2 },
+                        { c: 'k5', m: 3.84, p: 'cross', cd: 2, x: 5, y: 2 },
+                        { c: 'k7', m: 3.84, p: 'col', cd: 2, x: 7, y: 2 }
                     ] }
                 ] }
             ] },
             // 1.080 (Pickleが修正): 全STAGEに gimmick 'sennen' を付け、WAVE冒頭の掛け合い（sennenWaveLines）を extra2GuestSupport から流す（敵スペック・地形・pool は不変）
+            // 1.083 (Pickleが修正): 千年の旅路を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。4 STAGE・7 WAVE。stage atkM を新設し、モブ含む全敵の m を WAVE 合計 約15,000 へ。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: '千年の旅路', introText: 'かつての勇者たちとの邂逅。時を超えた対決が、いま始まる。', endingText: '勇者たちは静かに微笑んだ。新しい世代の力を見届けて。', stages: [
-                { title: '旅立ちの草原', bg: 'stagebg_hero1', tile: 'grass', gimmick: 'sennen', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
+                { title: '旅立ちの草原', bg: 'stagebg_hero1', tile: 'grass', gimmick: 'sennen', atkM: 1.572, pool: ['k12', 'k13', 'k14', 'k15'], waves: [
                     { title: '新勇者一行', board: [8, 10], terrain: [{ x: 3, y: 3, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 2, y: 7, type: 'spring' }], foes: [
-                        { c: 'k14', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
-                        { c: 'k12', m: 5, p: 'row', cd: 2, x: 3, y: 1 },
-                        { c: 'k13', m: 5, p: 'col', cd: 2, x: 5, y: 1 },
-                        { c: 'k15', m: 5, p: 'cross', cd: 3, x: 6, y: 2, healer: true }
+                        { c: 'k14', m: 9.04, p: 'cross', cd: 2, x: 1, y: 2 },
+                        { c: 'k12', m: 9.04, p: 'row', cd: 2, x: 3, y: 1 },
+                        { c: 'k13', m: 9.04, p: 'col', cd: 2, x: 5, y: 1 },
+                        { c: 'k15', m: 9.04, p: 'cross', cd: 3, x: 6, y: 2, healer: true }
                     ] }
                 ] },
-                { title: 'かつての勇者たち', bg: 'stagebg_hero2', tile: 'ruins', gimmick: 'sennen', pool: ['k12', 'k16', 'k17', 'k18'], waves: [
+                { title: 'かつての勇者たち', bg: 'stagebg_hero2', tile: 'ruins', gimmick: 'sennen', atkM: 1.463, pool: ['k12', 'k16', 'k17', 'k18'], waves: [
                     { title: '旧勇者一行', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 4, y: 3, type: 'rock' }, { x: 7, y: 5, type: 'spring' }], foes: [
-                        { c: 'k18', m: 4.5, p: 'around', cd: 3, x: 0, y: 2 },
-                        { c: 'k16', m: 5, p: 'cross', cd: 2, x: 2, y: 1 },
-                        { c: 'k12', m: 5, p: 'row', cd: 2, x: 4, y: 1, name: 'エルフリーデ（影）', el: 'dark', tint: 'grayscale(1) brightness(0.55) contrast(1.15)' },
-                        { c: 'k17', m: 5, p: 'cross', cd: 3, x: 6, y: 2, healer: true }
+                        { c: 'k18', m: 6.39, p: 'around', cd: 3, x: 0, y: 2 },
+                        { c: 'k16', m: 7.1, p: 'cross', cd: 2, x: 2, y: 1 },
+                        { c: 'k12', m: 7.1, p: 'row', cd: 2, x: 4, y: 1, name: 'エルフリーデ（影）', el: 'dark', tint: 'grayscale(1) brightness(0.55) contrast(1.15)' },
+                        { c: 'k17', m: 7.1, p: 'cross', cd: 3, x: 6, y: 2, healer: true }
                     ] }
                 ] },
-                { title: '首刈りのリリス', bg: 'stagebg_hero3', tile: 'dungeon', gimmick: 'sennen', pool: ['k19'], waves: [
+                { title: '首刈りのリリス', bg: 'stagebg_hero3', tile: 'dungeon', gimmick: 'sennen', atkM: 1.66, pool: ['k19'], waves: [
                     { title: '首刈りの軍勢', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 3, y: 6, type: 'rock' }, { x: 1, y: 7, type: 'spring' }, { x: 6, y: 7, type: 'spring' }], foes: [
-                        { mob: 'dullahan', x: 1, y: 1 }, { mob: 'wraith', x: 3, y: 1 }, { mob: 'succubus', x: 5, y: 1 },
-                        { mob: 'necromancer', x: 6, y: 2 }, { mob: 'dullahan', x: 2, y: 2 }, { mob: 'wraith', x: 4, y: 2 }
+                        { mob: 'dullahan', m: 2.69, x: 1, y: 1 }, { mob: 'wraith', m: 2.69, x: 3, y: 1 }, { mob: 'succubus', m: 2.69, x: 5, y: 1 },
+                        { mob: 'necromancer', m: 2.69, x: 6, y: 2 }, { mob: 'dullahan', m: 2.69, x: 2, y: 2 }, { mob: 'wraith', m: 2.69, x: 4, y: 2 }
                     ] },
                     { title: '首刈りリリス', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 3, y: 6, type: 'rock' }, { x: 1, y: 7, type: 'spring' }, { x: 6, y: 7, type: 'spring' }], foes: [
-                        { c: 'k19', m: 6, p: 'around', cd: 2, x: 3, y: 1, boss: true },
-                        { mob: 'dullahan', x: 1, y: 2 }, { mob: 'succubus', x: 5, y: 2 }, { mob: 'necromancer', x: 6, y: 1 }
+                        { c: 'k19', m: 19.27, p: 'around', cd: 2, x: 3, y: 1, boss: true },
+                        { mob: 'dullahan', m: 3.21, x: 1, y: 2 }, { mob: 'succubus', m: 3.21, x: 5, y: 2 }, { mob: 'necromancer', m: 3.21, x: 6, y: 1 }
                     ] }
                 ] },
-                { title: '砂漠の賞金首', bg: 'stagebg_desert', tile: 'sand', gimmick: 'sennen', pool: ['k23', 'k25'], waves: [
+                { title: '砂漠の賞金首', bg: 'stagebg_desert', tile: 'sand', gimmick: 'sennen', atkM: 1.676, pool: ['k23', 'k25'], waves: [
                     { title: '砂塵の追跡', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 4, y: 6, type: 'spike' }, { x: 2, y: 7, type: 'spring' }], foes: [
-                        { mob: 'blackmage', x: 2, y: 1 }, { mob: 'priest', x: 5, y: 1 }, { mob: 'golem', x: 4, y: 2 }, { mob: 'stormpriest', x: 6, y: 2 }
+                        { mob: 'blackmage', m: 2.87, x: 2, y: 1 }, { mob: 'priest', m: 2.87, x: 5, y: 1 }, { mob: 'golem', m: 2.87, x: 4, y: 2 }, { mob: 'stormpriest', m: 2.87, x: 6, y: 2 }
                     ] },
                     { title: '岩柱の待ち伏せ', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 4, y: 4, type: 'rock' }, { x: 6, y: 6, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { c: 'k25', m: 4.5, p: 'cross', cd: 2, x: 4, y: 1 }, { mob: 'dullahan', x: 2, y: 2 }, { mob: 'wraith', x: 6, y: 2 }
+                        { c: 'k25', m: 18.08, p: 'cross', cd: 2, x: 4, y: 1 }, { mob: 'dullahan', m: 4.02, x: 2, y: 2 }, { mob: 'wraith', m: 4.02, x: 6, y: 2 }
                     ] },
                     { title: '賞金首ゲナウ', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'rock' }, { x: 3, y: 6, type: 'spike' }, { x: 6, y: 6, type: 'spike' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'k23', m: 5.5, p: 'row', cd: 2, x: 4, y: 1, boss: true, enrage: true }, { mob: 'succubus', x: 2, y: 2 }, { mob: 'necromancer', x: 6, y: 2 }
+                        { c: 'k23', m: 23.09, p: 'row', cd: 2, x: 4, y: 1, boss: true, enrage: true }, { mob: 'succubus', m: 4.2, x: 2, y: 2 }, { mob: 'necromancer', m: 4.2, x: 6, y: 2 }
                     ] }
                 ] }
             ] },
             // 1.080 (Pickleが修正): 全STAGEに gimmick 'shiken' を付け、WAVE冒頭の掛け合い（shikenWaveLines）を extra2GuestSupport から流す（敵スペック・地形・pool は不変）
+            // 1.083 (Pickleが修正): 大陸魔法試験を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。4 STAGE・4 WAVE。stage atkM を新設し、敵 m を WAVE 合計 約15,000 へ。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: '大陸魔法試験', introText: '大陸の試験場。大魔法使いたちが、挑戦者の実力を試す。', endingText: '試験は終わった。その実力、試験官たちも認めざるを得ないだろう。', stages: [
-                { title: '協会の試験場', bg: 'stagebg_assoc1', tile: 'dungeon', gimmick: 'shiken', pool: ['k20', 'k25'], waves: [
+                { title: '協会の試験場', bg: 'stagebg_assoc1', tile: 'dungeon', gimmick: 'shiken', atkM: 1.627, pool: ['k20', 'k25'], waves: [
                     { title: '切断と分身', board: [8, 10], terrain: [{ x: 5, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'rock' }, { x: 6, y: 7, type: 'spring' }], foes: [
-                        { c: 'k20', m: 4, p: 'cross', cd: 2, x: 2, y: 1 },
-                        { c: 'k25', m: 4, p: 'cross', cd: 2, x: 5, y: 2 },
-                        { mob: 'blackmage', x: 0, y: 1 }, { mob: 'blackmage', x: 5, y: 1 }, { mob: 'priest', x: 2, y: 2 }
+                        { c: 'k20', m: 12.35, p: 'cross', cd: 2, x: 2, y: 1 },
+                        { c: 'k25', m: 12.35, p: 'cross', cd: 2, x: 5, y: 2 },
+                        { mob: 'blackmage', m: 3.09, x: 0, y: 1 }, { mob: 'blackmage', m: 3.09, x: 5, y: 1 }, { mob: 'priest', m: 3.09, x: 2, y: 2 }
                     ] }
                 ] },
-                { title: '禁書の図書塔', bg: 'stagebg_assoc2', tile: 'wood', gimmick: 'shiken', pool: ['k22', 'k23'], waves: [
+                { title: '禁書の図書塔', bg: 'stagebg_assoc2', tile: 'wood', gimmick: 'shiken', atkM: 1.626, pool: ['k22', 'k23'], waves: [
                     { title: '精神と黒金', board: [8, 10], terrain: [{ x: 1, y: 3, type: 'rock' }, { x: 6, y: 4, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { c: 'k22', m: 4.5, p: 'col', cd: 3, x: 2, y: 1 },
-                        { c: 'k23', m: 4.5, p: 'row', cd: 2, x: 5, y: 1 },
-                        { mob: 'golem', x: 2, y: 2 }, { mob: 'blackmage', x: 0, y: 2 }, { mob: 'stormpriest', x: 5, y: 2 }
+                        { c: 'k22', m: 10.71, p: 'col', cd: 3, x: 2, y: 1 },
+                        { c: 'k23', m: 10.71, p: 'row', cd: 2, x: 5, y: 1 },
+                        { mob: 'golem', m: 2.38, x: 2, y: 2 }, { mob: 'blackmage', m: 2.38, x: 0, y: 2 }, { mob: 'stormpriest', m: 2.38, x: 5, y: 2 }
                     ] }
                 ] },
-                { title: '大魔法の審判', bg: 'stagebg_assoc3', tile: 'marble', gimmick: 'shiken', pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
+                { title: '大魔法の審判', bg: 'stagebg_assoc3', tile: 'marble', gimmick: 'shiken', atkM: 1.599, pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
                     { title: '大陸魔法協会 ― 総力戦', board: [8, 10], terrain: [{ x: 4, y: 4, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 1, y: 7, type: 'spring' }], foes: [
-                        { c: 'k21', m: 5, p: 'around', cd: 3, x: 3, y: 1 },
-                        { c: 'k22', m: 5, p: 'col', cd: 3, x: 5, y: 1 },
-                        { c: 'k20', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
-                        { c: 'k23', m: 5, p: 'row', cd: 2, x: 7, y: 2 },
-                        { c: 'k25', m: 5, p: 'cross', cd: 2, x: 4, y: 2 }
+                        { c: 'k21', m: 8.52, p: 'around', cd: 3, x: 3, y: 1 },
+                        { c: 'k22', m: 8.52, p: 'col', cd: 3, x: 5, y: 1 },
+                        { c: 'k20', m: 8.52, p: 'cross', cd: 2, x: 1, y: 2 },
+                        { c: 'k23', m: 8.52, p: 'row', cd: 2, x: 7, y: 2 },
+                        { c: 'k25', m: 8.52, p: 'cross', cd: 2, x: 4, y: 2 }
                     ] }
                 ] },
-                { title: '平和主義の試験官', bg: 'stagebg_assoc3', tile: 'marble', gimmick: 'shiken', pool: ['k24', 'k20', 'k21', 'k22', 'k23', 'k25'], waves: [
+                { title: '平和主義の試験官', bg: 'stagebg_assoc3', tile: 'marble', gimmick: 'shiken', atkM: 1.644, pool: ['k24', 'k20', 'k21', 'k22', 'k23', 'k25'], waves: [
                     { title: '平和主義の試験官', board: [8, 10], terrain: [{ x: 2, y: 3, type: 'rock' }, { x: 5, y: 5, type: 'rock' }, { x: 0, y: 6, type: 'spring' }], foes: [
-                        { c: 'k24', m: 6, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true },
-                        { c: 'k20', m: 5.5, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
-                        { c: 'k21', m: 5.5, p: 'around', cd: 3, x: 6, y: 1, shadow: true },
-                        { c: 'k22', m: 5.5, p: 'col', cd: 3, x: 2, y: 2, shadow: true },
-                        { c: 'k23', m: 5.5, p: 'row', cd: 2, x: 5, y: 2, shadow: true },
-                        { c: 'k25', m: 5.5, p: 'cross', cd: 2, x: 3, y: 2, shadow: true }
+                        { c: 'k24', m: 7.17, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true },
+                        { c: 'k20', m: 6.57, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'k21', m: 6.57, p: 'around', cd: 3, x: 6, y: 1, shadow: true },
+                        { c: 'k22', m: 6.57, p: 'col', cd: 3, x: 2, y: 2, shadow: true },
+                        { c: 'k23', m: 6.57, p: 'row', cd: 2, x: 5, y: 2, shadow: true },
+                        { c: 'k25', m: 6.57, p: 'cross', cd: 2, x: 3, y: 2, shadow: true }
                     ] }
                 ] }
             ] },
+            // 1.083 (Pickleが修正): サマーバケーションを進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。4 STAGE・4 WAVE。stage atkM を更新（STAGE4 はボス k11 の atkM を 0.64 に抑え、幼い5体の atkM 1.18 で補正）。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: 'サマーバケーション', introText: '夏休み！ 海だ！ 水着だ！ チビっ子合宿に、乱入者まで現れて――？', endingText: '夏の騒ぎも、これでおしまい。良い夏休みを。', stages: [
-                { title: '夏休みチビっ子合宿', bg: 'stagebg_summer1', tile: 'grass', gimmick: 'summer', atkM: 1.15, pool: ['p14', 'n23', 'n28', 'n29', 'n30'], waves: [
+                { title: '夏休みチビっ子合宿', bg: 'stagebg_summer1', tile: 'grass', gimmick: 'summer', atkM: 3.286, pool: ['p14', 'n23', 'n28', 'n29', 'n30'], waves: [
                     { title: '夏休みチビっ子合宿', board: [8, 10], terrain: [{ x: 6, y: 3, type: 'rock' }, { x: 1, y: 5, type: 'rock' }, { x: 5, y: 7, type: 'spring' }], foes: [
-                        { c: 'p14', m: 5.0, p: 'cross', cd: 2, x: 1, y: 1 },
-                        { c: 'n23', m: 5.0, p: 'cross', cd: 2, x: 2, y: 2 },
-                        { c: 'n28', m: 5.0, p: 'cross', cd: 2, x: 6, y: 1 },
-                        { c: 'n29', m: 5.0, p: 'cross', cd: 2, x: 5, y: 2 },
-                        { c: 'n30', m: 5.0, p: 'cross', cd: 2, x: 4, y: 1 }
+                        { c: 'p14', m: 9.43, p: 'cross', cd: 2, x: 1, y: 1 },
+                        { c: 'n23', m: 9.43, p: 'cross', cd: 2, x: 2, y: 2 },
+                        { c: 'n28', m: 9.43, p: 'cross', cd: 2, x: 6, y: 1 },
+                        { c: 'n29', m: 9.43, p: 'cross', cd: 2, x: 5, y: 2 },
+                        { c: 'n30', m: 9.43, p: 'cross', cd: 2, x: 4, y: 1 }
                     ] }
                 ] },
-                { title: '夏だ！海だ！水着だ！', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 1.25, pool: ['f9', 'f10', 'f12', 'f16', 'f18'], waves: [
+                { title: '夏だ！海だ！水着だ！', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 1.825, pool: ['f9', 'f10', 'f12', 'f16', 'f18'], waves: [
                     { title: '夏だ！海だ！水着だ！', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 7, y: 5, type: 'rock' }, { x: 1, y: 7, type: 'spring' }], foes: [
-                        { c: 'f9', m: 6.0, p: 'around', cd: 2, x: 1, y: 1 },
-                        { c: 'f10', m: 6.0, p: 'around', cd: 2, x: 2, y: 2 },
-                        { c: 'f12', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1 },
-                        { c: 'f18', m: 6.0, p: 'around', cd: 2, x: 4, y: 1 },
-                        { c: 'f16', m: 6.0, p: 'cross', cd: 2, x: 7, y: 2 }
+                        { c: 'f9', m: 7.14, p: 'around', cd: 2, x: 1, y: 1 },
+                        { c: 'f10', m: 7.14, p: 'around', cd: 2, x: 2, y: 2 },
+                        { c: 'f12', m: 7.14, p: 'cross', cd: 2, x: 6, y: 1 },
+                        { c: 'f18', m: 7.14, p: 'around', cd: 2, x: 4, y: 1 },
+                        { c: 'f16', m: 7.14, p: 'cross', cd: 2, x: 7, y: 2 }
                     ] }
                 ] },
-                { title: '砂浜の魔法陣', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 1.3, pool: ['f13', 'f14', 'f15', 'f17', 'f19'], waves: [
+                { title: '砂浜の魔法陣', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 1.706, pool: ['f13', 'f14', 'f15', 'f17', 'f19'], waves: [
                     { title: '砂浜の魔法陣', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 7, type: 'rock' }, { x: 4, y: 8, type: 'spring' }], foes: [
-                        { c: 'f13', m: 6.0, p: 'around', cd: 2, x: 1, y: 1 },
-                        { c: 'f14', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1 },
-                        { c: 'f15', m: 6.0, p: 'cross', cd: 2, x: 4, y: 2 },
-                        { c: 'f19', m: 6.0, p: 'cross', cd: 2, x: 2, y: 2 },
-                        { c: 'f17', m: 6.0, p: 'cross', cd: 2, x: 7, y: 2, healer: true }
+                        { c: 'f13', m: 7.98, p: 'around', cd: 2, x: 1, y: 1 },
+                        { c: 'f14', m: 7.98, p: 'cross', cd: 2, x: 6, y: 1 },
+                        { c: 'f15', m: 7.98, p: 'cross', cd: 2, x: 4, y: 2 },
+                        { c: 'f19', m: 7.98, p: 'cross', cd: 2, x: 2, y: 2 },
+                        { c: 'f17', m: 7.98, p: 'cross', cd: 2, x: 7, y: 2, healer: true }
                     ] }
                 ] },
-                { title: '夏休みへの乱入者', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 1.35, pool: ['p14', 'n23', 'n28', 'n29', 'n30', 'k11'], waves: [
+                { title: '夏休みへの乱入者', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 2.643, pool: ['p14', 'n23', 'n28', 'n29', 'n30', 'k11'], waves: [
                     { title: '夏休みへの乱入者', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 4, y: 5, type: 'rock' }, { x: 6, y: 7, type: 'spring' }], foes: [
-                        { c: 'k11', m: 7, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true, aura: true },
-                        { c: 'p14', m: 6.0, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
-                        { c: 'n23', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1, shadow: true },
-                        { c: 'n28', m: 6.0, p: 'cross', cd: 2, x: 2, y: 2, shadow: true },
-                        { c: 'n29', m: 6.0, p: 'cross', cd: 2, x: 5, y: 2, shadow: true },
-                        { c: 'n30', m: 6.0, p: 'cross', cd: 2, x: 7, y: 2, shadow: true }
+                        { c: 'k11', m: 9.02, atkM: 0.64, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true, aura: true },
+                        { c: 'p14', m: 7.73, atkM: 1.18, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
+                        { c: 'n23', m: 7.73, atkM: 1.18, p: 'cross', cd: 2, x: 6, y: 1, shadow: true },
+                        { c: 'n28', m: 7.73, atkM: 1.18, p: 'cross', cd: 2, x: 2, y: 2, shadow: true },
+                        { c: 'n29', m: 7.73, atkM: 1.18, p: 'cross', cd: 2, x: 5, y: 2, shadow: true },
+                        { c: 'n30', m: 7.73, atkM: 1.18, p: 'cross', cd: 2, x: 7, y: 2, shadow: true }
                     ] }
                 ] }
             ] }
 ,
             // 1.080 (Pickleが修正): 全STAGEに gimmick 'sins' を付け、WAVE冒頭の掛け合い（sinsWaveLines）を extra2GuestSupport から流す（敵スペック・地形・pool は不変）
+            // 1.083 (Pickleが修正): 七つの大罪を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。3 STAGE・3 WAVE。stage atkM を新設し、敵 m を WAVE 合計 約15,000 へ。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: '七つの大罪', introText: '七つの罪を背負う者たちが集う試練場。その力は、伝説の騎士たちにも匹敵するという。', endingText: '七つの大罪は認めた。挑戦者の力を。――試練は、終わった。', stages: [
-                { title: '罪の顕現', bg: 'stagebg_knights2', tile: 'dungeon', gimmick: 'sins', pool: ['x2', 'x3', 'x4', 'x5'], waves: [
+                { title: '罪の顕現', bg: 'stagebg_knights2', tile: 'dungeon', gimmick: 'sins', atkM: 1.727, pool: ['x2', 'x3', 'x4', 'x5'], waves: [
                     { title: '強欲・怠惰・嫉妬・色欲', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 6, y: 3, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'x2', m: 4.5, p: 'around', cd: 2, x: 1, y: 1 },
-                        { c: 'x3', m: 4.5, p: 'cross', cd: 2, x: 3, y: 1 },
-                        { c: 'x4', m: 4.5, p: 'around', cd: 2, x: 5, y: 1 },
-                        { c: 'x5', m: 4.5, p: 'cross', cd: 2, x: 6, y: 2 }
+                        { c: 'x2', m: 8.02, p: 'around', cd: 2, x: 1, y: 1 },
+                        { c: 'x3', m: 8.02, p: 'cross', cd: 2, x: 3, y: 1 },
+                        { c: 'x4', m: 8.02, p: 'around', cd: 2, x: 5, y: 1 },
+                        { c: 'x5', m: 8.02, p: 'cross', cd: 2, x: 6, y: 2 }
                     ] }
                 ] },
-                { title: '隊長と両翼', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'sins', pool: ['x1', 'x6', 'x7'], waves: [
+                { title: '隊長と両翼', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'sins', atkM: 1.562, pool: ['x1', 'x6', 'x7'], waves: [
                     { title: '憤怒・暴食・傲慢', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { c: 'x6', m: 5, p: 'boss_nova', cd: 3, x: 2, y: 1 },
-                        { c: 'x1', m: 5, p: 'cross', cd: 2, x: 4, y: 1, boss: true },
-                        { c: 'x7', m: 5, p: 'around', cd: 2, x: 6, y: 1 }
+                        { c: 'x6', m: 9.87, p: 'boss_nova', cd: 3, x: 2, y: 1 },
+                        { c: 'x1', m: 9.87, p: 'cross', cd: 2, x: 4, y: 1, boss: true },
+                        { c: 'x7', m: 9.87, p: 'around', cd: 2, x: 6, y: 1 }
                     ] }
                 ] },
-                { title: '七つの大罪・総力戦', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'sins', firstReward: 'x8', pool: ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7'], waves: [
+                { title: '七つの大罪・総力戦', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'sins', firstReward: 'x8', atkM: 1.651, pool: ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7'], waves: [
                     { title: '決戦', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'x2', m: 5.5, p: 'around', cd: 2, x: 0, y: 2 },
-                        { c: 'x4', m: 5.5, p: 'around', cd: 2, x: 1, y: 2 },
-                        { c: 'x3', m: 5.5, p: 'cross', cd: 2, x: 2, y: 1 },
-                        { c: 'x6', m: 5.5, p: 'boss_nova', cd: 3, x: 3, y: 2 },
-                        { c: 'x1', m: 6, p: 'cross', cd: 2, x: 4, y: 1, boss: true },
-                        { c: 'x7', m: 5.5, p: 'around', cd: 2, x: 6, y: 1 },
-                        { c: 'x5', m: 5.5, p: 'cross', cd: 2, x: 7, y: 2 }
+                        { c: 'x2', m: 4.36, p: 'around', cd: 2, x: 0, y: 2 },
+                        { c: 'x4', m: 4.36, p: 'around', cd: 2, x: 1, y: 2 },
+                        { c: 'x3', m: 4.36, p: 'cross', cd: 2, x: 2, y: 1 },
+                        { c: 'x6', m: 4.36, p: 'boss_nova', cd: 3, x: 3, y: 2 },
+                        { c: 'x1', m: 4.76, p: 'cross', cd: 2, x: 4, y: 1, boss: true },
+                        { c: 'x7', m: 4.36, p: 'around', cd: 2, x: 6, y: 1 },
+                        { c: 'x5', m: 4.36, p: 'cross', cd: 2, x: 7, y: 2 }
                     ] }
                 ] }
             ] },
@@ -7106,116 +7111,122 @@ const SE_AUDIO = {
             // ===== EXTRA2（スキンパック専用・1カテゴリ＝1ステージ） =====
             // extra2Pack＝対応スキンパックキー。全ステージ常時入場可能（2026-12-15ユーザー決定。コードはクリア報酬としてクリア画面で提示）。
             // 敵はスキン姿・名前・技名で出る（buildExtraEnemy の srcId 経由でスキン解決）。
+            // 1.083 (Pickleが修正): ノイズ襲来を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。4 WAVE。stage atkM 1.723 とし、WAVE 別にモブ atkM・既存 atkM を補正（W1 noise 1.32／W2 0.93／W3 n22 1.1・f24/f25 1.06・noise 0.92）。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: 'ノイズ襲来', extra2Pack: 'sympho', endingText: '決戦は終わり、街に歌が戻る。装者たちは笑って手を差し伸べた。――響き合う心が、勝利を掴んだ。', stages: [
-                { title: 'ノイズ襲来', bg: 'stagebg_extra2_sympho', tile: 'marble', gimmick: 'sympho', atkM: 1.0, dropRate: 0.5, pool: ['n7', 'p8', 'p11', 'p13', 'p7', 'p18', 'n16', 'n32', 'n22', 'p12', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25'], waves: [
+                { title: 'ノイズ襲来', bg: 'stagebg_extra2_sympho', tile: 'marble', gimmick: 'sympho', atkM: 1.723, dropRate: 0.5, pool: ['n7', 'p8', 'p11', 'p13', 'p7', 'p18', 'n16', 'n32', 'n22', 'p12', 'f20', 'f21', 'f22', 'f23', 'f24', 'f25'], waves: [
                     { title: 'ノイズ襲来', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { mob: 'noise', x: 1, y: 1 }, { mob: 'noise', x: 3, y: 1 }, { mob: 'noise_big', x: 5, y: 1 }, { mob: 'noise', x: 2, y: 2 }, { mob: 'noise', x: 6, y: 2 }, { mob: 'noise', x: 4, y: 3 }
+                        { mob: 'noise', m: 5, atkM: 1.32, x: 1, y: 1 }, { mob: 'noise', m: 5, atkM: 1.32, x: 3, y: 1 }, { mob: 'noise_big', m: 5, atkM: 1.32, x: 5, y: 1 }, { mob: 'noise', m: 5, atkM: 1.32, x: 2, y: 2 }, { mob: 'noise', m: 5, atkM: 1.32, x: 6, y: 2 }, { mob: 'noise', m: 5, atkM: 1.32, x: 4, y: 3 }
                     ] },
                     { title: 'オートスコアラー', board: [8, 10], terrain: [{ x: 2, y: 5, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { c: 'n16', m: 6, p: 'cross', cd: 2, x: 3, y: 1, boss: true, resist: 0.2, atkM: 1.1, summoner: 'en_noise', summonName: 'ノイズ' },
-                        { c: 'f20', m: 5, p: 'around', cd: 2, x: 1, y: 2, atkM: 1.1 }, { c: 'f23', m: 5, p: 'around', cd: 2, x: 5, y: 2, atkM: 1.1 }, { c: 'f22', m: 5.5, p: 'around', cd: 2, x: 2, y: 3, atkM: 1.1 }, { c: 'f21', m: 5, p: 'cross', cd: 2, x: 6, y: 3, atkM: 1.1 }
+                        { c: 'n16', m: 7.81, p: 'cross', cd: 2, x: 3, y: 1, boss: true, resist: 0.2, atkM: 0.93, summoner: 'en_noise', summonName: 'ノイズ' },
+                        { c: 'f20', m: 6.51, p: 'around', cd: 2, x: 1, y: 2, atkM: 0.93 }, { c: 'f23', m: 6.51, p: 'around', cd: 2, x: 5, y: 2, atkM: 0.93 }, { c: 'f22', m: 7.16, p: 'around', cd: 2, x: 2, y: 3, atkM: 0.93 }, { c: 'f21', m: 6.51, p: 'cross', cd: 2, x: 6, y: 3, atkM: 0.93 }
                     ] },
                     { title: 'パヴァリア光明結社', board: [8, 10], terrain: [{ x: 7, y: 5, type: 'rock' }, { x: 1, y: 4, type: 'rock' }, { x: 5, y: 7, type: 'spring' }], foes: [
-                        { c: 'n22', m: 6.5, p: 'around', cd: 2, x: 3, y: 1, boss: true, resist: 0.3, atkM: 1.2, enrage: true, summoner: 'en_noise', summonName: 'ノイズ' },
-                        { c: 'f24', m: 5.5, p: 'cross', cd: 2, x: 2, y: 2, atkM: 1.15, summoner: 'en_noise', summonName: 'ノイズ' }, { c: 'f25', m: 5.5, p: 'cross', cd: 2, x: 5, y: 2, atkM: 1.15 }, { mob: 'noise', x: 1, y: 3 }, { mob: 'noise', x: 6, y: 3 }
+                        { c: 'n22', m: 11.93, p: 'around', cd: 2, x: 3, y: 1, boss: true, resist: 0.3, atkM: 1.1, enrage: true, summoner: 'en_noise', summonName: 'ノイズ' },
+                        { c: 'f24', m: 10.09, p: 'cross', cd: 2, x: 2, y: 2, atkM: 1.06, summoner: 'en_noise', summonName: 'ノイズ' }, { c: 'f25', m: 10.09, p: 'cross', cd: 2, x: 5, y: 2, atkM: 1.06 }, { mob: 'noise', m: 1.83, atkM: 0.92, x: 1, y: 3 }, { mob: 'noise', m: 1.83, atkM: 0.92, x: 6, y: 3 }
                     ] },
                     { title: '装者たちとの決戦', shadowFoes: true, board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 4, y: 6, type: 'spring' }], foes: [
-                        { c: 'n7', m: 6, p: 'around', cd: 2, x: 3, y: 1, boss: true, enrage: true },
-                        { c: 'p8', m: 5, p: 'row', cd: 2, x: 1, y: 2 },
-                        { c: 'p11', m: 5, p: 'col', cd: 2, x: 6, y: 2 },
-                        { c: 'p13', m: 5, p: 'col', cd: 2, x: 5, y: 1 },
-                        { c: 'p7', m: 4.5, p: 'around', cd: 2, x: 2, y: 3 },
-                        { c: 'p18', m: 4.5, p: 'around', cd: 2, x: 7, y: 1 }
+                        { c: 'n7', m: 6.3, p: 'around', cd: 2, x: 3, y: 1, boss: true, enrage: true },
+                        { c: 'p8', m: 5.25, p: 'row', cd: 2, x: 1, y: 2 },
+                        { c: 'p11', m: 5.25, p: 'col', cd: 2, x: 6, y: 2 },
+                        { c: 'p13', m: 5.25, p: 'col', cd: 2, x: 5, y: 1 },
+                        { c: 'p7', m: 4.72, p: 'around', cd: 2, x: 2, y: 3 },
+                        { c: 'p18', m: 4.72, p: 'around', cd: 2, x: 7, y: 1 }
                     ] }
                 ] }
             ] },
+            // 1.083 (Pickleが修正): アクセルの日常を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。3 WAVE。stage atkM 1.428。めぐみん p3 の自爆 atkM は 2.2→1.6 に抑え（ATK 234→286）、他敵 atkM で WAVE 平均 200 へ。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: 'アクセルの日常', extra2Pack: 'konosuba', endingText: 'アクセルの日常が戻ってきた。爆発の跡も、笑い話になるだろう。今日もこの街は、平和で騒がしい。', stages: [
-                { title: 'アクセルの日常', bg: 'stagebg_extra2_konosuba', tile: 'grass', gimmick: 'megumin', atkM: 0.85, dropRate: 0.5, pool: ['k10', 'p3', 'n8', 'n5', 'p10', 'n15'], waves: [
+                { title: 'アクセルの日常', bg: 'stagebg_extra2_konosuba', tile: 'grass', gimmick: 'megumin', atkM: 1.428, dropRate: 0.5, pool: ['k10', 'p3', 'n8', 'n5', 'p10', 'n15'], waves: [
                     { title: '冒険者の日常', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 7, type: 'spring' }], foes: [
-                        { c: 'n5', m: 3, p: 'cross', cd: 2, x: 2, y: 1 }, { c: 'n8', m: 4, p: 'around', cd: 2, x: 5, y: 1, resist: 0.3 }, { c: 'p2', m: 3, p: 'cross', cd: 2, x: 4, y: 2 }, { mob: 'blackmage', x: 1, y: 3 }, { mob: 'blackmage', x: 6, y: 3 }
+                        { c: 'n5', m: 7.31, atkM: 1.25, p: 'cross', cd: 2, x: 2, y: 1 }, { c: 'n8', m: 9.74, atkM: 1.25, p: 'around', cd: 2, x: 5, y: 1, resist: 0.3 }, { c: 'p2', m: 7.31, atkM: 1.25, p: 'cross', cd: 2, x: 4, y: 2 }, { mob: 'blackmage', m: 2.44, atkM: 1.25, x: 1, y: 3 }, { mob: 'blackmage', m: 2.44, atkM: 1.25, x: 6, y: 3 }
                     ] },
                     { title: '駄女神と爆裂娘', board: [8, 10], terrain: [{ x: 6, y: 4, type: 'rock' }, { x: 2, y: 7, type: 'spring' }], foes: [
-                        { c: 'k10', m: 3.5, p: 'cross', cd: 3, x: 2, y: 1, healer: true }, { c: 'p3', m: 3, p: 'nova5', cd: 3, x: 5, y: 2, explodeOnce: true, atkM: 2.2 }, { mob: 'dullahan', m: 2.2, boss: true, x: 4, y: 1 }, { mob: 'priest', x: 6, y: 3 }
+                        { c: 'k10', m: 10.55, atkM: 1.01, p: 'cross', cd: 3, x: 2, y: 1, healer: true }, { c: 'p3', m: 9.05, p: 'nova5', cd: 3, x: 5, y: 2, explodeOnce: true, atkM: 1.6 }, { mob: 'dullahan', m: 6.63, atkM: 1.01, boss: true, x: 4, y: 1 }, { mob: 'priest', m: 3.02, atkM: 1.01, x: 6, y: 3 }
                     ] },
                     { title: 'アクセル最終防衛', board: [8, 10], terrain: [{ x: 0, y: 5, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'n8', m: 5, p: 'around', cd: 2, x: 3, y: 1, boss: true, resist: 0.3 },
-                        { c: 'k10', m: 4, p: 'cross', cd: 3, x: 1, y: 2, healer: true },
-                        { c: 'p3', m: 3.5, p: 'nova5', cd: 3, x: 6, y: 2, explodeOnce: true, atkM: 2.2 },
-                        { c: 'n5', m: 3.5, p: 'cross', cd: 2, x: 5, y: 1 },
-                        { c: 'p10', m: 3.5, p: 'saber3', cd: 2, x: 2, y: 3, atkM: 1.5 },
-                        { c: 'n15', m: 4, p: 'cross', cd: 3, x: 6, y: 3 }
+                        { c: 'n8', m: 7.83, atkM: 1.01, p: 'around', cd: 2, x: 3, y: 1, boss: true, resist: 0.3 },
+                        { c: 'k10', m: 6.26, atkM: 1.01, p: 'cross', cd: 3, x: 1, y: 2, healer: true },
+                        { c: 'p3', m: 5.48, p: 'nova5', cd: 3, x: 6, y: 2, explodeOnce: true, atkM: 1.6 },
+                        { c: 'n5', m: 5.48, atkM: 1.01, p: 'cross', cd: 2, x: 5, y: 1 },
+                        { c: 'p10', m: 5.48, p: 'saber3', cd: 2, x: 2, y: 3, atkM: 1.5 },
+                        { c: 'n15', m: 6.26, atkM: 1.01, p: 'cross', cd: 3, x: 6, y: 3 }
                     ] }
                 ] }
             ] },
+            // 1.083 (Pickleが修正): 大魔闘演武を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。3 WAVE（W1/W2 は gmgTeam ランダム編成）。stage atkM 1.728、W3 敵 m を微調整。W1/W2 は GMG_FOE_PROFILE.m を別途調整（下記）。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: '大魔闘演武', extra2Pack: 'fairytail', endingText: '大魔闘演武は終わった。勝敗を超えて、誇りは残る。妖精の尻尾は、挑戦者を認めた。', stages: [
-                { title: '大魔闘演武', bg: 'stagebg_extra2_fairytail', tile: 'marble', gimmick: 'guild', atkM: 1.1, dropRate: 0.5, pool: ['p3', 'p9', 'f1', 'p6', 'p4', 'p16', 'p5', 'f3', 'n12', 'n19', 'p15', 'n11', 'n14', 'n20'], waves: [
+                { title: '大魔闘演武', bg: 'stagebg_extra2_fairytail', tile: 'marble', gimmick: 'guild', atkM: 1.728, dropRate: 0.5, pool: ['p3', 'p9', 'f1', 'p6', 'p4', 'p16', 'p5', 'f3', 'n12', 'n19', 'p15', 'n11', 'n14', 'n20'], waves: [
                     { title: '大魔闘演武 Aチーム', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], gmgTeam: 6 },
                     { title: '大魔闘演武 Bチーム', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 7, y: 5, type: 'rock' }, { x: 5, y: 7, type: 'spring' }], gmgTeam: 6 },
                     { title: '最強メンバー', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 6, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'p3', m: 6, p: 'around', cd: 2, x: 3, y: 1, boss: true, enrage: true },
-                        { c: 'f1', m: 5, p: 'cross', cd: 3, x: 1, y: 2, summoner: 'en_skeleton' },
-                        { c: 'p6', m: 5.5, p: 'around', cd: 2, x: 6, y: 2 },
-                        { c: 'f3', m: 6, p: 'around', cd: 2, x: 5, y: 1 },
-                        { c: 'p9', m: 5.5, p: 'cross', cd: 2, x: 2, y: 3 },
-                        { c: 'n20', m: 5.5, p: 'col', cd: 2, x: 7, y: 1 }
+                        { c: 'p3', m: 5.79, p: 'around', cd: 2, x: 3, y: 1, boss: true, enrage: true },
+                        { c: 'f1', m: 4.83, p: 'cross', cd: 3, x: 1, y: 2, summoner: 'en_skeleton' },
+                        { c: 'p6', m: 5.31, p: 'around', cd: 2, x: 6, y: 2 },
+                        { c: 'f3', m: 5.79, p: 'around', cd: 2, x: 5, y: 1 },
+                        { c: 'p9', m: 5.31, p: 'cross', cd: 2, x: 2, y: 3 },
+                        { c: 'n20', m: 5.31, p: 'col', cd: 2, x: 7, y: 1 }
                     ] }
                 ] }
             ] },
+            // 1.083 (Pickleが修正): 魔国連邦防衛戦を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。4 WAVE。stage atkM 1.622、W3 は n24 atkM 1.15・f6 atkM 1.12 で補正。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: '魔国連邦防衛戦', extra2Pack: 'tensura', endingText: '魔国連邦に朝が来る。暴風竜は満足げに空へ帰った。守る者と挑む者、その意地は互いに届いた。', stages: [
-                { title: '魔国連邦防衛戦', bg: 'stagebg_extra2_tensura', tile: 'wood', gimmick: 'ranga', atkM: 1.1, dropRate: 0.5, pool: ['f6', 'f2', 'n21', 'f3', 'n24', 'p4', 'p17'], waves: [
+                { title: '魔国連邦防衛戦', bg: 'stagebg_extra2_tensura', tile: 'wood', gimmick: 'ranga', atkM: 1.601, dropRate: 0.5, pool: ['f6', 'f2', 'n21', 'f3', 'n24', 'p4', 'p17'], waves: [
                     { title: '魔国の門番', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'f2', m: 4, p: 'around', cd: 2, x: 2, y: 1, wanderer: true }, { c: 'p17', m: 4.5, p: 'col', cd: 2, x: 5, y: 1 }, { mob: 'golem', x: 1, y: 3 }, { mob: 'golem', x: 6, y: 3 }
+                        { c: 'f2', m: 8.92, p: 'around', cd: 2, x: 2, y: 1, wanderer: true }, { c: 'p17', m: 10.03, p: 'col', cd: 2, x: 5, y: 1 }, { mob: 'golem', m: 2.23, x: 1, y: 3 }, { mob: 'golem', m: 2.23, x: 6, y: 3 }
                     ] },
                     { title: '鬼人衆', board: [8, 10], terrain: [{ x: 7, y: 3, type: 'rock' }, { x: 2, y: 6, type: 'rock' }, { x: 5, y: 7, type: 'spring' }], foes: [
-                        { c: 'f3', m: 4, p: 'around', cd: 2, x: 1, y: 1 }, { c: 'n21', m: 3.5, p: 'cross', cd: 3, x: 4, y: 2, healer: true }, { c: 'p4', m: 5, p: 'around', cd: 2, x: 6, y: 1, atkM: 1.1 }
+                        { c: 'f3', m: 9.98, p: 'around', cd: 2, x: 1, y: 1 }, { c: 'n21', m: 8.73, p: 'cross', cd: 3, x: 4, y: 2, healer: true }, { c: 'p4', m: 12.47, p: 'around', cd: 2, x: 6, y: 1, atkM: 1.1 }
                     ] },
                     { title: '原初の魔人', board: [8, 10], terrain: [{ x: 0, y: 5, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { c: 'n24', m: 5.5, p: 'cross', cd: 2, x: 3, y: 1, boss: true, resist: 0.2 }, { c: 'f6', m: 5, p: 'around', cd: 2, x: 6, y: 2 }, { mob: 'golem', x: 1, y: 3 }
+                        { c: 'n24', m: 14.95, atkM: 1.15, p: 'cross', cd: 2, x: 3, y: 1, boss: true, resist: 0.2 }, { c: 'f6', m: 13.59, atkM: 1.12, p: 'around', cd: 2, x: 6, y: 2 }, { mob: 'golem', m: 2.72, x: 1, y: 3 }
                     ] },
                     { title: '暴風竜ヴェルドラ', board: [8, 10], terrain: [{ x: 0, y: 6, type: 'rock' }, { x: 7, y: 6, type: 'rock' }, { x: 4, y: 8, type: 'spring' }], foes: [
-                        { c: 'f11', m: 8, p: 'boss_nova', cd: 2, x: 3, y: 1, boss: true, size: 2, resist: 0.3, atkM: 1.15 },
-                        { c: 'f2', m: 4.5, p: 'around', cd: 2, x: 6, y: 3, wanderer: true }, { mob: 'golem', x: 1, y: 3 }
+                        { c: 'f11', m: 14.96, p: 'boss_nova', cd: 2, x: 3, y: 1, boss: true, size: 2, resist: 0.3, atkM: 1.15 },
+                        { c: 'f2', m: 8.42, p: 'around', cd: 2, x: 6, y: 3, wanderer: true }, { mob: 'golem', m: 1.87, x: 1, y: 3 }
                     ] }
                 ] }
             ] },
+            // 1.083 (Pickleが修正): 賞金首の街を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。4 WAVE。stage atkM 1.767 と敵 m の一律スケールのみ。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: '賞金首の街', extra2Pack: 'trigun', endingText: '街に平和が戻る。賞金首は今日も笑って去っていった。誰も殺さない勝利は、きっと一番難しい。', stages: [
-                { title: '賞金首の街', bg: 'stagebg_extra2_trigun', tile: 'sand', gimmick: 'vash', atkM: 1.05, dropRate: 0.5, pool: ['n5', 'f8', 'n17', 'n31', 'n3', 'n26'], waves: [
+                { title: '賞金首の街', bg: 'stagebg_extra2_trigun', tile: 'sand', gimmick: 'vash', atkM: 1.767, dropRate: 0.5, pool: ['n5', 'f8', 'n17', 'n31', 'n3', 'n26'], waves: [
                     { title: '酒場の騒動', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 6, y: 6, type: 'rock' }, { x: 2, y: 7, type: 'spring' }], foes: [
-                        { c: 'p20', name: '賞金稼ぎ', hunt: true, m: 3.5, p: 'cross', cd: 2, x: 2, y: 1 }, { c: 'p11', name: '賞金稼ぎ', hunt: true, m: 4, p: 'col', cd: 2, x: 5, y: 1 }, { c: 's4', name: '賞金稼ぎ', hunt: true, m: 3.5, p: 'row', cd: 2, x: 6, y: 2 }, { c: 'n26', name: '賞金稼ぎの隊長', hunt: true, m: 4.5, p: 'cross', cd: 2, x: 4, y: 2 }
+                        { c: 'p20', name: '賞金稼ぎ', hunt: true, m: 8.36, p: 'cross', cd: 2, x: 2, y: 1 }, { c: 'p11', name: '賞金稼ぎ', hunt: true, m: 9.55, p: 'col', cd: 2, x: 5, y: 1 }, { c: 's4', name: '賞金稼ぎ', hunt: true, m: 8.36, p: 'row', cd: 2, x: 6, y: 2 }, { c: 'n26', name: '賞金稼ぎの隊長', hunt: true, m: 10.75, p: 'cross', cd: 2, x: 4, y: 2 }
                     ] },
                     { title: '砂漠の追跡', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'p20', name: '賞金稼ぎ', hunt: true, m: 4, p: 'cross', cd: 2, x: 2, y: 1 }, { c: 'p11', name: '賞金稼ぎ', hunt: true, m: 4, p: 'col', cd: 2, x: 5, y: 2 }, { c: 's4', name: '賞金稼ぎ', hunt: true, m: 4, p: 'row', cd: 2, x: 6, y: 1 }
+                        { c: 'p20', name: '賞金稼ぎ', hunt: true, m: 12.2, p: 'cross', cd: 2, x: 2, y: 1 }, { c: 'p11', name: '賞金稼ぎ', hunt: true, m: 12.2, p: 'col', cd: 2, x: 5, y: 2 }, { c: 's4', name: '賞金稼ぎ', hunt: true, m: 12.2, p: 'row', cd: 2, x: 6, y: 1 }
                     ] },
                     { title: '葬儀屋の援護', board: [8, 10], terrain: [{ x: 7, y: 5, type: 'rock' }, { x: 1, y: 6, type: 'rock' }, { x: 5, y: 8, type: 'spring' }], foes: [
-                        { c: 'n26', name: '賞金稼ぎの親玉', boss: true, hunt: true, m: 5.5, p: 'cross', cd: 2, x: 4, y: 1, enrage: true }, { c: 'p20', name: '賞金稼ぎ', hunt: true, m: 4, p: 'cross', cd: 2, x: 2, y: 2 }, { c: 's4', name: '賞金稼ぎ', hunt: true, m: 4, p: 'row', cd: 2, x: 6, y: 2 }
+                        { c: 'n26', name: '賞金稼ぎの親玉', boss: true, hunt: true, m: 15.55, p: 'cross', cd: 2, x: 4, y: 1, enrage: true }, { c: 'p20', name: '賞金稼ぎ', hunt: true, m: 11.31, p: 'cross', cd: 2, x: 2, y: 2 }, { c: 's4', name: '賞金稼ぎ', hunt: true, m: 11.31, p: 'row', cd: 2, x: 6, y: 2 }
                     ] },
                     { title: 'ミリオンナイブズ', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { c: 'n3', m: 6.5, p: 'around', cd: 2, x: 3, y: 1, boss: true, enrage: true, nonKill: true }, { c: 'n26', m: 5, p: 'cross', cd: 2, x: 1, y: 2 }, { c: 'p11', name: '賞金稼ぎ', hunt: true, m: 4, p: 'col', cd: 2, x: 6, y: 1 }
+                        { c: 'n3', m: 13.03, p: 'around', cd: 2, x: 3, y: 1, boss: true, enrage: true, nonKill: true }, { c: 'n26', m: 10.03, p: 'cross', cd: 2, x: 1, y: 2 }, { c: 'p11', name: '賞金稼ぎ', hunt: true, m: 8.02, p: 'col', cd: 2, x: 6, y: 1 }
                     ] }
 
                 ] }
             ] },
             // 1.070 (Pickleが修正): 鹿目まどかスキンの p5 セシル→f32 ミオ移設に伴い、魔女の結界の編成・ドロップ pool と STAGE4「希望の矢」ボスを f32 へ
+            // 1.083 (Pickleが修正): 魔女の結界を進撃級へ（WAVE合計HP 約15,000・平均ATK 約200・EXTRA_FOE_FX抜き実測）。4 WAVE。stage atkM 1.852（平均 198.8）。使魔 familiar_a / familiar_b の m も付与。初期cd=1・p・cd・ギミック・pool・地形・ドロップは不変。
             { name: '魔女の結界', extra2Pack: 'madomagi', endingText: '結界は解け、時間は再び流れ始める。少女たちの願いは、まだ終わらない。希望は、きっと届く。', stages: [
-                { title: '魔女の結界', bg: 'stagebg_extra2_madomagi', tile: 'dungeon', gimmick: 'timestop', atkM: 1.15, dropRate: 0.5, pool: ['n6', 'f32', 'p19', 'p20', 'p21'], waves: [
+                { title: '魔女の結界', bg: 'stagebg_extra2_madomagi', tile: 'dungeon', gimmick: 'timestop', atkM: 1.852, dropRate: 0.5, pool: ['n6', 'f32', 'p19', 'p20', 'p21'], waves: [
                     { title: '結界の入口', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'p19', m: 8, p: 'around', cd: 2, x: 2, y: 1, resist: 0.2, atkM: 1.3 }, { c: 'p20', m: 7.5, p: 'col', cd: 2, x: 5, y: 1, resist: 0.2, atkM: 1.3 },
-                        { mob: 'familiar_a', x: 1, y: 3 }, { mob: 'familiar_b', x: 4, y: 3 }, { mob: 'familiar_a', x: 6, y: 3 }, { mob: 'familiar_b', x: 3, y: 4 }
+                        { c: 'p19', m: 14.13, p: 'around', cd: 2, x: 2, y: 1, resist: 0.2, atkM: 1.3 }, { c: 'p20', m: 13.24, p: 'col', cd: 2, x: 5, y: 1, resist: 0.2, atkM: 1.3 },
+                        { mob: 'familiar_a', m: 1.77, x: 1, y: 3 }, { mob: 'familiar_b', m: 1.77, x: 4, y: 3 }, { mob: 'familiar_a', m: 1.77, x: 6, y: 3 }, { mob: 'familiar_b', m: 1.77, x: 3, y: 4 }
                     ] },
                     { title: '時間停止', board: [8, 10], terrain: [{ x: 0, y: 5, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
-                        { c: 'p21', m: 8, p: 'col', cd: 2, x: 2, y: 1, resist: 0.2, atkM: 1.3 }, { c: 'n6', m: 8, p: 'cross', cd: 2, x: 5, y: 1, ts: true, resist: 0.2, atkM: 1.3 },
-                        { mob: 'familiar_b', x: 1, y: 3 }, { mob: 'familiar_a', x: 4, y: 3 }, { mob: 'familiar_b', x: 6, y: 3 }, { mob: 'familiar_a', x: 3, y: 4 }
+                        { c: 'p21', m: 14.74, p: 'col', cd: 2, x: 2, y: 1, resist: 0.2, atkM: 1.3 }, { c: 'n6', m: 14.74, p: 'cross', cd: 2, x: 5, y: 1, ts: true, resist: 0.2, atkM: 1.3 },
+                        { mob: 'familiar_b', m: 1.84, x: 1, y: 3 }, { mob: 'familiar_a', m: 1.84, x: 4, y: 3 }, { mob: 'familiar_b', m: 1.84, x: 6, y: 3 }, { mob: 'familiar_a', m: 1.84, x: 3, y: 4 }
                     ] },
                     { title: '魔法少女たち', board: [8, 10], terrain: [{ x: 4, y: 4, type: 'rock' }, { x: 1, y: 6, type: 'rock' }, { x: 6, y: 7, type: 'spring' }], foes: [
-                        { c: 'n6', m: 8.5, p: 'cross', cd: 2, x: 3, y: 1, ts: true, resist: 0.2, atkM: 1.35 },
-                        { c: 'p19', m: 8, p: 'around', cd: 2, x: 1, y: 2, resist: 0.2, atkM: 1.3 },
-                        { c: 'p21', m: 8, p: 'col', cd: 2, x: 6, y: 1, resist: 0.2, atkM: 1.3 },
-                        { c: 'p20', m: 7.5, p: 'col', cd: 2, x: 5, y: 2, resist: 0.2, atkM: 1.3 },
-                        { mob: 'familiar_a', x: 0, y: 3 }, { mob: 'familiar_b', x: 2, y: 4 }, { mob: 'familiar_a', x: 7, y: 3 }, { mob: 'familiar_b', x: 4, y: 4 }, { mob: 'familiar_a', x: 6, y: 4 }
+                        { c: 'n6', m: 8.11, p: 'cross', cd: 2, x: 3, y: 1, ts: true, resist: 0.2, atkM: 1.35 },
+                        { c: 'p19', m: 7.64, p: 'around', cd: 2, x: 1, y: 2, resist: 0.2, atkM: 1.3 },
+                        { c: 'p21', m: 7.64, p: 'col', cd: 2, x: 6, y: 1, resist: 0.2, atkM: 1.3 },
+                        { c: 'p20', m: 7.16, p: 'col', cd: 2, x: 5, y: 2, resist: 0.2, atkM: 1.3 },
+                        { mob: 'familiar_a', m: 0.95, x: 0, y: 3 }, { mob: 'familiar_b', m: 0.95, x: 2, y: 4 }, { mob: 'familiar_a', m: 0.95, x: 7, y: 3 }, { mob: 'familiar_b', m: 0.95, x: 4, y: 4 }, { mob: 'familiar_a', m: 0.95, x: 6, y: 4 }
                     ] },
                     { title: '希望の矢', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 7, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
-                        { c: 'f32', m: 11, p: 'boss_nova', cd: 2, x: 3, y: 1, boss: true, resist: 0.3, atkM: 1.4, leap: true, enrage: true, summoner: 'en_wraith', summonName: '使魔' },
-                        { mob: 'familiar_a', x: 1, y: 3 }, { mob: 'familiar_b', x: 6, y: 3 }
+                        { c: 'f32', m: 25.5, p: 'boss_nova', cd: 2, x: 3, y: 1, boss: true, resist: 0.3, atkM: 1.4, leap: true, enrage: true, summoner: 'en_wraith', summonName: '使魔' },
+                        { mob: 'familiar_a', m: 2.32, x: 1, y: 3 }, { mob: 'familiar_b', m: 2.32, x: 6, y: 3 }
                     ] }
                 ] }
             ] },
@@ -9973,20 +9984,22 @@ const SE_AUDIO = {
         }
         // 大魔闘演武ランダムチームの敵プロファイル（HP倍率 m／攻撃パターン p／間隔 cd／特殊フラグ）。
         // 旧ギルド対抗戦の各WAVE定義から引き継いだ値で、最終戦（最強メンバー）の固定定義とは別に持つ。
+        // 1.083 (Pickleが修正): 大魔闘演武 ランダム編成 W1/W2（gmgTeam・6/14 抽選）を進撃級へ。期待WAVE合計HP を 11638→約15,000 に合わせ、抽選ごとの合計HPぶれを抑える中間圧縮（α=0.65・ベースHPを下回る個体はベース維持）で m を再設計（6人編成の合計HPはどの抽選でも 13,450〜16,786）。pool 外の n2 は一律 ×1.289。既定だった p4 にも m: 6.03 を明示追加。p・cd・特殊フラグ・pool は不変。
         const GMG_FOE_PROFILE = {
-            p3: { m: 4.5, p: 'around', cd: 2 },
-            p9: { m: 4, p: 'cross', cd: 2 },
-            f1: { m: 3.5, p: 'cross', cd: 3, summoner: 'en_skeleton' },
+            p3: { m: 6.4, p: 'around', cd: 2 },
+            p9: { m: 6.19, p: 'cross', cd: 2 },
+            f1: { m: 7.5, p: 'cross', cd: 3, summoner: 'en_skeleton' },
             p6: { m: 5, p: 'around', cd: 2 },
-            n2: { m: 5, p: 'col', cd: 2 },
-            p16: { m: 4, p: 'cross', cd: 2 },
-            p5: { m: 3.5, p: 'cross', cd: 3, healer: true },
+            n2: { m: 6.44, p: 'col', cd: 2 },
+            p4: { m: 6.03, p: 'cross', cd: 2 },
+            p16: { m: 5.75, p: 'cross', cd: 2 },
+            p5: { m: 5.4, p: 'cross', cd: 3, healer: true },
             f3: { m: 5.5, p: 'around', cd: 2 },
-            n12: { m: 4, p: 'around', cd: 2 },
-            n19: { m: 4.5, p: 'around', cd: 2 },
-            p15: { m: 3.5, p: 'cross', cd: 2 },
+            n12: { m: 6.14, p: 'around', cd: 2 },
+            n19: { m: 5.22, p: 'around', cd: 2 },
+            p15: { m: 6.07, p: 'cross', cd: 2 },
             n11: { m: 5, p: 'around', cd: 2 },
-            n14: { m: 4.5, p: 'cross', cd: 2 },
+            n14: { m: 6.88, p: 'cross', cd: 2 },
             n20: { m: 4.5, p: 'col', cd: 2 }
         };
         const GMG_POSITIONS = [[3, 1], [1, 2], [6, 2], [5, 1], [2, 3], [7, 1]];
@@ -14283,7 +14296,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.082.352931')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.083.216127')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
