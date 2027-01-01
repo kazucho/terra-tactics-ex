@@ -1,6 +1,6 @@
-// 1.071 (Pickleが修正): コラボスキン6人を一括移設（まどマギ ほむら n4→n6／フェアリーテイル ウェンディ n6→p5・ミラジェーン n1→n19／転スラ シオン f5→f3／トライガン ヴァッシュ f8→n5・ウルフウッド n18→f8。MADOMAGI_SKIN・FAIRYTAIL_SKIN・TENSURA_SKIN・TRIGUN_SKIN・DOT_SKIN_ART・CHAR_PROFILE_SKINS・EXTRA_CATS各コラボpool/敵・GMG_FOE_PROFILE・各WaveLines・トライガンゲスト/乱入/狙撃参照）
-const CACHE = 'terra-tactics-ex-1.071.615204';
-const BUILD_NO = 1071;
+// 1.072 (Pickleが修正): EXTRA「サマーバケーション」全4ステージにSTAGE冒頭の掛け合い会話を追加（summerWaveLines新設・str_jp.json s10884〜s10913・EXTRA_CATSサマーバケーション4ステージに gimmick:'summer'・extra2GuestSupport summer分岐）
+const CACHE = 'terra-tactics-ex-1.072.308517';
+const BUILD_NO = 1072;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

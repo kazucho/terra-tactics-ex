@@ -5506,10 +5506,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.071.615204（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.072.308517（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.071.615204';
+        const _I18N_VERSION = '1.072.308517';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5639,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.071.615204';
+        const GAME_VERSION = '1.072.308517';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5648,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1071; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1072; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -7001,7 +7001,7 @@ const SE_AUDIO = {
                 ] }
             ] },
             { name: 'サマーバケーション', introText: '夏休み！ 海だ！ 水着だ！ チビっ子合宿に、乱入者まで現れて――？', endingText: '夏の騒ぎも、これでおしまい。良い夏休みを。', stages: [
-                { title: '夏休みチビっ子合宿', bg: 'stagebg_summer1', tile: 'grass', atkM: 1.15, pool: ['p14', 'n23', 'n28', 'n29', 'n30'], waves: [
+                { title: '夏休みチビっ子合宿', bg: 'stagebg_summer1', tile: 'grass', gimmick: 'summer', atkM: 1.15, pool: ['p14', 'n23', 'n28', 'n29', 'n30'], waves: [
                     { title: '夏休みチビっ子合宿', board: [8, 10], terrain: [{ x: 6, y: 3, type: 'rock' }, { x: 1, y: 5, type: 'rock' }, { x: 5, y: 7, type: 'spring' }], foes: [
                         { c: 'p14', m: 5.0, p: 'cross', cd: 2, x: 1, y: 1 },
                         { c: 'n23', m: 5.0, p: 'cross', cd: 2, x: 2, y: 2 },
@@ -7010,7 +7010,7 @@ const SE_AUDIO = {
                         { c: 'n30', m: 5.0, p: 'cross', cd: 2, x: 4, y: 1 }
                     ] }
                 ] },
-                { title: '夏だ！海だ！水着だ！', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.25, pool: ['f9', 'f10', 'f12', 'f16', 'f18'], waves: [
+                { title: '夏だ！海だ！水着だ！', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 1.25, pool: ['f9', 'f10', 'f12', 'f16', 'f18'], waves: [
                     { title: '夏だ！海だ！水着だ！', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 7, y: 5, type: 'rock' }, { x: 1, y: 7, type: 'spring' }], foes: [
                         { c: 'f9', m: 6.0, p: 'around', cd: 2, x: 1, y: 1 },
                         { c: 'f10', m: 6.0, p: 'around', cd: 2, x: 2, y: 2 },
@@ -7019,7 +7019,7 @@ const SE_AUDIO = {
                         { c: 'f16', m: 6.0, p: 'cross', cd: 2, x: 7, y: 2 }
                     ] }
                 ] },
-                { title: '砂浜の魔法陣', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.3, pool: ['f13', 'f14', 'f15', 'f17', 'f19'], waves: [
+                { title: '砂浜の魔法陣', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 1.3, pool: ['f13', 'f14', 'f15', 'f17', 'f19'], waves: [
                     { title: '砂浜の魔法陣', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 7, type: 'rock' }, { x: 4, y: 8, type: 'spring' }], foes: [
                         { c: 'f13', m: 6.0, p: 'around', cd: 2, x: 1, y: 1 },
                         { c: 'f14', m: 6.0, p: 'cross', cd: 2, x: 6, y: 1 },
@@ -7028,7 +7028,7 @@ const SE_AUDIO = {
                         { c: 'f17', m: 6.0, p: 'cross', cd: 2, x: 7, y: 2, healer: true }
                     ] }
                 ] },
-                { title: '夏休みへの乱入者', bg: 'stagebg_summer2', tile: 'sand', atkM: 1.35, pool: ['p14', 'n23', 'n28', 'n29', 'n30', 'k11'], waves: [
+                { title: '夏休みへの乱入者', bg: 'stagebg_summer2', tile: 'sand', gimmick: 'summer', atkM: 1.35, pool: ['p14', 'n23', 'n28', 'n29', 'n30', 'k11'], waves: [
                     { title: '夏休みへの乱入者', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 4, y: 5, type: 'rock' }, { x: 6, y: 7, type: 'spring' }], foes: [
                         { c: 'k11', m: 7, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true, aura: true },
                         { c: 'p14', m: 6.0, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
@@ -13713,6 +13713,19 @@ const SE_AUDIO = {
             if (state.waveIndex === 3) return [E('f32', 's10878'), E('f32', 's10879'), L('n6', 's10880'), E('f32', 's10881'), L('n6', 's10882'), E('f32', 's10883')].filter(Boolean);
             return [];
         }
+        /* 【契約】summerWaveLines(ex)（1.072 Pickleが修正：EXTRA「サマーバケーション」全4ステージ冒頭の掛け合い）
+           役割：EXTRA「サマーバケーション」各ステージ（waveIndex 0〜3）の冒頭会話を返す。STAGE1 幼バルガス・幼モルガナ・幼リリム・幼ミコト・幼ティアの合宿 → STAGE2 水着バルガス・水着プリム・水着リリム・水着シノブ・水着セシルの浜辺 → STAGE3 水着ミコト・水着ティア・水着モルガナ・水着セラ・水着ノワールの砂浜 → STAGE4 乱入者 k11 ＋ 影のチビっ子5人。
+           入力：ex=state.extra。戻り値：playStageEventLines 用の行配列（該当なしは空）。
+           約束：話者はそのステージの盤上の敵（E()：srcId 一致の敵から iconSrcOf(e)・tt(e.name)）。k11 の表示名は敵の name をそのまま渡し、dev ON＝シャントット／dev OFF＝リーゼロッテ は applyDevNames と storyNameModeText が自動で切り替える（本文に直書きしない）。盤上に居ない話者は filter(Boolean) で落とす。乱数を消費しない。
+           呼び出し元：extra2GuestSupport（summer 分岐）。 */
+        function summerWaveLines(ex) {
+            const E = (cid, key) => { const e = state.enemies.find(x => x.srcId === cid); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
+            if (state.waveIndex === 0) return [E('p14', 's10884'), E('n28', 's10885'), E('n30', 's10886'), E('n23', 's10887'), E('n29', 's10888'), E('p14', 's10889'), E('n23', 's10890')].filter(Boolean);
+            if (state.waveIndex === 1) return [E('f9', 's10891'), E('f18', 's10892'), E('f10', 's10893'), E('f9', 's10894'), E('f10', 's10895'), E('f12', 's10896'), E('f16', 's10897'), E('f18', 's10898')].filter(Boolean);
+            if (state.waveIndex === 2) return [E('f15', 's10899'), E('f13', 's10900'), E('f15', 's10901'), E('f14', 's10902'), E('f17', 's10903'), E('f19', 's10904'), E('f15', 's10905')].filter(Boolean);
+            if (state.waveIndex === 3) return [E('k11', 's10906'), E('p14', 's10907'), E('n23', 's10908'), E('k11', 's10909'), E('n28', 's10910'), E('n29', 's10911'), E('n30', 's10912'), E('k11', 's10913')].filter(Boolean);
+            return [];
+        }
         async function extra2GuestSupport() {
             const ex = state.extra;
             if (!ex) return;
@@ -13747,6 +13760,11 @@ const SE_AUDIO = {
             if (ex.gimmick === 'timestop') { // 1.069 (Pickleが修正): まどマギコラボ（魔女の結界 STAGE冒頭掛け合い）
                 const _mmLines = madomagiWaveLines(ex);
                 if (_mmLines.length) await playStageEventLines(_mmLines);
+                return;
+            }
+            if (ex.gimmick === 'summer') { // 1.072 (Pickleが修正): EXTRA「サマーバケーション」（全4ステージのSTAGE冒頭掛け合い）
+                const _smLines = summerWaveLines(ex);
+                if (_smLines.length) await playStageEventLines(_smLines);
                 return;
             }
             if (ex.gimmick === 'megumin') {
@@ -14142,7 +14160,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.071.615204')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.072.308517')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
