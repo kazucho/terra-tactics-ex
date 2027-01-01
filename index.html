@@ -5516,10 +5516,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.079.071896（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.080.202112（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.079.071896';
+        const _I18N_VERSION = '1.080.202112';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5649,7 +5649,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.079.071896';
+        const GAME_VERSION = '1.080.202112';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5658,7 +5658,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1079; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1080; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -6915,21 +6915,22 @@ const SE_AUDIO = {
         // 1.053 (Pickleが修正): 敵図鑑へ登録する進撃コラボの巨人（X_MOBS のキー）。遭遇後に図鑑へ出る。
         const SHINGEKI_CODEX_MOB_IDS = ['mob_titan1_lanky', 'mob_titan2_bulky', 'mob_titan3_crawler', 'boss_armored', 'boss_colossal'];
         const EXTRA_CATS = [
+            // 1.080 (Pickleが修正): 全STAGEに gimmick 'shichiki' を付け、WAVE冒頭の掛け合い（shichikiWaveLines）を extra2GuestSupport から流す（敵スペック・地形・pool は不変）
             { name: '七旗の試練場', introText: '七つの旗が集う試練場。伝説の騎士たちが、挑戦者を待っている。', endingText: '七旗の騎士たちは認めた。挑戦者の力を。――試練は、終わった。', stages: [
-                { title: '七つの旗の下に', bg: 'stagebg_knights1', tile: 'dungeon', pool: ['k4', 'k7'], waves: [
+                { title: '七つの旗の下に', bg: 'stagebg_knights1', tile: 'dungeon', gimmick: 'shichiki', pool: ['k4', 'k7'], waves: [
                     { title: '氷結と雷霆', board: [8, 10], wallFormation: true, terrain: [{ x: 3, y: 7, type: 'spring' }], foes: [
                         { c: 'k4', m: 4, p: 'around', cd: 2, x: 2, y: 1, shadow: true },
                         { c: 'k7', m: 4, p: 'col', cd: 2, x: 5, y: 1, shadow: true }
                     ] }
                 ] },
-                { title: '騎士たちの試練場', bg: 'stagebg_knights2', tile: 'dungeon', pool: ['k5', 'k2', 'k3'], waves: [
+                { title: '騎士たちの試練場', bg: 'stagebg_knights2', tile: 'dungeon', gimmick: 'shichiki', pool: ['k5', 'k2', 'k3'], waves: [
                     { title: '死と竜槍', board: [8, 10], wallFormation: true, terrain: [{ x: 5, y: 7, type: 'spring' }], foes: [
                         { c: 'k5', m: 4.5, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
                         { c: 'k2', m: 4.5, p: 'cross', cd: 2, x: 3, y: 2, shadow: true },
                         { c: 'k3', m: 4.5, p: 'around', cd: 2, x: 6, y: 1, shadow: true }
                     ] }
                 ] },
-                { title: '鉄壁と死剣', bg: 'stagebg_knights3', tile: 'marble', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
+                { title: '鉄壁と死剣', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'shichiki', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
                     { title: '総力戦 ― 前哨', board: [8, 10], wallFormation: true, terrain: [{ x: 4, y: 7, type: 'spring' }], foes: [
                         { c: 'k4', m: 5, p: 'around', cd: 2, x: 1, y: 1, shadow: true },
                         { c: 'k7', m: 5, p: 'col', cd: 2, x: 3, y: 1, shadow: true },
@@ -6942,7 +6943,7 @@ const SE_AUDIO = {
                         { c: 'k3', m: 5, p: 'around', cd: 2, x: 6, y: 2, shadow: true }
                     ] }
                 ] },
-                { title: '七騎士総力戦', bg: 'stagebg_knights3', tile: 'marble', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
+                { title: '七騎士総力戦', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'shichiki', pool: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], waves: [
                     { title: '決戦', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 6, y: 4, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
                         { c: 'k2', m: 6, p: 'cross', cd: 2, x: 1, y: 1 },
                         { c: 'k1', m: 6, p: 'cross', cd: 3, x: 4, y: 1, boss: true },
@@ -6954,8 +6955,9 @@ const SE_AUDIO = {
                     ] }
                 ] }
             ] },
+            // 1.080 (Pickleが修正): 全STAGEに gimmick 'sennen' を付け、WAVE冒頭の掛け合い（sennenWaveLines）を extra2GuestSupport から流す（敵スペック・地形・pool は不変）
             { name: '千年の旅路', introText: 'かつての勇者たちとの邂逅。時を超えた対決が、いま始まる。', endingText: '勇者たちは静かに微笑んだ。新しい世代の力を見届けて。', stages: [
-                { title: '旅立ちの草原', bg: 'stagebg_hero1', tile: 'grass', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
+                { title: '旅立ちの草原', bg: 'stagebg_hero1', tile: 'grass', gimmick: 'sennen', pool: ['k12', 'k13', 'k14', 'k15'], waves: [
                     { title: '新勇者一行', board: [8, 10], terrain: [{ x: 3, y: 3, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 2, y: 7, type: 'spring' }], foes: [
                         { c: 'k14', m: 5, p: 'cross', cd: 2, x: 1, y: 2 },
                         { c: 'k12', m: 5, p: 'row', cd: 2, x: 3, y: 1 },
@@ -6963,7 +6965,7 @@ const SE_AUDIO = {
                         { c: 'k15', m: 5, p: 'cross', cd: 3, x: 6, y: 2, healer: true }
                     ] }
                 ] },
-                { title: 'かつての勇者たち', bg: 'stagebg_hero2', tile: 'ruins', pool: ['k12', 'k16', 'k17', 'k18'], waves: [
+                { title: 'かつての勇者たち', bg: 'stagebg_hero2', tile: 'ruins', gimmick: 'sennen', pool: ['k12', 'k16', 'k17', 'k18'], waves: [
                     { title: '旧勇者一行', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 4, y: 3, type: 'rock' }, { x: 7, y: 5, type: 'spring' }], foes: [
                         { c: 'k18', m: 4.5, p: 'around', cd: 3, x: 0, y: 2 },
                         { c: 'k16', m: 5, p: 'cross', cd: 2, x: 2, y: 1 },
@@ -6971,7 +6973,7 @@ const SE_AUDIO = {
                         { c: 'k17', m: 5, p: 'cross', cd: 3, x: 6, y: 2, healer: true }
                     ] }
                 ] },
-                { title: '首刈りのリリス', bg: 'stagebg_hero3', tile: 'dungeon', pool: ['k19'], waves: [
+                { title: '首刈りのリリス', bg: 'stagebg_hero3', tile: 'dungeon', gimmick: 'sennen', pool: ['k19'], waves: [
                     { title: '首刈りの軍勢', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 4, type: 'rock' }, { x: 3, y: 6, type: 'rock' }, { x: 1, y: 7, type: 'spring' }, { x: 6, y: 7, type: 'spring' }], foes: [
                         { mob: 'dullahan', x: 1, y: 1 }, { mob: 'wraith', x: 3, y: 1 }, { mob: 'succubus', x: 5, y: 1 },
                         { mob: 'necromancer', x: 6, y: 2 }, { mob: 'dullahan', x: 2, y: 2 }, { mob: 'wraith', x: 4, y: 2 }
@@ -6981,7 +6983,7 @@ const SE_AUDIO = {
                         { mob: 'dullahan', x: 1, y: 2 }, { mob: 'succubus', x: 5, y: 2 }, { mob: 'necromancer', x: 6, y: 1 }
                     ] }
                 ] },
-                { title: '砂漠の賞金首', bg: 'stagebg_desert', tile: 'sand', pool: ['k23', 'k25'], waves: [
+                { title: '砂漠の賞金首', bg: 'stagebg_desert', tile: 'sand', gimmick: 'sennen', pool: ['k23', 'k25'], waves: [
                     { title: '砂塵の追跡', board: [8, 10], terrain: [{ x: 3, y: 4, type: 'rock' }, { x: 6, y: 5, type: 'rock' }, { x: 4, y: 6, type: 'spike' }, { x: 2, y: 7, type: 'spring' }], foes: [
                         { mob: 'blackmage', x: 2, y: 1 }, { mob: 'priest', x: 5, y: 1 }, { mob: 'golem', x: 4, y: 2 }, { mob: 'stormpriest', x: 6, y: 2 }
                     ] },
@@ -6993,22 +6995,23 @@ const SE_AUDIO = {
                     ] }
                 ] }
             ] },
+            // 1.080 (Pickleが修正): 全STAGEに gimmick 'shiken' を付け、WAVE冒頭の掛け合い（shikenWaveLines）を extra2GuestSupport から流す（敵スペック・地形・pool は不変）
             { name: '大陸魔法試験', introText: '大陸の試験場。大魔法使いたちが、挑戦者の実力を試す。', endingText: '試験は終わった。その実力、試験官たちも認めざるを得ないだろう。', stages: [
-                { title: '協会の試験場', bg: 'stagebg_assoc1', tile: 'dungeon', pool: ['k20', 'k25'], waves: [
+                { title: '協会の試験場', bg: 'stagebg_assoc1', tile: 'dungeon', gimmick: 'shiken', pool: ['k20', 'k25'], waves: [
                     { title: '切断と分身', board: [8, 10], terrain: [{ x: 5, y: 4, type: 'rock' }, { x: 2, y: 5, type: 'rock' }, { x: 6, y: 7, type: 'spring' }], foes: [
                         { c: 'k20', m: 4, p: 'cross', cd: 2, x: 2, y: 1 },
                         { c: 'k25', m: 4, p: 'cross', cd: 2, x: 5, y: 2 },
                         { mob: 'blackmage', x: 0, y: 1 }, { mob: 'blackmage', x: 5, y: 1 }, { mob: 'priest', x: 2, y: 2 }
                     ] }
                 ] },
-                { title: '禁書の図書塔', bg: 'stagebg_assoc2', tile: 'wood', pool: ['k22', 'k23'], waves: [
+                { title: '禁書の図書塔', bg: 'stagebg_assoc2', tile: 'wood', gimmick: 'shiken', pool: ['k22', 'k23'], waves: [
                     { title: '精神と黒金', board: [8, 10], terrain: [{ x: 1, y: 3, type: 'rock' }, { x: 6, y: 4, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
                         { c: 'k22', m: 4.5, p: 'col', cd: 3, x: 2, y: 1 },
                         { c: 'k23', m: 4.5, p: 'row', cd: 2, x: 5, y: 1 },
                         { mob: 'golem', x: 2, y: 2 }, { mob: 'blackmage', x: 0, y: 2 }, { mob: 'stormpriest', x: 5, y: 2 }
                     ] }
                 ] },
-                { title: '大魔法の審判', bg: 'stagebg_assoc3', tile: 'marble', pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
+                { title: '大魔法の審判', bg: 'stagebg_assoc3', tile: 'marble', gimmick: 'shiken', pool: ['k21', 'k20', 'k25', 'k22', 'k23'], waves: [
                     { title: '大陸魔法協会 ― 総力戦', board: [8, 10], terrain: [{ x: 4, y: 4, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 1, y: 7, type: 'spring' }], foes: [
                         { c: 'k21', m: 5, p: 'around', cd: 3, x: 3, y: 1 },
                         { c: 'k22', m: 5, p: 'col', cd: 3, x: 5, y: 1 },
@@ -7017,7 +7020,7 @@ const SE_AUDIO = {
                         { c: 'k25', m: 5, p: 'cross', cd: 2, x: 4, y: 2 }
                     ] }
                 ] },
-                { title: '平和主義の試験官', bg: 'stagebg_assoc3', tile: 'marble', pool: ['k24', 'k20', 'k21', 'k22', 'k23', 'k25'], waves: [
+                { title: '平和主義の試験官', bg: 'stagebg_assoc3', tile: 'marble', gimmick: 'shiken', pool: ['k24', 'k20', 'k21', 'k22', 'k23', 'k25'], waves: [
                     { title: '平和主義の試験官', board: [8, 10], terrain: [{ x: 2, y: 3, type: 'rock' }, { x: 5, y: 5, type: 'rock' }, { x: 0, y: 6, type: 'spring' }], foes: [
                         { c: 'k24', m: 6, p: 'boss_nova', cd: 3, x: 4, y: 1, boss: true },
                         { c: 'k20', m: 5.5, p: 'cross', cd: 2, x: 1, y: 1, shadow: true },
@@ -7068,8 +7071,9 @@ const SE_AUDIO = {
                 ] }
             ] }
 ,
+            // 1.080 (Pickleが修正): 全STAGEに gimmick 'sins' を付け、WAVE冒頭の掛け合い（sinsWaveLines）を extra2GuestSupport から流す（敵スペック・地形・pool は不変）
             { name: '七つの大罪', introText: '七つの罪を背負う者たちが集う試練場。その力は、伝説の騎士たちにも匹敵するという。', endingText: '七つの大罪は認めた。挑戦者の力を。――試練は、終わった。', stages: [
-                { title: '罪の顕現', bg: 'stagebg_knights2', tile: 'dungeon', pool: ['x2', 'x3', 'x4', 'x5'], waves: [
+                { title: '罪の顕現', bg: 'stagebg_knights2', tile: 'dungeon', gimmick: 'sins', pool: ['x2', 'x3', 'x4', 'x5'], waves: [
                     { title: '強欲・怠惰・嫉妬・色欲', board: [8, 10], terrain: [{ x: 1, y: 4, type: 'rock' }, { x: 6, y: 3, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
                         { c: 'x2', m: 4.5, p: 'around', cd: 2, x: 1, y: 1 },
                         { c: 'x3', m: 4.5, p: 'cross', cd: 2, x: 3, y: 1 },
@@ -7077,14 +7081,14 @@ const SE_AUDIO = {
                         { c: 'x5', m: 4.5, p: 'cross', cd: 2, x: 6, y: 2 }
                     ] }
                 ] },
-                { title: '隊長と両翼', bg: 'stagebg_knights3', tile: 'marble', pool: ['x1', 'x6', 'x7'], waves: [
+                { title: '隊長と両翼', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'sins', pool: ['x1', 'x6', 'x7'], waves: [
                     { title: '憤怒・暴食・傲慢', board: [8, 10], terrain: [{ x: 0, y: 4, type: 'rock' }, { x: 7, y: 4, type: 'rock' }, { x: 3, y: 7, type: 'spring' }], foes: [
                         { c: 'x6', m: 5, p: 'boss_nova', cd: 3, x: 2, y: 1 },
                         { c: 'x1', m: 5, p: 'cross', cd: 2, x: 4, y: 1, boss: true },
                         { c: 'x7', m: 5, p: 'around', cd: 2, x: 6, y: 1 }
                     ] }
                 ] },
-                { title: '七つの大罪・総力戦', bg: 'stagebg_knights3', tile: 'marble', firstReward: 'x8', pool: ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7'], waves: [
+                { title: '七つの大罪・総力戦', bg: 'stagebg_knights3', tile: 'marble', gimmick: 'sins', firstReward: 'x8', pool: ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7'], waves: [
                     { title: '決戦', board: [8, 10], terrain: [{ x: 2, y: 4, type: 'rock' }, { x: 5, y: 5, type: 'rock' }, { x: 4, y: 7, type: 'spring' }], foes: [
                         { c: 'x2', m: 5.5, p: 'around', cd: 2, x: 0, y: 2 },
                         { c: 'x4', m: 5.5, p: 'around', cd: 2, x: 1, y: 2 },
@@ -13764,6 +13768,67 @@ const SE_AUDIO = {
             if (state.waveIndex === 3) return [E('k11', 's10906'), E('p14', 's10907'), E('n23', 's10908'), E('k11', 's10909'), E('n28', 's10910'), E('n29', 's10911'), E('n30', 's10912'), E('k11', 's10913')].filter(Boolean);
             return [];
         }
+        /* 【契約】sinsWaveLines(ex)（1.080 Pickleが修正：EXTRA「七つの大罪」全3ステージ冒頭の掛け合い）
+           役割：EXTRA「七つの大罪」各STAGE（waveIndex 0〜2）の冒頭会話を返す。STAGE1「罪の顕現」（バン・キング・ディアンヌ・ゴウセル）→ STAGE2「隊長と両翼」（マーリン・メリオダス・エスカノール）→ STAGE3「七つの大罪・総力戦」（全7人＋盤外の声のエリザベス）。
+           入力：ex=state.extra。戻り値：playStageEventLines 用の行配列（該当なしは空）。
+           約束：盤上の敵は E()（srcId 一致の敵から iconSrcOf(e)・tt(e.name)）、盤外の声は L()（guestDisplayOf の素のキャラ名・アイコン）。文は tk キー（data/str_jp.json の新規キー）。盤上に居ない E() 話者は filter(Boolean) で落とす。乱数を消費しない。
+           呼び出し元：extra2GuestSupport（sins 分岐）。
+           新規キー：s10914〜s10938（25個）。 */
+        function sinsWaveLines(ex) {
+            const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
+            const E = (cid, key) => { const e = state.enemies.find(x => x.srcId === cid); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
+            if (state.waveIndex === 0) return [E('x2', 's10914'), E('x3', 's10915'), E('x4', 's10916'), E('x5', 's10917'), E('x2', 's10918'), E('x3', 's10919'), E('x4', 's10920'), E('x5', 's10921')].filter(Boolean);
+            if (state.waveIndex === 1) return [E('x6', 's10922'), E('x1', 's10923'), E('x7', 's10924'), E('x6', 's10925'), E('x7', 's10926'), E('x1', 's10927'), E('x6', 's10928'), E('x1', 's10929')].filter(Boolean);
+            if (state.waveIndex === 2) return [E('x2', 's10930'), E('x3', 's10931'), E('x4', 's10932'), E('x5', 's10933'), E('x2', 's10934'), E('x6', 's10935'), E('x7', 's10936'), L('x8', 's10937'), E('x1', 's10938')].filter(Boolean);
+            return [];
+        }
+        /* 【契約】shichikiWaveLines(ex)（1.080 Pickleが修正：EXTRA「七旗の試練場」全4ステージ・5WAVE冒頭の掛け合い）
+           役割：EXTRA「七旗の試練場」各WAVE（waveIndex 0〜4）の冒頭会話を返す。W0 氷結と雷霆（スパイク・アイリーン）→ W1 死と竜槍（ジェイブ・クリス・デロンズ）→ W2 総力戦 ― 前哨（レイチェル・スパイク・アイリーン・ジェイブ）→ W3 総力戦 ― 本隊（ルディ・クリス・デロンズ）→ W4 決戦（七領主全員）。
+           入力：ex=state.extra。戻り値：playStageEventLines 用の行配列（該当なしは空）。
+           約束：話者はすべて盤上の敵 E()（srcId 一致の敵から iconSrcOf(e)・tt(e.name)。shadow の敵は name に（影）が付いたまま）。文は tk キー（data/str_jp.json の新規キー）。盤上に居ない E() 話者は filter(Boolean) で落とす。乱数を消費しない。
+           呼び出し元：extra2GuestSupport（shichiki 分岐）。
+           新規キー：s10939〜s10973（35個）。 */
+        function shichikiWaveLines(ex) {
+            const E = (cid, key) => { const e = state.enemies.find(x => x.srcId === cid); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
+            if (state.waveIndex === 0) return [E('k4', 's10939'), E('k7', 's10940'), E('k4', 's10941'), E('k7', 's10942'), E('k4', 's10943'), E('k7', 's10944')].filter(Boolean);
+            if (state.waveIndex === 1) return [E('k5', 's10945'), E('k2', 's10946'), E('k3', 's10947'), E('k5', 's10948'), E('k2', 's10949'), E('k3', 's10950'), E('k5', 's10951')].filter(Boolean);
+            if (state.waveIndex === 2) return [E('k6', 's10952'), E('k4', 's10953'), E('k7', 's10954'), E('k5', 's10955'), E('k6', 's10956'), E('k4', 's10957'), E('k7', 's10958')].filter(Boolean);
+            if (state.waveIndex === 3) return [E('k1', 's10959'), E('k2', 's10960'), E('k3', 's10961'), E('k1', 's10962'), E('k2', 's10963'), E('k3', 's10964'), E('k1', 's10965')].filter(Boolean);
+            if (state.waveIndex === 4) return [E('k1', 's10966'), E('k7', 's10967'), E('k4', 's10968'), E('k5', 's10969'), E('k6', 's10970'), E('k3', 's10971'), E('k2', 's10972'), E('k1', 's10973')].filter(Boolean);
+            return [];
+        }
+        /* 【契約】sennenWaveLines(ex)（1.080 Pickleが修正：EXTRA「千年の旅路」全4ステージ・7WAVE冒頭の掛け合い）
+           役割：EXTRA「千年の旅路」各WAVE（waveIndex 0〜6）の冒頭会話を返す。W0 新勇者一行（シュタルク・フリーレン・フェルン・ザイン）→ W1 旧勇者一行（ヒンメル・アイゼン・ハイター・フリーレン（影））→ W2 首刈りの軍勢（盤外の声：アウラ）→ W3 首刈りリリス（アウラ）→ W4 砂塵の追跡（盤外の声：ゲナウ・ラント）→ W5 岩柱の待ち伏せ（ラント・盤外の声のゲナウ）→ W6 賞金首ゲナウ（ゲナウ・盤外の声のラント）。
+           入力：ex=state.extra。戻り値：playStageEventLines 用の行配列（該当なしは空）。
+           約束：盤上の敵は E()（srcId 一致の敵から iconSrcOf(e)・tt(e.name)）、盤外の声は L()（guestDisplayOf の素のキャラ名・アイコン）。文は tk キー（data/str_jp.json の新規キー）。盤上に居ない E() 話者は filter(Boolean) で落とす。乱数を消費しない。
+           呼び出し元：extra2GuestSupport（sennen 分岐）。
+           新規キー：s10974〜s11014（41個）。 */
+        function sennenWaveLines(ex) {
+            const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
+            const E = (cid, key) => { const e = state.enemies.find(x => x.srcId === cid); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
+            if (state.waveIndex === 0) return [E('k14', 's10974'), E('k12', 's10975'), E('k13', 's10976'), E('k15', 's10977'), E('k14', 's10978'), E('k12', 's10979'), E('k13', 's10980')].filter(Boolean);
+            if (state.waveIndex === 1) return [E('k16', 's10981'), E('k18', 's10982'), E('k17', 's10983'), E('k12', 's10984'), E('k16', 's10985'), E('k18', 's10986'), E('k17', 's10987')].filter(Boolean);
+            if (state.waveIndex === 2) return [L('k19', 's10988'), L('k19', 's10989'), L('k19', 's10990'), L('k19', 's10991'), L('k19', 's10992')].filter(Boolean);
+            if (state.waveIndex === 3) return [E('k19', 's10993'), E('k19', 's10994'), E('k19', 's10995'), E('k19', 's10996'), E('k19', 's10997')].filter(Boolean);
+            if (state.waveIndex === 4) return [L('k23', 's10998'), L('k25', 's10999'), L('k23', 's11000'), L('k25', 's11001'), L('k23', 's11002')].filter(Boolean);
+            if (state.waveIndex === 5) return [E('k25', 's11003'), L('k23', 's11004'), E('k25', 's11005'), L('k23', 's11006'), E('k25', 's11007'), E('k25', 's11008')].filter(Boolean);
+            if (state.waveIndex === 6) return [E('k23', 's11009'), L('k25', 's11010'), E('k23', 's11011'), E('k23', 's11012'), L('k25', 's11013'), E('k23', 's11014')].filter(Boolean);
+            return [];
+        }
+        /* 【契約】shikenWaveLines(ex)（1.080 Pickleが修正：EXTRA「大陸魔法試験」全4ステージ冒頭の掛け合い）
+           役割：EXTRA「大陸魔法試験」各STAGE（waveIndex 0〜3）の冒頭会話を返す。STAGE1 協会の試験場（ユーベル・ラント）→ STAGE2 禁書の図書塔（メトーデ・ゲナウ）→ STAGE3 大陸魔法協会 ― 総力戦（デンケン・ユーベル・ゲナウ・ラント・メトーデ）→ STAGE4 平和主義の試験官（ゼンゼ＋影の5人）。
+           入力：ex=state.extra。戻り値：playStageEventLines 用の行配列（該当なしは空）。
+           約束：話者はすべて盤上の敵 E()（srcId 一致の敵から iconSrcOf(e)・tt(e.name)。shadow の敵は name に（影）が付いたまま）。文は tk キー（data/str_jp.json の新規キー）。盤上に居ない E() 話者は filter(Boolean) で落とす。乱数を消費しない。
+           呼び出し元：extra2GuestSupport（shiken 分岐）。
+           新規キー：s11015〜s11042（28個）。 */
+        function shikenWaveLines(ex) {
+            const E = (cid, key) => { const e = state.enemies.find(x => x.srcId === cid); return e ? { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) } : null; };
+            if (state.waveIndex === 0) return [E('k20', 's11015'), E('k25', 's11016'), E('k20', 's11017'), E('k25', 's11018'), E('k20', 's11019'), E('k25', 's11020')].filter(Boolean);
+            if (state.waveIndex === 1) return [E('k22', 's11021'), E('k23', 's11022'), E('k22', 's11023'), E('k23', 's11024'), E('k22', 's11025'), E('k23', 's11026')].filter(Boolean);
+            if (state.waveIndex === 2) return [E('k21', 's11027'), E('k20', 's11028'), E('k23', 's11029'), E('k25', 's11030'), E('k22', 's11031'), E('k21', 's11032'), E('k20', 's11033'), E('k25', 's11034')].filter(Boolean);
+            if (state.waveIndex === 3) return [E('k24', 's11035'), E('k20', 's11036'), E('k23', 's11037'), E('k21', 's11038'), E('k25', 's11039'), E('k22', 's11040'), E('k24', 's11041'), E('k24', 's11042')].filter(Boolean);
+            return [];
+        }
         async function extra2GuestSupport() {
             const ex = state.extra;
             if (!ex) return;
@@ -13803,6 +13868,26 @@ const SE_AUDIO = {
             if (ex.gimmick === 'summer') { // 1.072 (Pickleが修正): EXTRA「サマーバケーション」（全4ステージのSTAGE冒頭掛け合い）
                 const _smLines = summerWaveLines(ex);
                 if (_smLines.length) await playStageEventLines(_smLines);
+                return;
+            }
+            if (ex.gimmick === 'sins') { // 1.080 (Pickleが修正): EXTRA「七つの大罪」（全3ステージのSTAGE冒頭掛け合い）
+                const _snLines = sinsWaveLines(ex);
+                if (_snLines.length) await playStageEventLines(_snLines);
+                return;
+            }
+            if (ex.gimmick === 'shichiki') { // 1.080 (Pickleが修正): EXTRA「七旗の試練場」（全4ステージ・5WAVEのWAVE冒頭掛け合い）
+                const _scLines = shichikiWaveLines(ex);
+                if (_scLines.length) await playStageEventLines(_scLines);
+                return;
+            }
+            if (ex.gimmick === 'sennen') { // 1.080 (Pickleが修正): EXTRA「千年の旅路」（全4ステージ・7WAVEのWAVE冒頭掛け合い）
+                const _seLines = sennenWaveLines(ex);
+                if (_seLines.length) await playStageEventLines(_seLines);
+                return;
+            }
+            if (ex.gimmick === 'shiken') { // 1.080 (Pickleが修正): EXTRA「大陸魔法試験」（全4ステージのSTAGE冒頭掛け合い）
+                const _skLines = shikenWaveLines(ex);
+                if (_skLines.length) await playStageEventLines(_skLines);
                 return;
             }
             if (ex.gimmick === 'megumin') {
@@ -14198,7 +14283,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.079.071896')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.080.202112')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');

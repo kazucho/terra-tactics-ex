@@ -1,6 +1,6 @@
-// 1.079 (Pickleが修正): 1.077 で追加した横長画像の contain＋ぼかし暗背景を廃止し、#wave-splash・#extra-intro・#set-intro・#story-bg-layer の4箇所すべてを従来の全画面 object-fit:cover（ズーム）へ戻した（applyResponsiveBgFit は cover 固定のみ・ぼかし背景要素の生成とCSSを撤去）。1.076 の縦長8枚＋鎧W3・1.077 の stagebg_summer1 縦長・1.078 の焚き火縦長暗め版・VS BATTLE の waves[].bg 補完・waveSplashArtFor の idx===0 制限解除は維持。sw.js は CACHE と BUILD_NO の版メタデータのみ更新（キャッシュ戦略・ASSETS は不変）。検証: QuickJS 構文＋実関数テスト OK・node --check は Node.js 未導入のため未実施。
-const CACHE = 'terra-tactics-ex-1.079.071896';
-const BUILD_NO = 1079;
+// 1.080 (Pickleが修正): 常設EXTRA 4作（七つの大罪・七旗の試練場・千年の旅路・大陸魔法試験）の全WAVE冒頭に原作リスペクトの掛け合いを追加（sinsWaveLines／shichikiWaveLines／sennenWaveLines／shikenWaveLines 新設・data/str_jp.json 新規キー s10914〜s11042 の129個・EXTRA_CATS の各STAGEに gimmick（sins／shichiki／sennen／shiken）・extra2GuestSupport に4分岐）。セリフは CHARACTERS.md 全29キャラの口調・NG口調に完全準拠（NG口調0件）。敵スペック・地形・pool・画像・既存の他会話は不変。公開済み（2027-01-01、木村さんの承認後に push）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
+const CACHE = 'terra-tactics-ex-1.080.202112';
+const BUILD_NO = 1080;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
