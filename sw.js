@@ -1,6 +1,6 @@
-// 1.069 (Pickleが修正): EXTRAコラボ4作品（シンフォギア・転スラ・フェアリーテイル・まどマギ）のSTAGE冒頭に掛け合いを追加＋大魔闘演武の編成プールを f4 タナカ→p4 ラクサスへ修正
-const CACHE = 'terra-tactics-ex-1.069.371205';
-const BUILD_NO = 1069;
+// 1.070 (Pickleが修正): まどマギコラボ「鹿目まどか」スキンを p5 セシル→f32 ミオ（弓・3列射撃）へ完全移設（MADOMAGI_SKIN・DOT_SKIN_ART・CHAR_PROFILE_SKINS・EXTRA「魔女の結界」の pool／STAGE4ボス・madomagiWaveLines W3）
+const CACHE = 'terra-tactics-ex-1.070.583741';
+const BUILD_NO = 1070;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
