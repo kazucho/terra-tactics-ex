@@ -1,6 +1,6 @@
-// 1.084 (Pickleが修正): EXTRA全12カテゴリ（VS BATTLEを除く）の最終WAVE撃破後・エンディングスプラッシュ直前に、カテゴリ別の締め会話（extraEndingLinesFor・各3〜4行・計45行／s11043〜s11087）を追加。話者・アイコンは既存の guestDisplayOf（コラボ7作品はパックのスキン名・アイコン、通常EXTRA5作は原作実名）、文は tk。handleExtraClear の showExtraEnding 直前に playStageEventLines で再生。VS BATTLE は [] で即エンディング。既存キー・敵スペック・進行・報酬・ドロップ・セーブ形式は不変。公開済み（2027-01-01）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
-const CACHE = 'terra-tactics-ex-1.084.681191';
-const BUILD_NO = 1084;
+// 1.085 (Pickleが修正): EXTRA「魔女の結界」STAGE4「希望の矢」のボス戦改修。f32（鹿目まどか）に吹き飛ばし effect:'knockback' を追加し m 25.5→18.0 へスリム化（HP 13,260→9,360）、使魔 familiar_a / familiar_b を2体→4体へ増量（m 3.7・HP 各1,480/1,295・合計HP 15,000→14,910）。他プロパティ・地形・他WAVE・他ステージ・他カテゴリは不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
+const CACHE = 'terra-tactics-ex-1.085.558957';
+const BUILD_NO = 1085;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
