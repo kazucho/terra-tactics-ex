@@ -1,6 +1,6 @@
-// 1.080 (Pickleが修正): 常設EXTRA 4作（七つの大罪・七旗の試練場・千年の旅路・大陸魔法試験）の全WAVE冒頭に原作リスペクトの掛け合いを追加（sinsWaveLines／shichikiWaveLines／sennenWaveLines／shikenWaveLines 新設・data/str_jp.json 新規キー s10914〜s11042 の129個・EXTRA_CATS の各STAGEに gimmick（sins／shichiki／sennen／shiken）・extra2GuestSupport に4分岐）。セリフは CHARACTERS.md 全29キャラの口調・NG口調に完全準拠（NG口調0件）。敵スペック・地形・pool・画像・既存の他会話は不変。公開済み（2027-01-01、木村さんの承認後に push）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
-const CACHE = 'terra-tactics-ex-1.080.202112';
-const BUILD_NO = 1080;
+// 1.081 (Pickleが修正): 七つの大罪の口調磨き上げ＆「さてさてさ〜て」の連打整理（修練 s4433/s4439・Ch25 本編 s8720/s8724/s8725・EXTRA「七つの大罪」s10914〜s10938 の25行を磨き上げ、Ch25 冒頭 s8712 の1回だけ残して「にししっ！」の〆・「しょうがねぇ」「団長命令だ」・バン「団ちょ」・ディアンヌ「キミ」呼び・エスカノール丁寧語見下し（太陽そのもの・傲慢の罪）・マーリン「〜というもの」・ゴウセル観察口調へ分散。data/novel_jp.json Ch25 の同期2箇所（block29/158）も更新。文末「。」0件・NG口調0件。公開済み（2027-01-01、ユーザーの確認後に push）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
+const CACHE = 'terra-tactics-ex-1.081.379549';
+const BUILD_NO = 1081;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
