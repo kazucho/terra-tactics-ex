@@ -1,6 +1,6 @@
-// 1.075 (Pickleが修正): 全EXTRA（進撃を含む12カテゴリ・全49 WAVE＋大魔闘演武W1/W2動的編成・賞金稼ぎp20／ゆんゆんp10乱入・進撃STAGE4超大型巨人の閾値増援）の敵の初期cdを全員1に統一（cdMaxは不変）
-const CACHE = 'terra-tactics-ex-1.075.485306';
-const BUILD_NO = 1075;
+// 1.076 (Pickleが修正): 通常EXTRA専用スプラッシュ8枚（縦長756×1344: stagebg_summer2/knights3/hero2/hero3/desert/assoc2/assoc3/vsring）を STAGE_BG_ART に追加し、waveSplashArtFor の idx===0 制限を解除して通常EXTRA全WAVEで waves[idx].bg を優先表示（コラボ extra2Pack は従来どおり）。進撃 STAGE3 鎧の巨人スプラッシュ（wave_extra2_shingeki_w3）を本物の鎧の巨人へ差し替え
+const CACHE = 'terra-tactics-ex-1.076.299808';
+const BUILD_NO = 1076;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

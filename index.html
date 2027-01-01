@@ -4033,6 +4033,15 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             stagebg_hero1: 'assets/0b3cb1fa628599c3.webp',
             stagebg_assoc1: 'assets/0bd1331790df70fb.webp',
             stagebg_summer1: 'assets/3692d81eec58bfe6.webp',
+            // 1.076 (Pickleが修正): 通常EXTRA専用スプラッシュ8枚（縦長 756×1344 9:16・WAVEスプラッシュ用。従来は STAGE_ART 共通プールへ落ちていた）
+            stagebg_summer2: 'assets/38d0570e2912b438.webp',
+            stagebg_knights3: 'assets/fd754f8c111b5c5d.webp',
+            stagebg_hero2: 'assets/605623e9de262cb7.webp',
+            stagebg_hero3: 'assets/452779d258ace37f.webp',
+            stagebg_desert: 'assets/3fe38c30645adf36.webp',
+            stagebg_assoc2: 'assets/9aaedba4df3c4c99.webp',
+            stagebg_assoc3: 'assets/5e32b71007928f1d.webp',
+            stagebg_vsring: 'assets/ec404cf55baefbe2.webp',
             wave_extra2_sympho_w1: 'assets/68de7066c80af9d3.webp',
             wave_extra2_sympho_w2: 'assets/a4f58f521f2b7714.webp',
             wave_extra2_sympho_w3: 'assets/573794982f815556.webp',
@@ -4067,7 +4076,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
             intro_extra2_shingeki: 'assets/c90f0d4b78a8ae7f.webp',
             // 1.057 (Pickleが修正): 進撃コラボ STAGE2〜4 専用スプラッシュ（extra2WaveSplashArt が wave_extra2_<pack>_w<STAGE番号> を参照。STAGE1 は intro_extra2_shingeki のまま）
             wave_extra2_shingeki_w2: 'assets/68cd6efc037624e2.webp',
-            wave_extra2_shingeki_w3: 'assets/bc3a5bb16758c9ff.webp',
+            wave_extra2_shingeki_w3: 'assets/1c6a5ebf4a22898a.webp', // 1.076 (Pickleが修正): 角の生えた暗黒騎士ゴーレムだった旧絵（assets/bc3a5bb16758c9ff.webp）から本物の鎧の巨人（756×1344）へ差し替え。旧ファイルは温存
             wave_extra2_shingeki_w4: 'assets/b241a0f7c5c63658.webp',
             wave_ch2_w1: 'assets/03da3712f6409d11.webp',
             wave_ch2_w2: 'assets/8c1a1f70723b06d4.webp',
@@ -5506,10 +5515,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.075.485306（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.076.299808（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.075.485306';
+        const _I18N_VERSION = '1.076.299808';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5648,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.075.485306';
+        const GAME_VERSION = '1.076.299808';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5657,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1075; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1076; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -6604,8 +6613,9 @@ const SE_AUDIO = {
         // 【契約】waveSplashArtFor(idx)
         // 役割：WAVE開始スプラッシュの画像を決める共通判定。全分岐（エンドレス／EXTRA・EXTRA2／ストーリー）の画像選択をここに集約する。
         // 入力：idx＝WAVE番号（0始まり）。state.extra／state.endlessFloor／state.dynamicWave を参照する。
-        // 約束：従来の選択結果を一切変えない。STAGE_ART[idx] が無い場合は null（スプラッシュを出さない）。EXTRA2は extra2WaveSplashArt のWAVE専用絵を優先し、無ければ従来の共通プール代替式を使う。乱数を消費しない。
-        // 呼び出し元：showWaveSplash。
+        // 約束：STAGE_ART[idx] が無い場合は null（スプラッシュを出さない）。EXTRA2コラボ（extra2Pack あり）は extra2WaveSplashArt のWAVE専用絵を優先し（WAVE1は intro_extra2_<pack>）、無ければ従来の共通プール代替式を使う。ストーリー・エンドレス・修練（discipline）の選択結果は変えない。乱数を消費しない。
+        // 1.076 (Pickleが修正): 通常EXTRA（!state.extra.extra2Pack）は全WAVEでそのWAVE自身のステージ背景 STAGE_BG_ART[state.extra.waves[idx].bg] を優先表示する（WAVE1は従来どおり extraIntroArtFor 経由で同じ背景を返す）。無ければ従来の共通プール代替式へ落とす。
+        // 呼び出し元：showWaveSplash／showStoryStageIntro。
         function waveSplashArtFor(idx) {
             if (state.endlessFloor > 0 && state.dynamicWave) {
                 return (state.dynamicWave.isBossFloor && BOSS_DOOR_ART) ? BOSS_DOOR_ART : STAGE_ART[state.endlessFloor % STAGE_ART.length];
@@ -6613,7 +6623,9 @@ const SE_AUDIO = {
             if (state.extra) {
                 if (state.extra.discipline) { let h = 0; const did = String(state.extra.discipline); for (let i = 0; i < did.length; i++) h = (h * 31 + did.charCodeAt(i)) >>> 0; return STAGE_ART[h % STAGE_ART.length]; }
                 if (idx === 0) { const ia = extraIntroArtFor(state.extra.extra2Pack, state.extra.waves[0].bg); if (ia) return ia; } // 0.840: WAVE1はイントロ背景絵をスプラッシュに使う
-                return extra2WaveSplashArt(idx) || STAGE_ART[(state.extra.catIdx * 2 + idx) % STAGE_ART.length];
+                if (state.extra.extra2Pack) return extra2WaveSplashArt(idx) || STAGE_ART[(state.extra.catIdx * 2 + idx) % STAGE_ART.length]; // 1.076 (Pickleが修正): コラボ（extra2Pack）は従来どおり WAVE専用絵優先（WAVE1は上で intro_extra2_<pack>）
+                const _wBg = state.extra.waves[idx] && state.extra.waves[idx].bg; // 1.076 (Pickleが修正): 通常EXTRAは全WAVEでそのWAVE自身のステージ背景（stagebg_*）を優先表示
+                return (_wBg && typeof STAGE_BG_ART !== 'undefined' && STAGE_BG_ART[_wBg]) || extra2WaveSplashArt(idx) || STAGE_ART[(state.extra.catIdx * 2 + idx) % STAGE_ART.length];
             }
             return STAGE_BG_ART['wave_ch' + (state.chapterIndex + 1) + '_w' + (idx + 1)] || STAGE_ART[idx] || null;
         }
@@ -9974,6 +9986,7 @@ const SE_AUDIO = {
            役割：EXTRAカテゴリの全WAVEを平坦化したランを構築する（0.841でステージ階層を畳んだ。報酬は旧ステージ最終WAVEの reward に付く）。
            入力：catIdx＝EXTRA_CATS の添字。約束：敵の強さ（atkM・stageIdx由来の倍率）・GMG編成・報酬条件は従来のステージ単位の値のまま各WAVEへ引き継ぐ。VSは従来どおり生成する。
            1.014 (Pickleが修正): vsRandom 分岐の各WAVEは reward: { firstReward: null, dropRate: 1.0 } を持ち、VS勝利時に ex.pool（出現相手）から100%ドロップする。
+           1.076 (Pickleが修正): vsRandom（VS BATTLE）分岐の各WAVEにも st0.bg を bg としてコピーする（通常EXTRAの各WAVEは従来から bg: st.bg || null を持つ。waveSplashArtFor が waves[idx].bg を参照するため）。
            呼び出し元：編成確定時のEXTRA開始。 */
         function buildExtraRun(catIdx) {
             const cat = EXTRA_CATS[catIdx];
@@ -9987,6 +10000,7 @@ const SE_AUDIO = {
                         title: w.title, board: w.board || null,
                         terrain: JSON.parse(JSON.stringify(w.terrain || [])),
                         enemies: w.foes.map(f => JSON.parse(JSON.stringify(f))),
+                        bg: st0.bg || null, // 1.076 (Pickleが修正): VS BATTLE（vsRandom）も各WAVEへ st0.bg をコピーし、WAVEスプラッシュに stagebg_vsring を使えるようにする
                         // 1.014 (Pickleが修正): VSは勝利時に ex.pool（出現相手）から必ず1人ドロップ（firstReward なし・dropRate 1.0）。reward 欠落で extraRewardDrop が落ちていた
                         reward: { firstReward: null, dropRate: 1.0 }
                     }))
@@ -14165,7 +14179,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.075.485306')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.076.299808')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
