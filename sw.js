@@ -1,6 +1,6 @@
-// 1.083 (Pickleが修正): 壁の向こう側以外の他11EXTRA（七旗の試練場・千年の旅路・大陸魔法試験・サマーバケーション・七つの大罪・ノイズ襲来・アクセルの日常・大魔闘演武・魔国連邦防衛戦・賞金首の街・魔女の結界）を進撃級へ引き上げ。全WAVE合計HP 約15,000（14,981〜15,014）・平均ATK 約200（EXTRA_FOE_FX抜き実測 198.8〜203.4）。EXTRA_CATS の stage atkM と各敵 m / foe.atkM、大魔闘演武は GMG_FOE_PROFILE.m を調整（X_MOBS 基礎値・壁の向こう側・VS BATTLE・通常章・エンドレス・gimmick・pool・地形・会話・ドロップ・初期cd=1 は不変）。公開済み（2027-01-01）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
-const CACHE = 'terra-tactics-ex-1.083.216127';
-const BUILD_NO = 1083;
+// 1.084 (Pickleが修正): EXTRA全12カテゴリ（VS BATTLEを除く）の最終WAVE撃破後・エンディングスプラッシュ直前に、カテゴリ別の締め会話（extraEndingLinesFor・各3〜4行・計45行／s11043〜s11087）を追加。話者・アイコンは既存の guestDisplayOf（コラボ7作品はパックのスキン名・アイコン、通常EXTRA5作は原作実名）、文は tk。handleExtraClear の showExtraEnding 直前に playStageEventLines で再生。VS BATTLE は [] で即エンディング。既存キー・敵スペック・進行・報酬・ドロップ・セーブ形式は不変。公開済み（2027-01-01）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
+const CACHE = 'terra-tactics-ex-1.084.681191';
+const BUILD_NO = 1084;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

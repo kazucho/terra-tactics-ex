@@ -5516,10 +5516,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.083.216127（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.084.681191（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.083.216127';
+        const _I18N_VERSION = '1.084.681191';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5649,7 +5649,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.083.216127';
+        const GAME_VERSION = '1.084.681191';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5658,7 +5658,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1083; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1084; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -13842,6 +13842,35 @@ const SE_AUDIO = {
             if (state.waveIndex === 3) return [E('k24', 's11035'), E('k20', 's11036'), E('k23', 's11037'), E('k21', 's11038'), E('k25', 's11039'), E('k22', 's11040'), E('k24', 's11041'), E('k24', 's11042')].filter(Boolean);
             return [];
         }
+        /* 【契約】extraEndingLinesFor(ex)（1.084 Pickleが修正：EXTRA全12カテゴリの全制覇後・エンディング直前の締め会話）
+           役割：EXTRAカテゴリを最終WAVEまで勝ち抜いた直後、showExtraEnding の前に流す締め会話（各3〜4行・計45行）の行配列を返す。
+           入力：ex＝state.extra。戻り値：playStageEventLines 用の行配列（{icon, name, text}）。VS BATTLE・修練・null・空・未知カテゴリは []。
+           判定キーは ex.gimmick（無ければ extra2Pack→gimmick の対応表、次に ex.catIdx から補完）。
+           約束：話者は L()（guestDisplayOf）で解決する。コラボ7作品（extra2Pack あり）はステージパックのスキン名・アイコン、
+                 通常EXTRA5作は guestDisplayOf 経由の原作実名・素のアイコン（1.074 統一）。文は tk キー（data/str_jp.json の新規キー）。
+                 乱数を消費しない。state・ex を書き換えない。
+           呼び出し元：handleExtraClear（全WAVE制覇時、playStageEventLines の後で showExtraEnding）。
+           新規キー：s11043〜s11087（45個）。 */
+        function extraEndingLinesFor(ex) {
+            if (!ex || ex.vsRandom || ex.discipline) return [];
+            const L = (id, key) => { const g = guestDisplayOf(id); return { icon: g.icon, name: tt(g.name), text: tk(key) }; };
+            const _PK = { sympho: 'sympho', konosuba: 'megumin', fairytail: 'guild', tensura: 'ranga', trigun: 'vash', madomagi: 'timestop', shingeki: 'shingeki' };
+            let cat = ex.gimmick || _PK[ex.extra2Pack || ''] || '';
+            if (!cat && typeof ex.catIdx === 'number' && EXTRA_CATS[ex.catIdx]) { const _c = EXTRA_CATS[ex.catIdx]; cat = (_c.stages[0] && _c.stages[0].gimmick) || _PK[_c.extra2Pack || ''] || ''; }
+            if (cat === 'shichiki') return [L('k1', 's11043'), L('k7', 's11044'), L('k5', 's11045'), L('k6', 's11046')];
+            if (cat === 'sennen') return [L('k12', 's11047'), L('k13', 's11048'), L('k14', 's11049')];
+            if (cat === 'shiken') return [L('k24', 's11050'), L('k20', 's11051'), L('k22', 's11052'), L('k25', 's11053')];
+            if (cat === 'summer') return [L('p14', 's11054'), L('n30', 's11055'), L('n23', 's11056'), L('k11', 's11057')];
+            if (cat === 'sins') return [L('x1', 's11058'), L('x2', 's11059'), L('x4', 's11060'), L('x8', 's11061')];
+            if (cat === 'sympho') return [L('n7', 's11062'), L('p8', 's11063'), L('p11', 's11064'), L('p12', 's11065')];
+            if (cat === 'megumin') return [L('n5', 's11066'), L('k10', 's11067'), L('p3', 's11068'), L('n8', 's11069')];
+            if (cat === 'guild') return [L('p3', 's11070'), L('f1', 's11071'), L('p6', 's11072'), L('p9', 's11073')];
+            if (cat === 'ranga') return [L('f6', 's11074'), L('p17', 's11075'), L('f3', 's11076'), L('p4', 's11077')];
+            if (cat === 'vash') return [L('n5', 's11078'), L('f8', 's11079'), L('n17', 's11080')];
+            if (cat === 'timestop') return [L('f32', 's11081'), L('n6', 's11082'), L('p20', 's11083')];
+            if (cat === 'shingeki') return [L('s1', 's11084'), L('p1', 's11085'), L('s3', 's11086'), L('s2', 's11087')];
+            return [];
+        }
         async function extra2GuestSupport() {
             const ex = state.extra;
             if (!ex) return;
@@ -14296,7 +14325,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.083.216127')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.084.681191')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -14836,6 +14865,9 @@ const SE_AUDIO = {
             try { rotateSaveBackup('EXTRAクリア時点'); } catch (e) {}
             state.allies.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.4)); });
             // カテゴリ全WAVE制覇＝エンディング画面へ（ドロップ等のクリア演出はこの前に完了済み）
+            // 1.084 (Pickleが修正): エンディングスプラッシュの直前にカテゴリ別の締め会話を再生（VS BATTLE・修練は extraEndingLinesFor が [] を返す）
+            const _eeLines = extraEndingLinesFor(ex);
+            if (_eeLines.length) await playStageEventLines(_eeLines);
             showExtraEnding();
             return;
         }
