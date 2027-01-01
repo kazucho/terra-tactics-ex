@@ -5506,10 +5506,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.072.308517（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.073.462815（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.072.308517';
+        const _I18N_VERSION = '1.073.462815';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5639,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.072.308517';
+        const GAME_VERSION = '1.073.462815';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5648,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1072; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1073; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -7194,23 +7194,24 @@ const SE_AUDIO = {
             //   shg の壁は巨人（_nape）の隣接攻撃・スキル／攻撃範囲で一撃破壊（99）され、味方の攻撃・スキルでは削れない（wallDirectDamage／wallSkillDamage／wallAdjacencyAttacks／applySkillWallDamage）。
             //   STAGE1「破られた壁」= 外壁（y=4・x=4,5 が欠損した破られ跡）＋内壁（y=6）の2層／STAGE2「巨人の群れ」= 隙間（x=1,5）あり外壁（y=4）＋内壁（y=6）の2層／
             //   STAGE3「鎧の巨人」= y=4〜6 の3層／STAGE4「壁の上の決戦」= y=4〜6 の3層。岩は壁と重ならない位置へ移設、泉はそのまま。
+            // 1.073 (Pickleが修正): 全マス塞がっていた壁行に1マスずつ抜け道（隙間）を開けた（S1 y=6 x=2／S2 y=6 x=3／S3 y=4 x=5・y=5 x=2・y=6 x=6／S4 y=4 x=3・y=5 x=6・y=6 x=1）。各壁行7マス残し。岩・泉・敵/味方初期位置とは重ならない。
             //   STAGE2〜4 のWAVE開始スプラッシュは wave_extra2_shingeki_w2〜w4（STAGE1 は intro_extra2_shingeki）。敵は初期 cd0:1（開幕から迫る）。
             { name: '壁の向こう側', extra2Pack: 'shingeki', endingText: '壁の上に朝が来る。最後の点呼に、全員が返事をした。減った数じゃない、戻った数だけ、明日へ進む。', stages: [
                 { title: '壁の向こう側', bg: 'intro_extra2_shingeki', tile: 'ruins', gimmick: 'shingeki', atkM: 1.0, dropRate: 0.25, pool: [], waves: [
-                    { title: '破られた壁', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 2, type: 'rock' }, { x: 3, y: 7, type: 'spring' }, { x: 0, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }], foes: [
+                    { title: '破られた壁', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 2, type: 'rock' }, { x: 3, y: 7, type: 'spring' }, { x: 0, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }], foes: [
                         { mob: 'mob_titan1_lanky', x: 1, y: 1, cd0: 1 }, { mob: 'mob_titan2_bulky', x: 4, y: 1, cd0: 1 }, { mob: 'mob_titan3_crawler', x: 6, y: 2, cd0: 1 },
                         { mob: 'mob_titan1_lanky', x: 2, y: 2, cd0: 1 }, { mob: 'mob_titan2_bulky', x: 3, y: 2, cd0: 1 }, { mob: 'mob_titan3_crawler', x: 5, y: 3, cd0: 1 }
                     ] },
-                    { title: '巨人の群れ', board: [8, 10], terrain: [{ x: 0, y: 1, type: 'rock' }, { x: 7, y: 2, type: 'rock' }, { x: 3, y: 7, type: 'spring' }, { x: 0, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }], foes: [
+                    { title: '巨人の群れ', board: [8, 10], terrain: [{ x: 0, y: 1, type: 'rock' }, { x: 7, y: 2, type: 'rock' }, { x: 3, y: 7, type: 'spring' }, { x: 0, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }], foes: [
                         { mob: 'mob_titan3_crawler', x: 1, y: 1, cd0: 1 }, { mob: 'mob_titan3_crawler', x: 4, y: 1, cd0: 1 }, { mob: 'mob_titan3_crawler', x: 6, y: 2, cd0: 1 },
                         { mob: 'mob_titan1_lanky', x: 2, y: 2, cd0: 1 }, { mob: 'mob_titan2_bulky', x: 0, y: 2, cd0: 1 }, { mob: 'mob_titan1_lanky', x: 5, y: 2, cd0: 1 },
                         { mob: 'mob_titan2_bulky', x: 3, y: 3, cd0: 1 }, { mob: 'mob_titan3_crawler', x: 1, y: 4, cd0: 1 }, { mob: 'mob_titan3_crawler', x: 5, y: 4, cd0: 1 }
                     ] },
-                    { title: '鎧の巨人', board: [8, 10], terrain: [{ x: 0, y: 1, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 6, y: 7, type: 'spring' }, { x: 0, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }], foes: [
+                    { title: '鎧の巨人', board: [8, 10], terrain: [{ x: 0, y: 1, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 6, y: 7, type: 'spring' }, { x: 0, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }], foes: [
                         { mob: 'boss_armored', x: 3, y: 1, boss: true, size: 2, cd0: 1 }, { mob: 'mob_titan1_lanky', x: 1, y: 2, cd0: 1 }, { mob: 'mob_titan2_bulky', x: 5, y: 1, cd0: 1 },
                         { mob: 'mob_titan1_lanky', x: 6, y: 2, cd0: 1 }, { mob: 'mob_titan3_crawler', x: 1, y: 3, cd0: 1 }
                     ] },
-                    { title: '壁の上の決戦', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 4, y: 7, type: 'spring' }, { x: 0, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }], foes: [
+                    { title: '壁の上の決戦', board: [8, 10], terrain: [{ x: 0, y: 3, type: 'rock' }, { x: 7, y: 3, type: 'rock' }, { x: 4, y: 7, type: 'spring' }, { x: 0, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 4, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 1, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 5, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 0, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 2, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 3, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 4, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 5, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 6, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }, { x: 7, y: 6, type: 'wall', element: 'earth', hp: 3, shg: true }], foes: [
                         { mob: 'boss_colossal', x: 3, y: 0, boss: true, size: 2, cd0: 1 },
                         { mob: 'mob_titan1_lanky', x: 1, y: 2, cd0: 1 }, { mob: 'mob_titan2_bulky', x: 6, y: 2, cd0: 1 }, { mob: 'mob_titan3_crawler', x: 0, y: 1, cd0: 1 }
                     ] }
@@ -11173,7 +11174,8 @@ const SE_AUDIO = {
         }
         function highlandMeleeBlocked(attacker, target) {
             if (!attacker || !target || !hasHighlandTerrain() || isHighlandDragon(attacker)) return false;
-            if (!isHighlandAt(attacker.x, attacker.y) || isHighlandAt(target.x, target.y)) return false;
+            // 1.073 (Pickleが修正): 階段（highland_stairs）にいる相手は崖上からも近接が届く（崖下・崖上どちらからでも攻撃OK）。崖下→崖上は従来どおり近接不可、崖壁（highland_wall）は壁判定のまま。
+            if (!isHighlandAt(attacker.x, attacker.y) || isHighlandAt(target.x, target.y) || isHighlandStairsAt(target.x, target.y)) return false;
             return highlandMeleeWeapon(getWeaponOf(attacker));
         }
         function highlandDamageMult(attacker) { return (attacker && hasHighlandTerrain() && isHighlandAt(attacker.x, attacker.y)) ? 1.15 : 1; }
@@ -14160,7 +14162,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.072.308517')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.073.462815')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -15287,7 +15289,7 @@ const SE_AUDIO = {
         //       1.026 (Pickleが修正): Ch21 は cliffSpecForWave の2段崖（崖上 y=0〜2／壁行 y=3／麓 y=4〜9）を通る。階段の列は左ゾーン x=0〜3 と右ゾーン x=4〜7 から1列ずつ抽選し（必ず別列）、y=3 に真っ直ぐ同じ行へ 階段2列（highland_stairs）＋残り6列（highland_wall 崖壁）を並べる（1.023 木村さん指示「崖と階段、同じ列にして」を維持）。
         //       Ch21・Ch27・Ch31 の岩は y=5〜6、泉は y=8 に置き、階段の真下（sx,4）は岩で塞がない。
         //       崖展開章では cliffSpecForWave の段構成どおりに highland（崖上）・highland_wall（崖壁）・highland_stairs（石段）を毎戦組み直し、石段の列は毎戦ランダムに動かす
-        //       （3段崖は上段の壁行の石段を左ゾーン x=0〜3 の連続2列、下段の壁行の石段を右ゾーン x=4〜7 の連続2列にして必ず横位置をずらす）。
+        //       （1.073 (Pickleが修正): 3段崖も各壁行ごとに左ゾーン x=0〜3 から1列・右ゾーン x=4〜7 から1列をランダムに選ぶバラ配置。2段崖と同じ規則）。
         //       配置後に地面ユニットの歩行（highlandMoveAllowed と同じ規則）で全ての非障害マスへ到達できるかを BFS で確かめ、詰む配置は採用しない（最大30回引き直し）。
         //       乱数は Math.random のみ。state.terrain と（退避が起きた場合の）state.enemies の位置の書き換えだけを行う。
         // 呼び出し元：loadWave（state.terrain 初期化直後）。
@@ -15356,16 +15358,9 @@ const SE_AUDIO = {
                 //   壁行（上段→下段）に石段を置き、それ以外の列はすべて highland_wall（壊れない崖壁）。段の上の行は highland（崖上）。
                 const wallRows = cliffSpec.wallRows;
                 const stairColsByRow = {};
-                if (wallRows.length === 1) {
-                    // 2段崖（Ch21 / Ch27 / Ch31）: 左ゾーン(x0〜3)と右ゾーン(x4〜7)から1列ずつ（必ず別列）
-                    stairColsByRow[wallRows[0]] = [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 4)];
-                } else {
-                    // 3段崖（Ch26 / Ch30 / Ch32）: 上段の壁行の石段は左ゾーン(x0〜3)の連続2列、下段の壁行の石段は右ゾーン(x4〜7)の連続2列。
-                    //   1段目と2段目で石段の横位置を必ずずらし、山道らしく折り返して登る形にする（毎戦ランダム）。
-                    const a = Math.floor(Math.random() * 3); // 0〜2 → x=a, a+1（左ゾーン）
-                    const b = 4 + Math.floor(Math.random() * 3); // 4〜6 → x=b, b+1（右ゾーン）
-                    stairColsByRow[wallRows[0]] = [a, a + 1];
-                    stairColsByRow[wallRows[1]] = [b, b + 1];
+                // 1.073 (Pickleが修正): 3段崖（Ch26 / Ch30 / Ch32）も2段崖（Ch21 / Ch27 / Ch31）と同じく、各壁行ごとに左ゾーン(x0〜3)から1列・右ゾーン(x4〜7)から1列をランダムに選ぶ（バラ配置。連続2列の固定を撤廃）。
+                for (const wy of wallRows) {
+                    stairColsByRow[wy] = [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 4)];
                 }
                 fixedBase = [];
                 for (const y of cliffSpec.topRows) for (let x = 0; x < COLS; x++) fixedBase.push({ type: 'highland', x, y });
@@ -20809,7 +20804,8 @@ const SE_AUDIO = {
                             const _hMaxD = targetCells.reduce((m, c) => Math.max(m, Math.abs(c.x - ally.x) + Math.abs(c.y - ally.y)), 0);
                             if (_hMaxD > 0 && _hMaxD <= 4) targetCells = expandCellsOneStep(ally.x, ally.y, targetCells);
                         } else if (!magicElementFor(ally, skillInfo) && highlandMeleeWeapon(getWeaponOf(ally)) && isHighlandAt(ally.x, ally.y) && !isHighlandDragon(ally)) {
-                            targetCells = targetCells.filter(c => isHighlandAt(c.x, c.y));
+                            // 1.073 (Pickleが修正): 崖上の近接スキルも階段（highland_stairs）のマスへ届く
+                            targetCells = targetCells.filter(c => isHighlandAt(c.x, c.y) || isHighlandStairsAt(c.x, c.y));
                         }
                     }
                     // 単体特化スキル（focusGroup）：範囲内の敵のうち、今の挟撃グループの対象だけに絞る（巻き添えなし）
@@ -20821,7 +20817,8 @@ const SE_AUDIO = {
                     let skillUseful = true;
                     switch (skillInfo.type) {
                         case 'damage': case 'omni': case 'pull': case 'debug_death': case 'bomb': case 'persuade': case 'soul_offer':
-                            skillUseful = enemyTargetable || targetCells.some(cell => { const wUse = wallAt(cell.x, cell.y); return !!(wUse && wUse.type !== 'highland_wall'); }) || (((JOB_TRAITS[ally.job] || {}).purify || skillInfo.purifySkill) && skillInfo.type === 'damage' && purifyTargetsInCells(ally, skillInfo, targetCells).any) || (skillInfo.cleanseAllies && skillInfo.type === 'damage' && cleanseTargetsInCells(ally, skillInfo, targetCells).any); break;
+                            // 1.073 (Pickleが修正): スキル発動判断の壁評価に !wUse.shg（進撃の防衛土壁 shg:true は味方では削れないので空撃ちしない）
+                            skillUseful = enemyTargetable || targetCells.some(cell => { const wUse = wallAt(cell.x, cell.y); return !!(wUse && wUse.type !== 'highland_wall' && !wUse.shg); }) || (((JOB_TRAITS[ally.job] || {}).purify || skillInfo.purifySkill) && skillInfo.type === 'damage' && purifyTargetsInCells(ally, skillInfo, targetCells).any) || (skillInfo.cleanseAllies && skillInfo.type === 'damage' && cleanseTargetsInCells(ally, skillInfo, targetCells).any); break;
                         case 'terrain':
                             skillUseful = enemyTargetable || targetCells.some(cell => { const t = getTerrainAt(cell.x, cell.y); return t && (t.type === 'rock' || t.type === 'spike'); }); break;
                         case 'hybrid':
@@ -24221,8 +24218,9 @@ const SE_AUDIO = {
                 }
             }
             // 1.019 (Pickleが修正): 崖上の近接敵は崖上のマスしか攻撃できない
+            // 1.073 (Pickleが修正): 階段（highland_stairs）のマスにも届く（階段上の味方が崖上から攻撃される）
             if (hasHighlandTerrain() && isHighlandAt(enemy.x, enemy.y) && !isHighlandDragon(enemy) && highlandMeleeWeapon(getWeaponOf(enemy))) {
-                return cells.filter(c => isHighlandAt(c.x, c.y));
+                return cells.filter(c => isHighlandAt(c.x, c.y) || isHighlandStairsAt(c.x, c.y));
             }
             return cells;
         }

@@ -4,7 +4,7 @@
 - 版メタデータ: `GAME_VERSION = '1.072.308517'`、`BUILD_NO = 1072`、`_I18N_VERSION = '1.072.308517'`、`data/novel_jp.json?v=1.072.308517`、sw.js `CACHE = 'terra-tactics-ex-1.072.308517'`・`BUILD_NO = 1072`（差分は1〜3行目のみ）。
 - 検証環境: Node.js 未導入のため **`node --check` は未実施**。Python `quickjs` による構文チェック＋実関数テストで検証。
 - 変更ファイル: `index.html`・`data/str_jp.json`・`sw.js`・`docs/RELEASE_NOTES.md`・`docs/RELEASE_NOTE_1.072.308517.md`。`data/novel_jp.json`・`gallery.html`・`manifest.json`・`commands.html` は不変。
-- **状態: ローカルのみ（未 push・GitHub Release 未作成）**。ユーザーが全セリフを読んで承認するまで push しない。
+- **状態: 公開（2027-01-01、`5a255fd6`・`v1.072.308517`）**。
 
 ## 1. EXTRA「サマーバケーション」全4ステージの掛け合い会話
 

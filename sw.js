@@ -1,6 +1,6 @@
-// 1.072 (Pickleが修正): EXTRA「サマーバケーション」全4ステージにSTAGE冒頭の掛け合い会話を追加（summerWaveLines新設・str_jp.json s10884〜s10913・EXTRA_CATSサマーバケーション4ステージに gimmick:'summer'・extra2GuestSupport summer分岐）
-const CACHE = 'terra-tactics-ex-1.072.308517';
-const BUILD_NO = 1072;
+// 1.073 (Pickleが修正): ①崖上からの近接攻撃・スキル・敵攻撃範囲を階段（highland_stairs）上の相手にも許可（highlandMeleeBlocked に階段例外＋スキル対象/敵攻撃範囲フィルタへ階段追加）②3段崖（Ch26/Ch30/Ch32）の階段2列を各壁行とも左ゾーン1列＋右ゾーン1列のバラ配置に（2段崖と同じ規則）③進撃コラボ「壁の向こう側」全4ステージの防衛土壁（shg）で全マス塞がっていた壁行に1マスずつ抜け道（隙間）を追加④スキル発動判断（skillUseful）の壁評価から shg 土壁を除外（助っ人が当たらない技を空撃ちする不具合修正）
+const CACHE = 'terra-tactics-ex-1.073.462815';
+const BUILD_NO = 1073;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
