@@ -1,6 +1,6 @@
-// 1.073 (Pickleが修正): ①崖上からの近接攻撃・スキル・敵攻撃範囲を階段（highland_stairs）上の相手にも許可（highlandMeleeBlocked に階段例外＋スキル対象/敵攻撃範囲フィルタへ階段追加）②3段崖（Ch26/Ch30/Ch32）の階段2列を各壁行とも左ゾーン1列＋右ゾーン1列のバラ配置に（2段崖と同じ規則）③進撃コラボ「壁の向こう側」全4ステージの防衛土壁（shg）で全マス塞がっていた壁行に1マスずつ抜け道（隙間）を追加④スキル発動判断（skillUseful）の壁評価から shg 土壁を除外（助っ人が当たらない技を空撃ちする不具合修正）
-const CACHE = 'terra-tactics-ex-1.073.462815';
-const BUILD_NO = 1073;
+// 1.074 (Pickleが修正): ①リリースモード（state.devNames === false）でも常に実名（原作名）表示に統一（applyDevNames は常に通常名→原作名のみ・storyNameModeText / novelText / devBaseName / skinValsOf / esperInfoOf / 特性欄 / showExtraEnding コード表示を常に原作名側へ。dispVersion の [dev]/[release] と showReleaseAd 広告枠は維持）②Commands リンク（#commands-link）を dev モードでも常時非表示（refreshCommandsLink は必ず hidden）③カスタムBGMの全スロットをリリースでも表示・設定可（CUSTOM_BGM_SLOTS の extra_vs 制限を撤廃）
+const CACHE = 'terra-tactics-ex-1.074.428731';
+const BUILD_NO = 1074;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

@@ -1077,7 +1077,7 @@
         </div>
         <div class="hidden">
         </div>
-        <!-- 1.012 (Pickleが修正): devモード（state.devNames === true）の時だけ表示する全コマンドリファレンスへのリンク -->
+        <!-- 1.074 (Pickleが修正): Commands リンク（#commands-link）は常時非表示（1.012 の devモード限定表示を廃止。要素と commands.html は残す） -->
         <p class="mt-4 text-center"><a href="homepage.html" target="_blank" rel="noopener" class="font-cinzel text-[11px] tracking-[0.25em] text-sky-300/80 underline underline-offset-4 decoration-sky-300/40 hover:text-sky-200 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">official site</a><a id="commands-link" href="commands.html" target="_blank" rel="noopener" class="ml-3 hidden font-cinzel text-[11px] tracking-[0.25em] text-amber-200/85 underline underline-offset-4 decoration-amber-200/40 hover:text-amber-100 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">Commands</a></p>
         </div>
         <button onclick="startTutorial()" class="absolute z-20 top-3 left-4 px-3 py-1.5 rounded-lg bg-[#050410]/55 backdrop-blur-[2px] border border-emerald-400/60 text-emerald-200 font-cinzel font-bold text-[11px] tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.97]" data-i18n="h0081">チュートリアル</button>
@@ -5506,10 +5506,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.073.462815（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.074.428731（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.073.462815';
+        const _I18N_VERSION = '1.074.428731';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5639,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.073.462815';
+        const GAME_VERSION = '1.074.428731';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5648,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1073; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1074; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -10415,14 +10415,14 @@ const SE_AUDIO = {
            約束：1行ずつ表示し、各行は表示時間（バナー max(3000, 文字数×90)／盤面 showEventLine の戻り値）だけ sleepFx 相当で待つ。バナー行はタップ／クリックで即座に次行へ進める（その行の残り時間を飛ばす）。全体を trackPresentation に登録し、後続画面が追い越さない。ゲーム状態を変更しない。乱数を消費しない。
            呼び出し元：extra2GuestSupport（シンフォギア要請／このすばW2浄化／トライガン各イベント）／trigunIntrusionCheck／nonKillStopCheck／storyEventSupport。 */
         // 1.065 (Pickleが修正): 会話本文・話者名の名前モード切替（表示専用）。
+        // 1.074 (Pickleが修正): リリースモード（state.devNames === false）でも常に実名（原作名）表示。名前モードに関わらず無変換でそのまま返す（DEV_PAIRS の原作名→通常名 置換は行わない）。
         //   規約：ストーリーの台詞・地の文は原作名（フリーレン／ヒンメル／ハイター／シュタルク／アイゼン等）で書く。
-        //   入力：台詞本文・話者名の文字列。約束：dev ON（原作名モード）は無変換でそのまま返す。dev OFF（通常名モード）だけ
-        //   小説 novelText と同じ DEV_PAIRS 原作名→通常名の置換（フリーレン→エルフリーデ・アイゼン→ボルガン等）を通す。
-        //   文字列以外・state 未定義・DEV_PAIRS 未定義は素通し。state・I18N_STR・DEV_PAIRS は書き換えない。
+        //   入力：台詞本文・話者名の文字列。約束：常に無変換でそのまま返す。
+        //   文字列以外・state 未定義は素通し。state・I18N_STR・DEV_PAIRS は書き換えない。
         //   呼び出し元：playStageEventLines（ストーリー events／afterEvents／defeatEvents・EXTRA 各会話の共通口）。
         function storyNameModeText(s) {
-            if (!s || typeof s !== 'string' || !state || state.devNames || typeof DEV_PAIRS === 'undefined') return s;
-            return (typeof novelText === 'function') ? novelText(s) : s;
+            if (!s || typeof s !== 'string' || !state) return s;
+            return s;
         }
         function splitDialoguePages(text, threshold = 32) {
             const s = String(text ?? '').trim();
@@ -10501,12 +10501,12 @@ const SE_AUDIO = {
            役割：ストーリー会話（本編 events／afterEvents／defeatEvents・閑話・修練の台詞）で使う、スキン適用前の素のキャラの名前・称号・アイコンを返す共通口。
            入力：id＝キャラID（partyConfig の id）。戻り値：baseCharNameOf／baseCharTitleOf＝文字列、baseIconOf＝アイコン画像URI（無ければ空文字）。
            約束：state.charSkins によるスキン（名前・称号・アイコン）は一切使わない。素の値は各スキンパックの orig（無ければ partyConfig／DEFAULT_PARTY）から取り、
-                 名前モード（state.devNames）を反映する（dev ON＝原作名、dev OFF＝通常名。DEV_PAIRS の完全一致のみ。通常名→原作名の向きだけをここで行い、
-                 原作名→通常名は既存の storyNameModeText が本文と同様に扱う）。f36 は charDisplayName と同じく Ch23 クリア後「アルノ」。
+                 1.074 (Pickleが修正): 名前モード（state.devNames）に関わらず常に原作名を返す（DEV_PAIRS の完全一致のみ・通常名→原作名の向きだけ。原作名→通常名は行わない）。
+                 f36 は charDisplayName と同じく Ch23 クリア後「アルノ」。
                  EXTRAコラボ会話（state.extra.extra2Pack あり）は guestDisplayOf が先にステージのスキンを返すため、ここには来ない。
                  state・c・DEFAULT_PARTY を書き換えない。乱数を消費しない。
            呼び出し元：guestDisplayOf（本編・閑話・修練）／LN・E・EV フォールバック／disciplineLineSet・discStoryLineObjs ほか修練の会話。 */
-        function devBaseName(s) { if (!s || typeof s !== 'string' || typeof DEV_PAIRS === 'undefined' || !state || !state.devNames) return s; const hit = DEV_PAIRS.find(p => p[0] === s); return hit ? hit[1] : s; }
+        function devBaseName(s) { if (!s || typeof s !== 'string' || typeof DEV_PAIRS === 'undefined') return s; const hit = DEV_PAIRS.find(p => p[0] === s); return hit ? hit[1] : s; }
         function baseSkinOrigOf(id) {
             if (typeof SKIN_PACKS === 'undefined' || !SKIN_PACKS) return null;
             for (const pk of Object.keys(SKIN_PACKS)) {
@@ -14162,7 +14162,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.073.462815')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.074.428731')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -14192,20 +14192,10 @@ const SE_AUDIO = {
             return renderNovelList();
         }
         function closeNovel() { document.getElementById('novel-screen').classList.add('hidden'); }
-        // 小説テキスト用：通常名モード（!state.devNames）のときは DEV_PAIRS の原作名→通常名へ安全に置換（Pickleが修正）
+        // 小説テキスト用：1.074 (Pickleが修正) リリースモード（state.devNames === false）でも常に実名（原作名）表示。DEV_PAIRS の原作名→通常名 置換は行わず tt(raw) をそのまま返す。
         function novelText(raw) {
-            let s = tt(raw);
-            if (!s || typeof s !== 'string' || (state && state.devNames) || typeof DEV_PAIRS === 'undefined') return s;
-            const pairs = DEV_PAIRS.filter(p => p && p[0] && p[1] && p[0] !== p[1]).slice().sort((a, b) => b[1].length - a[1].length);
-            for (const [norm, orig] of pairs) {
-                if (!s.includes(orig)) continue;
-                if (orig.length <= 2) {
-                    const esc = orig.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    s = s.replace(new RegExp('(?<![ァ-ヴー])' + esc + '(?![ァ-ヴー])', 'g'), norm);
-                } else {
-                    s = s.split(orig).join(norm);
-                }
-            }
+            const s = tt(raw);
+            if (!s || typeof s !== 'string') return s;
             return s;
         }
         // 1.055 (Pickleが修正): ノベル目次の該当 Chapter の直下に、解放済みの閑話を「閑話「タイトル」」でインライン表示する。
@@ -24297,7 +24287,7 @@ const SE_AUDIO = {
                 img: bgArt || STAGE_ART[0],
                 title: ex.extra2Pack ? tkf('s2510', tt(ex.catName)) : `「${ex.catName}」全ステージ制覇！`,
                 text,
-                code: ex.extra2Pack && SKIN_PACKS[ex.extra2Pack] ? (state.devNames ? SKIN_PACKS[ex.extra2Pack].keyword : SKIN_PACKS[ex.extra2Pack].renKeyword) : null,
+                code: ex.extra2Pack && SKIN_PACKS[ex.extra2Pack] ? SKIN_PACKS[ex.extra2Pack].keyword : null, // 1.074 (Pickleが修正): 名前モードに関わらず常に原作名キーワード（keyword）を表示。renKeyword も従来どおり applyCode で解除コードとして有効
                 buttons: [
                     { label: '最初からもう一度挑戦', onclick: 'retryExtraFromEnding()', primary: true },
                     { label: 'タイトルへ戻る', onclick: 'quitExtraToTitle()', primary: false }
@@ -25401,22 +25391,23 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
         ];
         function devCharName(id) { const c = DEFAULT_PARTY.find(x => x.id === id); return c ? c.name : ''; }
         // 【契約】refreshCommandsLink()
-        // 役割：トップページの「Commands」リンク（#commands-link）を dev モード（state.devNames === true）の時だけ表示する共通口。
-        // 入力：なし（state.devNames を参照）。約束：dev モード ON なら hidden クラスを外し、OFF（false / 未設定）なら hidden クラスを付ける。要素が無ければ何もしない（例外を出さない）。
+        // 役割：トップページの「Commands」リンク（#commands-link）を常時非表示に保つ共通口（1.074 (Pickleが修正): dev/release に関わらず非表示。要素と commands.html は残す）。
+        // 入力：なし（state は参照しない）。約束：必ず hidden クラスを付ける（dev モードでも外さない）。要素が無ければ何もしない（例外を出さない）。
         // 呼び出し元：applyDevNames（loadPartyFromStorage / applyModeQuery / toggleDevNames の全切替経路）・initGame 末尾。
-        // 1.012 (Pickleが修正): devモード限定 Commands リンクの表示同期
+        // 1.012 (Pickleが修正): Commands リンクの表示同期（1.074 で常時非表示へ変更）
         function refreshCommandsLink() {
             const el = document.getElementById('commands-link');
             if (!el) return;
-            if (typeof state !== 'undefined' && state && state.devNames === true) el.classList.remove('hidden');
-            else el.classList.add('hidden');
+            el.classList.add('hidden');
         }
         // 【契約】applyDevNames(on)
         // 役割：名前モード切替の共通口。DEV_PAIRS（改名⇔原作名）の完全一致置換で、素キャラ・図鑑・技・装備・ステージ・モブ・エスパー・tk文言（I18N_STR）の表示文字列を一括で切り替える。
-        // 入力：on=true で原作名モード（改名→原作名）、false で改名モード（原作名→改名）。約束：完全一致のみ置換し部分文字列は触らない。スキン表示名は skinValsOf が担当し、ここでは扱わない。乱数・戦闘判定には影響しない。
-        // 呼び出し元：loadPartyFromStorage / toggleDevNames
+        // 入力：on＝呼び出し互換のため残す引数。1.074 (Pickleが修正): リリースモード（state.devNames === false）でも常に実名（原作名）表示にするため、on の値に関わらず「通常名→原作名」の置換だけを適用する（原作名→改名は行わない）。
+        // 約束：完全一致のみ置換し部分文字列は触らない。スキン表示名は skinValsOf が担当し、ここでは扱わない。乱数・戦闘判定には影響しない。
+        // 呼び出し元：loadPartyFromStorage / applyModeQuery / toggleDevNames
         function applyDevNames(on) {
-            const map = new Map(DEV_PAIRS.map(p => on ? p : [p[1], p[0]]));
+            // 1.074 (Pickleが修正): 常に原作名側（通常名→原作名）だけを適用（写像は冪等＝繰り返し呼んでも原作名のまま）
+            const map = new Map(DEV_PAIRS.map(p => [p[0], p[1]]));
             const sw = (o, fields) => { if (!o) return; fields.forEach(f => { if (typeof o[f] === 'string' && map.has(o[f])) o[f] = map.get(o[f]); }); };
             const walk = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'string') { if (map.has(v)) o[k] = map.get(v); } else walk(v); }); };
             DEFAULT_PARTY.forEach(c => sw(c, ['name', 'title', 'skillName']));
@@ -25429,10 +25420,10 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             walk(X_MOBS);
             walk(ESPER_INFO);
             walk(I18N_STR);
-            refreshCommandsLink(); // 1.012 (Pickleが修正): dev ON の時だけトップページの Commands リンクを表示
+            refreshCommandsLink(); // 1.074 (Pickleが修正): Commands リンクは常時非表示（refreshCommandsLink が必ず hidden を付ける）
         }
         /* 【契約】applyModeQuery()
-           役割：URLクエリの ?release / ?dev で名前モード（dev＝原作名／release＝改名＋広告枠）を指定する。
+           役割：URLクエリの ?release / ?dev で名前モード（dev＝原作名／release＝広告枠＋[release] 表示。1.074 (Pickleが修正): 表示名はどちらのモードでも常に実名（原作名））を指定する。
            入力：location.search。約束：名前モード未設定（devNamesSet=false）の初回訪問者だけに効く。クエリがある時だけ state.devNames を上書きし、devNamesSet を立てて保存する（次回からクエリ無しでもそのモード）。モード設定済みの人とクエリ無しは保存済み設定どおり（0.848）。release と dev の両方がある時は release を優先する。
            呼び出し元：initGame（loadPartyFromStorage 直後）。 */
         function applyModeQuery() {
@@ -26049,7 +26040,8 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             if (t.burn) traits.push(`${tk('s2443')}${Math.round(t.burn * 100)}${tk('s2444')}`);
             if (t.mud) traits.push(`${tk('s2593')}${Math.round(t.mud * 100)}${tk('s2594')}`);
             if (t.dragonpet) traits.push('竜ペット：子竜が毎ターン自動で敵を攻撃する');
-            if (t.obedience) traits.push((state.devNames ? '服従の魔法' : '服従の天秤') + '：スキルで倒しきれなかった敵を確率で操り人形にする（ボス無効・残HPが低いほど成功率アップ）');
+            // 1.074 (Pickleが修正): 特性欄の名称は名前モード（state.devNames）に関わらず常に実名（原作名）側で表示する
+            if (t.obedience) traits.push('服従の魔法' + '：スキルで倒しきれなかった敵を確率で操り人形にする（ボス無効・残HPが低いほど成功率アップ）');
             if (t.headlessKnight) traits.push('首なし騎士：WAVE開始時、首なし騎士1体が随行して自動で敵を攻撃する');
             if (t.severRoot) traits.push('斬撃魔法：スキル命中時、25%の確率で敵を足止めする（1ターン移動不可）');
             if (t.stormPush) traits.push('嵐の風：スキルが命中した敵を吹き飛ばす');
@@ -26073,7 +26065,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
         if (t.trueBody) traits.push('分身の極意：本体が倒されても一度だけ、倒れたのが分身だったことにしてHP全回復でランダムな場所に復活する（分身はそのまま残る）');
             if (t.counter) traits.push(`${tk('s1333')}${Math.round(t.counter * 100)}${tk('s1334')}`);
             if (t.dragonbane) traits.push('竜殺し：竜系の敵への全ダメージが上がる');
-            if (t.funeral) traits.push((state.devNames ? '葬送' : '歴戦') + '：戦場が進むほど魔力が満ち、全ダメージが上昇する');
+            if (t.funeral) traits.push('葬送' + '：戦場が進むほど魔力が満ち、全ダメージが上昇する');
             if (t.manaRestraint) traits.push('魔力制限：通常攻撃は控えめだがスキル威力が大きい。4ターン目以降は制限を解き、スキルが菱形3マスに広がる');
             if (t.masterLink) traits.push('師弟：' + devCharName('k12') + 'と同時編成でスキル威力が上がる');
             if (t.bibiri) traits.push('ビビり：HPが減るほど火力が上がる');
@@ -26124,7 +26116,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             if (ch.id === 'n1') traits.push('扇の旋風：扇舞が命中した敵を1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (ch.id === 'p10') traits.push('押し出しの渦：ヴォルテックス・クロスが命中した敵をシルフィエットから離れる方向へ1マス吹き飛ばす（行き止まりに激突すると追加ダメージ）');
             if (ch.id === 'p5') traits.push('聖女の守り：セレスティアル・ヒールで回復した味方は、次の敵ターンまで受けるダメージが20%軽減される');
-            if (ch.id === 'x1') traits.push((state.devNames ? 'フルカウンターの構え' : '完全反撃の構え') + '：構え中、攻撃を受けるたび抽選する。50%でダメージ無効＆全返し、20%で受けたダメージの倍返し、10%で攻撃を消失、20%で通常被弾');
+            if (ch.id === 'x1') traits.push('フルカウンターの構え' + '：構え中、攻撃を受けるたび抽選する。50%でダメージ無効＆全返し、20%で受けたダメージの倍返し、10%で攻撃を消失、20%で通常被弾');
             if (ch.id === 'p15') traits.push('アースバインド：自分中心7×7の大地を隆起させる土魔法。命中した敵は次のターン移動できなくなる（足止め・レジスト判定あり。攻撃やスキルは可能）');
             if (ch.id === 'p15') traits.push('相棒ゴーレム：ウェーブ開始時に粘土ゴーレムが随行する（HPと拳はペトラのステータスに連動、移動は3マス）。ゴーレム中心7×7の敵全員を殴り、足止め中の敵には大ダメージ。ペトラが覚醒するとゴーレムはミスリル化する');
             if (ch.id === 'p16') traits.push('運命のスロット：スキル発動時にスロットを回し、揃った絵柄で効果が変わる。6=隣接の敵に超火力×3.2、5=周囲5×5の味方の攻撃+30%（2ターン）、4=周囲5×5の敵に×0.8、3=自分と隣接の味方にシールド（最大HPの20%）、2=隣接の敵に×0.3、1=周囲5×5の味方を超回復×2.0');
@@ -26137,13 +26129,13 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             if (t.steal) traits.push('ぶんどる：スキル命中時に敵の攻撃力を奪う');
             if (t.revenge) traits.push(`リベンジカウンター：攻撃を受けた時、${Math.round(t.revenge * 100)}%の確率で受けたダメージを倍返しする`);
             if (t.revenge) traits.push('カウンターバニッシュ：攻撃を受けた時、10%の確率で攻撃を消失させる（ダメージも反射も受けない）');
-            if (t.infinityCast) traits.push((state.devNames ? 'インフィニティ' : '無限回廊') + '：スキルは成功する限り、失敗するまで連続で発動し続ける');
+            if (t.infinityCast) traits.push('インフィニティ' + '：スキルは成功する限り、失敗するまで連続で発動し続ける');
             if (t.goddessBlessing) traits.push('女神の加護：隣接する味方は状態異常にかからない');
             if (t.undying) traits.push('不死身：戦闘中一度だけ、倒れてもHP50%で復活する');
-            if (t.charm) traits.push((state.devNames ? '精神侵入' : '精神干渉') + '：スキル命中時、' + Math.round(t.charm * 100) + '%の確率で敵を魅了し、1ターン動きを止める（ボスには効きにくい）');
+            if (t.charm) traits.push('精神侵入' + '：スキル命中時、' + Math.round(t.charm * 100) + '%の確率で敵を魅了し、1ターン動きを止める（ボスには効きにくい）');
             if (t.sungrace) traits.push('ザ・ワン：ターンごとに力が高まり8ターン目に頂点へ達し、その後は徐々に衰える。力が十分に高まっている間は無敵');
             if (t.earthrise) traits.push('大地隆起：スキル命中時、範囲内にランダムに土の拳を最大2つ隆起させる。敵の下から隆起した拳はダメージを与えて吹き飛ばす（吹き飛ばせない時は拳は残らない）。拳は壊されるまで残る');
-            if (t.lanceform) traits.push((state.devNames ? '霊槍・形態変化' : '霊樹の槍・変形') + '：スキルの範囲が発動ごとに十字2マス→周囲8マス→縦一閃（威力上昇）の順に変化する');
+            if (t.lanceform) traits.push('霊槍・形態変化' + '：スキルの範囲が発動ごとに十字2マス→周囲8マス→縦一閃（威力上昇）の順に変化する');
             if (t.doublecast) traits.push('二重詠唱：スキルが2回連続で発動する');
             if (t.bunshin) traits.push('空蝉：ウェーブ開始時に分身を展開し、敵の攻撃を2回まで完全回避する。影牙・菱襲の発動で分身を2回分に張り替える。分身が尽きた後も50%の確率で回避する');
             if (t.debug) traits.push('デバッグ：チェーンでスキルが発動すると、ボス以外の敵が全員即死（VS BATTLEでは相手がボス扱いで効かない）');
@@ -26706,7 +26698,8 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             const vol = document.getElementById('custom-bgm-volume'); if (vol) vol.value = Math.round(customBgm.volume * 100);
             const st = document.getElementById('custom-bgm-status'); if (st) st.textContent = customBgm.status || '';
             const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-            list.innerHTML = CUSTOM_BGM_SLOTS.filter(([key]) => state.devNames || key === 'extra_vs').map(([key, labelId]) => { // v812: releaseモードではEXTRA: VS BATTLEの行だけを表示
+            // 1.074 (Pickleが修正): リリースモード（state.devNames === false）でも全カスタムBGMスロットを表示・設定できるようにした（v812 の extra_vs のみ制限を撤廃）
+            list.innerHTML = CUSTOM_BGM_SLOTS.map(([key, labelId]) => {
                 const s = customBgm.slots[key] || { name: '', loaded: false };
                 const track = s.name
                     ? '<div class="text-[10px] text-amber-200 truncate">' + esc(s.name) + '</div>'
@@ -27014,7 +27007,8 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
         // 入力：召喚獣種別キー。約束：性能・属性・エフェクトは元のまま、名前と絵だけ差し替える。
         // 呼び出し元：folPresent（盤面チップ）、esperAttack（攻撃ラベル）、幻獣召喚（召喚表示）。
         function esperSkinOf(kind) { const a = activeSkinPacks(); for (let i = a.length - 1; i >= 0; i--) { const p = SKIN_PACKS[a[i]]; if (p && p.espers && p.espers[kind]) return p.espers[kind]; } return null; }
-        function esperInfoOf(kind) { const base = ESPER_INFO[kind] || ESPER_INFO.fire; const s = esperSkinOf(kind); return s ? Object.assign({}, base, { name: (!state.devNames && s.renName) ? s.renName : s.name }) : base; }
+        // 1.074 (Pickleが修正): 召喚獣名も名前モード（state.devNames）に関わらず常に原作名側（s.name。renName へは切り替えない）
+        function esperInfoOf(kind) { const base = ESPER_INFO[kind] || ESPER_INFO.fire; const s = esperSkinOf(kind); return s ? Object.assign({}, base, { name: s.name }) : base; }
         function esperIconOf(kind, aw) { const s = esperSkinOf(kind); if (s) return (aw && s.art.awIcon) || s.art.icon; return (typeof ESPER_ICON !== 'undefined' && ESPER_ICON[kind]) || ESPER_ART[kind] || ''; }
         function activeSkinPacks() { return (state && state.skinPacks) || []; }
         function activeSkinPack() { const a = activeSkinPacks(); return SKIN_PACKS[a[a.length - 1]] || null; }
@@ -27553,10 +27547,10 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
         // 約束：c.name 自体は書き換えない（セーブ・コード解決・内部判定に影響なし）。覚醒判定は isAwakened と同じ（forceAw 時は判定を省く）。
         // 呼び出し元：パーティバー／ユニット詳細／ドラッグラベル／図鑑詳細／編成リスト／召喚・覚醒演出の名前表示。
         // 【契約】skinValsOf(s)
-        // 役割：スキンエントリの表示値（name/title/skillName/profile/awName）を名前モード（state.devNames）に応じて解決する共通口。
-        // 入力：s＝スキンエントリ（ren を持つ場合あり、null 可）。約束：dev ON（原作名モード）では s そのまま。dev OFF では ren の値で上書きし、ren に無い項目は s の値を使う。s 自体は書き換えない。
+        // 役割：スキンエントリの表示値（name/title/skillName/profile/awName）を解決する共通口。
+        // 入力：s＝スキンエントリ（ren を持つ場合あり、null 可）。約束：1.074 (Pickleが修正): 名前モード（state.devNames）に関わらず常に s（原作名側）をそのまま返す。ren（通常名側）へは切り替えない。s 自体は書き換えない。
         // 呼び出し元：dispName / refreshSkinNames / applySkinNames / guestDisplayOf / buildExtraEnemy
-        function skinValsOf(s) { if (!s || state.devNames || !s.ren) return s; return Object.assign({}, s, s.ren); }
+        function skinValsOf(s) { return s; }
         function dispName(c, forceAw) { const s = skinValsOf(stageSkinEntryOf(c) || skinEntryOf(c)); const base = (s && s.awName && (forceAw || isAwakened(c))) ? s.awName : (s ? s.name : (c ? charDisplayName(c) : '')); return (c && c._disciplineShadow) ? base + tk('s2943') : base; }
         /* 【契約】summonTitleTextOf(c)（v825 称号のみ表示）
            役割：召喚・覚醒・進化演出の summon-job 行の表示文字列を決める共通口。
