@@ -1,6 +1,6 @@
-// 1.070 (Pickleが修正): まどマギコラボ「鹿目まどか」スキンを p5 セシル→f32 ミオ（弓・3列射撃）へ完全移設（MADOMAGI_SKIN・DOT_SKIN_ART・CHAR_PROFILE_SKINS・EXTRA「魔女の結界」の pool／STAGE4ボス・madomagiWaveLines W3）
-const CACHE = 'terra-tactics-ex-1.070.583741';
-const BUILD_NO = 1070;
+// 1.071 (Pickleが修正): コラボスキン6人を一括移設（まどマギ ほむら n4→n6／フェアリーテイル ウェンディ n6→p5・ミラジェーン n1→n19／転スラ シオン f5→f3／トライガン ヴァッシュ f8→n5・ウルフウッド n18→f8。MADOMAGI_SKIN・FAIRYTAIL_SKIN・TENSURA_SKIN・TRIGUN_SKIN・DOT_SKIN_ART・CHAR_PROFILE_SKINS・EXTRA_CATS各コラボpool/敵・GMG_FOE_PROFILE・各WaveLines・トライガンゲスト/乱入/狙撃参照）
+const CACHE = 'terra-tactics-ex-1.071.615204';
+const BUILD_NO = 1071;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
