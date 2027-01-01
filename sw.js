@@ -1,6 +1,6 @@
-// 1.074 (Pickleが修正): ①リリースモード（state.devNames === false）でも常に実名（原作名）表示に統一（applyDevNames は常に通常名→原作名のみ・storyNameModeText / novelText / devBaseName / skinValsOf / esperInfoOf / 特性欄 / showExtraEnding コード表示を常に原作名側へ。dispVersion の [dev]/[release] と showReleaseAd 広告枠は維持）②Commands リンク（#commands-link）を dev モードでも常時非表示（refreshCommandsLink は必ず hidden）③カスタムBGMの全スロットをリリースでも表示・設定可（CUSTOM_BGM_SLOTS の extra_vs 制限を撤廃）
-const CACHE = 'terra-tactics-ex-1.074.428731';
-const BUILD_NO = 1074;
+// 1.075 (Pickleが修正): 全EXTRA（進撃を含む12カテゴリ・全49 WAVE＋大魔闘演武W1/W2動的編成・賞金稼ぎp20／ゆんゆんp10乱入・進撃STAGE4超大型巨人の閾値増援）の敵の初期cdを全員1に統一（cdMaxは不変）
+const CACHE = 'terra-tactics-ex-1.075.485306';
+const BUILD_NO = 1075;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

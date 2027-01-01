@@ -5506,10 +5506,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.074.428731（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.075.485306（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.074.428731';
+        const _I18N_VERSION = '1.075.485306';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5639,7 +5639,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.074.428731';
+        const GAME_VERSION = '1.075.485306';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5648,7 +5648,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1074; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1075; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8409,23 +8409,25 @@ const SE_AUDIO = {
             f13: { p: 'around', cd: 2, summoner: 'en_skeleton' },
             f15: { p: 'around', cd: 2, atkM: 1.15, resist: 0.2 }
         };
-        /* 【契約】buildExtraEnemy(spec, idx, stageIdx, stageAtkM)
+        /* 【契約】buildExtraEnemy(spec, idx, stageIdx, stageAtkM, stagePack)
            役割：EXTRA／EXTRA2の敵スペック（{c,m,p,cd,x,y} または {mob,x,y}）から敵ユニットを構築する唯一の経路。
            入力：spec＝敵スペック。拡張指定：boss/size（大型）/healer/shadow/aura/tint/el/name（従来）に加え、
                  wanderer（放浪者：クリア条件に数えない）/explodeOnce（攻撃後に倒れる）/ts（時間停止の源）/
                  atkM（個別ATK倍率）/resist（状態異常耐性）/effect/enrage/leap/summoner/summonName（召喚物の表示名）/hunt（ヴァッシュ優先狙撃 _huntVash）/nonKill（HP1で止まり説得対象になる _nonKill）/
                  cd0（1.057 Pickleが修正：初期cdだけを指定しcdMaxはX_MOBSのまま。cd 指定は従来どおり cdMax も上書き）。
+                 1.075 (Pickleが修正): EXTRA敵の初期cdは全員 1 に統一（cdMax は従来どおり spec.cd || base.cdMax ／ spec.cd ／ fx.cd のまま。cd0 は互換のため残すが初期cdは 1 固定）。
            約束：キャラ敵には srcId＝本体ID と _foe=true を必ず付け、スキン解決（charBaseId→skinEntryOf）は
                  味方・VS敵側と共通経路で効く（覚醒・進化の絵は _foe で除外し通常絵に固定）。
                  名前・技名は partyConfig（スキン適用済み）から取るため、スキン姿と一致する。
                  EXTRA_FOE_FX の強化は従来どおり後段で重ね、spec指定が優先される箇所は atkM の乗算のみ。
-           呼び出し元：buildExtraRun。 */
+           呼び出し元：buildExtraRun（EXTRA全12カテゴリ・大魔闘演武の動的編成）／trigunIntrusionCheck（賞金稼ぎ p20 乱入）／extra2YunyunJoin（ゆんゆん p10 乱入）。
+            VS BATTLE・通常章・エンドレスはこの関数を通らない（1.075 時点で全呼び出し元を確認済み）。 */
         function buildExtraEnemy(spec, idx, stageIdx, stageAtkM, stagePack) {
             const atkMult = stageAtkM || [0.9, 1.0, 1.1, 1.2][stageIdx || 0];
             if (spec.mob) {
                 const base = X_MOBS[spec.mob].mob;
                 const mHp = Math.round(base.maxHp * (1 + 0.15 * (stageIdx || 0)) * (spec.m || 1));
-                const e = { id: 'xm_' + spec.mob + '_' + idx, presetArt: base.presetArt, cutinTheme: base.cutinTheme, skillName: base.skillName, name: spec.name || base.name, weapon: base.weapon, icon: '', element: base.element, size: spec.size || 1, maxHp: mHp, hp: mHp, atk: Math.round(base.atk * atkMult * (spec.atkM || 1)), cdMax: spec.cd || base.cdMax, cd: (spec.cd0 != null ? spec.cd0 : (spec.cd || base.cdMax)), x: spec.x, y: spec.y, pattern: spec.p || base.pattern, _foe: true };
+                const e = { id: 'xm_' + spec.mob + '_' + idx, presetArt: base.presetArt, cutinTheme: base.cutinTheme, skillName: base.skillName, name: spec.name || base.name, weapon: base.weapon, icon: '', element: base.element, size: spec.size || 1, maxHp: mHp, hp: mHp, atk: Math.round(base.atk * atkMult * (spec.atkM || 1)), cdMax: spec.cd || base.cdMax, cd: 1, /* 1.075 (Pickleが修正): EXTRA敵の初期cdは1で統一（cdMax は spec.cd || base.cdMax のまま） */ x: spec.x, y: spec.y, pattern: spec.p || base.pattern, _foe: true };
                 const extra = X_MOBS[spec.mob];
                 if (extra.healer || spec.healer) e.healer = true;
                 if (extra.effect || spec.effect) e.effect = spec.effect || extra.effect;
@@ -8448,7 +8450,7 @@ const SE_AUDIO = {
             }
             const c = state.partyConfig.find(p => p.id === spec.c);
             const hp = Math.round(c.maxHp * spec.m);
-            const e = { id: 'x_' + spec.c + '_' + idx, presetArt: c.presetArt, cutinTheme: c.cutinTheme, skillName: c.skillName, name: spec.name || c.name, weapon: c.weapon, icon: '', element: spec.el || c.element, size: spec.size || 1, maxHp: hp, hp: hp, atk: Math.round(c.atk * atkMult * (spec.atkM || 1)), cdMax: spec.cd, cd: spec.cd, x: spec.x, y: spec.y, pattern: spec.p, srcId: spec.c, _foe: true };
+            const e = { id: 'x_' + spec.c + '_' + idx, presetArt: c.presetArt, cutinTheme: c.cutinTheme, skillName: c.skillName, name: spec.name || c.name, weapon: c.weapon, icon: '', element: spec.el || c.element, size: spec.size || 1, maxHp: hp, hp: hp, atk: Math.round(c.atk * atkMult * (spec.atkM || 1)), cdMax: spec.cd, cd: 1, /* 1.075 (Pickleが修正): EXTRA敵の初期cdは1で統一（cdMax は spec.cd のまま） */ x: spec.x, y: spec.y, pattern: spec.p, srcId: spec.c, _foe: true };
             if (spec.healer) e.healer = true;
             if (spec.boss) e.isBoss = true;
             if (spec.tint) e.tint = spec.tint;
@@ -8478,7 +8480,7 @@ const SE_AUDIO = {
             if (fx) {
                 if (fx.p && !spec.p) e.pattern = fx.p;
                 if (fx.sname) e.skillName = fx.sname;
-                if (fx.cd && !spec.cd) { e.cdMax = fx.cd; e.cd = fx.cd; }
+                if (fx.cd && !spec.cd) { e.cdMax = fx.cd; } // 1.075 (Pickleが修正): cdMax だけ反映し、初期cdは1のまま
                 if (fx.effect && !spec.effect) e.effect = fx.effect;
                 if (fx.enrage) e.enrage = true;
                 if (fx.leap) e.leap = true;
@@ -12640,7 +12642,8 @@ const SE_AUDIO = {
            役割：ボスのHP割合がしきい値を下回るたび、盤面外周の空きマスへ増援を出す共通判定（Chapter 3蟲母／Chapter 7海蛇の親・子蟲の女王）。
            入力：cfg={chapter, wave, bossArt, flagKey, thresholds, perThreshold, spawn{presetArt,cutinTheme,skillName,name,weapon,element,maxHp,atk,cdMax,pattern,statusResist,effect}, idPrefix, floatKey, floatColor, shownKey, onFirstSpawn}。
            約束：しきい値ごとに1回だけ出す（state[flagKey][th]）。配置は外周（上辺→左右辺）の順で、占有・地形マスを避ける。増援が出た初回だけ onFirstSpawn を待つ。乱数の消費順序・回数は従来の蟲母判定と同じ（乱数自体は消費しない）。
-           呼び出し元：ch3QueenReinforceCheck／ch7ThresholdCheck（storyTurnGimmickCheck 経由）。 */
+                 1.075 (Pickleが修正): EXTRA（cfg.extraPack 指定＝進撃STAGE4超大型巨人の増援）だけ増援の初期cdも 1 に統一（cdMax は sp.cdMax のまま）。通常章（Chapter 3／7）は従来どおり cd = sp.cdMax。
+           呼び出し元：ch3QueenReinforceCheck／ch7ThresholdCheck（storyTurnGimmickCheck 経由）／shingekiTurnGimmickCheck（extraPack 指定・進撃STAGE4）。 */
         async function thresholdReinforceCheck(cfg) {
             // 1.053 (Pickleが修正): EXTRA2（進撃コラボ）でも再利用できるよう extraPack/extraWave 指定のゲートを追加（未指定は従来どおり chapter/wave）
             if (cfg.extraPack) { if (!state.extra || state.extra.extra2Pack !== cfg.extraPack || state.waveIndex !== cfg.extraWave) return; }
@@ -12661,7 +12664,7 @@ const SE_AUDIO = {
                     if (made >= cfg.perThreshold) break;
                     if (cellOccupied(c.x, c.y) || getTerrainAt(c.x, c.y)) continue;
                     const sp = cfg.spawn;
-                    const u = { id: cfg.idPrefix + th + '_' + made, presetArt: sp.presetArt, cutinTheme: sp.cutinTheme, skillName: sp.skillName, name: sp.name, weapon: sp.weapon, icon: '', element: sp.element, size: 1, maxHp: sp.maxHp, hp: sp.maxHp, atk: sp.atk, cdMax: sp.cdMax, cd: sp.cdMax, x: c.x, y: c.y, pattern: sp.pattern, statusResist: sp.statusResist };
+                    const u = { id: cfg.idPrefix + th + '_' + made, presetArt: sp.presetArt, cutinTheme: sp.cutinTheme, skillName: sp.skillName, name: sp.name, weapon: sp.weapon, icon: '', element: sp.element, size: 1, maxHp: sp.maxHp, hp: sp.maxHp, atk: sp.atk, cdMax: sp.cdMax, cd: (cfg.extraPack ? 1 : sp.cdMax), /* 1.075 (Pickleが修正): extraPack（EXTRA・進撃STAGE4）の増援だけ初期cdを1に統一。cdMax は sp.cdMax のまま、通常章は従来どおり cd = sp.cdMax */ x: c.x, y: c.y, pattern: sp.pattern, statusResist: sp.statusResist };
                     if (sp.effect) u.effect = sp.effect;
                     if (sp.nape) u._nape = true; // 1.053 (Pickleが修正): 増援の巨人も「うなじ」持ち
                     state.enemies.push(u);
@@ -14162,7 +14165,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.074.428731')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.075.485306')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
