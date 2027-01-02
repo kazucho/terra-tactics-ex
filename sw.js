@@ -1,6 +1,6 @@
-// 1.088 (Pickleが修正): Ch30 エスカノール＆記憶の碑 改修。① Ch30 日輪の刻の正午バフは W5 のエスカノール本人（sinpride／_sunLord）のみに限定（W1〜W4 の炎属性雑魚への ×1.35 適用を廃止・倍率 0.85/1.0/1.35/0.9 は維持）。② Ch30 W5 エスカノール（ch30w5e0）を pattern:"row"→"around"＋effect:"knockback" に改修（HP9100/ATK374/cdMax2 等は不変）。③ 記憶の碑（s3flag）の盤面描画を文字枠「碑」から透過石碑画像（assets/8bf830d27a5dfe4d.webp）へ差し替え。④ 記憶の碑（s4MonumentCheck）の加勢を50/50ランダムに: 旧勇者4人 k12/k16/k17/k18（新規スポーンに _memoryPhantom:true・青白い半透明オーラ）／新勇者4人 k12/k13/k14/k15（通常ゲスト）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
-const CACHE = 'terra-tactics-ex-1.088.859296';
-const BUILD_NO = 1088;
+// 1.089 (Pickleが修正): Ch30 W5「傲慢の試練・日輪の刻」の取り巻き雑魚を＋2体増量（3体→5体・エスカノール込み6体）。ch30w5e4 フレイムナイト（en_flameknight・(0,1)・maxHp4700/atk374/cdMax2/cd1/adjacent）と ch30w5e5 炎のシスター（en_sister_fire・(7,1)・maxHp4900/atk374/cdMax2/cd2/around）を既存取り巻きと同じ基準で追加（element fire・statusResist 0.1）。崖上(0,1)・(7,1)は既存3体・地形・階段・味方初期位置（下3行）と重ならず、実行時の2段崖組み直し（cliffSpecForWave ci29）でも崖上(行0〜2)のまま。エスカノール（ch30w5e0）の around＋knockback・正午バフ s4SunClockCheck（W5 の sinpride/_sunLord のみ）は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
+const CACHE = 'terra-tactics-ex-1.089.417263';
+const BUILD_NO = 1089;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
