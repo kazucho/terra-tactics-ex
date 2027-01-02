@@ -1,6 +1,6 @@
-// 1.097 (Pickleが修正): Ch31 表記・誤字修正3点 — 古竜 s9804「ココヨリ先へ入れる」→「入レヌ」、エルン s9838・s9853 の外側カギ括弧を除去（小説S4の同文もココヨリ同期）。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
-const CACHE = 'terra-tactics-ex-1.097.725604';
-const BUILD_NO = 1097;
+// 1.098 (Pickleが修正): 属性壁（attrWall）全6章29WAVEのshape（row/col/ring/pillars）作り分け・予告/発動セリフ一致・Ch29予告を s3RemakeWaveStartWarn へ統合・属性壁の設置HPを満タン3へ修正。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
+const CACHE = 'terra-tactics-ex-1.098.941268';
+const BUILD_NO = 1098;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
