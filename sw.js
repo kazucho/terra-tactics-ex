@@ -1,6 +1,6 @@
-// 1.087 (Pickleが修正): Ch31 W4「崩れを守る古竜」激アツ改修。① 古竜HPを9999に固定（forcedDefeatのままなのでCh31倍率は掛からず9999維持）。② 全滅→敗北画面になりかけた一瞬の溜め（赤警告フラッシュ＋盤面シェイク＋地鳴り、暗転の帯・「――暗転。」等の無言ト書きは撤去）→ 救出の一閃。通常ルート: ペルシヴァル(n2)の縦2列槍(slash・紫電の青)＋十字(クロス)の白閃光→9999ダメージポップ＋両断(HP0・消滅)、エルン(f37)が呼びに行きジークフリート(n20)＋ルアナ(n21)が駆けつける。n20/n2/n21の誰かが自軍にいる場合は代替ルート: エルンが連れてきたムサシ(p8・横一文字)とコジロウ(p17・縦一閃)の十字クロス閃光→9999両断、回復はエルンの一声。③ セリフ刷新: W4冒頭の負けフラグ全開セリフ(s9800〜s9803・s9805・s9806)を正面から挑む熱いセリフへ、defeatEventsのs9807・s9810(ジェイブの伝言)・s9811(ルアナ同行)を刷新し、最後はジークフリート「俺たちも行くぞ」(新規s10409)。新規s10410〜s10419。未使用の旧台本キーs9815〜s9833(暗転・回廊散歩の旧稿)を削除。小説Ch31 W4も同期。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
-const CACHE = 'terra-tactics-ex-1.087.088619';
-const BUILD_NO = 1087;
+// 1.088 (Pickleが修正): Ch30 エスカノール＆記憶の碑 改修。① Ch30 日輪の刻の正午バフは W5 のエスカノール本人（sinpride／_sunLord）のみに限定（W1〜W4 の炎属性雑魚への ×1.35 適用を廃止・倍率 0.85/1.0/1.35/0.9 は維持）。② Ch30 W5 エスカノール（ch30w5e0）を pattern:"row"→"around"＋effect:"knockback" に改修（HP9100/ATK374/cdMax2 等は不変）。③ 記憶の碑（s3flag）の盤面描画を文字枠「碑」から透過石碑画像（assets/8bf830d27a5dfe4d.webp）へ差し替え。④ 記憶の碑（s4MonumentCheck）の加勢を50/50ランダムに: 旧勇者4人 k12/k16/k17/k18（新規スポーンに _memoryPhantom:true・青白い半透明オーラ）／新勇者4人 k12/k13/k14/k15（通常ゲスト）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
+const CACHE = 'terra-tactics-ex-1.088.859296';
+const BUILD_NO = 1088;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
