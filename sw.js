@@ -1,6 +1,6 @@
-// 1.098 (Pickleが修正): 属性壁（attrWall）全6章29WAVEのshape（row/col/ring/pillars）作り分け・予告/発動セリフ一致・Ch29予告を s3RemakeWaveStartWarn へ統合・属性壁の設置HPを満タン3へ修正。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
-const CACHE = 'terra-tactics-ex-1.098.941268';
-const BUILD_NO = 1098;
+// 1.099 (Pickleが修正): 放浪者共通倍率 freeHit ×2.0→×3.4（FREE_HIT_MULT）・ファラ/ミカの倍率を520前後へ再調整（0.29×4連／0.41×3連）・ミミルのコピー刷新（放浪者OK・回復OK・コピー元ATKを借りて×0.75・必ず復元）・巨人うなじ軽減から 'free' を除外・ヘルプ/AI評価同期。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
+const CACHE = 'terra-tactics-ex-1.099.473821';
+const BUILD_NO = 1099;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

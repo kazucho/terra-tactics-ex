@@ -5520,10 +5520,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.098.941268（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.099.473821（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.098.941268';
+        const _I18N_VERSION = '1.099.473821';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5653,7 +5653,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.098.941268';
+        const GAME_VERSION = '1.099.473821';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5662,7 +5662,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1098; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1099; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8948,6 +8948,9 @@ const SE_AUDIO = {
         let AI_PERSONALITY = 'standard';
         // 思考深度の表示名（格闘風・2026-12-11ユーザー決定）
         const AI_STYLE_NAMES = { casual: 'ルーキー', greedy: 'ベテラン', expert: 'チャンピオン', sage: 'レジェンド' };
+        // 1.099 (Pickleが修正): 放浪者の一撃（freeHit）の共通与ダメージ倍率。×2.0 → ×3.4。
+        //   freeHit 本体・ミミルのフォールバック相殺（MIMIC_COPY * spm / FREE_HIT_MULT）・AI評価（foeResponseEval）で共有し、ズレを防ぐ。
+        const FREE_HIT_MULT = 3.4;
         // 【仮実装・調整用定数表】AI再設計の係数。後で変更可能にするため一箇所に集約（2026-12-11夜間）
         const AI_TUNE = {
             gamma: { casual: 0.15, greedy: 0.35, expert: 0.6, sage: 0.7 }, // 将来価値の割引
@@ -8983,8 +8986,8 @@ const SE_AUDIO = {
             f18: { steps: 2, range: 2, mult: 0.3 },
             f19: { steps: 2, range: 3, mult: 1.6 },     // 水着ノワール バウンド×1.2＋跳ね×0.8（期待値）＋呪い・魅了30%     // 水着セシル 目眩まし＋攻防低下（デバフ価値換算）
             f20: { steps: 2, range: 3, mult: 1.5 },  // レイア コイン0.5×3連
-            f21: { steps: 3, range: 1, mult: 2.6 },  // ファラ 双剣0.65×4連
-            f22: { steps: 3, range: 1, mult: 2.1 },  // ミカ 爪0.7×3連
+            f21: { steps: 3, range: 1, mult: 1.16 },  // 1.099 (Pickleが修正): ファラ 双剣0.29×4連（132×1.16×3.4≒521）
+            f22: { steps: 3, range: 1, mult: 1.23 },  // 1.099 (Pickleが修正): ミカ 爪0.41×3連（124×1.23×3.4≒519）
             f23: { steps: 2, range: 1, mult: 1.4 },  // ガリィ 氷結1.4（隣接余波は主対象分のみ近似）
             f24: { steps: 2, range: 3, mult: 1.5 },  // カリオストロ 黄金の錬成1.5
             f25: { steps: 2, range: 2, mult: 1.3 },  // プレラーティ 幻惑の錬金1.3
@@ -9710,7 +9713,7 @@ const SE_AUDIO = {
                             const critEv = 1 + getCritRate(foe) / 100 * 0.5;
                             const swingEv = (foe.weapon === 'axe' || foe.weapon === 'scythe') ? 1.5 : 1;
                             const bossEv = foe.id === 'f8' && isBossEnemy(nearest) ? 1.8 : 1;
-                            const raw = (foe.atk || 0) * 2 * prof.mult * bossEv * critEv * swingEv
+                            const raw = (foe.atk || 0) * FREE_HIT_MULT * prof.mult * bossEv * critEv * swingEv // 1.099 (Pickleが修正): 放浪者倍率は FREE_HIT_MULT を共有
                                 * getElementMultiplier(effElementOf(foe), effElementOf(nearest))
                                 * ((nearest.defDownT || 0) > 0 ? 1.25 : 1)
                                 * (1 - foeEvadeProb(nearest));
@@ -14657,7 +14660,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.098.941268')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.099.473821')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -19193,8 +19196,8 @@ const SE_AUDIO = {
             playSkillEffect(cells, ek, color);
             playSE('skill_blast', 1.0);
             const crit = rollCrit(ally);
-            // 放浪者は挟撃・チェーンに参加できない代わりに、与ダメージ2倍
-            let dmg = Math.round(ally.atk * mult * 2 * getElementMultiplier(el, effElementOf(enemy)) * (crit ? 1.5 : 1) * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * swingMult(ally));
+            // 1.099 (Pickleが修正): 放浪者は挟撃・チェーンに参加できない代わりに、与ダメージは FREE_HIT_MULT 倍（×2.0 → ×3.4）
+            let dmg = Math.round(ally.atk * mult * FREE_HIT_MULT * getElementMultiplier(el, effElementOf(enemy)) * (crit ? 1.5 : 1) * ((enemy.defDownT || 0) > 0 ? 1.25 : 1) * swingMult(ally));
             dmg = Math.max(1, dmg);
             const wasAlive = enemy.hp > 0;
             const lhF = landHit(enemy, ally, dmg, cause || 'free');
@@ -19362,8 +19365,10 @@ const SE_AUDIO = {
                     if (charmed) { renderUnits(); await sleep(250); }
                 } else if (baseId === 'f6') {
                     // 正規化第3段B：ミミルは executeParticipantSkill 経由で元スキルの完全コピー（範囲・付随効果・特殊な仕組み・ジョブ特性まで）を実行する。倍率は MIMIC_COPY（0.75、ダメージ・回復とも）。
-                    // コピー元のジョブ／パターン／属性／武器／スキル名を一時的に差し替えて実行し、終わったら必ず元へ戻す。召喚系は executeParticipantSkill 側のゲートで失敗扱いになり、その場合は従来どおり隣接一撃へフォールバックする。
-                    const pool = state.allies.filter(o => o.hp > 0 && o.id !== a.id && !o.free && !['healer', 'rookie_healer', 'whitemage', 'orator', 'bard', 'pharmacist', 'summoner'].includes(o.job));
+                    // コピー元のジョブ／パターン／属性／武器／スキル名／ATKを一時的に差し替えて実行し、終わったら必ず元へ戻す。召喚系は executeParticipantSkill 側のゲートで失敗扱いになり、その場合は従来どおり隣接一撃へフォールバックする。
+                    // 1.099 (Pickleが修正): 放浪者からもコピー可（自分自身・ミミル同士は除外）。回復系（僧侶・白魔道士・薬師・水着セラ等）もコピー可（ユーザー決定「回復までコピーしていいよ」）。コピー元のATKごと借りて ×MIMIC_COPY で放つ。
+                    //   召喚・懐柔系（orator／bard／summoner）だけは安全のためプールから除外する（パターン側の mimic ゲートでも失敗扱い）。
+                    const pool = state.allies.filter(o => o.hp > 0 && o.id !== a.id && charBaseId(o) !== 'f6' && !['orator', 'bard', 'summoner'].includes(o.job));
                     if (pool.length && nearest) {
                         const src = pool[Math.floor(Math.random() * pool.length)];
                         await freeMoveToward(a, nearest, 3);
@@ -19372,17 +19377,21 @@ const SE_AUDIO = {
                             const spm = (JOB_CLASSES[src.job] || {}).skillPowerMult || 1;
                             let fired = false;
                             if (pat) {
-                                const saved = { job: a.job, skillPattern: a.skillPattern, element: a.element, weapon: a.weapon, skillName: a.skillName };
-                                a.job = src.job; a.skillPattern = src.skillPattern; a.element = src.element; a.weapon = src.weapon; a.skillName = src.skillName;
+                                const saved = { job: a.job, skillPattern: a.skillPattern, element: a.element, weapon: a.weapon, skillName: a.skillName, atk: a.atk };
+                                a.job = src.job; a.skillPattern = src.skillPattern; a.element = src.element; a.weapon = src.weapon; a.skillName = src.skillName; a.atk = src.atk;
                                 try {
                                     const focusIds = pat.focusGroup ? new Set([nearest.id]) : new Set(state.enemies.filter(e => e.hp > 0).map(e => e.id));
                                     fired = await executeParticipantSkill(a, { enemyIds: focusIds, pincerAllyIds: new Set([a.id]) }, 1, [], async () => {}, MIMIC_COPY, { mimic: true });
                                 } catch (e) { console.warn('mimic copy error', e); fired = true; /* 部分実行済みの可能性があるためフォールバック一撃の二重発動を禁止 */ }
-                                finally { a.job = saved.job; a.skillPattern = saved.skillPattern; a.element = saved.element; a.weapon = saved.weapon; a.skillName = saved.skillName; }
+                                finally { a.job = saved.job; a.skillPattern = saved.skillPattern; a.element = saved.element; a.weapon = saved.weapon; a.skillName = saved.skillName; a.atk = saved.atk; }
                             }
                             if (!fired && a.hp > 0 && nearest.hp > 0 && followerDist(a, nearest) <= 1) {
-                                await playFreeCutin(a, `ものまね：${src.skillName}`);
-                                await freeHit(a, nearest, MIMIC_COPY * spm / 2, src.skillName, src.element); // freeHitの放浪者2倍を相殺し、実効 atk×0.75×spm の劣化コピー基準に揃える（2026-12-11）
+                                const savedAtk = a.atk;
+                                try {
+                                    a.atk = src.atk; // 1.099 (Pickleが修正): フォールバックもコピー元のATKで打つ
+                                    await playFreeCutin(a, `ものまね：${src.skillName}`);
+                                    await freeHit(a, nearest, MIMIC_COPY * spm / FREE_HIT_MULT, src.skillName, src.element); // freeHit の放浪者倍率（FREE_HIT_MULT）を相殺し、実効 src.atk×0.75×spm の劣化コピー基準に揃える
+                                } finally { a.atk = savedAtk; }
                             }
                         }
                     } else {
@@ -19694,7 +19703,7 @@ const SE_AUDIO = {
                     }
                 } else if (['f20', 'f21', 'f22', 'f23', 'f24', 'f25'].includes(baseId)) {
                     // オートスコアラー／パヴァリア放浪者：最寄りの敵へ接近し、固有技で攻撃する（性能はスキル倍率に寄せる）
-                    const RP = { f20: { steps: 2, range: 3, mult: 0.5, hits: 3, splash: 0 }, f21: { steps: 3, range: 1, mult: 0.65, hits: 4, splash: 0 }, f22: { steps: 3, range: 1, mult: 0.7, hits: 3, splash: 0 }, f23: { steps: 2, range: 1, mult: 1.4, hits: 1, splash: 0.7 }, f24: { steps: 2, range: 3, mult: 1.5, hits: 1, splash: 0 }, f25: { steps: 2, range: 2, mult: 1.3, hits: 1, splash: 0 } }[baseId];
+                    const RP = { f20: { steps: 2, range: 3, mult: 0.5, hits: 3, splash: 0 }, f21: { steps: 3, range: 1, mult: 0.29, hits: 4, splash: 0 }, f22: { steps: 3, range: 1, mult: 0.41, hits: 3, splash: 0 }, f23: { steps: 2, range: 1, mult: 1.4, hits: 1, splash: 0.7 }, f24: { steps: 2, range: 3, mult: 1.5, hits: 1, splash: 0 }, f25: { steps: 2, range: 2, mult: 1.3, hits: 1, splash: 0 } }[baseId];
                     await freeMoveToward(a, nearest, RP.steps);
                     if (nearest.hp > 0 && followerDist(a, nearest) <= RP.range) {
                         await freeCutinGate(a, a.skillName, 0.3);
@@ -20787,8 +20796,9 @@ const SE_AUDIO = {
            入力：target＝着弾したユニット／cause＝landHit の経路／meta＝任意 { chain: 3人以上のチェーン参加グループ, chase: 追込グループ, sneak: スニークアタック }。
            約束：うなじ持ち（target._nape）以外は常に 1.0。
                  素通り（1.0）：3人以上のチェーン（meta.chain）・追込（meta.chase）・スニークアタック（meta.sneak）・
-                   スキル系 cause（'skill' / 'skill_hybrid' / 'skill_gamble' / 'skill_terrain' / 'skill_omni' / 'dive_splash'）・騙し討ち 'trick'。
-                 軽減：それ以外の直接打撃（通常の2人挟撃の 'direct'・放浪者の一撃 'free'・爆発 'bomb'・激突 'crash' 等）。基本 ×0.5、
+                   スキル系 cause（'skill' / 'skill_hybrid' / 'skill_gamble' / 'skill_terrain' / 'skill_omni' / 'dive_splash'）・騙し討ち 'trick'・
+                   放浪者の一撃 'free'（1.099 Pickleが修正：放浪者の一撃はうなじの ×0.5 軽減を受けない）。
+                 軽減：それ以外の直接打撃（通常の2人挟撃の 'direct'・爆発 'bomb'・激突 'crash' 等）。基本 ×0.5、
                    鎧の巨人（boss_armored）は HP50%以下の「鎧がはがれた」フェイズで target._napeMult が ×0.75 に弱まる。
            乱数を消費しない。状態は書き換えない。 */
         function napeMitigationMult(target, cause, meta) {
@@ -20796,7 +20806,7 @@ const SE_AUDIO = {
             const c = String(cause || '');
             const m = meta || {};
             if (m.chain || m.chase || m.sneak) return 1;
-            if (c === 'trick' || c === 'dive_splash' || c.indexOf('skill') === 0) return 1;
+            if (c === 'trick' || c === 'dive_splash' || c === 'free' || c.indexOf('skill') === 0) return 1; // 1.099 (Pickleが修正): 'free'（放浪者の一撃）はうなじ軽減の対象外
             return (target._napeMult !== undefined) ? target._napeMult : 0.5;
         }
         function landHit(target, attacker, amount, cause, meta) {
@@ -20830,7 +20840,7 @@ const SE_AUDIO = {
             }
             // 1.053 (Pickleが修正): 進撃コラボ 巨人共通特性「うなじ」。倍率判定は napeMitigationMult の1箇所に集約する。
             //   素通り（×1.0）: 3人以上のチェーン(meta.chain)・追込(meta.chase)・スニークアタック(meta.sneak)・スキル系 cause・騙し討ち 'trick'。
-            //   軽減（×0.5）: 通常の2人挟撃の直接打撃(cause 'direct'・metaなし)・'free'（放浪者の一撃）・'bomb'・'crash' 等。
+            //   軽減（×0.5）: 通常の2人挟撃の直接打撃(cause 'direct'・metaなし)・'bomb'・'crash' 等。1.099 (Pickleが修正): 'free'（放浪者の一撃）は素通り（×1.0）へ変更。
             //   鎧の巨人は HP50%以下の「鎧がはがれた」フェイズで ×0.75 に弱まる（target._napeMult）。
             { const _napeM = napeMitigationMult(target, cause, meta); if (_napeM !== 1 && amount > 0) amount = Math.max(1, Math.round(amount * _napeM)); }
             // v668 武器特性（剣）：物理は受け流し抽選、魔法は10%軽減。反応対象 cause のみ（罠・激突は対象外）。VS／物語共通。
