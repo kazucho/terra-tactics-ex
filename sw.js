@@ -1,6 +1,6 @@
-// 1.099 (Pickleが修正): 放浪者共通倍率 freeHit ×2.0→×3.4（FREE_HIT_MULT）・ファラ/ミカの倍率を520前後へ再調整（0.29×4連／0.41×3連）・ミミルのコピー刷新（放浪者OK・回復OK・コピー元ATKを借りて×0.75・必ず復元）・巨人うなじ軽減から 'free' を除外・ヘルプ/AI評価同期。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
-const CACHE = 'terra-tactics-ex-1.099.473821';
-const BUILD_NO = 1099;
+// 1.100 (Pickleが修正): リエル(f1)幻獣召喚の攻撃力倍率を ×2 → ×4.0 に引き上げ（atk85: 通常4種 510＝ホーク f8 期待値508基準、光幻獣 680）。対象は freeUnitsAct の f1 分岐の power のみ・他は不変。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
+const CACHE = 'terra-tactics-ex-1.100.688837';
+const BUILD_NO = 1100;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
