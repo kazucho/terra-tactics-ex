@@ -3609,7 +3609,7 @@ omni_blast: { name: '古代魔法の連続魔', type: 'omni', mult: 0.28, desc: 
                     }
                     return arr;
                 }
-            },
+            }, // 1.103 (Pickleが修正): freeUnitsAct の f3 ガルフもこの getCells（自分中心・斜め含む周囲8マス）に一致させた（getCells・mult 1.2 は不変）
             shadow_fang: {
                 name: '菱形8マス・影牙襲',
                 type: 'damage',
@@ -5520,10 +5520,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.102.618407（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.103.508241（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.102.618407';
+        const _I18N_VERSION = '1.103.508241';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5653,7 +5653,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.102.618407';
+        const GAME_VERSION = '1.103.508241';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5662,7 +5662,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1102; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1103; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8968,7 +8968,7 @@ const SE_AUDIO = {
         const FREE_ACT_PROFILE = {
             f1: { steps: 0, range: 1, mult: 0.25 },  // リエル: 逃走/徘徊、杖0.5は稀（幻獣は随行側で別途）
             f2: { steps: 4, range: 1, mult: 1.6 },   // フェンリル 聖牙
-            f3: { steps: 3, range: 1, mult: 1.2 },   // ガルフ 大地砕き
+            f3: { steps: 3, range: 1, mult: 1.2 },   // ガルフ 大地砕き（1.103 (Pickleが修正): 実範囲は earth_crash.getCells＝自分中心・斜め含む周囲8マス、範囲内の敵全員に同時ヒット。steps/range/mult は従来値のまま）
             f4: { steps: 2, range: 1, mult: 0.2 },   // タナカ 目潰し（ダメージなし、暗闇の価値換算）
             f5: { steps: 3, range: 1, mult: 0.4 },   // ユウギリ 扇（魅了が本体、控えめ換算）
             f6: { steps: 3, range: 2, mult: 1.2 },   // ミミル コピー0.75×元スキル（近似）
@@ -14660,7 +14660,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.102.618407')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.103.508241')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -19328,11 +19328,20 @@ const SE_AUDIO = {
                     }
                 } else if (baseId === 'f3') {
                     await freeMoveToward(a, nearest, 3);
-                    if (nearest.hp > 0 && followerDist(a, nearest) <= 1) {
-                        const victims = living.filter(e => e.hp > 0 && (e === nearest || followerDist(nearest, e) <= 1));
-                        await playFreeCutin(a, a.skillName);
-                        // 1.102 (Pickleが修正): 範囲攻撃は同時ヒット（Promise.all）。1体ずつ順番待ちにせず、範囲内の生存敵全員へ同時に着弾させる
-                        await Promise.all(victims.filter(v => v.hp > 0).map(v => freeHit(a, v, 1.2, '大地砕き')));
+                    // 1.103 (Pickleが修正): ガルフ「大地砕き」の実範囲を、図鑑・編成のスキル範囲グリッド（SKILL_PATTERNS.earth_crash.getCells＝
+                    //   ガルフ自身を中心にした斜め含む周囲8マス）へ完全一致させる。旧実装は「最寄りの敵(nearest)を中心に十字1マス」だったため、
+                    //   斜め隣の敵に当たらず、斜め隣にしか敵がいない時は発火しなかった。
+                    //   対象はガルフの位置の getCells 実セルに重なる生存敵全員（2×2大型は占有マスのどれかが入れば1回だけ）。
+                    //   発火条件も victims.length > 0（周囲8マスに生存敵が1体以上）へ。同時ヒット（Promise.all）は1.102から維持。
+                    if (a.hp > 0) {
+                        const _pat3 = skillPatternOf(a);
+                        const _cells3 = (_pat3 && typeof _pat3.getCells === 'function') ? _pat3.getCells(a.x, a.y) : [];
+                        const victims = living.filter(e => e.hp > 0 && _cells3.some(c => c.x >= e.x && c.x < e.x + (e.size || 1) && c.y >= e.y && c.y < e.y + (e.size || 1)));
+                        if (victims.length) {
+                            await playFreeCutin(a, a.skillName);
+                            // 1.102 (Pickleが修正): 範囲攻撃は同時ヒット（Promise.all）。1体ずつ順番待ちにせず、範囲内の生存敵全員へ同時に着弾させる
+                            await Promise.all(victims.filter(v => v.hp > 0).map(v => freeHit(a, v, 1.2, '大地砕き')));
+                        }
                     }
                 } else if (baseId === 'f4') {
                     const adj = living.filter(e => followerDist(a, e) <= 1);

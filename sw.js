@@ -1,8 +1,9 @@
+// 1.103 (Pickleが修正): f3 ガルフ「大地砕き」の放浪者挙動を、図鑑・編成のスキル範囲（SKILL_PATTERNS.earth_crash.getCells＝自分中心・斜め含む周囲8マス）に完全一致。旧実装の「最寄りの敵中心・十字1マス」を廃止し、ガルフ自身の周囲8マスの生存敵全員へ同時ヒット（Promise.all）、発火条件も周囲8マスに敵が1体以上。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
 // 1.102 (Pickleが修正): f20〜f25（レイア/ファラ/ミカ/ガリィ/カリオストロ/プレラーティ）の放浪者挙動を説明文・SKILL_PATTERNSどおりの本物の範囲（十字3マス・十字1マス・周囲8マス）へ統一し、ガリィは50%凍結（freezeChance 0.5）追加、範囲攻撃の同時ヒット化（Promise.all: f3/f10/f11/f13/f20〜f25）、ファラ0.29×4・ミカ0.41×3の表示倍率同期、f25 1.3→1.6。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
 // 1.101 (Pickleが修正): dev モード時だけ Commands リンク（#commands-link）を再表示／-dis（修練クリア・進化の解除）／unc（未取得＋育成・物語記録リセット）／commands.html 同期。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
 // 1.100 (Pickleが修正): リエル(f1)幻獣召喚の攻撃力倍率を ×2 → ×4.0 に引き上げ（atk85: 通常4種 510＝ホーク f8 期待値508基準、光幻獣 680）。対象は freeUnitsAct の f1 分岐の power のみ・他は不変。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
-const CACHE = 'terra-tactics-ex-1.102.618407';
-const BUILD_NO = 1102;
+const CACHE = 'terra-tactics-ex-1.103.508241';
+const BUILD_NO = 1103;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
