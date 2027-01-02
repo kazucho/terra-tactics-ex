@@ -1,6 +1,6 @@
-// 1.092 (Pickleが修正): オリジナル組43人（p*14＋f37エルン＋n*28）のミニストーリーを1.091の共通仕組み（DISC_MIN_STORY＋DISC_BATTLE_PLAN）で一括追加（各3話＝129話・全68人204話）。新規129話の内訳は 盗賊団21／魔獣23／防衛23／ギミック23／立ち会い（新第6形式 rival）15／影24。第6形式 rival は DISC_MODE_BADGE に ⚔️ 立ち会い を追加し、既存の敵生成経路（本人effChar＋ライバルのpresetArt・クラス・技名のミラーユニット）で1対1の手合わせを実装。DISC_BATTLE_PLAN の allyIds による共闘ゲスト（既存 allyGuestSpawn・_camp P の一時AI参戦・セーブ非書込）を disciplineEventSupport に追加。盤面は地形モチーフ×初期配置×敵編成をキャラの属性・武器・題材に紐づけ、新規105話すべて盤面シグネチャがユニーク。既存25人75話・既存55プラン・通常修練（episode 0）は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋全204話生成検証済み）。
-const CACHE = 'terra-tactics-ex-1.092.829723';
-const BUILD_NO = 1092;
+// 1.093 (Pickleが修正): 伝説・コラボ組33人（k1〜k25＋x1〜x8）のミニストーリーを1.091/1.092の共通仕組み（DISC_MIN_STORY＋DISC_BATTLE_PLAN）で一括追加（各3話＝99話・全101人303話）。新規99話の内訳は 盗賊団16／魔獣13／防衛14／ギミック15／立ち会い(rival)18／影23。七つの大罪・フリーレン＆旧勇者一行・一級魔法使い・七旗の試練場の原作掛け合いと因縁の立ち会い（x1メリオダス↔x2バン、k12フリーレン↔k19アウラ、k1ルディ↔k7アイリーン、k4スパイク↔k5ジェイブ、k14シュタルク↔k18アイゼン、k20ユーベル↔k23ゲナウ、x3キング↔x4ディアンヌ）を含む。共闘ゲストは DISC_BATTLE_PLAN の allyIds（36話）を既存 allyGuestSpawn で一時参戦。盤面は地形モチーフ×初期配置×敵編成をキャラの属性・武器・題材に紐づけ、新規76話すべて盤面シグネチャがユニーク（既存160話とも重複なし）。修練一覧（renderDisciplineList）はスキン適用中でも元キャラのアイコン・名前・称号で表示する（baseIconOf／baseCharNameOf／baseCharTitleOf、通常バトル・図鑑のスキン表示は不変）。既存68人204話・既存160プラン・通常修練（episode 0）は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋全303話生成検証済み）。
+const CACHE = 'terra-tactics-ex-1.093.517284';
+const BUILD_NO = 1093;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
