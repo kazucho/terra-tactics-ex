@@ -1,6 +1,6 @@
-// 1.091 (Pickleが修正): ミニストーリー全25人×3話（75話）のバトル形式を刷新（影20話は従来維持／盗賊団 17／魔獣・ゴーレム 13／防衛 13／ギミック 12）。DISC_MIN_STORY 各話に mode を付与し、非影55話は DISC_BATTLE_PLAN（既存敵 presetArt＋kit キャラのクラスで組んだ 4〜5体の盗賊団・高HPボス＋取り巻き2体の魔獣・s3flag を守る防衛＋開幕メッセージ・rock/spring/wall/magiccircle を使ったギミック盤面）から buildDisciplineRun が敵・地形を生成。影20話と通常修練（episode 0）は従来の自分の影バトルのまま。非影55話の post は影話者を出さず地の文＋本人の言葉へ最小改変・pre の影前提2行を修正・文末「。」なし。openDiscStoryModal に形式バッジ（🗡️ 盗賊団/🐉 魔獣/🛡️ 防衛/🧩 ギミック/🌑 影）と説明文の一般化（<div>増やさず 426/426）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋全75話生成検証済み）。
-const CACHE = 'terra-tactics-ex-1.091.267585';
-const BUILD_NO = 1091;
+// 1.092 (Pickleが修正): オリジナル組43人（p*14＋f37エルン＋n*28）のミニストーリーを1.091の共通仕組み（DISC_MIN_STORY＋DISC_BATTLE_PLAN）で一括追加（各3話＝129話・全68人204話）。新規129話の内訳は 盗賊団21／魔獣23／防衛23／ギミック23／立ち会い（新第6形式 rival）15／影24。第6形式 rival は DISC_MODE_BADGE に ⚔️ 立ち会い を追加し、既存の敵生成経路（本人effChar＋ライバルのpresetArt・クラス・技名のミラーユニット）で1対1の手合わせを実装。DISC_BATTLE_PLAN の allyIds による共闘ゲスト（既存 allyGuestSpawn・_camp P の一時AI参戦・セーブ非書込）を disciplineEventSupport に追加。盤面は地形モチーフ×初期配置×敵編成をキャラの属性・武器・題材に紐づけ、新規105話すべて盤面シグネチャがユニーク。既存25人75話・既存55プラン・通常修練（episode 0）は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋全204話生成検証済み）。
+const CACHE = 'terra-tactics-ex-1.092.829723';
+const BUILD_NO = 1092;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
