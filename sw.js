@@ -1,6 +1,6 @@
-// 1.089 (Pickleが修正): Ch30 W5「傲慢の試練・日輪の刻」の取り巻き雑魚を＋2体増量（3体→5体・エスカノール込み6体）。ch30w5e4 フレイムナイト（en_flameknight・(0,1)・maxHp4700/atk374/cdMax2/cd1/adjacent）と ch30w5e5 炎のシスター（en_sister_fire・(7,1)・maxHp4900/atk374/cdMax2/cd2/around）を既存取り巻きと同じ基準で追加（element fire・statusResist 0.1）。崖上(0,1)・(7,1)は既存3体・地形・階段・味方初期位置（下3行）と重ならず、実行時の2段崖組み直し（cliffSpecForWave ci29）でも崖上(行0〜2)のまま。エスカノール（ch30w5e0）の around＋knockback・正午バフ s4SunClockCheck（W5 の sinpride/_sunLord のみ）は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
-const CACHE = 'terra-tactics-ex-1.089.417263';
-const BUILD_NO = 1089;
+// 1.090 (Pickleが修正): 修練一覧（openDisciplineSelect / renderDisciplineList）でミニストーリーがある25人の行に左右2ボタン（左「⚔️ 修練」→ enterDisciplineFormation(id, 0) ／ 右「📖 物語 (X/3)」→ openDiscStoryModal(id)）を表示。discStoryOpen(c.id) が真のキャラだけが対象で、偽のキャラは従来どおり行ボタン（⚔️ 修練のみ）。行タップ＝通常修練のまま、各ボタンは event.stopPropagation() で行クリックとの二重発火を防止。スマホ幅（360〜390px）でも収まる grid grid-cols-2 gap-2 の等幅2ボタン。報酬（初回+5／以降+3）・覚醒/進化条件・セーブ形式（state.discStoryClear）・図鑑の2ボタン分離（1.086）は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
+const CACHE = 'terra-tactics-ex-1.090.337293';
+const BUILD_NO = 1090;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [

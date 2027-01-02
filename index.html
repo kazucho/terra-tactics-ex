@@ -5519,10 +5519,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.089.417263（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.090.337293（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.089.417263';
+        const _I18N_VERSION = '1.090.337293';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5652,7 +5652,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.089.417263';
+        const GAME_VERSION = '1.090.337293';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5661,7 +5661,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1089; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1090; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -14291,8 +14291,9 @@ const SE_AUDIO = {
         }
         /* 【契約】openDisciplineSelect() / closeDisciplineSelect() / renderDisciplineList()
            役割：DISCIPLINEの対象キャラ選択画面を開閉し、取得済みキャラ一覧を描画する。
-           約束：一覧は取得済み（ownedIds）かつ未引退のキャラだけ。表示はアイコン・名前・称号・覚醒状態のみで、報酬バッジ・現在レベル・挑むボタン・装飾の玉は表示しない（行タップで入場）。入場は enterDisciplineFormation 経由で編成画面へ寄せる。乱数を消費しない。
-           呼び出し元：タイトル画面のDISCIPLINEボタン／backFromFormationToTitle／initGame の一覧復帰。 */
+           約束：一覧は取得済み（ownedIds）かつ未引退のキャラだけ。表示はアイコン・名前・称号・覚醒状態のみで、報酬バッジ・現在レベル・装飾の玉は表示しない（行タップで入場）。入場は enterDisciplineFormation 経由で編成画面へ寄せる。乱数を消費しない。
+           呼び出し元：タイトル画面のDISCIPLINEボタン／backFromFormationToTitle／initGame の一覧復帰。
+           1.090 (Pickleが修正): discStoryOpen(c.id) が真のキャラ（ミニストーリーあり・解放済み）は、行タップ＝通常修練のまま左右2ボタン「⚔️ 修練」／「📖 物語 (X/3)」を並べる（ボタンは event.stopPropagation() で行クリックとの二重発火を防ぐ）。偽のキャラは従来どおり行ボタンのみ。 */
         function openDisciplineSelect() {
             renderDisciplineList();
             const bgImg = document.getElementById('discipline-select-bg');
@@ -14310,7 +14311,12 @@ const SE_AUDIO = {
             const chars = state.partyConfig.filter(c => state.ownedIds.includes(c.id) && !RETIRED_IDS.includes(c.id));
             body.innerHTML = `<div class="flex flex-col gap-2">` + chars.map(c => {
                 const icon = iconSrcOf(c);
-                return `<button onclick="enterDisciplineFormation('${c.id}')" class="title-btn fancy-border disc-row w-full px-3 py-2.5 flex items-center gap-3 text-left transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7;">${icon ? `<img src="${icon}" class="w-10 h-10 rounded-lg object-cover flex-none">` : ''}<span class="min-w-0 flex-1"><span class="block font-black text-slate-100 leading-tight">${tt(dispName(c))}</span><span class="block text-[11px] text-slate-300 leading-tight">${tt(spoilerSafeEffChar(c).title || '')}${isEvolved(c) ? ' ・' + tk('s1375') : (isAwakened(c) ? ' ・' + tk('s2940') : '')}</span></span></button>`;
+                const info = `${icon ? `<img src="${icon}" class="w-10 h-10 rounded-lg object-cover flex-none">` : ''}<span class="min-w-0 flex-1"><span class="block font-black text-slate-100 leading-tight">${tt(dispName(c))}</span><span class="block text-[11px] text-slate-300 leading-tight">${tt(spoilerSafeEffChar(c).title || '')}${isEvolved(c) ? ' ・' + tk('s1375') : (isAwakened(c) ? ' ・' + tk('s2940') : '')}</span></span>`;
+                // 1.090 (Pickleが修正): ミニストーリーあり＆解放済み（discStoryOpen）のキャラは、行タップ＝通常修練のまま左右2ボタン「⚔️ 修練」「📖 物語 (X/3)」を並べる。ボタンは stopPropagation で行クリックとの二重発火を防ぐ。
+                if (typeof discStoryOpen === 'function' && discStoryOpen(c.id)) {
+                    return `<span class="title-btn fancy-border disc-row w-full px-3 py-2.5 flex flex-col gap-2 text-left transition duration-150" style="--acc:#a855f7;" onclick="enterDisciplineFormation('${c.id}', 0)"><span class="flex items-center gap-3 w-full min-w-0">${info}</span><span class="grid grid-cols-2 gap-2 w-full"><button type="button" onclick="event.stopPropagation(); enterDisciplineFormation('${c.id}', 0)" class="py-2 px-1 rounded-lg bg-fuchsia-600/30 hover:bg-fuchsia-600/50 active:scale-[0.98] text-fuchsia-100 text-[12px] font-bold border border-fuchsia-500/60 leading-tight whitespace-nowrap">⚔️ 修練</button><button type="button" onclick="event.stopPropagation(); openDiscStoryModal('${c.id}')" class="py-2 px-1 rounded-lg bg-sky-600/30 hover:bg-sky-600/50 active:scale-[0.98] text-sky-100 text-[12px] font-bold border border-sky-400/60 leading-tight whitespace-nowrap">📖 ${tk('s6325')} (${discStoryClearedCount(c.id)}/3)</button></span></span>`;
+                }
+                return `<button onclick="enterDisciplineFormation('${c.id}')" class="title-btn fancy-border disc-row w-full px-3 py-2.5 flex items-center gap-3 text-left transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#a855f7;">${info}</button>`;
             }).join('') + `
                 <button onclick="closeDisciplineSelect()" class="title-btn fancy-border w-full py-3 font-cinzel font-bold text-lg tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.98]" style="--acc:#e5e7eb; color:#e2e8f0;">back</button>
             </div>`;
@@ -14456,7 +14462,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.089.417263')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.090.337293')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
