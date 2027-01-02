@@ -52,7 +52,8 @@
       <thead><tr><th>コマンド</th><th>内容</th></tr></thead>
       <tbody>
         <tr><td><code>ALL</code></td><td>全キャラクターを取得（引数なし）。</td></tr>
-        <tr><td><code>ALL +N</code><br><code>ALL -N</code><br><code>ALL N</code><br><code>ALL dis</code></td><td>所持中のキャラだけに適用。<code>+N</code>＝レベル+N、<code>-N</code>＝レベル-N、<code>N</code>＝レベルを N に設定（1〜75）、<code>dis</code>＝修練（限界突破）クリア。指定は半角スペース区切りで順不同（組み合わせ可）。例: <code>ALL +5</code> / <code>ALL 30</code> / <code>ALL +5 dis</code></td></tr>
+        <tr><td><code>ALL +N</code><br><code>ALL -N</code><br><code>ALL N</code><br><code>ALL dis</code><br><code>ALL -dis</code></td><td>所持中のキャラだけに適用。<code>+N</code>＝レベル+N、<code>-N</code>＝レベル-N、<code>N</code>＝レベルを N に設定（1〜75）、<code>dis</code>＝修練（限界突破）クリア、<code>-dis</code>＝修練クリアと進化を解除（レベルは変更しない）。指定は半角スペース区切りで順不同（組み合わせ可）。<code>dis</code> と <code>-dis</code> を同時に書いた場合は後勝ち。例: <code>ALL +5</code> / <code>ALL 30</code> / <code>ALL +5 dis</code> / <code>ALL -dis</code> / <code>ALL 10 -dis</code></td></tr>
+        <tr><td><code>unc キャラ名 [キャラ名…]</code></td><td>そのキャラを未取得に戻し、育成・物語記録もリセット（所持リストから除去・編成から離脱・レベルを Lv1 に・修練クリア／進化／修練ミニストーリー記録／スキン選択／NEW バッジを削除）。複数指定はスペース・全角スペース・読点（<code>、</code>／<code>,</code>）区切り、大文字小文字不問。<strong>主人公カイト（<code>s1</code>）は対象外</strong>（スキップして結果に表示）。引退キャラ（<code>n9</code>・<code>n13</code>）や不明な名前もスキップして結果に一覧表示。編成が0人になる場合はカイト（<code>s1</code>）を残す。例: <code>unc フリーレン</code> / <code>unc フリーレン、フェルン</code></td></tr>
         <tr><td><code>chN</code></td><td>例: <code>ch13</code> / <code>ch99</code>。Chapter 1〜N をクリア済みにして、そこまでのストーリー加入キャラを追加（N は 1〜32 に丸め、0 以下は無効）。<code>ch 13</code> のように空白可、大文字小文字不問。</td></tr>
         <tr><td><code>dev</code></td><td>原作名表示 ↔ 通常名表示を切り替え（再入力で反転）。トップページの Commands リンクも dev 中だけ表示。大文字小文字不問。</td></tr>
         <tr><td>数字のみ（例: <code>30</code>）</td><td>先頭キャラ（カイト）のレベルを指定値に変更（1〜75）。</td></tr>
@@ -66,13 +67,22 @@
 
   <h2>2. キャラ名コマンド</h2>
   <h3>Settings の「コード入力」</h3>
-  <p><code>キャラ名 [+N|-N|N] [dis]</code> — そのキャラを取得（未所持なら追加）し、レベル・修練を指定。指定は半角スペース区切りで順不同、大文字小文字不問。</p>
+  <p><code>キャラ名 [+N|-N|N] [dis|-dis]</code> — そのキャラを取得（未所持なら追加）し、レベル・修練を指定。指定は半角スペース区切りで順不同、大文字小文字不問。</p>
   <ul>
     <li><code>+N</code> / <code>-N</code>：現在のレベルから増減（1〜75）</li>
     <li><code>N</code>：レベルを N に設定（1〜75）</li>
     <li><code>dis</code>：修練（限界突破）クリア</li>
+    <li><code>-dis</code>：修練クリアと進化を解除（レベル指定なしならレベルは変更しない。<code>キャラ名 10 -dis</code> のようにレベル変更と組み合わせ可）。<code>dis</code> と <code>-dis</code> を同時に書いた場合は後勝ち</li>
   </ul>
-  <p>例: <code>モルガナ +6 dis</code> / <code>カイト 30</code> / <code>フリーレン +3</code></p>
+  <p>例: <code>モルガナ +6 dis</code> / <code>カイト 30</code> / <code>フリーレン +3</code> / <code>フリーレン -dis</code> / <code>フリーレン 10 -dis</code> / <code>フリーレン -dis 10</code></p>
+  <h3>未取得に戻す <code>unc</code></h3>
+  <p><code>unc キャラ名 [キャラ名…]</code> — 指定キャラを未取得に戻し、レベル（Lv1）・修練クリア・進化・修練ミニストーリー記録・スキン選択・NEW バッジもリセットします（所持リストから除去、編成に入っていれば離脱）。複数指定はスペース・全角スペース・読点区切り、大文字小文字不問。</p>
+  <ul>
+    <li>主人公カイト（<code>s1</code>）は対象外（スキップして結果モーダルに表示）</li>
+    <li>引退キャラ（<code>n9</code>・<code>n13</code>）や不明な名前もスキップして結果モーダルに一覧表示</li>
+    <li>編成から外した結果0人になる場合はカイト（<code>s1</code>）を残す</li>
+  </ul>
+  <p>例: <code>unc フリーレン</code> / <code>unc フリーレン、フェルン</code> / <code>unc フリーレン　フェルン</code></p>
   <p class="note">空白なしで名前の直後に数字を続ける <code>キャラ名30</code> の形も可。キャラ名は通常名・原作名どちらでも指定可。</p>
 
   <h3>図鑑の名前変更欄</h3>
@@ -147,7 +157,8 @@
   <h3>便利コマンド早見</h3>
   <ul>
     <li><code>ALL</code>：全キャラクターを取得（引数なし）</li>
-    <li><code>ALL +N</code> / <code>ALL -N</code> / <code>ALL N</code> / <code>ALL dis</code>：所持中のキャラだけに適用（例: <code>ALL +5</code> / <code>ALL 30</code> / <code>ALL +5 dis</code>）</li>
+    <li><code>ALL +N</code> / <code>ALL -N</code> / <code>ALL N</code> / <code>ALL dis</code> / <code>ALL -dis</code>：所持中のキャラだけに適用（例: <code>ALL +5</code> / <code>ALL 30</code> / <code>ALL +5 dis</code> / <code>ALL -dis</code> / <code>ALL 10 -dis</code>）</li>
+    <li><code>unc キャラ名 [キャラ名…]</code>：未取得に戻す＋レベル・修練・進化・物語記録をリセット（カイト <code>s1</code> は除外。例: <code>unc フリーレン</code> / <code>unc フリーレン、フェルン</code>）</li>
     <li><code>chN</code>（例: <code>ch13</code> / <code>ch99</code>）：Chapter 1〜N をクリア済みにして、そこまでの加入キャラを追加</li>
     <li><code>dev</code>：原作名表示 ↔ 通常名表示の切り替え</li>
     <li>数字のみ（例: <code>30</code>）：先頭キャラ（カイト）のレベルを指定値に（1〜75）</li>
@@ -311,7 +322,7 @@
   <p class="note">※ f36 は物語（Ch23〜）で「アルノ」と名乗りますが、キャラ名データは「名なしの射手」のままです。コマンドは <code>名なしの射手</code> または <code>f36</code> を入力してください（<code>アルノ</code> では反応しません）。</p>
 
   <footer>
-    このページは dev モードのときだけトップページに表示されるコマンドリファレンスです。内容は v1.047.614283 の実装（applyCode / CODE_GRANTS / charByAnyName / updateCharField）と DEFAULT_PARTY・DEV_PAIRS・RETIRED_IDS の実データを元にまとめています。
+    このページは dev モードのときだけトップページに表示されるコマンドリファレンスです。内容は v1.047.614283 の実装（applyCode / CODE_GRANTS / charByAnyName / updateCharField）と DEFAULT_PARTY・DEV_PAIRS・RETIRED_IDS の実データを元にまとめています（v1.101 で <code>-dis</code> と <code>unc</code> を追記）。
   </footer>
 </main>
 <script>

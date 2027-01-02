@@ -1081,7 +1081,7 @@
         </div>
         <div class="hidden">
         </div>
-        <!-- 1.074 (Pickleが修正): Commands リンク（#commands-link）は常時非表示（1.012 の devモード限定表示を廃止。要素と commands.html は残す） -->
+        <!-- 1.101 (Pickleが修正): Commands リンク（#commands-link）は dev モード（state.devNames === true）の時だけ表示し、リリースモードでは非表示（1.074 の常時非表示を撤回）。要素と commands.html は残す -->
         <p class="mt-4 text-center"><a href="homepage.html" target="_blank" rel="noopener" class="font-cinzel text-[11px] tracking-[0.25em] text-sky-300/80 underline underline-offset-4 decoration-sky-300/40 hover:text-sky-200 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">official site</a><a id="commands-link" href="commands.html" target="_blank" rel="noopener" class="ml-3 hidden font-cinzel text-[11px] tracking-[0.25em] text-amber-200/85 underline underline-offset-4 decoration-amber-200/40 hover:text-amber-100 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">Commands</a></p>
         </div>
         <button onclick="startTutorial()" class="absolute z-20 top-3 left-4 px-3 py-1.5 rounded-lg bg-[#050410]/55 backdrop-blur-[2px] border border-emerald-400/60 text-emerald-200 font-cinzel font-bold text-[11px] tracking-[0.2em] transition duration-150 hover:brightness-125 active:scale-[0.97]" data-i18n="h0081">チュートリアル</button>
@@ -5520,10 +5520,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.100.688837（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.101.734926（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.100.688837';
+        const _I18N_VERSION = '1.101.734926';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5653,7 +5653,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.100.688837';
+        const GAME_VERSION = '1.101.734926';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5662,7 +5662,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1100; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1101; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -5773,7 +5773,7 @@ const SE_AUDIO = {
             } catch (e) {}
             // 1.011 (Pickleが修正): 既存セーブの読込失敗（上書き保護中）なら本編・タイトル操作に入らずエラーオーバーレイで止める（初回起動・正常読込では何もしない）
             try { showSaveErrorOverlayIfNeeded(); } catch (e) {}
-            try { refreshCommandsLink(); } catch (e) {} // 1.012 (Pickleが修正): devモード時だけ Commands リンクを表示
+            try { refreshCommandsLink(); } catch (e) {} // 1.101 (Pickleが修正): devモード時だけ Commands リンクを表示（リリース時は非表示）
         }
 
         function normalizeRosterJobs() {
@@ -14660,7 +14660,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.100.688837')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.101.734926')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -25973,15 +25973,19 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             ["鋼鎧の突進", "鎧の突進"],
         ];
         function devCharName(id) { const c = DEFAULT_PARTY.find(x => x.id === id); return c ? c.name : ''; }
-        // 【契約】refreshCommandsLink()
-        // 役割：トップページの「Commands」リンク（#commands-link）を常時非表示に保つ共通口（1.074 (Pickleが修正): dev/release に関わらず非表示。要素と commands.html は残す）。
-        // 入力：なし（state は参照しない）。約束：必ず hidden クラスを付ける（dev モードでも外さない）。要素が無ければ何もしない（例外を出さない）。
-        // 呼び出し元：applyDevNames（loadPartyFromStorage / applyModeQuery / toggleDevNames の全切替経路）・initGame 末尾。
-        // 1.012 (Pickleが修正): Commands リンクの表示同期（1.074 で常時非表示へ変更）
+        // 【契約】isDevMode() / refreshCommandsLink()
+        // 役割：dev モード（state.devNames === true）かどうかを返し、トップページの「Commands」リンク（#commands-link）を dev モード時だけ表示する共通口（1.101 (Pickleが修正): 1.074 の常時非表示を撤回し、dev モード限定表示に戻した。リリースモードでは hidden のまま。要素と commands.html は残す）。
+        // 入力：なし（state.devNames を参照）。約束：isDevMode() は state が無くても例外を出さない。refreshCommandsLink() は dev モードで hidden を外し、リリースモードで hidden を付ける。要素が無ければ何もしない（例外を出さない）。
+        // 呼び出し元：applyDevNames（loadPartyFromStorage / applyModeQuery / toggleDevNames の全切替経路）・initGame 末尾・toggleDevNames。
+        // 1.012 (Pickleが修正): Commands リンクの表示同期（1.074 で常時非表示へ変更 → 1.101 で dev モード限定表示へ戻した）
+        function isDevMode() {
+            return !!(typeof state !== 'undefined' && state && state.devNames === true);
+        }
         function refreshCommandsLink() {
             const el = document.getElementById('commands-link');
             if (!el) return;
-            el.classList.add('hidden');
+            if (isDevMode()) el.classList.remove('hidden');
+            else el.classList.add('hidden');
         }
         // 【契約】applyDevNames(on)
         // 役割：名前モード切替の共通口。DEV_PAIRS（改名⇔原作名）の完全一致置換で、素キャラ・図鑑・技・装備・ステージ・モブ・エスパー・tk文言（I18N_STR）の表示文字列を一括で切り替える。
@@ -26003,7 +26007,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
             walk(X_MOBS);
             walk(ESPER_INFO);
             walk(I18N_STR);
-            refreshCommandsLink(); // 1.074 (Pickleが修正): Commands リンクは常時非表示（refreshCommandsLink が必ず hidden を付ける）
+            refreshCommandsLink(); // 1.101 (Pickleが修正): dev モード時だけ Commands リンクを表示（リリース時は hidden）
         }
         /* 【契約】applyModeQuery()
            役割：URLクエリの ?release / ?dev で名前モード（dev＝原作名／release＝広告枠＋[release] 表示。1.074 (Pickleが修正): 表示名はどちらのモードでも常に実名（原作名））を指定する。
@@ -26045,11 +26049,12 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
         // 開発者用デバッグ（隠し）：Settingsコード「ALL」で全キャラを演出なしでまとめて取得する（テストプレイ用）。
         // 取得演出（playSummonSequence）は呼ばず、所持リストへの追加とセーブ、結果モーダルだけを行う。カイトの名前は変わらない。
         // 0.999 Pickleが修正: 引数なし ALL = 全キャラ取得／引数あり（+N|-N|N|dis）= 所持中キャラのみ対象
-        function debugGrantAllChars(lvDelta = 0, grantDis = false, lvSet = null) {
+        // 1.101 (Pickleが修正): revokeDis（-dis）＝所持中キャラ全員の disciplineCleared と evolved を削除（レベルは変更しない）
+        function debugGrantAllChars(lvDelta = 0, grantDis = false, lvSet = null, revokeDis = false) {
             if (!state.levels) state.levels = {};
             if (!state.disciplineCleared) state.disciplineCleared = {};
             if (!state.evolved) state.evolved = {};
-            const hasArgs = (lvDelta !== 0 || lvSet !== null || grantDis);
+            const hasArgs = (lvDelta !== 0 || lvSet !== null || grantDis || revokeDis);
             const parts = [];
             if (!hasArgs) {
                 const before = state.ownedIds.length;
@@ -26060,6 +26065,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
                 const targets = DEFAULT_PARTY.filter(c => state.ownedIds.includes(c.id) && !RETIRED_IDS.includes(c.id)); // 1.047 (Pickleが修正): 引退IDは対象外
                 targets.forEach(c => {
                     if (grantDis) state.disciplineCleared[c.id] = true;
+                    if (revokeDis) { delete state.disciplineCleared[c.id]; delete state.evolved[c.id]; } // 1.101 (Pickleが修正): 修練クリア・進化を解除
                     if (lvSet !== null) {
                         state.levels[c.id] = lvSet;
                     } else if (lvDelta !== 0) {
@@ -26075,6 +26081,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
                 if (lvSet !== null) parts.push(`Lv ${lvSet} に設定`);
                 else if (lvDelta !== 0) parts.push(`Lv ${lvDelta > 0 ? '+' + lvDelta : lvDelta}（1〜75）`);
                 if (grantDis) parts.push('修練（限界突破）クリア済');
+                if (revokeDis) parts.push('修練クリア・進化を解除しました'); // 1.101 (Pickleが修正)
             }
             savePartyToStorage();
             try { renderAll(); } catch (e) {}
@@ -26102,6 +26109,72 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
                 return true;
             } catch (e) { return false; }
         }
+        // 開発者用デバッグ（隠し・1.101 Pickleが修正）：Settingsコード「unc キャラ名 [キャラ名…]」
+        // 役割：指定キャラを未取得に戻し、そのキャラの育成・物語記録（levels / disciplineCleared / evolved / discStoryClear / charSkins / newIds）と編成（partyIds）をリセットする。
+        // 入力：names＝キャラ名・原作名・ID・別名の配列（1件以上。全角スペース・読点区切りは applyCode 側で分割済み）。
+        // 約束：主人公カイト（s1）は対象外（スキップして結果に明記）。RETIRED_IDS と不明な名前もスキップして一覧表示。
+        //       編成から外した結果 partyIds が0人になる場合は s1（カイト）を残して壊れないようにする。
+        //       他キャラの設定・共通データ（clearedChapters / interludeSeen / seenEnemies / スキンパック等）は絶対に変更しない。
+        //       savePartyToStorage() で保存し、renderAll() を更新。乱数を消費しない。
+        // 呼び出し元：applyCode（unc）。
+        function debugUnlearnChars(names) {
+            const list = Array.isArray(names) ? names.slice() : [];
+            const resetNames = [], skipHero = [], skipRetired = [], skipUnknown = [];
+            const resetIds = [];
+            if (!Array.isArray(state.ownedIds)) state.ownedIds = [];
+            if (!Array.isArray(state.partyIds)) state.partyIds = [];
+            if (!state.levels) state.levels = {};
+            if (!state.disciplineCleared) state.disciplineCleared = {};
+            if (!state.evolved) state.evolved = {};
+            if (!state.discStoryClear) state.discStoryClear = {};
+            if (!state.charSkins) state.charSkins = {};
+            if (!Array.isArray(state.newIds)) state.newIds = [];
+            const resolve = (raw) => {
+                const name = String(raw || '').trim();
+                if (!name) return null;
+                const codeId = CODE_GRANTS[name] || CODE_GRANTS[name.toLowerCase()];
+                let ch = codeId ? DEFAULT_PARTY.find(c => c.id === codeId) : null;
+                if (!ch) ch = charByAnyName(name);
+                if (!ch) { const low = name.toLowerCase(); ch = DEFAULT_PARTY.find(c => String(c.id).toLowerCase() === low) || null; }
+                return ch;
+            };
+            list.forEach(raw => {
+                const name = String(raw || '').trim();
+                if (!name) return;
+                const ch = resolve(name);
+                if (!ch) { skipUnknown.push(name); return; }
+                if (ch.id === 's1') { skipHero.push('カイト（s1）'); return; }
+                if (RETIRED_IDS.includes(ch.id)) { skipRetired.push(`${name}（${ch.id}）`); return; }
+                if (resetIds.includes(ch.id)) return; // 同じキャラの重複指定は1回にする
+                resetIds.push(ch.id);
+                resetNames.push(`${ch.name}（${ch.id}）`);
+                state.ownedIds = state.ownedIds.filter(id => id !== ch.id);
+                state.partyIds = state.partyIds.filter(id => id !== ch.id);
+                delete state.levels[ch.id];
+                delete state.disciplineCleared[ch.id];
+                delete state.evolved[ch.id];
+                delete state.discStoryClear[ch.id];
+                delete state.charSkins[ch.id];
+                state.newIds = state.newIds.filter(id => id !== ch.id);
+                if (state.rosterFocusId === ch.id) state.rosterFocusId = 's1';
+            });
+            // 1.101 (Pickleが修正): 編成が0人になったら主人公カイト（s1）を残して壊れないようにする
+            if (state.partyIds.filter(id => state.ownedIds.includes(id)).length === 0) {
+                if (!state.ownedIds.includes('s1')) state.ownedIds.push('s1');
+                state.partyIds = ['s1'];
+                if (state.rosterFocusId !== 's1' && !state.ownedIds.includes(state.rosterFocusId)) state.rosterFocusId = 's1';
+            }
+            savePartyToStorage();
+            try { renderAll(); } catch (e) {}
+            const parts = [];
+            parts.push(resetNames.length ? `未取得に戻してリセット：${resetNames.join('、')}` : '未取得に戻したキャラはいません');
+            if (skipHero.length) parts.push(`スキップ（主人公・対象外）：${skipHero.join('、')}`);
+            if (skipRetired.length) parts.push(`スキップ（封印キャラ）：${skipRetired.join('、')}`);
+            if (skipUnknown.length) parts.push(`スキップ（不明な名前）：${skipUnknown.join('、')}`);
+            showCodeResultModal('未取得に戻す（リセット）', parts.join(' ／ '));
+            return 'unc:' + (resetIds.length ? resetIds.join(',') : 'none');
+        }
+
         // 開発者用デバッグ（隠し・救済）：Settingsコード「chN」（1.011 Pickleが修正）
         // 役割：Chapter 1〜N をクリア済み開放し、そこまでのストーリー加入キャラ（CHAPTER_JOIN_IDS）をまとめて所持へ追加する。
         //       データ消失・進行不能時の救済用（強制編成・レベル変更・修練/進化フラグ変更はしない）。
@@ -27936,9 +28009,10 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
         //       「リセット」/「reset」、「dev」、「ALL」（全キャラ取得）、隠しキャラ解放コード表 CODE_GRANTS、
         //       実在キャラの正式名（そのキャラ解放。スキン適用中も元名・スキン名の両方で解決）、パズルコード、数字（カイトのレベル指定）、
         //       「キャラ名＋数字」（そのキャラのレベル指定）、救済「chN」（Chapter 1〜N の開放＋加入キャラ追加。大文字小文字不問）。
-        // 入力：raw＝入力文字列（前後空白可、reset/dev/ALL/tanaka/johnnyは大文字小文字不問）。
+        //       1.101 (Pickleが修正): 「ALL / キャラ名」の -dis（修練クリア・進化の解除）と「unc キャラ名 [キャラ名…]」（未取得に戻す＋育成・物語記録リセット）を追加。
+        // 入力：raw＝入力文字列（前後空白可、reset/dev/ALL/unc/tanaka/johnnyは大文字小文字不問）。
         // 約束：改名欄では一切発動しない（改名は通常の名前変更のみ）。カイトの表示名は変えない。
-        //       戻り値は 'skin:<pack>:on|off' / 'reset' / 'dev' / 'all' / 'grant:<id>' / 'puzzle' /
+        //       戻り値は 'skin:<pack>:on|off' / 'reset' / 'dev' / 'all' / 'unc:<ids>' / 'unc:invalid' / 'grant:<id>' / 'puzzle' /
         //       'level:<id>:<lv>' / 'chapter:<N>' / 'chapter:invalid' / 'invalid' / 'empty'。
         // 呼び出し元：applyCodeFromSettings（Settingsの適用ボタン・Enterキー）
         const CODE_GRANTS = {
@@ -27973,17 +28047,19 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
             if (code === 'リセット' || code.toLowerCase() === 'reset') { confirmDataReset(); return 'reset'; }
             if (code.toLowerCase() === 'dev') { toggleDevNames(); return 'dev'; }
             // 0.999 Pickleが修正: ALL [+N|-N|N] [dis]（順不同・大文字小文字不問）
+            // 1.101 (Pickleが修正): ALL [-dis] を追加（所持キャラ全員の disciplineCleared と evolved を削除。レベルは変更しない）。dis と -dis が同時指定なら後勝ち。
             if (/^all(?:\s+.*)?$/i.test(code)) {
                 const rest = code.slice(3).trim();
                 const tokens = rest ? rest.split(/\s+/) : [];
-                let lvDelta = 0, lvSet = null, grantDis = false, valid = true;
+                let lvDelta = 0, lvSet = null, grantDis = false, revokeDis = false, valid = true;
                 for (const tok of tokens) {
                     if (/^[+-]\d+$/.test(tok)) { lvDelta = parseInt(tok, 10); lvSet = null; }
                     else if (/^\d+$/.test(tok)) { lvSet = Math.max(1, Math.min(75, parseInt(tok, 10))); lvDelta = 0; }
-                    else if (tok.toLowerCase() === 'dis') grantDis = true;
+                    else if (tok.toLowerCase() === 'dis') { grantDis = true; revokeDis = false; } // 1.101: 後勝ち
+                    else if (tok.toLowerCase() === '-dis') { revokeDis = true; grantDis = false; } // 1.101: 後勝ち
                     else { valid = false; break; }
                 }
-                if (valid) { debugGrantAllChars(lvDelta, grantDis, lvSet); return 'all'; }
+                if (valid) { debugGrantAllChars(lvDelta, grantDis, lvSet, revokeDis); return 'all'; }
             }
             // 1.011 (Pickleが修正): 救済コマンド chN（例: ch13 / ch99 / CH 5）。Chapter 1〜N を開放し、そこまでの加入キャラを追加
             const chMatch = code.match(/^ch\s*(\d+)$/i);
@@ -27995,24 +28071,33 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                 }
                 return debugUnlockChapters(chNum);
             }
+            // 1.101 (Pickleが修正): unc キャラ名 [キャラ名…]（未取得に戻す＋育成・物語記録もリセット。大文字小文字不問・全角スペース／読点区切り可）
+            if (/^unc(?:[\s\u3000]|$)/i.test(code)) {
+                const uncRest = code.slice(3).trim();
+                const uncNames = uncRest ? uncRest.split(/[\s\u3000、，,]+/).filter(Boolean) : [];
+                if (!uncNames.length) { showCodeResultModal('未取得に戻す', 'キャラ名を指定してください（例: unc フリーレン / unc フリーレン、フェルン）'); return 'unc:invalid'; }
+                return debugUnlearnChars(uncNames);
+            }
             if (['とくれせんたぼーび', 'とくせれんたぼーび'].includes(code)) { openPuzzle(); return 'puzzle'; }
             const grantId = CODE_GRANTS[code] || CODE_GRANTS[code.toLowerCase()];
             if (grantId) { if (RETIRED_IDS.includes(grantId)) return 'invalid'; grantHiddenChar(grantId); return 'grant:' + grantId; }
             const found = charByAnyName(code); const nameTarget = found && found.id !== 's1' ? found : null;
             if (nameTarget) { if (RETIRED_IDS.includes(nameTarget.id)) return 'invalid'; grantHiddenChar(nameTarget.id); return 'grant:' + nameTarget.id; }
             // 1.000 Pickleが修正: キャラ名 [+N|-N|N] [dis]（順不同・大文字小文字不問）に対応
+            // 1.101 (Pickleが修正): -dis（修練クリア・進化を解除。レベルは指定しなければ不変）を追加。dis と -dis が同時指定なら後勝ち。
             const tokParts = code.split(/\s+/);
             if (tokParts.length >= 2) {
                 const nameTok = tokParts[0];
                 const gId = CODE_GRANTS[nameTok] || CODE_GRANTS[nameTok.toLowerCase()];
                 const chTarget = gId ? DEFAULT_PARTY.find(c => c.id === gId) : charByAnyName(nameTok);
                 if (chTarget && !RETIRED_IDS.includes(chTarget.id)) {
-                    let lvDelta = 0, lvSet = null, grantDis = false, ok = true;
+                    let lvDelta = 0, lvSet = null, grantDis = false, revokeDis = false, ok = true;
                     for (let i = 1; i < tokParts.length; i++) {
                         const t = tokParts[i];
                         if (/^[+-]\d+$/.test(t)) { lvDelta = parseInt(t, 10); lvSet = null; }
                         else if (/^\d+$/.test(t)) { lvSet = Math.max(1, Math.min(75, parseInt(t, 10))); lvDelta = 0; }
-                        else if (t.toLowerCase() === 'dis') grantDis = true;
+                        else if (t.toLowerCase() === 'dis') { grantDis = true; revokeDis = false; } // 1.101: 後勝ち
+                        else if (t.toLowerCase() === '-dis') { revokeDis = true; grantDis = false; } // 1.101: 後勝ち
                         else { ok = false; break; }
                     }
                     if (ok) {
@@ -28021,6 +28106,7 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                         if (!state.disciplineCleared) state.disciplineCleared = {};
                         if (!state.evolved) state.evolved = {};
                         if (grantDis) state.disciplineCleared[chTarget.id] = true;
+                        if (revokeDis) { delete state.disciplineCleared[chTarget.id]; delete state.evolved[chTarget.id]; } // 1.101 (Pickleが修正): 修練クリア・進化を解除
                         const before = getLevel(chTarget.id);
                         let after = before;
                         if (lvSet !== null) after = lvSet;
@@ -28033,11 +28119,16 @@ const DOT_ART = {'f35':{full:'assets/7c3df6d0fe1b2214.webp',icon:'assets/17d318a
                         savePartyToStorage();
                         try { renderAll(); } catch (e) {}
                         if (lvSet !== null || lvDelta !== 0) {
-                            playSummonSequence(chTarget, { type: 'levelup', before: effectiveLevelOf(chTarget.id, before), after: effectiveLevelOf(chTarget.id) });
+                            const seq = playSummonSequence(chTarget, { type: 'levelup', before: effectiveLevelOf(chTarget.id, before), after: effectiveLevelOf(chTarget.id) });
+                            if (revokeDis) {
+                                // 1.101 (Pickleが修正): レベル変更と同時の -dis でも解除結果をモーダルで知らせる（演出の後に出す）
+                                const showRevoke = () => { try { showCodeResultModal(tk('s1100'), `${chTarget.name}：Lv ${after} ／ 修練クリア・進化を解除しました`); } catch (e) {} };
+                                if (seq && typeof seq.then === 'function') seq.then(showRevoke, showRevoke); else showRevoke();
+                            }
                         } else {
                             const modal = document.getElementById('overlay-modal');
                             document.getElementById('modal-title').textContent = tk('s1100');
-                            document.getElementById('modal-desc').textContent = `${chTarget.name}：${grantDis ? '修練（限界突破）クリア済' : '更新済'}`;
+                            document.getElementById('modal-desc').textContent = `${chTarget.name}：${revokeDis ? '修練クリア・進化を解除しました' : (grantDis ? '修練（限界突破）クリア済' : '更新済')}`;
                             document.getElementById('modal-choices').innerHTML = `<button onclick="document.getElementById('overlay-modal').classList.add('hidden')" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg border border-slate-600">${tk('h0175')}</button>`;
                             modal.classList.remove('hidden');
                         }

@@ -1,6 +1,7 @@
+// 1.101 (Pickleが修正): dev モード時だけ Commands リンク（#commands-link）を再表示／-dis（修練クリア・進化の解除）／unc（未取得＋育成・物語記録リセット）／commands.html 同期。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
 // 1.100 (Pickleが修正): リエル(f1)幻獣召喚の攻撃力倍率を ×2 → ×4.0 に引き上げ（atk85: 通常4種 510＝ホーク f8 期待値508基準、光幻獣 680）。対象は freeUnitsAct の f1 分岐の power のみ・他は不変。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
-const CACHE = 'terra-tactics-ex-1.100.688837';
-const BUILD_NO = 1100;
+const CACHE = 'terra-tactics-ex-1.101.734926';
+const BUILD_NO = 1101;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
