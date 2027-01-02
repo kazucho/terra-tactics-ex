@@ -1,6 +1,6 @@
-// 1.096 (Pickleが修正): Ch31 W4古竜戦をATK1500→420＋味方ダメージ90%カット（通常攻撃・スキル共通・浮動表示は実減分）に再調整し、救出演出をentry→slash1(横一閃/-4999/HP5000)→slash2(縦一閃＋十字白閃光/-5000/HP0両断)の2連撃へ分割（代替ムサシ・コジロウはslash1_alt/slash2_alt）。エルンの初帰還をCh31 W4に統一（Ch23/24の先行帰還・Ch31 W1〜W3のf37発言・interlude_arno・f36修練3話を整合、小説S3/S4同期）。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
-const CACHE = 'terra-tactics-ex-1.096.416832';
-const BUILD_NO = 1096;
+// 1.097 (Pickleが修正): Ch31 表記・誤字修正3点 — 古竜 s9804「ココヨリ先へ入れる」→「入レヌ」、エルン s9838・s9853 の外側カギ括弧を除去（小説S4の同文もココヨリ同期）。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
+const CACHE = 'terra-tactics-ex-1.097.725604';
+const BUILD_NO = 1097;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
