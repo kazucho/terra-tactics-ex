@@ -3086,12 +3086,12 @@ celes: {
             flame_thrust: { name: '縦1列・紅蓮突貫', type: 'damage', mult: 1.6, desc: '自分と同じ縦1列すべてを紅蓮の槍で貫く', getCells: (ux, uy) => { const arr = []; for (let y = 0; y < ROWS; y++) if (y !== uy) arr.push({x: ux, y}); return arr; } },
             parasol_blind: { name: 'パラソル・フラッシュ', type: 'damage', mult: 0.0, desc: '気ままに歩き、パラソルを回して菱形範囲の敵を眩ませる（発動率80%・暗闇70%で1ターン・攻撃低下・防御低下）', getCells: (ux, uy) => [[0,-2],[-1,-1],[0,-1],[1,-1],[-2,0],[-1,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
             bear_float_bounce: { name: 'クマ浮輪バウンド', type: 'damage', mult: 1.2, charmRate: 0.3, desc: '気ままに歩き、クマの浮輪を投げて敵を跳ね回らせる（2体まで跳ね、呪いを付与・30%で魅了）', getCells: (ux, uy) => [[0,-3],[-1,-2],[0,-2],[1,-2],[-2,-1],[-1,-1],[0,-1],[1,-1],[2,-1],[-3,0],[-2,0],[-1,0],[1,0],[2,0],[3,0],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2],[0,3]].map(([dx, dy]) => ({ x: ux + dx, y: uy + dy })).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS) },
-            leia_coin: { name: 'コイン・カスケード', type: 'damage', mult: 0.5, hits: 3, desc: '十字3マスにコインを3連続で投げつける', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 3; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            phara_blade: { name: '双刃の円舞', type: 'damage', mult: 0.65, hits: 4, desc: '十字1マスを双剣で4連続で斬る', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            mika_claw: { name: '獣爪連撃', type: 'damage', mult: 0.7, hits: 3, desc: '十字1マスを爪で3連続攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            garie_ice: { name: '氷結の舞', type: 'damage', mult: 1.4, freezeChance: 0.5, desc: '周囲8マスに踊る氷魔法を放ち、命中した敵を50%の確率で凍結させる', getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; arr.push({ x: ux + dx, y: uy + dy }); } return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            cagliostro_alchemy: { name: '黄金の錬成', type: 'damage', mult: 1.5, desc: '十字3マスに錬金の炎を放つ', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 3; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
-            prelati_hammer: { name: '錬金ハンマー・粉砕', type: 'damage', mult: 1.6, desc: '周囲8マスを錬金ハンマーで打ち砕く', getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
+            leia_coin: { name: 'コイン・カスケード', type: 'damage', mult: 0.5, hits: 3, desc: '十字3マスにコインを3連続で投げつける', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 3; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } }, // 1.102 (Pickleが修正): 放浪者(f20)はこの getCells（十字3マス）・mult 0.5・hits 3（3連）をそのまま使う
+            phara_blade: { name: '双刃の円舞', type: 'damage', mult: 0.29, hits: 4, desc: '十字1マスを双剣で4連続で斬る', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } }, // 1.102 (Pickleが修正): mult 0.65→0.29（1.099決定の放浪者実倍率 0.29×4＝1.16・推定521に同期）。放浪者(f21)はこの getCells（十字1マス）・mult・hits をそのまま使う。EXTRA敵版(f21・p:'cross')は enemy.pattern 側の攻撃で SKILL_PATTERNS を使わないため影響なし
+            mika_claw: { name: '獣爪連撃', type: 'damage', mult: 0.41, hits: 3, desc: '十字1マスを爪で3連続攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } }, // 1.102 (Pickleが修正): mult 0.7→0.41（1.099決定の放浪者実倍率 0.41×3＝1.23・推定519に同期）。放浪者(f22)はこの getCells（十字1マス）・mult・hits をそのまま使う。EXTRA敵版(f22・p:'around')は enemy.pattern 側の攻撃で SKILL_PATTERNS を使わないため影響なし
+            garie_ice: { name: '氷結の舞', type: 'damage', mult: 1.4, freezeChance: 0.5, desc: '周囲8マスに踊る氷魔法を放ち、命中した敵を50%の確率で凍結させる', getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx === 0 && dy === 0) continue; arr.push({ x: ux + dx, y: uy + dy }); } return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } }, // 1.102 (Pickleが修正): 放浪者(f23)はこの getCells（斜め含む周囲8マス）・mult 1.4・freezeChance 0.5 をそのまま使う
+            cagliostro_alchemy: { name: '黄金の錬成', type: 'damage', mult: 1.5, desc: '十字3マスに錬金の炎を放つ', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 3; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } }, // 1.102 (Pickleが修正): 放浪者(f24)はこの getCells（斜めなし十字3マス）・mult 1.5 をそのまま使い、範囲内の敵全員に同時ヒット
+            prelati_hammer: { name: '錬金ハンマー・粉砕', type: 'damage', mult: 1.6, desc: '周囲8マスを錬金ハンマーで打ち砕く', getCells: (ux, uy) => { const arr = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) arr.push({ x: ux + dx, y: uy + dy }); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } }, // 1.102 (Pickleが修正): 放浪者(f25)はこの getCells（自分含む周囲3×3＝斜め含む8マス）・mult 1.6 をそのまま使い、範囲内の敵全員に同時ヒット
             curse_cross_s: { name: 'ちいさな魂縛り', type: 'damage', mult: 1.1, hits: 3, desc: '十字1マスを3連続で攻撃', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 1; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             flask_cross: { name: '爆裂フラスコ', type: 'bomb', mult: 3.0, splashMult: 1.0, bombKnockback: true, desc: '十字2マスの敵に時限ボムを設置（次の攻撃フェイズに爆発し、周囲の敵にも爆風ダメージ。爆発に当たった敵はランダムな方向へ吹き飛ぶ）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
             water_splash: { name: 'シロの水しぶき', type: 'bomb', mult: 1.6, desc: '気ままに2マス歩き、射程3以内の敵に水しぶきを浴びせる（飛沫は周りの敵にも広がる）', getCells: (ux, uy) => { const arr = [{x: ux, y: uy}]; for (let d = 1; d <= 2; d++) arr.push({x: ux + d, y: uy}, {x: ux - d, y: uy}, {x: ux, y: uy + d}, {x: ux, y: uy - d}); return arr.filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS); } },
@@ -5520,10 +5520,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.101.734926（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.102.618407（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.101.734926';
+        const _I18N_VERSION = '1.102.618407';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5653,7 +5653,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.101.734926';
+        const GAME_VERSION = '1.102.618407';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5662,7 +5662,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1101; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1102; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8985,12 +8985,12 @@ const SE_AUDIO = {
             f17: { steps: 0, range: 0, mult: 0 },    // 水着セラ 回復役（攻撃損失なし）
             f18: { steps: 2, range: 2, mult: 0.3 },
             f19: { steps: 2, range: 3, mult: 1.6 },     // 水着ノワール バウンド×1.2＋跳ね×0.8（期待値）＋呪い・魅了30%     // 水着セシル 目眩まし＋攻防低下（デバフ価値換算）
-            f20: { steps: 2, range: 3, mult: 1.5 },  // レイア コイン0.5×3連
-            f21: { steps: 3, range: 1, mult: 1.16 },  // 1.099 (Pickleが修正): ファラ 双剣0.29×4連（132×1.16×3.4≒521）
-            f22: { steps: 3, range: 1, mult: 1.23 },  // 1.099 (Pickleが修正): ミカ 爪0.41×3連（124×1.23×3.4≒519）
-            f23: { steps: 2, range: 1, mult: 1.4 },  // ガリィ 氷結1.4（隣接余波は主対象分のみ近似）
-            f24: { steps: 2, range: 3, mult: 1.5 },  // カリオストロ 黄金の錬成1.5
-            f25: { steps: 2, range: 2, mult: 1.3 },  // プレラーティ 幻惑の錬金1.3
+            f20: { steps: 2, range: 3, mult: 1.5 },  // レイア コイン0.5×3連（1.102: 十字3マス・範囲内の敵全員に3連。1体あたりの期待値は0.5×3＝1.5のまま）
+            f21: { steps: 3, range: 1, mult: 1.16 },  // 1.099 (Pickleが修正): ファラ 双剣0.29×4連（132×1.16×3.4≒521）／1.102 (Pickleが修正): 十字1マス・範囲内の敵全員に4連、SKILL_PATTERNS.phara_blade.mult も0.29へ同期
+            f22: { steps: 3, range: 1, mult: 1.23 },  // 1.099 (Pickleが修正): ミカ 爪0.41×3連（124×1.23×3.4≒519）／1.102 (Pickleが修正): 十字1マス・範囲内の敵全員に3連、SKILL_PATTERNS.mika_claw.mult も0.41へ同期
+            f23: { steps: 2, range: 1, mult: 1.4 },  // ガリィ 氷結1.4（1.102: 斜め含む周囲8マス・範囲内の敵全員。50%凍結は期待値に含めない）
+            f24: { steps: 2, range: 3, mult: 1.5 },  // カリオストロ 黄金の錬成1.5（1.102: 斜めなし十字3マス・範囲内の敵全員）
+            f25: { steps: 2, range: 2, mult: 1.6 },  // 1.102 (Pickleが修正): プレラーティ 錬金ハンマー・粉砕1.6（周囲8マス・範囲内の敵全員。1.3→1.6で説明文と同期）
             n31: { steps: 3, range: 2, mult: 1.35 }  // レオナール 魂縛十字（1マスあけて攻撃、バインドは期待値に含めない）
         };
         let foeEvalParts = null;
@@ -14660,7 +14660,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.101.734926')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.102.618407')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -19331,7 +19331,8 @@ const SE_AUDIO = {
                     if (nearest.hp > 0 && followerDist(a, nearest) <= 1) {
                         const victims = living.filter(e => e.hp > 0 && (e === nearest || followerDist(nearest, e) <= 1));
                         await playFreeCutin(a, a.skillName);
-                        for (const v of victims) { if (v.hp > 0) await freeHit(a, v, 1.2, '大地砕き'); }
+                        // 1.102 (Pickleが修正): 範囲攻撃は同時ヒット（Promise.all）。1体ずつ順番待ちにせず、範囲内の生存敵全員へ同時に着弾させる
+                        await Promise.all(victims.filter(v => v.hp > 0).map(v => freeHit(a, v, 1.2, '大地砕き')));
                     }
                 } else if (baseId === 'f4') {
                     const adj = living.filter(e => followerDist(a, e) <= 1);
@@ -19503,7 +19504,8 @@ const SE_AUDIO = {
                         await freeCutinGate(a, a.skillName, 0.3);
                         await freeHit(a, t, 1.6, '打ち上げ花火');
                         const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(t, e) <= 1);
-                        for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 1.0, '爆風'); }
+                        // 1.102 (Pickleが修正): 爆風は同時ヒット（Promise.all）
+                        await Promise.all(splash.filter(v => v.hp > 0).map(v => freeHit(a, v, 1.0, '爆風')));
                     }
                 } else if (baseId === 'f11') {
                     const foes = living.filter(e => e.hp > 0);
@@ -19559,7 +19561,8 @@ const SE_AUDIO = {
                             }
                             await freeHit(a, t, oath ? 1.5 * 1.25 : 1.5, '天覇ダイブ');
                             const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(a, e) <= 1);
-                            for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 0.6, '着地の衝撃'); }
+                            // 1.102 (Pickleが修正): 着地の衝撃は同時ヒット（Promise.all）
+                            await Promise.all(splash.filter(v => v.hp > 0).map(v => freeHit(a, v, 0.6, '着地の衝撃')));
                         }
                     }
                 } else if (baseId === 'f12') {
@@ -19578,7 +19581,8 @@ const SE_AUDIO = {
                         await freeCutinGate(a, a.skillName, 0.3);
                         await freeHit(a, t, 1.6, 'シロの水しぶき');
                         const splash = living.filter(e => e.hp > 0 && e !== t && followerDist(t, e) <= 1);
-                        for (const v of splash) { if (v.hp > 0) await freeHit(a, v, 1.0, '飛沫'); }
+                        // 1.102 (Pickleが修正): 飛沫は同時ヒット（Promise.all）
+                        await Promise.all(splash.filter(v => v.hp > 0).map(v => freeHit(a, v, 1.0, '飛沫')));
                     }
                 } else if (baseId === 'f14') {
                     await freeWander(a, 2);
@@ -19704,15 +19708,37 @@ const SE_AUDIO = {
                         if (bounce19 && a.hp > 0) await freeHit(a, bounce19, 0.8, 'バウンド');
                     }
                 } else if (['f20', 'f21', 'f22', 'f23', 'f24', 'f25'].includes(baseId)) {
-                    // オートスコアラー／パヴァリア放浪者：最寄りの敵へ接近し、固有技で攻撃する（性能はスキル倍率に寄せる）
-                    const RP = { f20: { steps: 2, range: 3, mult: 0.5, hits: 3, splash: 0 }, f21: { steps: 3, range: 1, mult: 0.29, hits: 4, splash: 0 }, f22: { steps: 3, range: 1, mult: 0.41, hits: 3, splash: 0 }, f23: { steps: 2, range: 1, mult: 1.4, hits: 1, splash: 0.7 }, f24: { steps: 2, range: 3, mult: 1.5, hits: 1, splash: 0 }, f25: { steps: 2, range: 2, mult: 1.3, hits: 1, splash: 0 } }[baseId];
-                    await freeMoveToward(a, nearest, RP.steps);
-                    if (nearest.hp > 0 && followerDist(a, nearest) <= RP.range) {
-                        await freeCutinGate(a, a.skillName, 0.3);
-                        for (let h = 0; h < RP.hits && nearest.hp > 0 && a.hp > 0; h++) await freeHit(a, nearest, RP.mult, a.skillName);
-                        if (RP.splash > 0) {
-                            const others = living.filter(e => e.hp > 0 && e !== nearest && followerDist(a, e) <= 1);
-                            for (const o of others) { if (a.hp > 0) await freeHit(a, o, RP.splash, a.skillName); }
+                    // 1.102 (Pickleが修正): オートスコアラー／パヴァリア放浪者：説明文・SKILL_PATTERNS どおりの「本物の範囲・効果」で攻撃する。
+                    //   ・範囲は skillPatternOf(a).getCells(a.x, a.y) の実セル集合（十字技は斜めを含まない十字のみ／周囲8マスは斜めを含む8マス全部）
+                    //   ・倍率・連撃・凍結はパターン側の mult・hits・freezeChance をそのまま使う（ファラ 0.29×4＝1.16・ミカ 0.41×3＝1.23 は1.099決定の放浪者倍率、
+                    //     ガリィ 1.4＋50%凍結、カリオストロ 1.5 十字3マス、プレラーティ 1.6 周囲8マス）。ダメージは既存の freeHit 経由
+                    //   ・移動は freeMoveToSkillRange で「getCells が最寄りの敵を捉えるマス」へ寄り、射撃判定も getCells の実セルに生存敵がいるかで行う
+                    //   ・同一ヒット内の複数敵は Promise.all で同時着弾（連撃は1発ごとに全員同時→次の発へ）
+                    const RP = { f20: { steps: 2 }, f21: { steps: 3 }, f22: { steps: 3 }, f23: { steps: 2 }, f24: { steps: 2 }, f25: { steps: 2 } }[baseId];
+                    const pat = skillPatternOf(a);
+                    if (pat && typeof pat.getCells === 'function') {
+                        await freeMoveToSkillRange(a, nearest, RP.steps, 1);
+                        if (a.hp > 0) {
+                            const cells = pat.getCells(a.x, a.y);
+                            const victims = living.filter(e => e.hp > 0 && cells.some(c => c.x >= e.x && c.x < e.x + (e.size || 1) && c.y >= e.y && c.y < e.y + (e.size || 1)));
+                            if (victims.length) {
+                                await freeCutinGate(a, a.skillName, 0.3);
+                                const hits = pat.hits || 1;
+                                let frozeAny = false;
+                                for (let h = 0; h < hits && a.hp > 0; h++) {
+                                    const targets = victims.filter(e => e.hp > 0);
+                                    if (!targets.length) break;
+                                    await Promise.all(targets.map(async e => {
+                                        await freeHit(a, e, pat.mult, a.skillName);
+                                        // 1.102 (Pickleが修正): ガリィ(f23)の凍結付与（パターン側の freezeChance 0.5）。プレイヤースキル側と同じくボスは凍結しない
+                                        if (pat.freezeChance && e.hp > 0 && !isBossEnemy(e) && Math.random() < pat.freezeChance && tryApplyStatus(e, 'freeze', e.x + (e.size || 1) / 2)) {
+                                            e.stunT = 1; e.stunKind = 'freeze'; addResBonus(e, 'freeze'); frozeAny = true;
+                                            showFloatingText(e.x + (e.size || 1) / 2, e.y + 1.45, '凍結!', '#93c5fd', '12px');
+                                        }
+                                    }));
+                                }
+                                if (frozeAny) { renderUnits(); await sleep(250); } // 凍結が1体でも付与された時だけ描画更新＋余韻
+                            }
                         }
                     }
                 } else {
