@@ -1,6 +1,6 @@
-// 1.095 (Pickleが修正): ライデン(p4/mage_thunder)の icon/awIcon を透過済み full/awFull からの140×140 RGBA再クロップへ差し替え＋baseIconOf(id) をドット絵モード(state.dexDotIcon)時の DOT_ART 対応（スキン無視・PRESET_ARTフォールバック）。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
-const CACHE = 'terra-tactics-ex-1.095.404421';
-const BUILD_NO = 1095;
+// 1.096 (Pickleが修正): Ch31 W4古竜戦をATK1500→420＋味方ダメージ90%カット（通常攻撃・スキル共通・浮動表示は実減分）に再調整し、救出演出をentry→slash1(横一閃/-4999/HP5000)→slash2(縦一閃＋十字白閃光/-5000/HP0両断)の2連撃へ分割（代替ムサシ・コジロウはslash1_alt/slash2_alt）。エルンの初帰還をCh31 W4に統一（Ch23/24の先行帰還・Ch31 W1〜W3のf37発言・interlude_arno・f36修練3話を整合、小説S3/S4同期）。node --check 未実施（Node.js未導入・Python quickjs 検証済み）
+const CACHE = 'terra-tactics-ex-1.096.416832';
+const BUILD_NO = 1096;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
