@@ -1,6 +1,6 @@
-// 1.090 (Pickleが修正): 修練一覧（openDisciplineSelect / renderDisciplineList）でミニストーリーがある25人の行に左右2ボタン（左「⚔️ 修練」→ enterDisciplineFormation(id, 0) ／ 右「📖 物語 (X/3)」→ openDiscStoryModal(id)）を表示。discStoryOpen(c.id) が真のキャラだけが対象で、偽のキャラは従来どおり行ボタン（⚔️ 修練のみ）。行タップ＝通常修練のまま、各ボタンは event.stopPropagation() で行クリックとの二重発火を防止。スマホ幅（360〜390px）でも収まる grid grid-cols-2 gap-2 の等幅2ボタン。報酬（初回+5／以降+3）・覚醒/進化条件・セーブ形式（state.discStoryClear）・図鑑の2ボタン分離（1.086）は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋実関数テスト済み）。
-const CACHE = 'terra-tactics-ex-1.090.337293';
-const BUILD_NO = 1090;
+// 1.091 (Pickleが修正): ミニストーリー全25人×3話（75話）のバトル形式を刷新（影20話は従来維持／盗賊団 17／魔獣・ゴーレム 13／防衛 13／ギミック 12）。DISC_MIN_STORY 各話に mode を付与し、非影55話は DISC_BATTLE_PLAN（既存敵 presetArt＋kit キャラのクラスで組んだ 4〜5体の盗賊団・高HPボス＋取り巻き2体の魔獣・s3flag を守る防衛＋開幕メッセージ・rock/spring/wall/magiccircle を使ったギミック盤面）から buildDisciplineRun が敵・地形を生成。影20話と通常修練（episode 0）は従来の自分の影バトルのまま。非影55話の post は影話者を出さず地の文＋本人の言葉へ最小改変・pre の影前提2行を修正・文末「。」なし。openDiscStoryModal に形式バッジ（🗡️ 盗賊団/🐉 魔獣/🛡️ 防衛/🧩 ギミック/🌑 影）と説明文の一般化（<div>増やさず 426/426）。node --check 未実施（Node.js 未導入・Python quickjs で構文＋全75話生成検証済み）。
+const CACHE = 'terra-tactics-ex-1.091.267585';
+const BUILD_NO = 1091;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
