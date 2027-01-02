@@ -5516,10 +5516,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.086.197050（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.087.088619（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.086.197050';
+        const _I18N_VERSION = '1.087.088619';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5649,7 +5649,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.086.197050';
+        const GAME_VERSION = '1.087.088619';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5658,7 +5658,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1086; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1087; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -8372,7 +8372,7 @@ const SE_AUDIO = {
             events: {"0": [["N", "地の文", "s10217"], ["L", "n4", "s9752"], ["L", "f35", "s10216"], ["L", "f33", "s9755"], ["L", "f37", "s9756"], ["L", "f11", "s9757"], ["L", "s4", "s9759"], ["L", "s1", "s9753"], ["L", "f36", "s9760", "アルノ"], ["L", "s1", "s9761"]], "1": [["N", "地の文", "s10215"], ["L", "n4", "s9766"], ["L", "f33", "s10214"], ["L", "f11", "s9768"], ["N", "影の声", "s9769"], ["L", "f35", "s9771"], ["L", "f37", "s9772"], ["L", "s2", "s9773"], ["L", "s4", "s9774"], ["L", "s1", "s9767"]], "2": [["N", "地の文", "s10213"], ["N", "メリオダス（声）", "s9780"], ["N", "バン（声）", "s10212"], ["N", "マーリン（声）", "s9786"], ["N", "キング（声）", "s9781"], ["N", "ディアンヌ（声）", "s9782"], ["N", "ゴウセル（声）", "s9783"], ["N", "エスカノール（声）", "s9784"], ["N", "先代アーサーの声", "s9788"], ["L", "n4", "s9785"], ["L", "f33", "s9790"], ["L", "s4", "s9791"], ["L", "f36", "s9792", "アルノ"], ["L", "s1", "s9793"]], "3": [["N", "地の文", "s10211"], ["L", "f34", "s9801"], ["L", "f35", "s9802"], ["L", "f11", "s9803"], ["N", "崩れを守る古竜", "s9804"], ["L", "s2", "s9805"], ["L", "s1", "s9806"], ["L", "s1", "s9800"]], "4": [["N", "地の文", "s10210"], ["N", "影の声", "s10209"], ["E", "en_doran_possessed", "s9836", "ドラン（憑依）"], ["L", "f35", "s9834"], ["L", "f37", "s9838"], ["E", "en_doran_possessed", "s9839", "ドラン（憑依）"], ["N", "影の声", "s9840"], ["L", "s1", "s9835"], ["L", "n20", "s9842"], ["L", "n21", "s9843"], ["L", "s4", "s9845"], ["L", "f36", "s9846", "アルノ"], ["L", "s2", "s9847"], ["L", "s3", "s9848"]]},
             afterEvents: {"0": [["L", "f33", "s9762"], ["L", "f37", "s9763"], ["L", "f35", "s9764"], ["L", "s1", "s9765"]], "1": [["L", "f35", "s9776"], ["L", "f11", "s9777"], ["L", "f36", "s9778", "アルノ"], ["L", "s1", "s9779"]], "2": [["L", "s1", "s9794"], ["L", "f11", "s9795"], ["L", "f37", "s9796"], ["L", "f35", "s9797"], ["L", "s4", "s9798"], ["L", "s1", "s9799"]], "3": [], "4": [["E", "en_doran_possessed", "s10208", "ドラン（憑依）"], ["N", "地の文", "s10207"], ["L", "f35", "s9852"], ["L", "f37", "s9853"], ["L", "n4", "s9854"], ["L", "f11", "s9855"], ["L", "n20", "s9856"], ["L", "n21", "s9857"], ["L", "f33", "s9850"], ["L", "s1", "s9851"]]},
             afterSceneBg: {"0": "stage", "1": "stage", "2": "stage", "4": "stage"},
-            waves: [{"board": [8, 10], "title": "崩壊の記憶の回廊・入口", "noShuffle": true, "enemies": [{"id": "ch31w1e0", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4700, "hp": 4700, "atk": 340, "cdMax": 2, "cd": 1, "x": 1, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w1e1", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4700, "hp": 4700, "atk": 340, "cdMax": 2, "cd": 2, "x": 6, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w1e2", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "首なし騎士デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4700, "hp": 4700, "atk": 340, "cdMax": 2, "cd": 1, "x": 4, "y": 1, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w1e3", "icon": "", "presetArt": "en_remnantdragon", "cutinTheme": "crimson", "skillName": "残滓の息吹", "name": "残滓の竜", "weapon": "staff", "element": "dark", "size": 1, "maxHp": 5300, "hp": 5300, "atk": 340, "cdMax": 2, "cd": 2, "x": 5, "y": 2, "pattern": "around", "statusResist": 0.1}], "terrain": [{"type": "highland", "x": 0, "y": 0}, {"type": "highland", "x": 1, "y": 0}, {"type": "highland", "x": 2, "y": 0}, {"type": "highland", "x": 3, "y": 0}, {"type": "highland", "x": 4, "y": 0}, {"type": "highland", "x": 5, "y": 0}, {"type": "highland", "x": 6, "y": 0}, {"type": "highland", "x": 7, "y": 0}, {"type": "highland", "x": 0, "y": 1}, {"type": "highland", "x": 1, "y": 1}, {"type": "highland", "x": 2, "y": 1}, {"type": "highland", "x": 3, "y": 1}, {"type": "highland", "x": 4, "y": 1}, {"type": "highland", "x": 5, "y": 1}, {"type": "highland", "x": 6, "y": 1}, {"type": "highland", "x": 7, "y": 1}, {"type": "highland", "x": 0, "y": 2}, {"type": "highland", "x": 1, "y": 2}, {"type": "highland", "x": 2, "y": 2}, {"type": "highland", "x": 3, "y": 2}, {"type": "highland", "x": 4, "y": 2}, {"type": "highland", "x": 5, "y": 2}, {"type": "highland", "x": 6, "y": 2}, {"type": "highland", "x": 7, "y": 2}, {"type": "highland_stairs", "x": 0, "y": 3}, {"type": "highland_wall", "x": 1, "y": 3}, {"type": "highland_wall", "x": 2, "y": 3}, {"type": "highland_wall", "x": 3, "y": 3}, {"type": "highland_wall", "x": 4, "y": 3}, {"type": "highland_wall", "x": 5, "y": 3}, {"type": "highland_wall", "x": 6, "y": 3}, {"type": "highland_stairs", "x": 7, "y": 3}, {"type": "rock", "x": 0, "y": 5}, {"type": "rock", "x": 7, "y": 5}, {"type": "spring", "x": 3, "y": 8}]}, {"board": [8, 10], "title": "王殺しの夜・玉座の間", "noShuffle": true, "enemies": [{"id": "ch31w2e0", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4760, "hp": 4760, "atk": 346, "cdMax": 2, "cd": 1, "x": 1, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w2e1", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4760, "hp": 4760, "atk": 346, "cdMax": 2, "cd": 2, "x": 6, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w2e2", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4760, "hp": 4760, "atk": 346, "cdMax": 2, "cd": 1, "x": 4, "y": 1, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w2e3", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4760, "hp": 4760, "atk": 346, "cdMax": 2, "cd": 2, "x": 3, "y": 2, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w2e4", "icon": "", "presetArt": "en_remnantdragon", "cutinTheme": "crimson", "skillName": "残滓の息吹", "name": "残滓の竜", "weapon": "staff", "element": "dark", "size": 1, "maxHp": 5400, "hp": 5400, "atk": 346, "cdMax": 2, "cd": 2, "x": 5, "y": 1, "pattern": "around", "statusResist": 0.1}], "terrain": [{"type": "highland", "x": 0, "y": 0}, {"type": "highland", "x": 1, "y": 0}, {"type": "highland", "x": 2, "y": 0}, {"type": "highland", "x": 3, "y": 0}, {"type": "highland", "x": 4, "y": 0}, {"type": "highland", "x": 5, "y": 0}, {"type": "highland", "x": 6, "y": 0}, {"type": "highland", "x": 7, "y": 0}, {"type": "highland", "x": 0, "y": 1}, {"type": "highland", "x": 1, "y": 1}, {"type": "highland", "x": 2, "y": 1}, {"type": "highland", "x": 3, "y": 1}, {"type": "highland", "x": 4, "y": 1}, {"type": "highland", "x": 5, "y": 1}, {"type": "highland", "x": 6, "y": 1}, {"type": "highland", "x": 7, "y": 1}, {"type": "highland", "x": 0, "y": 2}, {"type": "highland", "x": 1, "y": 2}, {"type": "highland", "x": 2, "y": 2}, {"type": "highland", "x": 3, "y": 2}, {"type": "highland", "x": 4, "y": 2}, {"type": "highland", "x": 5, "y": 2}, {"type": "highland", "x": 6, "y": 2}, {"type": "highland", "x": 7, "y": 2}, {"type": "highland_stairs", "x": 0, "y": 3}, {"type": "highland_wall", "x": 1, "y": 3}, {"type": "highland_wall", "x": 2, "y": 3}, {"type": "highland_wall", "x": 3, "y": 3}, {"type": "highland_wall", "x": 4, "y": 3}, {"type": "highland_wall", "x": 5, "y": 3}, {"type": "highland_wall", "x": 6, "y": 3}, {"type": "highland_stairs", "x": 7, "y": 3}, {"type": "rock", "x": 3, "y": 5}, {"type": "rock", "x": 4, "y": 5}, {"type": "spring", "x": 2, "y": 8}]}, {"board": [8, 10], "title": "七人の証言", "noShuffle": true, "enemies": [{"id": "ch31w3e0", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4820, "hp": 4820, "atk": 352, "cdMax": 2, "cd": 1, "x": 1, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w3e1", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4820, "hp": 4820, "atk": 352, "cdMax": 2, "cd": 2, "x": 3, "y": 1, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w3e2", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4820, "hp": 4820, "atk": 352, "cdMax": 2, "cd": 1, "x": 6, "y": 2, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w3e3", "icon": "", "presetArt": "en_remnantdragon", "cutinTheme": "crimson", "skillName": "残滓の息吹", "name": "残滓の竜", "weapon": "staff", "element": "dark", "size": 1, "maxHp": 5500, "hp": 5500, "atk": 352, "cdMax": 2, "cd": 2, "x": 4, "y": 1, "pattern": "around", "statusResist": 0.1}, {"id": "ch31w3e4", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4820, "hp": 4820, "atk": 352, "cdMax": 2, "cd": 2, "x": 5, "y": 0, "pattern": "cross", "statusResist": 0.1}], "terrain": [{"type": "highland", "x": 0, "y": 0}, {"type": "highland", "x": 1, "y": 0}, {"type": "highland", "x": 2, "y": 0}, {"type": "highland", "x": 3, "y": 0}, {"type": "highland", "x": 4, "y": 0}, {"type": "highland", "x": 5, "y": 0}, {"type": "highland", "x": 6, "y": 0}, {"type": "highland", "x": 7, "y": 0}, {"type": "highland", "x": 0, "y": 1}, {"type": "highland", "x": 1, "y": 1}, {"type": "highland", "x": 2, "y": 1}, {"type": "highland", "x": 3, "y": 1}, {"type": "highland", "x": 4, "y": 1}, {"type": "highland", "x": 5, "y": 1}, {"type": "highland", "x": 6, "y": 1}, {"type": "highland", "x": 7, "y": 1}, {"type": "highland", "x": 0, "y": 2}, {"type": "highland", "x": 1, "y": 2}, {"type": "highland", "x": 2, "y": 2}, {"type": "highland", "x": 3, "y": 2}, {"type": "highland", "x": 4, "y": 2}, {"type": "highland", "x": 5, "y": 2}, {"type": "highland", "x": 6, "y": 2}, {"type": "highland", "x": 7, "y": 2}, {"type": "highland_stairs", "x": 0, "y": 3}, {"type": "highland_wall", "x": 1, "y": 3}, {"type": "highland_wall", "x": 2, "y": 3}, {"type": "highland_wall", "x": 3, "y": 3}, {"type": "highland_wall", "x": 4, "y": 3}, {"type": "highland_wall", "x": 5, "y": 3}, {"type": "highland_wall", "x": 6, "y": 3}, {"type": "highland_stairs", "x": 7, "y": 3}, {"type": "rock", "x": 0, "y": 5}, {"type": "rock", "x": 7, "y": 5}, {"type": "spring", "x": 3, "y": 8}, {"type": "spring", "x": 4, "y": 8}]}, {"board": [8, 10], "title": "回廊を死守する古竜", "noShuffle": true, "forcedDefeat": true, "noMimic": true, "enemies": [{"id": "ch31w4e0", "icon": "", "presetArt": "en_remnantdragon", "cutinTheme": "crimson", "skillName": "崩れの裁き", "name": "崩れを守る古竜", "weapon": "staff", "element": "dark", "size": 2, "maxHp": 120000, "hp": 120000, "atk": 1500, "cdMax": 2, "cd": 2, "x": 4, "y": 1, "pattern": "around", "statusResist": 0.5, "_captain": true, "_forcedDragon": true}], "defeatEvents": [["L", "s1", "s9807"], ["L", "n20", "s9808"], ["N", "地の文", "s9809"], ["L", "n20", "s9810"], ["L", "n21", "s9811"], ["N", "地の文", "s9812"], ["L", "s2", "s9813"], ["L", "s1", "s9814"]]}, {"board": [8, 10], "title": "憑依されたドラン", "noShuffle": true, "enemies": [{"id": "ch31w5e0", "icon": "", "presetArt": "en_doran_possessed", "cutinTheme": "holy", "skillName": "影の刃", "name": "ドラン（憑依）", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 9400, "atk": 382, "cdMax": 2, "cd": 2, "x": 4, "y": 1, "pattern": "cross", "statusResist": 0.3, "_captain": true, "hp": 9400}, {"id": "ch31w5e1", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4900, "hp": 4900, "atk": 382, "cdMax": 2, "cd": 1, "x": 1, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w5e2", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4900, "hp": 4900, "atk": 382, "cdMax": 2, "cd": 2, "x": 6, "y": 2, "pattern": "adjacent", "statusResist": 0.1}], "terrain": [{"type": "highland", "x": 0, "y": 0}, {"type": "highland", "x": 1, "y": 0}, {"type": "highland", "x": 2, "y": 0}, {"type": "highland", "x": 3, "y": 0}, {"type": "highland", "x": 4, "y": 0}, {"type": "highland", "x": 5, "y": 0}, {"type": "highland", "x": 6, "y": 0}, {"type": "highland", "x": 7, "y": 0}, {"type": "highland", "x": 0, "y": 1}, {"type": "highland", "x": 1, "y": 1}, {"type": "highland", "x": 2, "y": 1}, {"type": "highland", "x": 3, "y": 1}, {"type": "highland", "x": 4, "y": 1}, {"type": "highland", "x": 5, "y": 1}, {"type": "highland", "x": 6, "y": 1}, {"type": "highland", "x": 7, "y": 1}, {"type": "highland", "x": 0, "y": 2}, {"type": "highland", "x": 1, "y": 2}, {"type": "highland", "x": 2, "y": 2}, {"type": "highland", "x": 3, "y": 2}, {"type": "highland", "x": 4, "y": 2}, {"type": "highland", "x": 5, "y": 2}, {"type": "highland", "x": 6, "y": 2}, {"type": "highland", "x": 7, "y": 2}, {"type": "highland_stairs", "x": 0, "y": 3}, {"type": "highland_wall", "x": 1, "y": 3}, {"type": "highland_wall", "x": 2, "y": 3}, {"type": "highland_wall", "x": 3, "y": 3}, {"type": "highland_wall", "x": 4, "y": 3}, {"type": "highland_wall", "x": 5, "y": 3}, {"type": "highland_wall", "x": 6, "y": 3}, {"type": "highland_stairs", "x": 7, "y": 3}, {"type": "rock", "x": 0, "y": 5}, {"type": "rock", "x": 7, "y": 5}, {"type": "spring", "x": 3, "y": 8}, {"type": "spring", "x": 4, "y": 8}]}]
+            waves: [{"board": [8, 10], "title": "崩壊の記憶の回廊・入口", "noShuffle": true, "enemies": [{"id": "ch31w1e0", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4700, "hp": 4700, "atk": 340, "cdMax": 2, "cd": 1, "x": 1, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w1e1", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4700, "hp": 4700, "atk": 340, "cdMax": 2, "cd": 2, "x": 6, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w1e2", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "首なし騎士デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4700, "hp": 4700, "atk": 340, "cdMax": 2, "cd": 1, "x": 4, "y": 1, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w1e3", "icon": "", "presetArt": "en_remnantdragon", "cutinTheme": "crimson", "skillName": "残滓の息吹", "name": "残滓の竜", "weapon": "staff", "element": "dark", "size": 1, "maxHp": 5300, "hp": 5300, "atk": 340, "cdMax": 2, "cd": 2, "x": 5, "y": 2, "pattern": "around", "statusResist": 0.1}], "terrain": [{"type": "highland", "x": 0, "y": 0}, {"type": "highland", "x": 1, "y": 0}, {"type": "highland", "x": 2, "y": 0}, {"type": "highland", "x": 3, "y": 0}, {"type": "highland", "x": 4, "y": 0}, {"type": "highland", "x": 5, "y": 0}, {"type": "highland", "x": 6, "y": 0}, {"type": "highland", "x": 7, "y": 0}, {"type": "highland", "x": 0, "y": 1}, {"type": "highland", "x": 1, "y": 1}, {"type": "highland", "x": 2, "y": 1}, {"type": "highland", "x": 3, "y": 1}, {"type": "highland", "x": 4, "y": 1}, {"type": "highland", "x": 5, "y": 1}, {"type": "highland", "x": 6, "y": 1}, {"type": "highland", "x": 7, "y": 1}, {"type": "highland", "x": 0, "y": 2}, {"type": "highland", "x": 1, "y": 2}, {"type": "highland", "x": 2, "y": 2}, {"type": "highland", "x": 3, "y": 2}, {"type": "highland", "x": 4, "y": 2}, {"type": "highland", "x": 5, "y": 2}, {"type": "highland", "x": 6, "y": 2}, {"type": "highland", "x": 7, "y": 2}, {"type": "highland_stairs", "x": 0, "y": 3}, {"type": "highland_wall", "x": 1, "y": 3}, {"type": "highland_wall", "x": 2, "y": 3}, {"type": "highland_wall", "x": 3, "y": 3}, {"type": "highland_wall", "x": 4, "y": 3}, {"type": "highland_wall", "x": 5, "y": 3}, {"type": "highland_wall", "x": 6, "y": 3}, {"type": "highland_stairs", "x": 7, "y": 3}, {"type": "rock", "x": 0, "y": 5}, {"type": "rock", "x": 7, "y": 5}, {"type": "spring", "x": 3, "y": 8}]}, {"board": [8, 10], "title": "王殺しの夜・玉座の間", "noShuffle": true, "enemies": [{"id": "ch31w2e0", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4760, "hp": 4760, "atk": 346, "cdMax": 2, "cd": 1, "x": 1, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w2e1", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4760, "hp": 4760, "atk": 346, "cdMax": 2, "cd": 2, "x": 6, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w2e2", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4760, "hp": 4760, "atk": 346, "cdMax": 2, "cd": 1, "x": 4, "y": 1, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w2e3", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4760, "hp": 4760, "atk": 346, "cdMax": 2, "cd": 2, "x": 3, "y": 2, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w2e4", "icon": "", "presetArt": "en_remnantdragon", "cutinTheme": "crimson", "skillName": "残滓の息吹", "name": "残滓の竜", "weapon": "staff", "element": "dark", "size": 1, "maxHp": 5400, "hp": 5400, "atk": 346, "cdMax": 2, "cd": 2, "x": 5, "y": 1, "pattern": "around", "statusResist": 0.1}], "terrain": [{"type": "highland", "x": 0, "y": 0}, {"type": "highland", "x": 1, "y": 0}, {"type": "highland", "x": 2, "y": 0}, {"type": "highland", "x": 3, "y": 0}, {"type": "highland", "x": 4, "y": 0}, {"type": "highland", "x": 5, "y": 0}, {"type": "highland", "x": 6, "y": 0}, {"type": "highland", "x": 7, "y": 0}, {"type": "highland", "x": 0, "y": 1}, {"type": "highland", "x": 1, "y": 1}, {"type": "highland", "x": 2, "y": 1}, {"type": "highland", "x": 3, "y": 1}, {"type": "highland", "x": 4, "y": 1}, {"type": "highland", "x": 5, "y": 1}, {"type": "highland", "x": 6, "y": 1}, {"type": "highland", "x": 7, "y": 1}, {"type": "highland", "x": 0, "y": 2}, {"type": "highland", "x": 1, "y": 2}, {"type": "highland", "x": 2, "y": 2}, {"type": "highland", "x": 3, "y": 2}, {"type": "highland", "x": 4, "y": 2}, {"type": "highland", "x": 5, "y": 2}, {"type": "highland", "x": 6, "y": 2}, {"type": "highland", "x": 7, "y": 2}, {"type": "highland_stairs", "x": 0, "y": 3}, {"type": "highland_wall", "x": 1, "y": 3}, {"type": "highland_wall", "x": 2, "y": 3}, {"type": "highland_wall", "x": 3, "y": 3}, {"type": "highland_wall", "x": 4, "y": 3}, {"type": "highland_wall", "x": 5, "y": 3}, {"type": "highland_wall", "x": 6, "y": 3}, {"type": "highland_stairs", "x": 7, "y": 3}, {"type": "rock", "x": 3, "y": 5}, {"type": "rock", "x": 4, "y": 5}, {"type": "spring", "x": 2, "y": 8}]}, {"board": [8, 10], "title": "七人の証言", "noShuffle": true, "enemies": [{"id": "ch31w3e0", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4820, "hp": 4820, "atk": 352, "cdMax": 2, "cd": 1, "x": 1, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w3e1", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4820, "hp": 4820, "atk": 352, "cdMax": 2, "cd": 2, "x": 3, "y": 1, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w3e2", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4820, "hp": 4820, "atk": 352, "cdMax": 2, "cd": 1, "x": 6, "y": 2, "pattern": "adjacent", "statusResist": 0.1}, {"id": "ch31w3e3", "icon": "", "presetArt": "en_remnantdragon", "cutinTheme": "crimson", "skillName": "残滓の息吹", "name": "残滓の竜", "weapon": "staff", "element": "dark", "size": 1, "maxHp": 5500, "hp": 5500, "atk": 352, "cdMax": 2, "cd": 2, "x": 4, "y": 1, "pattern": "around", "statusResist": 0.1}, {"id": "ch31w3e4", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4820, "hp": 4820, "atk": 352, "cdMax": 2, "cd": 2, "x": 5, "y": 0, "pattern": "cross", "statusResist": 0.1}], "terrain": [{"type": "highland", "x": 0, "y": 0}, {"type": "highland", "x": 1, "y": 0}, {"type": "highland", "x": 2, "y": 0}, {"type": "highland", "x": 3, "y": 0}, {"type": "highland", "x": 4, "y": 0}, {"type": "highland", "x": 5, "y": 0}, {"type": "highland", "x": 6, "y": 0}, {"type": "highland", "x": 7, "y": 0}, {"type": "highland", "x": 0, "y": 1}, {"type": "highland", "x": 1, "y": 1}, {"type": "highland", "x": 2, "y": 1}, {"type": "highland", "x": 3, "y": 1}, {"type": "highland", "x": 4, "y": 1}, {"type": "highland", "x": 5, "y": 1}, {"type": "highland", "x": 6, "y": 1}, {"type": "highland", "x": 7, "y": 1}, {"type": "highland", "x": 0, "y": 2}, {"type": "highland", "x": 1, "y": 2}, {"type": "highland", "x": 2, "y": 2}, {"type": "highland", "x": 3, "y": 2}, {"type": "highland", "x": 4, "y": 2}, {"type": "highland", "x": 5, "y": 2}, {"type": "highland", "x": 6, "y": 2}, {"type": "highland", "x": 7, "y": 2}, {"type": "highland_stairs", "x": 0, "y": 3}, {"type": "highland_wall", "x": 1, "y": 3}, {"type": "highland_wall", "x": 2, "y": 3}, {"type": "highland_wall", "x": 3, "y": 3}, {"type": "highland_wall", "x": 4, "y": 3}, {"type": "highland_wall", "x": 5, "y": 3}, {"type": "highland_wall", "x": 6, "y": 3}, {"type": "highland_stairs", "x": 7, "y": 3}, {"type": "rock", "x": 0, "y": 5}, {"type": "rock", "x": 7, "y": 5}, {"type": "spring", "x": 3, "y": 8}, {"type": "spring", "x": 4, "y": 8}]}, {"board": [8, 10], "title": "回廊を死守する古竜", "noShuffle": true, "forcedDefeat": true, "noMimic": true, "enemies": [{"id": "ch31w4e0", "icon": "", "presetArt": "en_remnantdragon", "cutinTheme": "crimson", "skillName": "崩れの裁き", "name": "崩れを守る古竜", "weapon": "staff", "element": "dark", "size": 2, "maxHp": 9999, "hp": 9999, "atk": 1500, "cdMax": 2, "cd": 2, "x": 4, "y": 1, "pattern": "around", "statusResist": 0.5, "_captain": true, "_forcedDragon": true}], "defeatEvents": [["L", "s1", "s9807"], ["L", "f37", "s10410"], ["L", "n20", "s9808"], ["FX", "rescue"], ["N", "地の文", "s9809"], ["L", "f37", "s10411"], ["L", "n20", "s9810"], ["L", "n21", "s9811"], ["N", "地の文", "s9812"], ["FX", "heal"], ["L", "s2", "s9813"], ["L", "s1", "s9814"], ["L", "n20", "s10409"]]}, {"board": [8, 10], "title": "憑依されたドラン", "noShuffle": true, "enemies": [{"id": "ch31w5e0", "icon": "", "presetArt": "en_doran_possessed", "cutinTheme": "holy", "skillName": "影の刃", "name": "ドラン（憑依）", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 9400, "atk": 382, "cdMax": 2, "cd": 2, "x": 4, "y": 1, "pattern": "cross", "statusResist": 0.3, "_captain": true, "hp": 9400}, {"id": "ch31w5e1", "icon": "", "presetArt": "en_fallen", "cutinTheme": "holy", "skillName": "光墜ちの槍", "name": "堕天兵", "weapon": "spear", "element": "light", "size": 1, "maxHp": 4900, "hp": 4900, "atk": 382, "cdMax": 2, "cd": 1, "x": 1, "y": 2, "pattern": "cross", "statusResist": 0.1}, {"id": "ch31w5e2", "icon": "", "presetArt": "en_dullahan", "cutinTheme": "crimson", "skillName": "首なしの剣", "name": "デュラハン", "weapon": "sword", "element": "dark", "size": 1, "maxHp": 4900, "hp": 4900, "atk": 382, "cdMax": 2, "cd": 2, "x": 6, "y": 2, "pattern": "adjacent", "statusResist": 0.1}], "terrain": [{"type": "highland", "x": 0, "y": 0}, {"type": "highland", "x": 1, "y": 0}, {"type": "highland", "x": 2, "y": 0}, {"type": "highland", "x": 3, "y": 0}, {"type": "highland", "x": 4, "y": 0}, {"type": "highland", "x": 5, "y": 0}, {"type": "highland", "x": 6, "y": 0}, {"type": "highland", "x": 7, "y": 0}, {"type": "highland", "x": 0, "y": 1}, {"type": "highland", "x": 1, "y": 1}, {"type": "highland", "x": 2, "y": 1}, {"type": "highland", "x": 3, "y": 1}, {"type": "highland", "x": 4, "y": 1}, {"type": "highland", "x": 5, "y": 1}, {"type": "highland", "x": 6, "y": 1}, {"type": "highland", "x": 7, "y": 1}, {"type": "highland", "x": 0, "y": 2}, {"type": "highland", "x": 1, "y": 2}, {"type": "highland", "x": 2, "y": 2}, {"type": "highland", "x": 3, "y": 2}, {"type": "highland", "x": 4, "y": 2}, {"type": "highland", "x": 5, "y": 2}, {"type": "highland", "x": 6, "y": 2}, {"type": "highland", "x": 7, "y": 2}, {"type": "highland_stairs", "x": 0, "y": 3}, {"type": "highland_wall", "x": 1, "y": 3}, {"type": "highland_wall", "x": 2, "y": 3}, {"type": "highland_wall", "x": 3, "y": 3}, {"type": "highland_wall", "x": 4, "y": 3}, {"type": "highland_wall", "x": 5, "y": 3}, {"type": "highland_wall", "x": 6, "y": 3}, {"type": "highland_stairs", "x": 7, "y": 3}, {"type": "rock", "x": 0, "y": 5}, {"type": "rock", "x": 7, "y": 5}, {"type": "spring", "x": 3, "y": 8}, {"type": "spring", "x": 4, "y": 8}]}]
         },
         {
             id: 'ch32', title: "先代の最後の願い", introArt: 'intro_ch32',
@@ -11802,10 +11802,118 @@ const SE_AUDIO = {
             const E = (art, key) => { const e = (state.enemies || []).find(x => x.presetArt === art); if (e) return { icon: iconSrcOf(e), name: tt(e.name), text: tk(key) }; const c = state.partyConfig.find(p => (p.presetArt || '') === art) || null; return c ? { icon: baseIconOf(c.id), name: tt(baseCharNameOf(c.id)), text: tk(key) } : null; };
             const N = (name, key) => ({ icon: '', name: tt(name), text: tk(key) });
             return (spec || []).map(([kind, ref, key, disp]) => {
+                if (kind === 'FX') return null; // 1.087 (Pickleが修正): 演出マーカー（["FX","rescue"]／["FX","heal"]）はセリフではない
                 const ln = kind === 'E' ? E(ref, key) : kind === 'LN' ? LN(ref, key) : kind === 'N' ? N(ref, key) : L(ref, key);
                 if (ln && disp) ln.name = tt(disp);
                 return ln;
             }).filter(Boolean);
+        }
+        /* 【契約】s4ForcedDefeatRescueInParty()（1.087 Pickleが修正）
+           役割：Ch31 W4 の救出シーンで、救援に来るはずのジークフリート（n20）・ペルシヴァル（n2）・ルアナ（n21）の
+                 いずれかが、すでに自軍の戦闘参加キャラ（state.allies）にいるかを返す（スキン等は charBaseId で判定）。
+           入力：なし。約束：state を書き換えない。乱数を消費しない。
+           呼び出し元：s4ForcedDefeatSpec。 */
+        function s4ForcedDefeatRescueInParty() {
+            const ids = ['n20', 'n2', 'n21'];
+            return (state.allies || []).some(a => a && ids.indexOf(charBaseId(a)) >= 0);
+        }
+        /* 【契約】s4ForcedDefeatSpec(spec)（1.087 Pickleが修正）
+           役割：Ch31 W4 の救出シーン台本を編成で切り替える。
+                 n20/n2/n21 が誰もいなければ通常ルート（spec＝defeatEvents：エルンが援軍を呼びに行き、ジークフリート＋ルアナが駆けつける）。
+                 n20/n2/n21 の誰かがいれば代替ルート（S4_CH31W4_ALT_DEFEAT_EVENTS：エルンがムサシ p8・コジロウ p17 の援軍を連れてくる）。
+           入力：spec＝Ch31 W4 の defeatEvents。約束：state を書き換えない。乱数を消費しない。両台本とも ["FX","rescue"]・["FX","heal"] を含む。
+           呼び出し元：s4ForcedDefeatScene。 */
+        function s4ForcedDefeatSpec(spec) {
+            if (!s4ForcedDefeatRescueInParty()) return spec || [];
+            return S4_CH31W4_ALT_DEFEAT_EVENTS;
+        }
+        // 1.087 (Pickleが修正): Ch31 W4 代替救出ルート（n20/n2/n21 の誰かが自軍にいる場合）の台本。
+        //   エルン（f37）が援軍としてムサシ（p8・居合・横一文字）とコジロウ（p17・燕返し・縦一閃）を連れてくる。
+        const S4_CH31W4_ALT_DEFEAT_EVENTS = [
+            ["L", "s1", "s9807"], ["L", "f37", "s10412"], ["L", "p8", "s10413"], ["L", "p17", "s10414"],
+            ["FX", "rescue"], ["N", "地の文", "s10415"], ["L", "f37", "s10416"], ["FX", "heal"],
+            ["L", "s2", "s10417"], ["L", "s1", "s10418"], ["L", "f37", "s10419"]
+        ];
+        /* 【契約】s4ForcedDragonTensionFx()（1.087 Pickleが修正）
+           役割：Ch31 W4 崩れを守る古竜の全滅直後、敗北画面になりかけた一瞬の溜め。
+                 倒れた味方のマスへ赤い警告フラッシュを走らせ、盤面を揺らして低い地鳴りを鳴らす。
+                 暗転の帯・無言のト書き（「――暗転。」等）は出さない。
+           入力：なし。約束：演出のみ（状態・乱数は変えない）。例外は飲み込み、進行を止めない。
+           呼び出し元：s4ForcedDefeatScene。 */
+        async function s4ForcedDragonTensionFx() {
+            try {
+                const downCells = (state.allies || []).map(a => ({ x: a.x, y: a.y }));
+                if (downCells.length) flashSkillTiles(downCells, 'rgba(225, 29, 72, 0.75)');
+                if (boardEl) { boardEl.classList.remove('board-shake'); void boardEl.offsetWidth; boardEl.classList.add('board-shake'); }
+                playSFX('rumble');
+            } catch (e) {}
+            try { await sleep(560 * fxScale()); } catch (e) {}
+        }
+        /* 【契約】s4ForcedDragonRescueFx(dragon, style)（1.087 Pickleが修正）
+           役割：Ch31 W4 崩れを守る古竜の救出演出。古竜が占める列/行をベースに、9999のダメージポップ＋両断（HP0・消滅）までを描く。
+                 style='spear'（通常ルート・既定）: ペルシヴァル（n2）の槍撃を思わせる縦2列の槍エフェクト
+                   （古竜が占める列を上から下まで／tileColor=紫電・accent=#60a5fa・既存の slash）→ 十字（クロス）の白閃光。
+                 style='cross'（代替ルート）: ムサシ（p8）の横一文字（古竜が占める横2行・炎の赤）→ コジロウ（p17）の縦一閃
+                   （古竜が占める縦2列・風の緑）→ 二つが重なる十字（クロス）の白閃光。
+                 最後に古竜の中心へ「-9999」を出し、古竜のHPを0にして renderUnits() の death-ghost で消えさせる。
+           入力：dragon＝state.enemies の _forcedDragon ユニット（無ければ何もしない）／style＝'spear' | 'cross'。
+           約束：古竜のHPを0にする以外は演出のみ。乱数は消費しない。各段を try/catch で囲み、例外で進行を止めない。
+           呼び出し元：s4ForcedDefeatScene（defeatEvents の ["FX","rescue"] マーカー）。 */
+        async function s4ForcedDragonRescueFx(dragon, style) {
+            if (!dragon) return;
+            const size = dragon.size || 1;
+            const alt = style === 'cross';
+            const accent = alt ? '#f87171' : '#60a5fa';
+            const tileCol = alt ? 'rgba(239, 68, 68, 0.75)' : ((CUTIN_THEMES.lightning || {}).tileColor || 'rgba(56, 189, 248, 0.75)');
+            const colCells = [];
+            for (let dx = 0; dx < size; dx++) for (let y = 0; y < ROWS; y++) { const x = dragon.x + dx; if (x >= 0 && x < COLS) colCells.push({ x: x, y: y }); }
+            const rowCells = [];
+            for (let dy = 0; dy < size; dy++) for (let x = 0; x < COLS; x++) { const y = dragon.y + dy; if (y >= 0 && y < ROWS) rowCells.push({ x: x, y: y }); }
+            const crossCells = colCells.slice();
+            const seenCross = new Set(colCells.map(c => c.x + ',' + c.y));
+            rowCells.forEach(c => { const ck = c.x + ',' + c.y; if (!seenCross.has(ck)) { seenCross.add(ck); crossCells.push(c); } });
+            const cx = dragon.x + size / 2, cy = dragon.y + size / 2;
+            try { if (boardEl) { boardEl.classList.remove('board-shake'); void boardEl.offsetWidth; boardEl.classList.add('board-shake'); } } catch (e) {}
+            if (alt) {
+                // ① ムサシ（p8）の横一文字：古竜が占める横2行を炎の赤で薙ぐ
+                try { flashSkillTiles(rowCells, tileCol); } catch (e) {}
+                try { playSkillEffect(rowCells, 'slash', accent); } catch (e) {}
+                try { await sleep(200 * fxScale()); } catch (e) {}
+                // ② コジロウ（p17）の縦一閃：古竜が占める縦2列を風の緑で貫く
+                try { flashSkillTiles(colCells, 'rgba(74, 222, 128, 0.75)'); } catch (e) {}
+                try { playSkillEffect(colCells, 'slash', '#4ade80'); } catch (e) {}
+                try { await sleep(200 * fxScale()); } catch (e) {}
+            } else {
+                // ① 縦2列の槍撃（ペルシヴァル n2 と同じ slash・紫電の青）
+                try { flashSkillTiles(colCells, tileCol); } catch (e) {}
+                try { playSkillEffect(colCells, 'slash', accent); } catch (e) {}
+                try { await sleep(200 * fxScale()); } catch (e) {}
+            }
+            // ③ 十字（クロス）の閃光：縦2列と横2行が交差する十字へ白い閃光を走らせる
+            try { flashSkillTiles(crossCells, 'rgba(224, 242, 254, 0.92)'); } catch (e) {}
+            try { playSE('skill_blast', 1.15); } catch (e) {}
+            try { if (boardEl) { boardEl.classList.remove('board-shake'); void boardEl.offsetWidth; boardEl.classList.add('board-shake'); } } catch (e) {}
+            try { await sleep(180 * fxScale()); } catch (e) {}
+            // ④ 9999のダメージポップ＋両断：古竜のHPを0にして、renderUnits の death-ghost で消えさせる
+            try { showFloatingText(cx, cy, '-9999', '#fde047', '30px', 2400); } catch (e) {}
+            try { dragon.hp = 0; } catch (e) {}
+            try { renderUnits(); renderPartyBar(); } catch (e) {}
+            try { await sleep(520 * fxScale()); } catch (e) {}
+            try { await waitBoardFx(); } catch (e) {}
+        }
+        /* 【契約】s4ForcedDragonHealFx(mode)（1.087 Pickleが修正）
+           役割：Ch31 W4 救出シーンの後半、倒れた味方全員を立ち上がらせて盤面へ戻す。
+                 mode='luana'（通常ルート・既定）: ルアナ（n21）の再生薬の霧。
+                 mode='rally'（代替ルート）: エルンの一声で気合いを入れ直す。
+           入力：mode＝'luana' | 'rally'。約束：味方HPを最大へ戻し、ゲストHP保存・特性再構築・再描画を行う。乱数は消費しない。例外は飲み込み進行を止めない。
+           呼び出し元：s4ForcedDefeatScene（defeatEvents の ["FX","heal"] マーカー）。 */
+        async function s4ForcedDragonHealFx(mode) {
+            try { (state.allies || []).forEach(a => { a.hp = a.maxHp; }); } catch (e) {}
+            try { storyGuestSaveHp(); buildTraitIndex(); renderAll(); } catch (e) {}
+            const label = mode === 'rally' ? 'エルンの一声で全員が立ち上がった' : '再生薬の霧で全回復した';
+            try { if (typeof showFloatingText === 'function') showFloatingText(COLS / 2, 4.2, tt(label), '#4ade80', '16px', 2200); } catch (e) {}
+            try { playSE('heal'); } catch (e) {}
+            try { await sleep(260 * fxScale()); } catch (e) {}
         }
         async function s4ForcedDragonWipe(dragon) {
             if (state._s4ForcedDefeatDone) return;
@@ -11824,19 +11932,29 @@ const SE_AUDIO = {
             state._s4ForcedDefeatDone = true;
             state._s4ForcedDefeatPending = false;
             state.phase = 'MODAL';
-            try { await showBattleBand('暗転'); } catch (e) {} // 暗転
             try { await awaitPresentations(); } catch (e) {}
             try { await waitBoardFx(); } catch (e) {}
             (state.allies || []).forEach(a => { a.hp = 0; });
             try { renderUnits(); renderPartyBar(); } catch (e) {}
             const wave = storyWaves()[state.waveIndex] || {};
-            const spec = wave.defeatEvents || [];
-            try { await playStageEventLines(s4SpecLines(spec)); } catch (e) {}
-            // ルアナ（n21）の再生薬の霧：味方全員を全回復
-            (state.allies || []).forEach(a => { a.hp = a.maxHp; });
-            (state.enemies || []).forEach(e => { if (e._forcedDragon) e.hp = 0; }); // 古竜は一閃で両断される
+            const rescueAlt = s4ForcedDefeatRescueInParty();
+            const spec = s4ForcedDefeatSpec(wave.defeatEvents || []);
+            const dragon = (state.enemies || []).find(e => e._forcedDragon) || null;
+            // 1.087 (Pickleが修正): 敗北画面になりかけた一瞬の溜め（暗転の帯・無言のト書きは使わず、赤フラッシュ＋シェイク＋地鳴り）。
+            await s4ForcedDragonTensionFx();
+            // 台本を1行ずつ再生。["FX","rescue"] で縦2列／横一文字＋縦一閃＋十字クロス閃光→9999両断、["FX","heal"] で全員回復を差し込む。
+            for (const ev of spec) {
+                if (ev && ev[0] === 'FX') {
+                    if (ev[1] === 'rescue') await s4ForcedDragonRescueFx(dragon, rescueAlt ? 'cross' : 'spear');
+                    else if (ev[1] === 'heal') await s4ForcedDragonHealFx(rescueAlt ? 'rally' : 'luana');
+                    continue;
+                }
+                try { const lines = s4SpecLines([ev]); if (lines && lines.length) await playStageEventLines(lines); } catch (e) {}
+            }
+            // 保険：マーカーが欠けても元の約束（味方全回復・古竜両断）を満たす
+            try { (state.allies || []).forEach(a => { if (a.hp <= 0) a.hp = a.maxHp; }); } catch (e) {}
+            try { (state.enemies || []).forEach(e => { if (e._forcedDragon) e.hp = 0; }); } catch (e) {}
             try { storyGuestSaveHp(); buildTraitIndex(); renderAll(); } catch (e) {}
-            if (typeof showFloatingText === 'function') showFloatingText(COLS / 2, 4.2, tt('再生薬の霧で全回復した'), '#4ade80', '16px', 2200);
             try { await showBattleBand('戦闘終了'); } catch (e) {}
             try { await sleep(300); } catch (e) {}
             try { startBGM('victory'); } catch (e) {}
@@ -14327,7 +14445,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.086.197050')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.087.088619')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -16445,7 +16563,7 @@ const SE_AUDIO = {
                 const _cm = _STORY_CH_MUL[state.chapterIndex] || _STORY_CH_MUL[_STORY_CH_MUL.length - 1];
                 if (_cm && (_cm.hp !== 1 || _cm.atk !== 1)) {
                     state.enemies.forEach(e => {
-                        if (waveData.forcedDefeat) return; // 1.020 (Pickleが修正): Ch31 W4 崩れを守る古竜（演出戦）は脚本の HP120,000／ATK1,500 をそのまま使う
+                        if (waveData.forcedDefeat) return; // 1.020 (Pickleが修正): Ch31 W4 崩れを守る古竜（演出戦）は脚本の HP9,999／ATK1,500 をそのまま使う（1.087: HPを9999へ）
                         if (e.maxHp != null) e.maxHp = Math.max(1, Math.round(e.maxHp * _cm.hp));
                         if (e.hp != null) e.hp = Math.max(1, Math.round(e.hp * _cm.hp));
                         if (e.atk != null) e.atk = Math.max(1, Math.round(e.atk * _cm.atk));
@@ -23653,7 +23771,7 @@ const SE_AUDIO = {
                 }
                 renderUnits();
 
-                // 1.020 (Pickleが修正): Ch31 W4 崩れを守る古竜（演出戦）― 防御無視の全体攻撃「崩れの裁き」で味方全滅→暗転→乱入演出へ
+                // 1.020 (Pickleが修正): Ch31 W4 崩れを守る古竜（演出戦）― 防御無視の全体攻撃「崩れの裁き」で味方全滅→敗北寸前の溜め→縦2列槍＋クロス閃光の救出演出へ（1.087）
                 if (enemy._forcedDragon && state.chapterIndex === 30 && state.waveIndex === 3 && !state.extra && state.endlessFloor === 0 && !state.tutorial && !state._s4ForcedDefeatDone) {
                     await s4ForcedDragonWipe(enemy);
                     return;
@@ -24706,7 +24824,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
         }
 
         async function showGameOver(lone, reason) {
-            // 1.020 (Pickleが修正): Ch31 W4 崩れを守る古竜（演出戦）は敗北／全滅でゲームオーバーにせず、暗転→ジークフリート乱入→ルアナ全回復の演出へ移行する
+            // 1.020 (Pickleが修正): Ch31 W4 崩れを守る古竜（演出戦）は敗北／全滅でゲームオーバーにせず、敗北寸前の溜め→救出の一閃（縦2列槍＋クロス閃光・9999両断）→全回復の演出へ移行する（1.087）
             if (typeof s4ShouldForceDefeat === 'function' && s4ShouldForceDefeat()) { await s4ForcedDefeatScene(); return; }
             state.phase = 'MODAL';
             if (state.extra && state.extra.vsRandom) {
