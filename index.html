@@ -5516,10 +5516,10 @@ const SE_AUDIO = {
         // ===================================/* I18N_DICT_START */
         // 0.995 Pickleが修正: 英語対応を撤去し、日本語辞書のみ data/str_jp.json へ外出し（index.html から約2.28MB削減）
         // 1.019 (Pickleが修正): 辞書読込の恒久対策 START
-        //   ・URL は GAME_VERSION と同じ ?v=1.085.558957（sw.js のキャッシュ名と同期）
+        //   ・URL は GAME_VERSION と同じ ?v=1.086.197050（sw.js のキャッシュ名と同期）
         //   ・失敗／非JSON／空なら &t=Date.now() のキャッシュバスティング付きで1回だけリトライ
         //   ・それでも読めないときは生キー（s2601 等）を画面へ出さず、再読み込みの案内を出す
-        const _I18N_VERSION = '1.085.558957';
+        const _I18N_VERSION = '1.086.197050';
         let I18N_STR = {};
         let _i18nLoadFailed = false;
         function _i18nNoticeText() { return '再読み込みしてください'; }
@@ -5649,7 +5649,7 @@ const SE_AUDIO = {
                 new MutationObserver(() => { if (LANG === 'en' && !_i18nBusy && !_modalEl.classList.contains('hidden')) { _i18nBusy = true; try { i18nApply(_modalEl); } catch (e) {} _i18nBusy = false; } }).observe(_modalEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             }
         } catch (e) {}
-        const GAME_VERSION = '1.085.558957';
+        const GAME_VERSION = '1.086.197050';
         // 0.879.221143: [Pickle] streamline Morgana's Round Table lines ('現代のマーリンを継ぎし者')
         // 0.878.221143: [Pickle] Ch1 Bahamut encounter: panic first, explain remnant AFTER battle
         // 0.877.221143: [Pickle] rewrite Ch1 Bahamut-remnant & Ch2 Valhart/Galban flashback for JRPG clarity
@@ -5658,7 +5658,7 @@ const SE_AUDIO = {
         // 0.880.221143: dialogue consensus fixes (Pickle/Claude/ChatGPT/Gemini), discipline lines naturalized, novel prologue
         // 0.874.221143: [Pickle] humanize secretive characters (Valhart/Galban/Kaito)
         // 0.873.221143: [Pickle] story/novel tone cleanup & Ch6 dedupe
-        const BUILD_NO = 1085; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
+        const BUILD_NO = 1086; // 更新比較専用の単調増加ビルド番号（表示バージョンとは独立。sw.js の BUILD_NO と一致させること。比較は serverBuildNoOf 参照）
 
         let openingDone = false;
         // 【契約】dispVersion() / refreshVersionLabels()
@@ -14305,7 +14305,8 @@ const SE_AUDIO = {
            役割：修練の物語化テキスト（図鑑背景1行・通り名・フレーバー・影の記録）の表と、図鑑詳細への表示・図鑑からの修練開始。
            入力：DISCIPLINE_STORY はキャラID→{bg,aka,flavor,record} の i18n キー表。disciplineStoryHtml(c) は図鑑詳細の対象キャラ。
            約束：bg は常時表示だが、reveal 章未クリアの間は bgSafe（ネタバレ無し文面）を表示する（v821）。aka/flavor/record は state.disciplineCleared[id] が真かつ reveal 章クリアのときだけ表示する（初回クリアで解放）。修練開始は enterDisciplineFormation 経由で編成画面へ寄せ、編成1枠目は対象本人に固定する（v819）。修練終了後は図鑑のそのキャラ詳細へ戻る（disciplineBackToList / backFromFormationToTitle が tt_open_dex 経由で戻す）。乱数を消費しない。
-           呼び出し元：renderCollection（表示）／図鑑詳細の修練ボタン（開始）。 */
+           呼び出し元：renderCollection（表示）／図鑑詳細の修練ボタン（開始）。
+           1.086 (Pickleが修正): 図鑑の「修練に挑む」は常に通常修練（enterDisciplineFormation）へ直行。ミニストーリーは別ボタン「📖 物語 (X/3)」→ openDiscStoryModal に分離。 */
         const DISCIPLINE_STORY = {"s1":{"bg":"s5452","aka":"s5453","flavor":"s5454","record":"s5455","reveal":6,"bgSafe":"s6139"},"s2":{"bg":"s5456","aka":"s5457","flavor":"s5458","record":"s5459"},"s3":{"bg":"s5460","aka":"s5461","flavor":"s5462","record":"s5463"},"s4":{"bg":"s5464","aka":"s5465","flavor":"s5466","record":"s5467"},"p1":{"bg":"s5468","aka":"s5469","flavor":"s5470","record":"s5471"},"p2":{"bg":"s5472","aka":"s5473","flavor":"s5474","record":"s5475"},"p3":{"bg":"s5476","aka":"s5477","flavor":"s5478","record":"s5479"},"p4":{"bg":"s5480","aka":"s5481","flavor":"s5482","record":"s5483","reveal":6,"bgSafe":"s6182"},"p5":{"bg":"s5484","aka":"s5485","flavor":"s5486","record":"s5487"},"p6":{"bg":"s5488","aka":"s5489","flavor":"s5490","record":"s5491"},"p7":{"bg":"s5492","aka":"s5493","flavor":"s5494","record":"s5495"},"p8":{"bg":"s5496","aka":"s5497","flavor":"s5498","record":"s5499"},"p17":{"bg":"s5500","aka":"s5501","flavor":"s5502","record":"s5503"},"p18":{"bg":"s5504","aka":"s5505","flavor":"s5506","record":"s5507"},"p19":{"bg":"s5508","aka":"s5509","flavor":"s5510","record":"s5511"},"p20":{"bg":"s5512","aka":"s5513","flavor":"s5514","record":"s5515"},"p21":{"bg":"s5516","aka":"s5517","flavor":"s5518","record":"s5519"},"p9":{"bg":"s5520","aka":"s5521","flavor":"s5522","record":"s5523"},"p10":{"bg":"s5524","aka":"s5525","flavor":"s5526","record":"s5527"},"p15":{"bg":"s5528","aka":"s5529","flavor":"s5530","record":"s5531"},"p16":{"bg":"s5532","aka":"s5533","flavor":"s5534","record":"s5535"},"p11":{"bg":"s5536","aka":"s5537","flavor":"s5538","record":"s5539"},"p12":{"bg":"s5540","aka":"s5541","flavor":"s5542","record":"s5543"},"p13":{"bg":"s5544","aka":"s5545","flavor":"s5546","record":"s5547"},"p14":{"bg":"s5548","aka":"s5549","flavor":"s5550","record":"s5551"},"n1":{"bg":"s5552","aka":"s5553","flavor":"s5554","record":"s5555"},"n2":{"bg":"s5556","aka":"s5557","flavor":"s5558","record":"s5559"},"n3":{"bg":"s5560","aka":"s5561","flavor":"s5562","record":"s5563","reveal":2,"bgSafe":"s6140"},"n4":{"bg":"s5564","aka":"s5565","flavor":"s5566","record":"s5567"},"n23":{"bg":"s5568","aka":"s5569","flavor":"s5570","record":"s5571"},"n5":{"bg":"s5572","aka":"s5573","flavor":"s5574","record":"s5575"},"n6":{"bg":"s5576","aka":"s5577","flavor":"s5578","record":"s5579"},"n30":{"bg":"s5580","aka":"s5581","flavor":"s5582","record":"s5583"},"n31":{"bg":"s5584","aka":"s5585","flavor":"s5586","record":"s5587","reveal":6,"bgSafe":"s6141"},"n7":{"bg":"s5588","aka":"s5589","flavor":"s5590","record":"s5591"},"n32":{"bg":"s5592","aka":"s5593","flavor":"s5594","record":"s5595"},"n8":{"bg":"s5596","aka":"s5597","flavor":"s5598","record":"s5599"},"f37":{"bg":"s5600","aka":"s5601","flavor":"s5602","record":"s5603"},"n10":{"bg":"s5604","aka":"s5605","flavor":"s5606","record":"s5607","reveal":6,"bgSafe":"s6142"},"n29":{"bg":"s5608","aka":"s5609","flavor":"s5610","record":"s5611"},"n11":{"bg":"s5612","aka":"s5613","flavor":"s5614","record":"s5615"},"n12":{"bg":"s5616","aka":"s5617","flavor":"s5618","record":"s5619"},"n13":{"bg":"s5620","aka":"s5621","flavor":"s5622","record":"s5623"},"n14":{"bg":"s5624","aka":"s5625","flavor":"s5626","record":"s5627"},"n15":{"bg":"s5628","aka":"s5629","flavor":"s5630","record":"s5631"},"n28":{"bg":"s5632","aka":"s5633","flavor":"s5634","record":"s5635"},"n16":{"bg":"s5636","aka":"s5637","flavor":"s5638","record":"s5639"},"n17":{"bg":"s5640","aka":"s5641","flavor":"s5642","record":"s5643"},"k11":{"bg":"s5644","aka":"s5645","flavor":"s5646","record":"s5647","reveal":6,"bgSafe":"s6144"},"k12":{"bg":"s5648","aka":"s5649","flavor":"s5650","record":"s5651"},"k13":{"bg":"s5652","aka":"s5653","flavor":"s5654","record":"s5655"},"k14":{"bg":"s5656","aka":"s5657","flavor":"s5658","record":"s5659"},"k15":{"bg":"s5660","aka":"s5661","flavor":"s5662","record":"s5663"},"k16":{"bg":"s5664","aka":"s5665","flavor":"s5666","record":"s5667"},"k17":{"bg":"s5668","aka":"s5669","flavor":"s5670","record":"s5671"},"k18":{"bg":"s5672","aka":"s5673","flavor":"s5674","record":"s5675"},"k19":{"bg":"s5676","aka":"s5677","flavor":"s5678","record":"s5679","reveal":7,"bgSafe":"s6145"},"k20":{"bg":"s5680","aka":"s5681","flavor":"s5682","record":"s5683"},"k21":{"bg":"s5684","aka":"s5685","flavor":"s5686","record":"s5687"},"k22":{"bg":"s5688","aka":"s5689","flavor":"s5690","record":"s5691"},"k23":{"bg":"s5692","aka":"s5693","flavor":"s5694","record":"s5695"},"k24":{"bg":"s5696","aka":"s5697","flavor":"s5698","record":"s5699"},"k25":{"bg":"s5700","aka":"s5701","flavor":"s5702","record":"s5703"},"n18":{"bg":"s5704","aka":"s5705","flavor":"s5706","record":"s5707"},"n19":{"bg":"s5708","aka":"s5709","flavor":"s5710","record":"s5711"},"n20":{"bg":"s5712","aka":"s5713","flavor":"s5714","record":"s5715"},"n21":{"bg":"s5716","aka":"s5717","flavor":"s5718","record":"s5719"},"n22":{"bg":"s5720","aka":"s5721","flavor":"s5722","record":"s5723"},"n24":{"bg":"s5724","aka":"s5725","flavor":"s5726","record":"s5727"},"n25":{"bg":"s5728","aka":"s5729","flavor":"s5730","record":"s5731"},"n26":{"bg":"s5732","aka":"s5733","flavor":"s5734","record":"s5735"},"n27":{"bg":"s5736","aka":"s5737","flavor":"s5738","record":"s5739"},"k1":{"bg":"s5740","aka":"s5741","flavor":"s5742","record":"s5743","reveal":2,"bgSafe":"s6146"},"k2":{"bg":"s5744","aka":"s5745","flavor":"s5746","record":"s5747","reveal":6,"bgSafe":"s6147"},"k3":{"bg":"s5748","aka":"s5749","flavor":"s5750","record":"s5751"},"k4":{"bg":"s5752","aka":"s5753","flavor":"s5754","record":"s5755"},"k5":{"bg":"s5756","aka":"s5757","flavor":"s5758","record":"s5759"},"k6":{"bg":"s5760","aka":"s5761","flavor":"s5762","record":"s5763","reveal":6,"bgSafe":"s6148"},"k7":{"bg":"s5764","aka":"s5765","flavor":"s5766","record":"s5767","reveal":6,"bgSafe":"s6149"},"k8":{"bg":"s5768","aka":"s5769","flavor":"s5770","record":"s5771"},"k9":{"bg":"s5772","aka":"s5773","flavor":"s5774","record":"s5775","reveal":6,"bgSafe":"s6150"},"k10":{"bg":"s5776","aka":"s5777","flavor":"s5778","record":"s5779","reveal":6,"bgSafe":"s6151"},"f1":{"bg":"s5780","aka":"s5781","flavor":"s5782","record":"s5783"},"f2":{"bg":"s5784","aka":"s5785","flavor":"s5786","record":"s5787","reveal":2,"bgSafe":"s6164"},"f3":{"bg":"s5788","aka":"s5789","flavor":"s5790","record":"s5791"},"f4":{"bg":"s5792","aka":"s5793","flavor":"s5794","record":"s5795"},"f5":{"bg":"s5796","aka":"s5797","flavor":"s5798","record":"s5799"},"f6":{"bg":"s5800","aka":"s5801","flavor":"s5802","record":"s5803"},"f7":{"bg":"s5804","aka":"s5805","flavor":"s5806","record":"s5807"},"f8":{"bg":"s5808","aka":"s5809","flavor":"s5810","record":"s5811"},"f9":{"bg":"s5812","aka":"s5813","flavor":"s5814","record":"s5815"},"f10":{"bg":"s5816","aka":"s5817","flavor":"s5818","record":"s5819"},"f12":{"bg":"s5820","aka":"s5821","flavor":"s5822","record":"s5823"},"f13":{"bg":"s5824","aka":"s5825","flavor":"s5826","record":"s5827","reveal":6,"bgSafe":"s6143"},"f14":{"bg":"s5828","aka":"s5829","flavor":"s5830","record":"s5831"},"f15":{"bg":"s5832","aka":"s5833","flavor":"s5834","record":"s5835"},"f16":{"bg":"s5836","aka":"s5837","flavor":"s5838","record":"s5839"},"f17":{"bg":"s5840","aka":"s5841","flavor":"s5842","record":"s5843"},"f18":{"bg":"s5844","aka":"s5845","flavor":"s5846","record":"s5847"},"f19":{"bg":"s5848","aka":"s5849","flavor":"s5850","record":"s5851"},"f11":{"bg":"s5852","aka":"s5853","flavor":"s5854","record":"s5855","reveal":7,"bgSafe":"s6152"},"x1":{"bg":"s5856","aka":"s5857","flavor":"s5858","record":"s5859","reveal":6,"bgSafe":"s6153"},"x2":{"bg":"s5860","aka":"s5861","flavor":"s5862","record":"s5863"},"x3":{"bg":"s5864","aka":"s5865","flavor":"s5866","record":"s5867"},"x4":{"bg":"s5868","aka":"s5869","flavor":"s5870","record":"s5871","reveal":6,"bgSafe":"s6154"},"x5":{"bg":"s5872","aka":"s5873","flavor":"s5874","record":"s5875","reveal":6,"bgSafe":"s6155"},"x6":{"bg":"s5876","aka":"s5877","flavor":"s5878","record":"s5879","reveal":6,"bgSafe":"s6156"},"x7":{"bg":"s5880","aka":"s5881","flavor":"s5882","record":"s5883"},"x8":{"bg":"s5884","aka":"s5885","flavor":"s5886","record":"s5887","reveal":6,"bgSafe":"s6157"},"f20":{"bg":"s5888","aka":"s5889","flavor":"s5890","record":"s5891"},"f21":{"bg":"s5892","aka":"s5893","flavor":"s5894","record":"s5895","reveal":2,"bgSafe":"s6158"},"f22":{"bg":"s5896","aka":"s5897","flavor":"s5898","record":"s5899"},"f23":{"bg":"s5900","aka":"s5901","flavor":"s5902","record":"s5903"},"f24":{"bg":"s5904","aka":"s5905","flavor":"s5906","record":"s5907"},"f25":{"bg":"s5908","aka":"s5909","flavor":"s5910","record":"s5911"},"f26":{"bg":"s5912","aka":"s5913","flavor":"s5914","record":"s5915","reveal":2,"bgSafe":"s6159"},"f27":{"bg":"s5916","aka":"s5917","flavor":"s5918","record":"s5919","reveal":3,"bgSafe":"s6160"},"f28":{"bg":"s5920","aka":"s5921","flavor":"s5922","record":"s5923","reveal":4,"bgSafe":"s6161"},"f29":{"bg":"s5924","aka":"s5925","flavor":"s5926","record":"s5927","reveal":5,"bgSafe":"s6162"},"f30":{"bg":"s5928","aka":"s5929","flavor":"s5930","record":"s5931","reveal":6,"bgSafe":"s6163"},"f31":{"bg":"s5932","aka":"s5933","flavor":"s5934","record":"s5935","reveal":6,"bgSafe":"s6165"},"f32":{"bg":"s6104","aka":"s6105","flavor":"s6106","record":"s6107"},"f33":{"bg":"旧都の記録を守る一族の末裔。空席の隣に立ち、名を記録に残す記録守。","aka":"空席の銘守","flavor":"記録に残らない名も、記憶と余白で守るようになった。","record":"記録にないことでも、私は覚えています。","reveal":9,"bgSafe":"旧都の記録を守る一族の末裔。名と記録を大切にする若き記録守。"},"f34":{"bg":"学術都市アステルの鐘楼で、祖母から継いだ名簿を守る鐘楼番。","aka":"鐘楼の記録者","flavor":"記録することと、覚えていることは、同じではないと知った。","record":"この行を、私は忘れません。時刻も、名前も。","reveal":10,"bgSafe":"鐘楼の名簿を守る若い射手。几帳面で早口、人の名前と時刻を正確に覚えている。"},"f35":{"bg":"鉄狼傭兵団の元隊長。肩の狼紋を自ら削り、部下の名を呼び続ける。","aka":"点呼の隊長","flavor":"知らなかったことと、責任がないことは違う。その言葉を背負って歩く。","record":"肩の紋は削った。跡は、忘れないために残してある。","reveal":11,"bgSafe":"鉄狼傭兵団の元隊長。命令は短く、部下の食事と怪我を必ず気にする。"},"f36":{"bg":"封印の向こう側から来た射手。自分の名を思い出せず、それでも仲間の名前を丁寧に呼ぶ。","aka":"帰り道の射手","flavor":"名前は分からなくても、帰り道の印は残せる。","record":"私にも、呼ばれた日があったのだろうか。","reveal":15,"bgSafe":"封印の向こう側から取り残された、名前を思い出せない射手。帰り道に目印を残す。","stage23":{"bg":"名前を取り戻した射手。その名はアルノ。封印の向こう側で失った名を光の王城で見つけ、アルノとして仲間と歩む。","aka":"帰り道の射手","flavor":"名前を呼ばれるたび、帰る場所がはっきりする。道しるべは、帰りたい人すべてのために残される。","record":"誰かが覚えていてくれるのは、温かい。だから私は、道しるべを残し続ける。"}}};
         /* 【契約】chapterCleared(n) / DISCIPLINE_LINE_GATE / gatedLineKey(charId, idx, key)（v821 図鑑ネタバレ段階開示）
            役割：章クリア判定の共通口と、修練台詞のネタバレ差し替え表。図鑑背景（DISCIPLINE_STORY の reveal/bgSafe）も同じ判定を使う。
@@ -14326,7 +14327,7 @@ const SE_AUDIO = {
         function ensureNovelLoaded() {
             if (Array.isArray(NOVEL_SECTIONS)) return Promise.resolve(NOVEL_SECTIONS);
             if (_novelLoadPromise) return _novelLoadPromise;
-            _novelLoadPromise = fetch('data/novel_jp.json?v=1.085.558957')
+            _novelLoadPromise = fetch('data/novel_jp.json?v=1.086.197050')
                 .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error('novel_jp.json の形式が不正です');
@@ -14462,7 +14463,8 @@ const SE_AUDIO = {
            役割：修練ミニストーリー（DISC_MIN_STORY＝25人×3話）の共通解放判定・話数進行・台詞変換・入口モーダル。各話は 会話（戦闘前）→修練戦闘→会話（戦闘後）。通常修練（episode=0）は従来どおり既存11行。
            入力：charId＝対象キャラID、ep＝1始まりの話数（0は通常修練）。
            約束：解放判定は chapterCleared(DISC_MIN_STORY[charId].unlock) のみ（共通ヘルパー経由）。第1話は解放章クリア後、第2話は第1話クリア後、第3話は第2話クリア後。クリア済みの話は再挑戦・再生できる。進行は state.discStoryClear[charId]（最大クリア話数・数値のみ＝軽量JSON）。覚醒・進化条件（disciplineCleared・レベル）は変更せず、通常修練だけでも従来どおり満たせる。乱数を消費しない。
-           呼び出し元：enterDisciplineFromDex（入口）／disciplineEventSupport（戦闘前）／handleDisciplineClear（戦闘後・進行記録）。 */
+           呼び出し元：図鑑の「📖 物語 (X/3)」ボタン→openDiscStoryModal（入口）／disciplineEventSupport（戦闘前）／handleDisciplineClear（戦闘後・進行記録）。
+           1.086 (Pickleが修正): モーダルはミニストーリー1〜3話専用にし、通常修練ボタンを撤去（通常修練は図鑑の別ボタンから enterDisciplineFormation へ直行）。 */
         function discStoryClearedCount(charId) {
             const n = state.discStoryClear && state.discStoryClear[charId];
             return (typeof n === 'number' && n > 0) ? Math.min(3, Math.floor(n)) : 0;
@@ -14501,8 +14503,8 @@ const SE_AUDIO = {
             const modal = document.getElementById('overlay-modal');
             document.getElementById('modal-title').textContent = tt(baseCharNameOf(charId)) + ' の修練'; // 1.068 (Pickleが修正): 修練は素のキャラ名
             document.getElementById('modal-desc').textContent = '会話のあと、影との修練に挑みます。';
+            // 1.086 (Pickleが修正): このモーダルはミニストーリー1〜3話専用。通常修練は図鑑の別ボタン（enterDisciplineFromDex）から直行するためここに置かない。
             document.getElementById('modal-choices').innerHTML = btns + `
-                <button onclick="startDisciplineEpisode('${charId}', 0)" class="w-full py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-200 font-bold border border-fuchsia-500/50">通常修練</button>
                 <button onclick="closeOverlayModal()" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold border border-slate-600">とじる</button>`;
             modal.classList.remove('hidden');
         }
@@ -14607,8 +14609,7 @@ const SE_AUDIO = {
         }
         function enterDisciplineFromDex(id) {
             if (!state.ownedIds.includes(id) || RETIRED_IDS.includes(id)) return;
-            // 1.034 (Pickleが修正): 解放章クリア後は修練ミニストーリー選択モーダル（1〜3話＋通常修練）。未解放は従来どおり通常修練へ直行。
-            if (typeof discStoryOpen === 'function' && discStoryOpen(id)) { openDiscStoryModal(id); return; }
+            // 1.086 (Pickleが修正): 図鑑の「修練に挑む」は常に通常修練へ直行。ミニストーリー（物語 X/3）は図鑑の別ボタン openDiscStoryModal から開く。
             enterDisciplineFormation(id);
         }
         /* 【契約】isDisciplineShadowUnit(u) / disciplineShadowLine(icon, name, text)（v823 修練の影の話者表示）
@@ -15374,18 +15375,17 @@ const SE_AUDIO = {
         // 役割：崖・石段ステージ（Ch21 / Ch26 / Ch27 / Ch30 / Ch31(W4以外) / Ch32）の段構成を返す。
         // 入力：ci＝state.chapterIndex（0始まり）／wi＝WAVE番号（0始まり）。
         // 約束：対象外の章・WAVE（Ch31 W4 を含む）では null を返す。
-        //       topRows＝頂上段（highland）、midRows＝中腹段（無ければ空。3段崖のみ）、wallRows＝崖壁＋石段の行（上から順）、
+        //       topRows＝頂上段（highland）、midRows＝中腹段（1.086 で3段崖を全廃したため常に空）、wallRows＝崖壁＋石段の行（上から順）、
         //       rockRows／springRows＝岩・泉を置いてよい行。乱数を消費しない。state を読まない。
+        //       1.086 (Pickleが修正): 3段崖を廃止し、全崖ステージ（Ch21/26/27/30/31/32、Ch31 W4 を除く）を
+        //       2段崖（崖上3行 y=0〜2 ／ 壁行 y=3 ／ 麓 y=4〜9）に統一する。
         function cliffSpecForWave(ci, wi) {
             // 1.026 (Pickleが修正): Ch21 竜の断崖・Ch27 泉への階段・Ch31 円卓の丘・石段は 崖上3行（y=0〜2）／壁行 y=3／麓 y=4〜9 の2段崖に揃える（木村さん承認 #14372）。
-            if (ci === 20 || ci === 26) return { topRows: [0, 1, 2], midRows: [], wallRows: [3], rockRows: [5, 6], springRows: [8] };
+            // 1.086 (Pickleが修正): Ch26 巨人の丘・Ch30 太陽の丘・Ch32 円卓の丘・最終決戦の3段崖も同じ2段崖へ統一。
+            //   Ch32 の最終ボス（名なしの王 size2・(4,1)）は y=1〜2 に収まり、壁行 y=3 と重ならない。
+            if (ci === 20 || ci === 25 || ci === 26 || ci === 29 || ci === 31) return { topRows: [0, 1, 2], midRows: [], wallRows: [3], rockRows: [5, 6], springRows: [8] };
             // Ch31 円卓の丘・石段：同じ崖上3行構成。W4（崩れを守る古竜・演出戦）は地形なしを維持
             if (ci === 30) { if (wi === 3) return null; return { topRows: [0, 1, 2], midRows: [], wallRows: [3], rockRows: [5, 6], springRows: [8] }; }
-            // Ch26 巨人の丘・Ch30 太陽の丘：3段崖（頂上 y=0〜1／中腹 y=3〜4／麓 y=6〜9、壁行 y=2 と y=5）
-            if (ci === 25 || ci === 29) return { topRows: [0, 1], midRows: [3, 4], wallRows: [2, 5], rockRows: [6, 7], springRows: [8] };
-            // Ch32 円卓の丘・最終決戦：3段崖（頂上 y=0〜2／中腹 y=4〜5／麓 y=7〜9、壁行 y=3 と y=6）。
-            // 最終ボス（名なしの王 size2・(4,1)）の座標と特殊ギミックを動かさないため、壁行を1行下げて敵の初期配置（y=0〜2）をそのまま頂上段に収める。
-            if (ci === 31) return { topRows: [0, 1, 2], midRows: [4, 5], wallRows: [3, 6], rockRows: [7], springRows: [8] };
             return null;
         }
         // 【契約】cliffEvacuateEnemies(terrain, spec)
@@ -15439,14 +15439,16 @@ const SE_AUDIO = {
         // 役割：Season 3 以降（Ch17〜32、state.chapterIndex 16〜31）のストーリー WAVE で、岩（rock）・泉（spring）と、崖ステージの石段（highland_stairs）・崖壁（highland_wall）・崖上（highland）の位置を毎戦ランダムに組み直す。
         //       1.025 (Pickleが修正): Ch26（3段崖）／Ch27（2段崖）／Ch30（3段崖）／Ch31（W4以外・2段崖）／Ch32（3段崖）にも同じ崖壁・石段を横展開する（cliffSpecForWave を参照）。
         //       1.026 (Pickleが修正): Ch21／Ch27／Ch31（W4以外）の2段崖を 崖上3行（y=0〜2）／壁行 y=3／麓 y=4〜9 に揃え、Ch21 も cliffSpecForWave を通る（専用分岐を撤去）。
+        //       1.086 (Pickleが修正): Ch26／Ch30／Ch32 の3段崖を廃止し、全崖ステージを2段崖（崖上3行 y=0〜2／壁行 y=3）へ統一。石段は各壁行に3列（左 x=0〜2・中央 x=3〜4・右 x=5〜7 から各1列）。
         // 入力：なし（state.chapterIndex／waveIndex／terrain／enemies／COLS／ROWS を読む）。
         // 約束：EXTRA・エンドレス・チュートリアル・Ch1〜16・Ch31 W4（演出戦・地形なし）では何もしない。敵の初期位置は原則変えない（noShuffle の敵配置維持。
         //       崖展開章で崖壁行・石段に重なる敵だけは cliffEvacuateEnemies で頂上段→中腹段の空きマスへ退避させる）。
         //       岩・泉は元の個数を維持し、敵（サイズ考慮）・他の地形（石碑 s3flag など）・階段の通り道と重なるマスには置かない。
-        //       1.026 (Pickleが修正): Ch21 は cliffSpecForWave の2段崖（崖上 y=0〜2／壁行 y=3／麓 y=4〜9）を通る。階段の列は左ゾーン x=0〜3 と右ゾーン x=4〜7 から1列ずつ抽選し（必ず別列）、y=3 に真っ直ぐ同じ行へ 階段2列（highland_stairs）＋残り6列（highland_wall 崖壁）を並べる（1.023 木村さん指示「崖と階段、同じ列にして」を維持）。
+        //       1.026 (Pickleが修正): Ch21 は cliffSpecForWave の2段崖（崖上 y=0〜2／壁行 y=3／麓 y=4〜9）を通る。階段の列は必ず別列になるようゾーン分けして抽選し、y=3 に真っ直ぐ同じ行へ 階段（highland_stairs）＋残り（highland_wall 崖壁）を並べる（1.023 木村さん指示「崖と階段、同じ列にして」を維持）。
+        //       1.086 (Pickleが修正): 各壁行の階段を2列→3列に増設（左ゾーン x=0〜2・中央ゾーン x=3〜4・右ゾーン x=5〜7 から各1列＝必ず別列）。壁行に階段3列＋崖壁5列を並べる。
         //       Ch21・Ch27・Ch31 の岩は y=5〜6、泉は y=8 に置き、階段の真下（sx,4）は岩で塞がない。
         //       崖展開章では cliffSpecForWave の段構成どおりに highland（崖上）・highland_wall（崖壁）・highland_stairs（石段）を毎戦組み直し、石段の列は毎戦ランダムに動かす
-        //       （1.073 (Pickleが修正): 3段崖も各壁行ごとに左ゾーン x=0〜3 から1列・右ゾーン x=4〜7 から1列をランダムに選ぶバラ配置。2段崖と同じ規則）。
+        //       （1.086 (Pickleが修正): 各壁行ごとに左ゾーン x=0〜2 から1列・中央ゾーン x=3〜4 から1列・右ゾーン x=5〜7 から1列の計3列をランダムに選ぶ）。
         //       配置後に地面ユニットの歩行（highlandMoveAllowed と同じ規則）で全ての非障害マスへ到達できるかを BFS で確かめ、詰む配置は採用しない（最大30回引き直し）。
         //       乱数は Math.random のみ。state.terrain と（退避が起きた場合の）state.enemies の位置の書き換えだけを行う。
         // 呼び出し元：loadWave（state.terrain 初期化直後）。
@@ -15515,9 +15517,9 @@ const SE_AUDIO = {
                 //   壁行（上段→下段）に石段を置き、それ以外の列はすべて highland_wall（壊れない崖壁）。段の上の行は highland（崖上）。
                 const wallRows = cliffSpec.wallRows;
                 const stairColsByRow = {};
-                // 1.073 (Pickleが修正): 3段崖（Ch26 / Ch30 / Ch32）も2段崖（Ch21 / Ch27 / Ch31）と同じく、各壁行ごとに左ゾーン(x0〜3)から1列・右ゾーン(x4〜7)から1列をランダムに選ぶ（バラ配置。連続2列の固定を撤廃）。
+                // 1.086 (Pickleが修正): 各壁行に石段を3列（2列→3列）。左ゾーン x=0〜2 から1列・中央ゾーン x=3〜4 から1列・右ゾーン x=5〜7 から1列をランダムに選び、必ず別列・毎戦ランダムに散らす。
                 for (const wy of wallRows) {
-                    stairColsByRow[wy] = [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 4)];
+                    stairColsByRow[wy] = [Math.floor(Math.random() * 3), 3 + Math.floor(Math.random() * 2), 5 + Math.floor(Math.random() * 3)];
                 }
                 fixedBase = [];
                 for (const y of cliffSpec.topRows) for (let x = 0; x < COLS; x++) fixedBase.push({ type: 'highland', x, y });
@@ -18659,14 +18661,21 @@ const SE_AUDIO = {
             });
         }
 
-        function bfsFirstStep(unit, target, goalDist) {
+        // 1.086 (Pickleが修正): AI放浪者（ゲスト・サポート味方など free=true）の階段マス（highland_stairs）回避ヘルパー。
+        //   階段マスを「後回しにする候補」として扱い、非階段の候補が無い場合・攻撃/スキル実行に支障が出る場合は従来どおり階段を許可する（フォールバック安全）。
+        function roamerAvoidStairs(unit) { return !!(unit && unit.free); }
+        function roamerStairsPenalty(unit, x, y) { return (roamerAvoidStairs(unit) && isHighlandStairsAt(x, y)) ? 1 : 0; }
+        // 【契約】bfsFirstStep(unit, target, goalDist, avoidStairsGoal)
+        //   1.086: avoidStairsGoal が真のときは「ゴール（target まで goalDist 以内）が階段マスになる経路」を避け、階段以外のゴールへ向かう最初の一歩を返す。
+        //   階段以外のゴールが無ければ null を返すので、呼び出し側が通常の bfsFirstStep（階段許可）へフォールバックする。
+        function bfsFirstStep(unit, target, goalDist, avoidStairsGoal) {
             const prev = new Map();
             const seen = new Set([unit.x + ',' + unit.y]);
             const queue = [{ x: unit.x, y: unit.y }];
             let goalKey = null;
             while (queue.length) {
                 const c = queue.shift();
-                if ((c.x !== unit.x || c.y !== unit.y) && followerDist(c, target) <= goalDist) { goalKey = c.x + ',' + c.y; break; }
+                if ((c.x !== unit.x || c.y !== unit.y) && followerDist(c, target) <= goalDist && !(avoidStairsGoal && isHighlandStairsAt(c.x, c.y))) { goalKey = c.x + ',' + c.y; break; }
                 for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1]]) {
                     const nx = c.x + dx, ny = c.y + dy, k = nx + ',' + ny;
                     if (seen.has(k) || followerBlocked(nx, ny, unit)) continue;
@@ -18697,10 +18706,19 @@ const SE_AUDIO = {
         async function freeMoveToward(unit, target, steps, goalDist = 1) {
             if (!target) return;
             let n = steps * ROAMER_STEP_MULT;
-            while (n-- > 0 && followerDist(unit, target) > goalDist) {
-                const step = bfsFirstStep(unit, target, goalDist);
-                if (!step) break;
+            const avoid = roamerAvoidStairs(unit); // 1.086 (Pickleが修正): ゲスト・サポート味方は階段マスで止まるのを極力避ける
+            while (n > 0) {
+                const atGoal = followerDist(unit, target) <= goalDist;
+                if (atGoal && !(avoid && isHighlandStairsAt(unit.x, unit.y))) break;
+                // 1.086 (Pickleが修正): まず階段以外のゴールマスを目指す。無ければ通常BFS（階段許可）へフォールバック
+                let step = avoid ? bfsFirstStep(unit, target, goalDist, true) : bfsFirstStep(unit, target, goalDist);
+                if (!step) {
+                    if (atGoal) break; // 階段しか行き先が無い・これ以上動けない → 止まる（階段を許可したフォールバック）
+                    step = bfsFirstStep(unit, target, goalDist);
+                    if (!step) break;
+                }
                 unit.x = step.x; unit.y = step.y;
+                n--;
                 applySpikeStep(unit);
                 renderUnits();
                 await sleep(65);
@@ -18736,13 +18754,16 @@ const SE_AUDIO = {
                 const [x, y] = k.split(',').map(Number);
                 const td = followerDist({ x, y }, target);
                 const hit = hitsTarget(x, y);
-                // 優先順位: 届く＆距離ちょうど(0) > 届く(1) > 届かないが最接近(2)。同順位は歩数少なめ、次に敵全体からの最小距離が大きい方
+                // 優先順位: 届く＆距離ちょうど(0) > 届く(1) > 届かないが最接近(2)。同順位は無階段(0) > 階段(1)（1.086）、歩数少なめ、次に敵全体からの最小距離が大きい方
                 const rank = hit ? (td === keepDist ? 0 : 1) : 2;
+                const st = roamerStairsPenalty(unit, x, y); // 1.086 (Pickleが修正): 階段マスは同順位内で後回し（階段しか無ければそのまま採用）
                 const minEnemyD = Math.min(...state.enemies.filter(e => e.hp > 0).map(e => followerDist({ x, y }, e)));
-                const cand = { x, y, d, td, rank, minEnemyD };
+                const cand = { x, y, d, td, rank, st, minEnemyD };
+                const sameTier = best && cand.rank === best.rank && cand.st === best.st;
                 if (!best || cand.rank < best.rank
-                    || (cand.rank === best.rank && cand.rank === 2 && cand.td < best.td)
-                    || (cand.rank === best.rank && (cand.rank !== 2 || cand.td === best.td) && (cand.d < best.d || (cand.d === best.d && cand.minEnemyD > best.minEnemyD)))) best = cand;
+                    || (cand.rank === best.rank && cand.st < best.st)
+                    || (sameTier && cand.rank === 2 && cand.td < best.td)
+                    || (sameTier && (cand.rank !== 2 || cand.td === best.td) && (cand.d < best.d || (cand.d === best.d && cand.minEnemyD > best.minEnemyD)))) best = cand;
             }
             if (!best || (best.x === unit.x && best.y === unit.y)) return;
             const path = [];
@@ -18761,12 +18782,15 @@ const SE_AUDIO = {
                 const enemies = state.enemies.filter(e => e.hp > 0);
                 if (!enemies.length) return;
                 const curD = Math.min(...enemies.map(e => followerDist(unit, e)));
-                let best = null, bestD = curD;
+                let best = null, bestScore = -Infinity;
                 for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1]]) {
                     const nx = unit.x + dx, ny = unit.y + dy;
                     if (followerBlocked(nx, ny, unit)) continue;
                     const d = Math.min(...enemies.map(e => followerDist({ x: nx, y: ny }, e)));
-                    if (d > bestD) { bestD = d; best = { x: nx, y: ny }; }
+                    if (d <= curD) continue; // 従来どおり「今より遠ざかる」一歩だけを採用
+                    // 1.086 (Pickleが修正): 同じ距離なら階段マスを避ける（距離を稼げる階段は従来どおり許可＝フォールバック安全）
+                    const score = d * 4 - roamerStairsPenalty(unit, nx, ny);
+                    if (score > bestScore) { bestScore = score; best = { x: nx, y: ny }; }
                 }
                 if (!best) return;
                 unit.x = best.x; unit.y = best.y;
@@ -18779,8 +18803,13 @@ const SE_AUDIO = {
         async function freeWander(unit, steps) {
             let n = steps * ROAMER_STEP_MULT;
             while (n-- > 0) {
-                const dirs = [[0, -1], [1, 0], [-1, 0], [0, 1]].filter(([dx, dy]) => !followerBlocked(unit.x + dx, unit.y + dy, unit));
+                let dirs = [[0, -1], [1, 0], [-1, 0], [0, 1]].filter(([dx, dy]) => !followerBlocked(unit.x + dx, unit.y + dy, unit));
                 if (!dirs.length) break;
+                // 1.086 (Pickleが修正): ふらふら歩きでも階段マスを極力避ける（非階段の方向があればそちらから選ぶ。無ければ従来どおり階段へ）
+                if (roamerAvoidStairs(unit)) {
+                    const safeDirs = dirs.filter(([dx, dy]) => !isHighlandStairsAt(unit.x + dx, unit.y + dy));
+                    if (safeDirs.length) dirs = safeDirs;
+                }
                 const [dx, dy] = dirs[Math.floor(Math.random() * dirs.length)];
                 unit.x += dx; unit.y += dy;
                 applySpikeStep(unit);
@@ -19041,9 +19070,12 @@ const SE_AUDIO = {
                     const _hawkInRange = () => _hawkCovers(a.x, a.y, target);
                     let _hawkSteps = 3 * ROAMER_STEP_MULT;
                     while (_hawkSteps-- > 0 && target.hp > 0 && !_hawkInRange()) {
-                        let step = followerDist(a, target) > 2 ? bfsFirstStep(a, target, 2) : null;
+                        // 1.086 (Pickleが修正): ゲスト放浪者（ヴァッシュ等）は階段マスを避ける。非階段の距離2ゴールを優先し、無ければ通常BFSへフォールバック
+                        let step = followerDist(a, target) > 2 ? (bfsFirstStep(a, target, 2, roamerAvoidStairs(a)) || bfsFirstStep(a, target, 2)) : null;
                         if (!step) {
-                            for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1]]) {
+                            const _hawkDirs = [[0, -1], [1, 0], [-1, 0], [0, 1]];
+                            if (roamerAvoidStairs(a)) _hawkDirs.sort((p, q) => roamerStairsPenalty(a, a.x + p[0], a.y + p[1]) - roamerStairsPenalty(a, a.x + q[0], a.y + q[1]));
+                            for (const [dx, dy] of _hawkDirs) {
                                 const nx = a.x + dx, ny = a.y + dy;
                                 if (followerBlocked(nx, ny, a)) continue;
                                 const ox = a.x, oy = a.y; a.x = nx; a.y = ny;
@@ -19119,13 +19151,15 @@ const SE_AUDIO = {
                             // 1.008 (Pickleが修正) 通常フォールバック：最優先（ボス優先・HP降順）の敵が今ターン届く（跳躍圏内に着地できる／隣接）なら従来どおり狙う。
                             // 届かない時は、今ターン届く敵のうち一番近い敵（距離同点はボス優先・HP降順）へ切り替える。誰も届かない時だけ最優先の敵へ向かって接近する。
                             const _f11DiveTo = (enemy) => {
-                                let cell = null, bestD = 1e9;
+                                let cell = null, bestScore = 1e9;
                                 for (let cx = 0; cx < COLS; cx++) for (let cy = 0; cy < ROWS; cy++) {
                                     if (Math.abs(cx - a.x) + Math.abs(cy - a.y) > 4) continue;
                                     if (followerDist({ x: cx, y: cy }, enemy) !== 1) continue;
                                     if (followerBlocked(cx, cy, a)) continue;
                                     const d = Math.abs(cx - a.x) + Math.abs(cy - a.y);
-                                    if (d < bestD) { bestD = d; cell = { x: cx, y: cy }; }
+                                    // 1.086 (Pickleが修正): 階段マスは着地点として後回し（非階段の着地点があればそちら。無ければ階段を許可）
+                                    const score = d + roamerStairsPenalty(a, cx, cy) * 10;
+                                    if (score < bestScore) { bestScore = score; cell = { x: cx, y: cy }; }
                                 }
                                 return cell;
                             };
@@ -19196,7 +19230,10 @@ const SE_AUDIO = {
                                     ? dirs15.filter(([dx, dy]) => dmin15(a.x + dx, a.y + dy) < cur15)
                                     : dirs15.filter(([dx, dy]) => dmin15(a.x + dx, a.y + dy) > cur15);
                                 if (!cand15.length) break;
-                                const mv15 = cand15[Math.floor(Math.random() * cand15.length)];
+                                // 1.086 (Pickleが修正): 階段マスへは極力止まらない（非階段の候補があればそちらへ）
+                                let pick15 = cand15;
+                                if (roamerAvoidStairs(a)) { const safe15 = cand15.filter(([dx, dy]) => !isHighlandStairsAt(a.x + dx, a.y + dy)); if (safe15.length) pick15 = safe15; }
+                                const mv15 = pick15[Math.floor(Math.random() * pick15.length)];
                                 a.x += mv15[0]; a.y += mv15[1];
                                 applySpikeStep(a);
                                 renderUnits();
@@ -26453,7 +26490,7 @@ async function maybeGrantValhart() { await grantCharById('f11'); }
                         ${(!codexUnowned && traits.length) ? `<div class="mt-1 text-purple-300">${tk('s1316')}${traits.map(t => tt(t)).join(' ／ ')}</div>` : ''}
                         <div class="text-slate-400 mt-1.5 leading-relaxed">${(codexUnowned && c.id === 'f11') ? '？？？' : profileTextOf(c)}</div>
                         ${charBg3Html(c)}${disciplineStoryHtml(c)}${dexSpearNameHtml(c)}${dexCh8Html(c)}
-                        ${(DISCIPLINE_STORY[c.id] || DISCIPLINE_DIALOGUE[c.id]) ? `<div class="mt-2 flex items-center gap-2 flex-wrap"><button onclick="enterDisciplineFromDex('${c.id}')" class="px-3 py-1.5 rounded-lg bg-fuchsia-600/30 hover:bg-fuchsia-600/50 text-fuchsia-100 text-[11px] font-bold border border-fuchsia-500/60 leading-tight">${tk('s5425')}</button><span class="text-[10px] ${(state.disciplineCleared && state.disciplineCleared[c.id]) ? 'text-fuchsia-300' : 'text-slate-500'}">${(state.disciplineCleared && state.disciplineCleared[c.id]) ? tk('s5426') : tk('s5427')}</span></div>` : ''}
+                        ${(DISCIPLINE_STORY[c.id] || DISCIPLINE_DIALOGUE[c.id]) ? `<div class="mt-2 flex items-center gap-2 flex-wrap"><button onclick="enterDisciplineFromDex('${c.id}')" class="px-3 py-1.5 rounded-lg bg-fuchsia-600/30 hover:bg-fuchsia-600/50 text-fuchsia-100 text-[11px] font-bold border border-fuchsia-500/60 leading-tight">${tk('s5425')}</button>${discStoryOpen(c.id) ? `<button onclick="openDiscStoryModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-sky-600/30 hover:bg-sky-600/50 text-sky-100 text-[11px] font-bold border border-sky-400/60 leading-tight">📖 ${tk('s6325')} (${discStoryClearedCount(c.id)}/3)</button>` : ''}<span class="text-[10px] ${(state.disciplineCleared && state.disciplineCleared[c.id]) ? 'text-fuchsia-300' : 'text-slate-500'}">${(state.disciplineCleared && state.disciplineCleared[c.id]) ? tk('s5426') : tk('s5427')}</span></div>` : ''}
                         <div class="text-slate-500 mt-1">${job.desc}</div>
                     </div>
                 </div>`;
