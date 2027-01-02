@@ -1,6 +1,6 @@
-// 1.093 (Pickleが修正): 伝説・コラボ組33人（k1〜k25＋x1〜x8）のミニストーリーを1.091/1.092の共通仕組み（DISC_MIN_STORY＋DISC_BATTLE_PLAN）で一括追加（各3話＝99話・全101人303話）。新規99話の内訳は 盗賊団16／魔獣13／防衛14／ギミック15／立ち会い(rival)18／影23。七つの大罪・フリーレン＆旧勇者一行・一級魔法使い・七旗の試練場の原作掛け合いと因縁の立ち会い（x1メリオダス↔x2バン、k12フリーレン↔k19アウラ、k1ルディ↔k7アイリーン、k4スパイク↔k5ジェイブ、k14シュタルク↔k18アイゼン、k20ユーベル↔k23ゲナウ、x3キング↔x4ディアンヌ）を含む。共闘ゲストは DISC_BATTLE_PLAN の allyIds（36話）を既存 allyGuestSpawn で一時参戦。盤面は地形モチーフ×初期配置×敵編成をキャラの属性・武器・題材に紐づけ、新規76話すべて盤面シグネチャがユニーク（既存160話とも重複なし）。修練一覧（renderDisciplineList）はスキン適用中でも元キャラのアイコン・名前・称号で表示する（baseIconOf／baseCharNameOf／baseCharTitleOf、通常バトル・図鑑のスキン表示は不変）。既存68人204話・既存160プラン・通常修練（episode 0）は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋全303話生成検証済み）。
-const CACHE = 'terra-tactics-ex-1.093.517284';
-const BUILD_NO = 1093;
+// 1.094 (Pickleが修正): 残りf*24人（f1〜f10・f12〜f25）のミニストーリーを1.091〜1.093の共通仕組み（DISC_MIN_STORY＋DISC_BATTLE_PLAN＋allyGuestSpawn）で一括追加（各3話＝72話・全101人303話→現役全125人375話コンプリート・封印 n9/n13 除外）。新規72話の内訳は 盗賊団9／魔獣11／防衛11／ギミック12／立ち会い(rival)9／影20。3話構成は24人すべてユニーク。立ち会いはリエル↔フェンリル、ミミル→カイト、ホーク→ヒルダ隊長、水着バルガス↔水着プリム、水着ミコト→水着セラ、レイア↔ミカ、ファラ→ガルフ、プレラーティ→カリオストロの9話（相手本人の実名・ジョブ・武器・属性・技）。共闘ゲストは DISC_BATTLE_PLAN の allyIds（26話）を既存 allyGuestSpawn で一時参戦（リエル↔フェンリル、水着組、オートスコアラー組、ホーク＋鉄狼、タナカ＋プレラーティ、ミミル＋カイト 等）。盤面は既存236話＋新規52話＝288話すべてシグネチャ（mode,地形,敵座標）ユニーク、防衛 s3flag は新規11座標すべて別。既存101人303話・既存236プラン・通常修練（episode 0）・スキン表示・セーブ形式は不変。node --check 未実施（Node.js 未導入・Python quickjs で構文＋全375話生成検証済み）。
+const CACHE = 'terra-tactics-ex-1.094.883533';
+const BUILD_NO = 1094;
 // legacy update-check token for clients up to v828: terra-tactics-ex-v883120
 const ASSET_CACHE = 'terra-assets-v1';
 const ASSETS = [
